@@ -277,4 +277,5 @@ Same layout (his | checkpoint 8 | engine, x4, then a held "ee" and "nnn"). model
 first (his 42-49), purity 1-2.5 kHz 17-26 dB (his 13-29); the engine "n" now rougher than his (HNR 20 vs 36).
 Pitch command x1.049 (the fit's pitch cells; his "ee" pitch is pulled down by his first resonance).
 Sent in place of vtl_step2b_buzzfix.wav (J 5.72), which had no verdict yet.
-**Da Boss's verdict:** (pending)
+**Da Boss's verdict:** "The checkpoint sounds better than like, all of these. Take a step back- how are you making these
+sounds? Respectfully, they just sound like straight up tones" (covers 2b and 2c).
