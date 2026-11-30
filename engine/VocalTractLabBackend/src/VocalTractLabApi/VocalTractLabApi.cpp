@@ -2496,6 +2496,40 @@ int vtlTdsResetMotion()
   return 0;
 }
 
+int vtlSynthesisAddTubeFlow(int numNewSamples, double *audio,
+  double *tubeLength_cm, double *tubeArea_cm2, int *tubeArticulator,
+  double incisorPos_cm, double velumOpening_cm2, double tongueTipSideElevation,
+  double *glottalFlow_cm3_s)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  Tube::Articulator articulator[Tube::NUM_PHARYNX_MOUTH_SECTIONS];
+  int i;
+  for (i = 0; i < Tube::NUM_PHARYNX_MOUTH_SECTIONS; i++)
+  {
+    articulator[i] = (Tube::Articulator)tubeArticulator[i];
+  }
+  tube->setPharynxMouthGeometry(tubeLength_cm, tubeArea_cm2, articulator, incisorPos_cm, tongueTipSideElevation);
+  tube->setVelumOpening(velumOpening_cm2);
+  tube->setAspirationStrength(-200.0);
+
+  vector<double> audioVector;
+  synthesizer->addFlow(tube, glottalFlow_cm3_s, numNewSamples, audioVector);
+  if ((int)audioVector.size() != numNewSamples)
+  {
+    printf("Error in vtlSynthesisAddTubeFlow(): Number of audio samples is wrong.\n");
+    return 2;
+  }
+  for (i = 0; i < numNewSamples; i++)
+  {
+    audio[i] = audioVector[i];
+  }
+  return 0;
+}
+
 int vtlSetSideAnatomy(double tracheaLength_cm, double tracheaArea_cm2,
                       double *noseLength_cm, double *noseArea_cm2, double sinusScale,
                       double fossaLength_cm, double fossaVolume_cm3)
@@ -2519,6 +2553,32 @@ int vtlSetWalls(double *mass, double *resistance, double *stiffness,
     return 1;
   }
   tube->setWalls(mass, resistance, stiffness, noseMass, noseResistance, noseStiffness);
+  return 0;
+}
+
+int vtlTdsSetBunLosses(bool on, double q, double refArea_cm2, double noseFactor, double nostrilDamping,
+                       int nTerms, double *poles, double *coefs)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  if (nTerms > TdsModel::BUN_LOSS_TERMS) { return 2; }
+  tdsModel->bunLosses = on; tdsModel->bunLossQ = q; tdsModel->bunLossRefArea = refArea_cm2;
+  tdsModel->bunNoseLossFactor = noseFactor; tdsModel->bunNostrilDamping = nostrilDamping; tdsModel->bunLossN = nTerms;
+  for (int k = 0; k < nTerms; k++) { tdsModel->bunLossPole[k] = poles[k]; tdsModel->bunLossCoef[k] = coefs[k]; }
+  return 0;
+}
+
+int vtlTdsSetWallRadiation(bool on)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  tdsModel->wallRadiation = on;
   return 0;
 }
 

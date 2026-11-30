@@ -309,6 +309,13 @@ lips, nose) has its own mass, damping, stiffness, found by the one-time fit with
 in throat, mouth and nose, stiff larynx and gums, damped larynx and lips; slit 0.38 cm. Not new anatomy:
 values for tissue he has. Fit scored with natural breath onsets (a jolt-only voice is rejected).
 
+### VocalTractLab's physics added to his mouth, his buzz kept (2026-11-30; Da Boss's own idea, restated)
+"We keep the mouth the same, we just add the full functionality of VocalTractLab TO it." Checkpoint 8's buzz,
+shapes, movements, walls, losses, nose lining and head carried over exactly; only the fixed per-instant
+response is replaced by the engine's moving time-domain tube driven by his buzz as airflow. Adds waves in time
+through a moving mouth, real airflow (losses at narrowings, turbulence noise), the coupled nose. His airflow
+(5 cm3/s peak) set against his clip. The model folds (Step 2) are REJECTED as his voice: they replaced his buzz.
+
 ### Rejected (do not reintroduce without new evidence)
 2× size; puffed cheeks; wider jaw drop; wider lip opening; extra lip
 protrusion; 2.5 cm larynx travel; stamped hum; free per-frame poses; formant

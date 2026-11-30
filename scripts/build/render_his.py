@@ -88,6 +88,7 @@ CL_LEAD = float(os.environ.get("CL_LEAD", "0.015"))
 ONSET_EARLY = os.environ.get("ONSET_EARLY", "1") == "1"   # voicing starts with his own pitch, before the vowel label   # s: closure movement starts this much before the vowel label ends
 BREATH = float(os.environ.get("BREATH", "0.003"))   # pulsed aspiration (vocal-fold turbulence); 0.003 matches his measured noise between tones
 _BRNG = np.random.default_rng(11)
+VTL_MOUTH = os.environ.get("VTL_MOUTH", "0") == "1"   # his buzz into VocalTractLab's tube (vtl_mouth.py), not the fixed response
 XF = int(os.environ.get("XF", "4"))   # cycles over which the voice blends when it changes pool
 HOLD = float(os.environ.get("HOLD", "0.4"))   # share of each sound the mouth holds its position (the rest is glide)
 
@@ -270,6 +271,8 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
     render_phrase.poses = (poses, s0, hop)   # the mouth's movement, for the consonant noises
     render_phrase.onsets = sorted(r_[0] for r_ in runs)   # where the voice starts (the breath stops there)
     y = np.zeros(n + NFT + 2000)
+    if VTL_MOUTH:
+        vtl_src = np.zeros(n + NFT + 2000); mins = []   # his buzz itself (airflow at the folds), and each cycle's closed level
     for v in vs:                                    # one run of his own cycles per sound
         ins = ff0[(tt >= v["s"]) & (tt <= v["e"]) & (ff0 > 0)]; v["f0"] = float(np.median(ins)) if len(ins) else 250.0
         v["src"] = min(BK, key=lambda b: abs(np.log(b["f0"] / v["f0"])))
@@ -314,8 +317,14 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
                 nz_ /= nz_.std() + 1e-12                                    # frequency, so after radiation it is broad
                 pulse = pulse + BREATH * nz_ * fl
             c = i0 + c0; pz = poses[min(c // hop, nfr - 1)]
+            if VTL_MOUTH:
+                vtl_src[c: c + len(pulse)] += pulse; mins.append((c + 0.5 * len(pulse), float(pulse.min())))
+                continue
             h = mouth_ir(pz, bool(pz[5] < 0.04))           # the lips seal as they actually close
             out = np.convolve(pulse, h); y[c: c + len(out)] += out[: len(y) - c]
+    if VTL_MOUTH:
+        import vtl_mouth as VM
+        return VM.through_engine(vtl_src[:n], mins, poses, hop, Z, SR), s0, e0, vs
     return y[:n], s0, e0, vs
 
 

@@ -845,6 +845,23 @@ C_EXPORT int vtlSetWalls(double *mass, double *resistance, double *stiffness,
 // (VocalTractLab: 0.6 cm, a human mouth's). Sections rounder than this are circles.
 C_EXPORT int vtlTdsSetSlitHalfWidth(double halfWidth_cm);
 
+// [bun] Sound leaves through the yielding walls of the whole pharynx and mouth (each section's wall volume
+// flow), instead of VocalTractLab's single throat patch. Default off.
+C_EXPORT int vtlTdsSetWallRadiation(bool on);
+
+// [bun] Sondhi & Schroeter's tube losses (air friction + heat at the walls, ~sqrt(frequency)), as in the bun mouth
+// model: per section (rho len / A) sqrt(j w q) [q x sqrt(refArea / A) if refArea > 0; nose x noseFactor];
+// nostril damping rho c / A x nostrilDamping. sqrt(s) ~ sum_k coefs[k] s / (s + poles[k]) (rad/s). Default off.
+C_EXPORT int vtlTdsSetBunLosses(bool on, double q, double refArea_cm2, double noseFactor, double nostrilDamping,
+                                int nTerms, double *poles, double *coefs);
+
+// [bun] Like vtlSynthesisAddTube, but the tube is driven by a given airflow at the top of the folds (his own
+// buzz, cm^3/s, one value per new sample) instead of the engine's vocal folds (held shut, silent).
+C_EXPORT int vtlSynthesisAddTubeFlow(int numNewSamples, double *audio,
+  double *tubeLength_cm, double *tubeArea_cm2, int *tubeArticulator,
+  double incisorPos_cm, double velumOpening_cm2, double tongueTipSideElevation,
+  double *glottalFlow_cm3_s);
+
 C_EXPORT int vtlSetSideAnatomy(double tracheaLength_cm, double tracheaArea_cm2,
                                double *noseLength_cm, double *noseArea_cm2, double sinusScale,
                                double fossaLength_cm, double fossaVolume_cm3);

@@ -134,6 +134,58 @@ void Synthesizer::add(double *newGlottisParams, double *newTractParams,
 
 
 // ****************************************************************************
+/// [bun] Like add(), but the tube is driven by the given airflow (cm^3/s per sample) entering the first
+/// pharynx section (the top of the folds). The folds are held shut (minimum area), the lungs give no
+/// pressure, no aspiration noise: the only source at the larynx is the given flow. Everything else in the
+/// tube (moving geometry, walls, losses, nose, radiation, turbulence noise at constrictions) is as in add().
+// ****************************************************************************
+
+void Synthesizer::addFlow(Tube *newTube, const double *flow_cm3_s, int numSamples, vector<double> &audio)
+{
+  int i, k;
+  if (initialShapesSet == false)
+  {
+    prevTube = *newTube;
+    initialShapesSet = true;
+    return;
+  }
+  if (numSamples < 1)
+  {
+    return;
+  }
+  audio.resize(numSamples);
+
+  double length_cm[Tube::NUM_GLOTTIS_SECTIONS] = { 0.1, 0.1 };
+  double area_cm2[Tube::NUM_GLOTTIS_SECTIONS] = { 0.0, 0.0 };   // raised to the minimum area by the tube
+  double ratio;
+  bool filtering;
+  double totalFlow_cm3_s, mouthFlow_cm3_s, nostrilFlow_cm3_s, skinFlow_cm3_s;
+
+  for (i = 0; i < numSamples; i++)
+  {
+    ratio = (double)i / (double)numSamples;
+    tube.interpolate(&prevTube, newTube, ratio);
+    tube.setGlottisGeometry(length_cm, area_cm2);
+    tube.setAspirationStrength(-200.0);
+
+    filtering = (tdsModel->getSampleIndex() != 0);
+    tdsModel->setTube(&tube, filtering);
+    tdsModel->setPressureSource(0.0, Tube::FIRST_TRACHEA_SECTION);
+    tdsModel->setFlowSource(flow_cm3_s[i], Tube::FIRST_PHARYNX_SECTION);
+
+    totalFlow_cm3_s = tdsModel->proceedTimeStep(mouthFlow_cm3_s, nostrilFlow_cm3_s, skinFlow_cm3_s);
+
+    int pos = tdsModel->getSampleIndex();
+    k = pos & TDS_BUFFER_MASK;
+    outputFlow[k] = totalFlow_cm3_s;
+    outputPressure[k] = (outputFlow[k] - outputFlow[(k - 1) & TDS_BUFFER_MASK]) / tdsModel->timeStep;
+    audio[i] = outputPressureFilter.getOutputSample(outputPressure[k]) * 1e-7;
+  }
+  prevTube = *newTube;
+}
+
+
+// ****************************************************************************
 /// Generate an incremental part of the signal with a duration of numSamples
 /// during which the tube and glottis shapes are interpolated between 
 /// the previous shapes (passed to the previous call of this function) and the 

@@ -1,0 +1,101 @@
+"""His bun mouth with VocalTractLab's physics added (Da Boss, 2026-11-30: "we keep the mouth the same, we just add
+the full functionality of VocalTractLab TO it").
+
+Everything of checkpoint 8 stays: his buzz (his own recovered vocal-cord cycles, at his pitch, with his breath
+level), the mouth's shapes and its movements (render_his: the fitted transitions, closures, onsets), his head.
+Only one step changes: instead of passing each buzz through the mouth's fixed response at that instant, his buzz
+flows as air into VocalTractLab's tube at the top of his folds, and the tube moves with his mouth every 2.5 ms.
+What that adds: waves travelling in time through a mouth that moves while they ring; walls that yield and vibrate
+(checkpoint 8's own wall values) and give off sound along the whole tube (as checkpoint 8's walls do); air that
+really flows (losses where it squeezes, turbulence noise where it is fast); the nose as a coupled tube.
+
+    used by render_his.py with VTL_MOUTH=1 (see vtl_mouth_compare.py)
+Settings (environment):
+    FLOW_PEAK  his strongest airflow at the folds, cm3/s (5: set against his clip; see FLOW_PEAK below)
+    SLIT       cm half-width of the slit narrow sections are taken to be for air friction (0.01: round, as the
+               bun mouth's area function assumes)
+"""
+import os
+
+import numpy as np
+from scipy.signal import resample_poly
+
+import bun_vtl as BV
+import mouth_inverse as M
+import vtl_tube as V
+
+FLOW_PEAK = float(os.environ.get("FLOW_PEAK", 5.0))   # set against his clip (2026-11-30): his recorded buzz already carries what his real airflow did; more flow adds the turbulence losses twice (1-2.5 kHz +4 dB at 40)
+SLIT = float(os.environ.get("SLIT", 0.01))
+LOSSES = os.environ.get("LOSSES", "1") == "1"   # checkpoint 8's frequency-dependent tube losses in the engine
+ART = np.full(40, V.OTHER); ART[12:38] = V.TONGUE; ART[38] = V.INCISORS; ART[39] = V.LOWER_LIP
+_ready = [False]
+
+
+def _setup(Z):
+    if not _ready[0]:
+        BV.set_his_side(M.BUNSIZE[0], float(Z[6]), fossa=None)   # his windpipe, his nose, no human pockets
+        V.set_wall_radiation(True)
+        V.set_slit(SLIT)
+        if os.environ.get("NOISE", "1") == "0":   # (tests) turbulence noise at narrowings off
+            V.set_options(noise=False)
+        if os.environ.get("TURB", "1") == "0":    # (tests) the airflow's own losses at narrowings off
+            V.set_options(turbulence=False)
+        if LOSSES:   # checkpoint 8's tube losses (Sondhi & Schroeter, x sqrt(3/A)), its nose lining, its nostrils
+            V.set_losses(True, q=4.0, ref_area=3.0, nose_factor=float(M.B.NOSE_SURF), nostril_damping=float(Z[7]))
+            na = BV.his_nose(M.BUNSIZE[0], float(Z[6]))[1]
+            nm, nr, nk = BV.ck8_walls(np.array([na.mean()]))   # its nose walls (the same wall term)
+            BV.set_his_tissue({"nose": (nm[0] / V.HUMAN_WALL[0], nr[0] / V.HUMAN_WALL[1], nk[0] / V.HUMAN_WALL[2])}, slit=SLIT)
+        _ready[0] = True
+
+
+XMODE = os.environ.get("XMODE", "1") == "1"
+
+
+def cross_mode_limit(y, sr, t, fc, hop_s=0.01):
+    """Checkpoint 8's 1/(1 + (f/fc)^8) above his mouth's first cross-wise resonance fc (which moves with his
+    mouth): applied in 20 ms overlapping frames (50 % overlap, Hann), fc at each frame's centre."""
+    n = len(y); L = int(2 * hop_s * sr); H = L // 2; w = np.hanning(L + 1)[:L]
+    out = np.zeros(n + L); norm = np.zeros(n + L); f = np.fft.rfftfreq(L, 1 / sr)
+    yp = np.r_[y, np.zeros(L)]
+    for i in range(0, n, H):
+        tc = (i + H) / sr; fci = float(np.interp(tc, t, fc))
+        Y = np.fft.rfft(yp[i: i + L] * w) / (1 + (f / fci) ** 8)
+        out[i: i + L] += np.fft.irfft(Y, L) * w; norm[i: i + L] += w ** 2
+    return out[:n] / np.maximum(norm[:n], 1e-6)
+
+
+def airflow(src, mins):
+    """His buzz as airflow: each cycle's closed level is zero flow (the folds shut), flow never negative,
+    no flow where he is not voicing. Scaled to FLOW_PEAK cm3/s at his strongest."""
+    voiced = src != 0
+    if not mins:
+        return np.zeros_like(src)
+    c, m = np.array(mins).T
+    env = np.interp(np.arange(len(src)), c, m)
+    u = np.where(voiced, np.maximum(src - env, 0.0), 0.0)
+    return u * (FLOW_PEAK / max(u.max(), 1e-12))
+
+
+def through_engine(src48, mins, poses, hop, Z, sr):
+    _setup(Z)
+    u44 = resample_poly(airflow(src48, mins), 147, 160)
+    nfr = len(u44) // V.STEP + 2
+    t = np.arange(nfr) * V.STEP / V.SR                       # frame times (s, from the phrase start)
+    kp = np.clip(t * sr / hop, 0, len(poses) - 1)
+    frames, walls, fcs = [], [], []
+    for q in kp:
+        i = int(np.floor(q)); f = q - i; j = min(i + 1, len(poses) - 1)
+        pz = (1 - f) * poses[i] + f * poses[j]
+        a, L, frac, port = M.area_of(Z, pz)
+        if pz[5] < 0.04:   # the lips seal as they actually close (as checkpoint 8)
+            a = M.seal(a, "m")
+        fr = BV.frame(a, L, frac, ART, L - 0.48, port)
+        frames.append(fr); walls.append(BV.ck8_walls(fr["areas"]))
+        fcs.append(1.84 * 35000 / (np.pi * 2 * np.sqrt(a.max() / np.pi)))   # his mouth's first cross-wise resonance
+    y44 = V.synth_flow(frames, np.r_[u44, np.zeros((nfr - 1) * V.STEP - len(u44))], walls)
+    y = resample_poly(y44, 160, 147)
+    y = BV.head_baffle_filter(y, sr, float(Z[1]))            # his head, as checkpoint 8
+    if XMODE:   # as checkpoint 8: the tube (one-dimensional waves) holds only below his mouth's first cross-wise
+        y = cross_mode_limit(y, sr, t, np.array(fcs))   # resonance; above it, its output fades (1 / (1 + (f/fc)^8))
+    n = len(src48)
+    return np.r_[y, np.zeros(max(0, n - len(y)))][:n]

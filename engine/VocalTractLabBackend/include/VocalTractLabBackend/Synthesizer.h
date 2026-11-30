@@ -64,6 +64,9 @@ public:
   void reset();
   void add(double *newGlottisParams, double *newTractParams, int numSamples, vector<double> &audio);
   void add(double *newGlottisParams, Tube *newTube, int numSamples, vector<double> &audio);
+  // [bun] The tube driven by a given airflow at the top of the folds (his own buzz), one value per sample
+  // (cm^3/s); the engine's vocal folds are not used (held shut, no aspiration).
+  void addFlow(Tube *newTube, const double *flow_cm3_s, int numSamples, vector<double> &audio);
 
   // **************************************************************************
 

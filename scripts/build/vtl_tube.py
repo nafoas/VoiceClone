@@ -68,6 +68,72 @@ def set_walls(mass, resistance, stiffness, nose=HUMAN_WALL):
         raise RuntimeError("vtlSetWalls failed")
 
 
+WALLRAD = [None]
+if hasattr(_LIB, "vtlSynthesisAddTubeFlow"):
+    _LIB.vtlSynthesisAddTubeFlow.argtypes = [ctypes.c_int, _D, _D, _D, _I, ctypes.c_double, ctypes.c_double, ctypes.c_double, _D]
+    _LIB.vtlSynthesisAddTubeFlow.restype = ctypes.c_int
+    _LIB.vtlTdsSetWallRadiation.argtypes = [ctypes.c_bool]; _LIB.vtlTdsSetWallRadiation.restype = ctypes.c_int
+
+
+LOSSES = [None]
+if hasattr(_LIB, "vtlTdsSetBunLosses"):
+    _LIB.vtlTdsSetBunLosses.argtypes = [ctypes.c_bool, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                                        ctypes.c_int, _D, _D]
+    _LIB.vtlTdsSetBunLosses.restype = ctypes.c_int
+
+
+def sqrt_s_terms(n=10, f_lo=20.0, f_hi=40000.0):
+    """sqrt(s) ~ sum_k c_k s / (s + p_k), p_k log-spaced (rad/s), c_k >= 0 fitted over 30 Hz - 16 kHz."""
+    from scipy.optimize import nnls
+    p = 2 * np.pi * np.geomspace(f_lo, f_hi, n)
+    w = 2 * np.pi * np.geomspace(30.0, 16000.0, 400); s = 1j * w
+    T = s[:, None] / (s[:, None] + p[None, :]); y = np.sqrt(s)
+    W = 1.0 / np.abs(y)[:, None]   # relative error
+    c, _ = nnls(np.r_[(T * W).real, (T * W).imag], np.r_[(y[:, None] * W).real[:, 0], (y[:, None] * W).imag[:, 0]])
+    return p, c
+
+
+def set_losses(on=True, q=4.0, ref_area=3.0, nose_factor=1.0, nostril_damping=0.0):
+    """Sondhi & Schroeter's tube losses (air friction + heat at the walls, ~sqrt f; x sqrt(ref/A) as the tube
+    narrows), the nose's x nose_factor, nostril damping (our build). As the bun mouth model has them."""
+    p, c = sqrt_s_terms()
+    LOSSES[0] = (bool(on), float(q), float(ref_area), float(nose_factor), float(nostril_damping))
+    pa = np.ascontiguousarray(p); ca = np.ascontiguousarray(c)
+    if _LIB.vtlTdsSetBunLosses(*LOSSES[0], len(p), pa.ctypes.data_as(_D), ca.ctypes.data_as(_D)) != 0:
+        raise RuntimeError("vtlTdsSetBunLosses failed")
+
+
+def set_wall_radiation(on):
+    """Sound leaves through the yielding walls of the whole pharynx and mouth (our build)."""
+    WALLRAD[0] = bool(on); _LIB.vtlTdsSetWallRadiation(WALLRAD[0])
+
+
+def synth_flow(frames, flow, walls=None):
+    """The tube driven by a given airflow at the top of the folds (his own buzz), the engine's folds unused.
+    frames: one dict per 2.5 ms (as synth); flow: cm3/s per sample at SR, (len(frames) - 1) * STEP long;
+    walls: optional per-frame (mass, resistance, stiffness) arrays of 40, set before each frame."""
+    _LIB.vtlSynthesisReset()
+    out = []; buf = np.zeros(STEP); flow = np.ascontiguousarray(flow, np.float64)
+    for k, fr in enumerate(frames):
+        if walls is not None:
+            set_walls(*walls[k])
+        n = 0 if k == 0 else STEP
+        L = np.ascontiguousarray(fr["lengths"], np.float64)
+        A = np.ascontiguousarray(np.maximum(fr["areas"], 1e-4 if k == 0 else 0.0), np.float64)
+        art = np.ascontiguousarray(fr["artic"], np.int32)
+        seg = np.ascontiguousarray(flow[(k - 1) * STEP: k * STEP] if k else np.zeros(1))
+        if n and len(seg) < n:
+            seg = np.r_[seg, np.zeros(n - len(seg))]
+        r = _LIB.vtlSynthesisAddTubeFlow(n, buf.ctypes.data_as(_D), L.ctypes.data_as(_D), A.ctypes.data_as(_D),
+                                         art.ctypes.data_as(_I), float(fr["incisor"]), float(fr["velum"]),
+                                         float(fr.get("ts3", 0.0)), seg.ctypes.data_as(_D))
+        if r != 0:
+            raise RuntimeError(f"vtlSynthesisAddTubeFlow returned {r}")
+        if n:
+            out.append(buf.copy())
+    return np.concatenate(out) if out else np.zeros(0)
+
+
 def set_slit(half_width_cm):
     """Narrow sections are slits this wide (cm, half-width) for their air friction; VocalTractLab: 0.6 (human)."""
     SLIT[0] = float(half_width_cm)
@@ -112,6 +178,10 @@ def use_speaker(path):
         set_walls(*WALLS[0][0], nose=WALLS[0][1])
     if SLIT[0] is not None:
         set_slit(SLIT[0])
+    if WALLRAD[0] is not None:
+        set_wall_radiation(WALLRAD[0])
+    if LOSSES[0] is not None:
+        set_losses(*LOSSES[0])
     c = [ctypes.c_int() for _ in range(5)]; d = ctypes.c_double()
     _LIB.vtlGetConstants(*[ctypes.byref(q) for q in c], ctypes.byref(d))
     global SR, NT, NTRACT, NGLOT, STEP

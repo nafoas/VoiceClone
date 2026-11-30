@@ -51,6 +51,18 @@ TdsModel::TdsModel()
   constrictionBuffer = new Constriction[CONSTRICTION_BUFFER_SIZE];
   constrictionMonitorTubeSection = 0;
   minEllipseHalfAxis_cm = 0.6;   // [bun] settable: vtlTdsSetSlitHalfWidth
+  wallRadiation = false;         // [bun] settable: vtlTdsSetWallRadiation
+  bunLosses = false; bunLossQ = 4.0; bunLossRefArea = 0.0; bunNoseLossFactor = 1.0; bunNostrilDamping = 0.0; bunLossN = 0;
+  for (int s_ = 0; s_ < Tube::NUM_SECTIONS; s_++)
+  {
+    bunThAlpha[s_] = bunThBeta[s_] = bunThC[s_] = 0.0;
+    for (int k_ = 0; k_ < BUN_LOSS_TERMS; k_++) { bunThI[s_][k_] = bunThVc[s_][k_] = bunThA[s_][k_] = bunThB[s_][k_] = 0.0; }
+  }
+  for (int b_ = 0; b_ < NUM_BRANCH_CURRENTS; b_++)
+  {
+    bunLossK[b_] = 0.0;
+    for (int k_ = 0; k_ < BUN_LOSS_TERMS; k_++) { bunLossI[b_][k_] = bunLossVolt[b_][k_] = bunLossG[b_][k_] = bunLossH[b_][k_] = 0.0; }
+  }
 
   // ****************************************************************
   // Acoustic options
@@ -400,6 +412,16 @@ void TdsModel::resetMotion()
   // ****************************************************************
 
   randomNumberGenerator.seed(10);
+
+  for (int s_ = 0; s_ < Tube::NUM_SECTIONS; s_++)
+  {
+    bunThAlpha[s_] = bunThBeta[s_] = bunThC[s_] = 0.0;
+    for (int k_ = 0; k_ < BUN_LOSS_TERMS; k_++) { bunThI[s_][k_] = bunThVc[s_][k_] = bunThA[s_][k_] = bunThB[s_][k_] = 0.0; }
+  }
+  for (int b_ = 0; b_ < NUM_BRANCH_CURRENTS; b_++)   // [bun] loss network states
+  {
+    for (int k_ = 0; k_ < BUN_LOSS_TERMS; k_++) { bunLossI[b_][k_] = bunLossVolt[b_][k_] = bunLossG[b_][k_] = bunLossH[b_][k_] = 0.0; }
+  }
 
   // ****************************************************************
   // The tube sections.
@@ -894,7 +916,14 @@ double TdsModel::proceedTimeStep(double& mouthFlow_cm3_s, double& nostrilFlow_cm
 
   skinFlow_cm3_s = 0.0;
 
-  if (options.radiationFromSkin)
+  if (wallRadiation)   // [bun] every yielding wall of the pharynx and mouth gives off the volume it moves
+  {
+    for (int s = Tube::FIRST_PHARYNX_SECTION; s <= Tube::LAST_MOUTH_SECTION; s++)
+    {
+      skinFlow_cm3_s += tubeSection[s].wallCurrent;
+    }
+  }
+  else if (options.radiationFromSkin)
   {
     ts = &tubeSection[Tube::FIRST_PHARYNX_SECTION];
     skinFlow_cm3_s = glottalToneFilter.getOutputSample(ts->pressure);
@@ -1165,10 +1194,11 @@ void TdsModel::prepareTimeStep()
       sourceAmp += flowSourceAmp; 
     }
 
-    d = timeStep*THETA / (ts->C + ts->alpha);
+    if (bunLosses) { bunThermal(i); } else { bunThAlpha[i] = bunThBeta[i] = 0.0; }   // [bun] heat exchange
+    d = timeStep*THETA / (ts->C + ts->alpha + bunThAlpha[i]);
     ts->E = d;
     ts->D = ts->pressure + timeStep*THETA1*ts->pressureRate - 
-            d*(ts->beta - sourceAmp);
+            d*(ts->beta + bunThBeta[i] - sourceAmp);
   }
 
 }
@@ -2039,6 +2069,10 @@ void TdsModel::calcMatrix()
       double L_A = sourceTs->L;
       double R_A = sourceTs->R[1];
       double S   = -lipsDipoleSource.sample;    // Spannungsquelle am Ende des Rohrabschnitts
+      if (bunLosses && (bc->sourceSection == Tube::LAST_NOSE_SECTION) && (bunNostrilDamping > 0.0))
+      {
+        R_A += AMBIENT_DENSITY_CGS * SOUND_VELOCITY_CGS / sourceTs->area * bunNostrilDamping;   // [bun] nostril damping
+      }
 
       double radiationArea = sourceTs->area;
 
@@ -2149,6 +2183,7 @@ void TdsModel::calcMatrix()
         G = L_A/(timeStep*THETA)  + R_A;
         H = - (1.0/(timeStep*THETA))*(L_AB*uB + L_A*uD)
             - (THETA1/THETA)*(L_AB*uB_rate + L_A*uD_rate) + S;
+        if (bunLosses) { double off = 0.0; F += bunBranchLoss(i, off); H -= off; }   // [bun] wall losses
 
         matrix[i][branchingOffCurrent] = -sourceTs->E - G;    // the parallel current.
 
@@ -2190,6 +2225,7 @@ void TdsModel::calcMatrix()
 
         G = L_AB / (timeStep*THETA) + R_AB;
         H = - u_rate*L_AB*(THETA1/THETA) - (L_AB*u) / (timeStep*THETA) + S;
+        if (bunLosses) { double off = 0.0; G += bunBranchLoss(i, off); H -= off; }   // [bun] wall losses
 
         // In A inflowing currents
         if (sourceTs != NULL)
@@ -2247,6 +2283,7 @@ void TdsModel::updateVariables()
     bc->magnitudeRate = (bc->magnitude - oldCurrent)/(timeStep*THETA) - (THETA1/THETA)*bc->magnitudeRate;
     bc->noiseMagnitude = (1.0-noiseFilterCoeff)*bc->magnitude + noiseFilterCoeff*bc->noiseMagnitude;
   }
+  if (bunLosses) { bunUpdateLossStates(); }   // [bun]
 
   // ****************************************************************
   // The new pressures and their derivatives
@@ -2269,6 +2306,17 @@ void TdsModel::updateVariables()
     
     ts->wallCurrent = ts->pressureRate*ts->alpha + ts->beta;
     ts->wallCurrentRate  = (ts->wallCurrent - oldCurrent)/(timeStep*THETA) - oldCurrentRate*(THETA1/THETA);
+    if (bunLosses && (bunThC[i] > 0.0))   // [bun] step the heat-exchange branches (theta method)
+    {
+      for (int k = 0; k < bunLossN; k++)
+      {
+        if (bunThA[i][k] == 0.0 && bunThB[i][k] == 0.0) { continue; }
+        double inew = bunThA[i][k] * ts->pressureRate + bunThB[i][k];
+        double Ck = bunThC[i] * bunLossCoef[k] / bunLossPole[k];
+        bunThVc[i][k] += timeStep * (THETA * inew + THETA1 * bunThI[i][k]) / Ck;
+        bunThI[i][k] = inew;
+      }
+    }
     ts->wallCurrentRate2 = (ts->wallCurrentRate - oldCurrentRate)/(timeStep*THETA) - ts->wallCurrentRate2*(THETA1/THETA);
   }
 
@@ -2564,3 +2612,109 @@ double TdsModel::getCurrentOut(const TubeSection *ts)
 
 
 // ****************************************************************************
+
+
+// ****************************************************************************
+/// [bun] Loss factor K of a section: its loss impedance is K sqrt(s), K = (rho len / A) sqrt(q_eff).
+// ****************************************************************************
+
+double TdsModel::bunSectionLossK(int section)
+{
+  bool mouth = (section >= Tube::FIRST_PHARYNX_SECTION) && (section <= Tube::LAST_MOUTH_SECTION);
+  bool nose = (section >= Tube::FIRST_NOSE_SECTION) && (section <= Tube::LAST_NOSE_SECTION);
+  if (!mouth && !nose) { return 0.0; }
+  TubeSection *ts = &tubeSection[section];
+  double A = ts->area < 1e-4 ? 1e-4 : ts->area;
+  double q = bunLossQ;
+  if (bunLossRefArea > 0.0) { q *= sqrt(bunLossRefArea / A); }
+  double K = AMBIENT_DENSITY_CGS * ts->length / A * sqrt(q);
+  if (nose) { K *= bunNoseLossFactor; }
+  return K;
+}
+
+
+// ****************************************************************************
+/// [bun] The loss network of one branch current for this time step: returns the extra resistance acting on
+/// the new current and sets the offset (from the network's history) to subtract from the equation's right side.
+// ****************************************************************************
+
+double TdsModel::bunBranchLoss(int i, double &offset)
+{
+  BranchCurrent *bc = &branchCurrent[i];
+  double K = 0.0;
+  if (bc->sourceSection != -1) { K += 0.5 * bunSectionLossK(bc->sourceSection); }
+  if (bc->targetSection != -1) { K += 0.5 * bunSectionLossK(bc->targetSection); }
+  bunLossK[i] = K;
+  offset = 0.0;
+  if (K <= 0.0) { return 0.0; }
+  double gsum = 0.0;
+  for (int k = 0; k < bunLossN; k++)
+  {
+    double a = K * bunLossCoef[k], p = bunLossPole[k];
+    if (a <= 0.0) { bunLossG[i][k] = bunLossH[i][k] = 0.0; continue; }
+    double den = 1.0 + p * timeStep * THETA;
+    double g = a / den;
+    double h = (a * bunLossI[i][k] + timeStep * THETA1 * p * bunLossVolt[i][k]) / den;
+    bunLossG[i][k] = g; bunLossH[i][k] = h;
+    gsum += g; offset += h;
+  }
+  return gsum;
+}
+
+
+// ****************************************************************************
+/// [bun] Step the loss networks with the new currents (theta method, as the rest of the model).
+// ****************************************************************************
+
+void TdsModel::bunUpdateLossStates()
+{
+  for (int i = 0; i < NUM_BRANCH_CURRENTS; i++)
+  {
+    double K = bunLossK[i];
+    if (K <= 0.0) { continue; }
+    double U = branchCurrent[i].magnitude;
+    for (int k = 0; k < bunLossN; k++)
+    {
+      double a = K * bunLossCoef[k];
+      if (a <= 0.0) { continue; }
+      double v = bunLossG[i][k] * U - bunLossH[i][k];          // voltage across this R-L pair
+      bunLossI[i][k] += timeStep * (THETA * v + THETA1 * bunLossVolt[i][k]) * bunLossPole[k] / a;   // through its L
+      bunLossVolt[i][k] = v;
+    }
+  }
+}
+
+
+// ****************************************************************************
+/// [bun] Heat exchange with the walls of one section, this time step: a shunt admittance C sqrt(q_eff) sqrt(s),
+/// as series R-C pairs (1/R_k = C sqrt(q) c_k, C_k = C sqrt(q) c_k / p_k). Each pair's current at the new step is
+/// A_k * (new pressure rate) + B_k; their sums join the wall's alpha/beta in the pressure update.
+// ****************************************************************************
+
+void TdsModel::bunThermal(int section)
+{
+  bunThAlpha[section] = bunThBeta[section] = 0.0;
+  bool mouth = (section >= Tube::FIRST_PHARYNX_SECTION) && (section <= Tube::LAST_MOUTH_SECTION);
+  bool nose = (section >= Tube::FIRST_NOSE_SECTION) && (section <= Tube::LAST_NOSE_SECTION);
+  if (!mouth && !nose) { bunThC[section] = 0.0; return; }
+  TubeSection *ts = &tubeSection[section];
+  double A = ts->area < 1e-4 ? 1e-4 : ts->area;
+  double q = bunLossQ;
+  if (bunLossRefArea > 0.0) { q *= sqrt(bunLossRefArea / A); }
+  double sq = sqrt(q);
+  if (nose) { sq *= bunNoseLossFactor; }
+  double Cs = ts->C * sq;          // C sqrt(q_eff)
+  bunThC[section] = Cs;
+  for (int k = 0; k < bunLossN; k++)
+  {
+    double c = bunLossCoef[k], p = bunLossPole[k];
+    if (c <= 0.0) { bunThA[section][k] = bunThB[section][k] = 0.0; continue; }
+    double R = 1.0 / (Cs * c), Ck = Cs * c / p;
+    double den = R + timeStep * THETA / Ck;
+    bunThA[section][k] = timeStep * THETA / den;
+    bunThB[section][k] = (ts->pressure + timeStep * THETA1 * ts->pressureRate - bunThVc[section][k]
+                          - timeStep * THETA1 * bunThI[section][k] / Ck) / den;
+    bunThAlpha[section] += bunThA[section][k];
+    bunThBeta[section] += bunThB[section][k];
+  }
+}

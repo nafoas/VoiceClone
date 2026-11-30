@@ -86,3 +86,28 @@ def frame(a, L, frac, artic, incisor, velum, ts3=0.0, n_old=40):
         na[k] = w.sum() / np.sum(w / np.maximum(a, 1e-8))
         c = 0.5 * (edges[k] + edges[k + 1]); nart[k] = artic[min(int(c / (L / n_old)), n_old - 1)]
     return dict(lengths=np.diff(edges), areas=na, artic=nart, incisor=incisor, velum=velum, ts3=ts3)
+
+
+# Checkpoint 8's yielding walls (Sondhi & Schroeter's wall term, prince_voice/mouth TISSUE wall_r = wall_m = 1, no
+# area scaling) in the engine's terms. Their wall admittance per cm of tube, Y = (A / rho c^2) jw w0^2 / ((jw + a) jw + b),
+# with a = 130 pi, b = (30 pi)^2, w0 = 406 pi, is exactly a wall of mass M, resistance a M, stiffness b M per cm2
+# of wall, with M = 2 sqrt(pi) rho c^2 / (sqrt(A) w0^2): heavier and stiffer per cm2 where the tube is narrow.
+_RHO, _C = 1.14e-3, 35000.0
+_SS_A, _SS_B, _SS_W0 = 130 * np.pi, (30 * np.pi) ** 2, 406 * np.pi
+
+
+def ck8_walls(areas, wall_r=1.0, wall_m=1.0):
+    A = np.maximum(np.asarray(areas, float), 1e-4)
+    w0sq = (_SS_W0 * wall_m) ** 2
+    M = 2 * np.sqrt(np.pi) * _RHO * _C ** 2 / (np.sqrt(A) * w0sq)
+    return M, _SS_A * wall_r * M, _SS_B * M
+
+
+def head_baffle_filter(y, sr, radius_cm):
+    """Checkpoint 8's head (ee_bunfit.head_baffle): a mouth on a small sphere, (1 + s)/(2 + s) with s = jw a / c:
+    low frequencies wrap round his head (-6 dB), highs beam forward. The engine has no head; this is the same
+    physical radiation checkpoint 8 applies, as a first-order filter (bilinear)."""
+    from scipy.signal import bilinear, lfilter
+    tau = radius_cm / _C
+    b, a = bilinear([tau, 1.0], [tau, 2.0], fs=sr)
+    return lfilter(b, a, y)

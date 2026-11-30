@@ -279,3 +279,13 @@ Pitch command x1.049 (the fit's pitch cells; his "ee" pitch is pulled down by hi
 Sent in place of vtl_step2b_buzzfix.wav (J 5.72), which had no verdict yet.
 **Da Boss's verdict:** "The checkpoint sounds better than like, all of these. Take a step back- how are you making these
 sounds? Respectfully, they just sound like straight up tones" (covers 2b and 2c).
+
+
+## vtl_mouth1.wav (2026-11-30: checkpoint 8's mouth with VocalTractLab's physics added)
+Per phrase: his clip | checkpoint 8 | checkpoint 8's mouth with the engine's physics added. Voiced sounds only in
+both models (consonant noise off, the same for both); equal loudness over his voiced sounds; nothing else done.
+The third: the same buzz (his), the same shapes and movements, the same head, walls and losses; his buzz flows as
+air into VocalTractLab's tube, which moves with his mouth. Measured vs his clip: 8.3 dB (checkpoint 8: 7.1), the
+difference mostly the "n"s' 5-9 kHz (the engine's nose brighter).
+For Da Boss: does the third still sound like checkpoint 8, his buzz and all? Any better or worse?
+**Da Boss's verdict:** (pending)

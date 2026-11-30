@@ -265,6 +265,31 @@ public:
   Options options;
   /// [bun] Half-width (cm) of the slit a narrow section is assumed to be, for its air friction (human 0.6).
   double minEllipseHalfAxis_cm;
+  /// [bun] Sound leaves through the walls of the whole pharynx and mouth (the volume each yielding wall section
+  /// moves), instead of VocalTractLab's single throat patch. Off by default (VocalTractLab's behaviour).
+  bool wallRadiation;
+
+  /// [bun] Sondhi & Schroeter's tube losses (air friction and heat exchange at the walls): a series impedance per
+  /// section of (rho len / A) sqrt(j w q), growing with frequency and, with a reference area, as the tube narrows
+  /// (q x sqrt(ref / A)); the nose's scaled by a factor (turbinate surface); extra resistance rho c / A x d at the
+  /// nostrils. sqrt(s) is realised as a sum of parallel R-L pairs, coef_k s / (s + pole_k), stepped like the rest.
+  static const int BUN_LOSS_TERMS = 10;
+  bool bunLosses;
+  double bunLossQ, bunLossRefArea, bunNoseLossFactor, bunNostrilDamping;
+  int bunLossN;
+  double bunLossPole[BUN_LOSS_TERMS], bunLossCoef[BUN_LOSS_TERMS];
+  double bunLossI[NUM_BRANCH_CURRENTS][BUN_LOSS_TERMS], bunLossVolt[NUM_BRANCH_CURRENTS][BUN_LOSS_TERMS];
+  double bunLossG[NUM_BRANCH_CURRENTS][BUN_LOSS_TERMS], bunLossH[NUM_BRANCH_CURRENTS][BUN_LOSS_TERMS];
+  double bunLossK[NUM_BRANCH_CURRENTS];
+  // heat exchange with the walls: per section a shunt admittance C sqrt(q) sqrt(s) (the same sqrt(s) terms, as
+  // series R-C pairs across the section); their currents drain pressure but are not wall motion (not radiated)
+  double bunThI[Tube::NUM_SECTIONS][BUN_LOSS_TERMS], bunThVc[Tube::NUM_SECTIONS][BUN_LOSS_TERMS];
+  double bunThA[Tube::NUM_SECTIONS][BUN_LOSS_TERMS], bunThB[Tube::NUM_SECTIONS][BUN_LOSS_TERMS];
+  double bunThAlpha[Tube::NUM_SECTIONS], bunThBeta[Tube::NUM_SECTIONS], bunThC[Tube::NUM_SECTIONS];
+  void bunThermal(int section);
+  double bunSectionLossK(int section);
+  double bunBranchLoss(int branch, double &offset);
+  void bunUpdateLossStates();
 
 
   // ************************************************************************

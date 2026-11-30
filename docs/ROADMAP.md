@@ -93,6 +93,14 @@ Any measure that does not reproduce these verdicts is not trusted.
     (`VTL_LIB=ours|installed`, default ours). Bun "ee", "ã", "n", "m" and a moving closure/release:
     identical or within 3e-13 of peak; speed equal (0.98-1.02 s vs 1.02-1.05 s for the test set).
 
+## Course correction (2026-11-30, Da Boss): keep his mouth and his buzz, add VocalTractLab's physics TO it
+Step 2's model folds replaced his buzz (rule 2b), which Da Boss never agreed to: every version since sounded
+like "straight up tones" and checkpoint 8 stayed better. Superseded. Now: checkpoint 8's mouth, movements and
+buzz unchanged, with VocalTractLab's time-domain physics added (docs/VTL_BUN.md "Course correction";
+`scripts/build/vtl_mouth.py`). First listening: reference/archive/vtl_mouth1.wav (voiced sounds). Next, after
+Da Boss's ear: the consonants made by the engine's airflow, then Steps 3-6 on this base (tissue, scoring
+including the buzz cells, the search).
+
 ## Step 2. Folds that really vibrate (the source of his hum)
 2.1 Switch from the prescribed-opening glottis to a **self-oscillating** model (two-mass or triangular
     glottis, both in the engine): fold masses and springs set vibrating by his breath, interacting with his

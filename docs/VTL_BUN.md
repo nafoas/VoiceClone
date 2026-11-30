@@ -48,7 +48,7 @@ output; his recording's room is only accounted for when comparing against it.
   pitch and diction (excited? out of breath?) built into the way he speaks. No external fitting.
   Matching the clip is part of learning that pattern, not the goal itself. Both come after the mouth and
   folds are right.
-- Taken as the go-ahead for VocalTractLab's vocal folds (set once to sound like him) in place of his
+- [WRONG, corrected 2026-11-30] Taken as the go-ahead for VocalTractLab's vocal folds (set once to sound like him) in place of his
   recovered voice cycles (rule 2b changes on this path); Da Boss hears each step.
 
 ## Step 1: his vocal folds and his "ee" (2026-11-21)
@@ -98,3 +98,32 @@ Calibrated ONCE, inside VocalTractLab, with his bun mouth's tube (scripts/build/
   2.5-5 kHz -7..-9 dB; pitch ~6 % under the command; HNR 31-35, H1-H2 in his bands.
 - Housekeeping: OpenBLAS's thread pool deadlocked with the forked workers at 60 variables (one maths thread per
   process now); non-finite engine output counts as a failed try.
+
+## Course correction (2026-11-30): his buzz stays; VocalTractLab's physics is added TO his mouth
+Da Boss: "I was saying that we should attempt to add the full functionality of VocalTractLab to our Bnuy mouth...
+I want it to be able to vibrate in accordance to how his little mouth actually moves, with that good physics.
+Essentially, we keep the mouth the same, we just add the full functionality of VocalTractLab TO it." The model
+folds (Step 2) replaced his buzz, which he never agreed to (rule 2b: his one neutral voice is the source); every
+version since sounded like "straight up tones" and checkpoint 8 stayed better. Superseded.
+
+What is built now (`scripts/build/vtl_mouth.py`, used by render_his with VTL_MOUTH=1):
+- Kept from checkpoint 8, unchanged: his buzz (his voice bank, at his pitch, his breath level), the mouth's
+  shapes and movements (fitted transitions, closures, onsets), his head (its radiation rule).
+- Changed: the one step where each buzz went through the mouth's fixed response at that instant. His buzz now
+  flows as air into VocalTractLab's tube at the top of his folds (`vtlSynthesisAddTubeFlow`, the engine's folds
+  unused), and the tube moves with his mouth every 2.5 ms.
+- In the engine, as checkpoint 8's mouth has them: its yielding walls (Sondhi & Schroeter, converted exactly to
+  the engine's mass/damping/stiffness per section, updated as the shape moves), sound leaving through every
+  wall section (`vtlTdsSetWallRadiation`), its tube losses growing with frequency and as the tube narrows
+  (air friction in the airflow and heat exchange across each section, sqrt f as ten R-L / R-C pairs,
+  `vtlTdsSetBunLosses`), its nose lining and nostril damping, its cross-wise mode limit.
+- From the engine (new): waves travelling in time through a mouth that moves while they ring, air that flows
+  (losses where it rushes through narrowings, turbulence noise), the nose as a coupled tube.
+- Checks: the engine's default output is still bit-identical to the unmodified library; checkpoint 8 rendered
+  by the new driver is bit-identical to the saved one; for fixed shapes the two tubes agree (same resonances,
+  widths within ~10-20 %, band levels within 0-2.6 dB).
+- His airflow: 5 cm3/s at his strongest, set against his clip. More flow adds the engine's turbulence losses
+  (nonlinear) on top of a buzz that already carries what his real airflow did: at 40 cm3/s, 1-2.5 kHz +4 dB.
+- Voiced phrase vs his clip (band balance per sound, rms over his voiced sounds): checkpoint 8 7.1 dB, engine
+  8.3 dB; equal everywhere within ~1-4 dB except the "n"s at 5-9 kHz (engine's nose 7-12 dB brighter).
+- Listening: reference/archive/vtl_mouth1.wav.
