@@ -270,3 +270,11 @@ for air friction. Average "ee" tone error went up (8.3 -> 10-11 dB): the old ave
 Pitch command x1.062 as before (folds land ~6 % low).
 For Da Boss: less buzzy / less computer? Any closer to his hum?
 **Da Boss's verdict:** (pending)
+
+## vtl_step2c_buzz2.wav (2026-11-30: the buzz-aware fit, continued)
+Same layout (his | checkpoint 8 | engine, x4, then a held "ee" and "nnn"). models/vtl_folds2_buzz2.json
+(J 4.31 on all cells, incl. the buzz cells): "n" tones 2.7 dB, "ee" 8.8-9.2 dB; mid harmonics 38-46 dB under the
+first (his 42-49), purity 1-2.5 kHz 17-26 dB (his 13-29); the engine "n" now rougher than his (HNR 20 vs 36).
+Pitch command x1.049 (the fit's pitch cells; his "ee" pitch is pulled down by his first resonance).
+Sent in place of vtl_step2b_buzzfix.wav (J 5.72), which had no verdict yet.
+**Da Boss's verdict:** (pending)
