@@ -315,4 +315,6 @@ at the start (Da Boss's test), most far better. The recogniser now hears his "r"
 "a/l") and his "m" as "m" (0.87; before: "l"). Total score 39.4 -> 24.0 (checkpoint 8: 24.0). Still missing:
 "ɐ˞"'s r-colouring.
 For Da Boss: do the "r" and the "m" sound right now? The "L" in "nannarmunis"?
-**Da Boss's verdict:** (pending)
+**Da Boss's verdict:** "This is the new baseline. Keep the old Checkpointed one in storage, but this is decent. ... every
+consonant still sounds like L. It sounds a bit less like \"la la lillies\" but it definitely still sounds like that. We need
+to actually make him be able to make more complicated consonants than L" -> a full review of the sounds he cannot make.
