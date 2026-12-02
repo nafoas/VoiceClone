@@ -318,3 +318,12 @@ For Da Boss: do the "r" and the "m" sound right now? The "L" in "nannarmunis"?
 **Da Boss's verdict:** "This is the new baseline. Keep the old Checkpointed one in storage, but this is decent. ... every
 consonant still sounds like L. It sounds a bit less like \"la la lillies\" but it definitely still sounds like that. We need
 to actually make him be able to make more complicated consonants than L" -> a full review of the sounds he cannot make.
+
+## hum1_before.wav (2026-12-02: Prince's Priority #1, Hummy Bnuy, H1: the "before")
+His clip's "n" (0.05), "n" (0.30), "m" (0.52), "n" (0.73), each alone; then the baseline mouth (models/baseline_2026-12-02)
+humming a held "mmm" (220 Hz, his "m"'s pitch) and "nnn" (259 Hz), about a second each, his own buzz, his breath in
+and out, nothing done to the sound (one playback gain per piece). scripts/build/hum_test.py.
+Measured (share of loudness as the ear hears it): his m 64 % hum (< 500 Hz), 1.0 % bright (> 4 kHz), centre 498 Hz;
+model mmm 50 %, 7.8 %, 672 Hz. His n's 45-53 %, 1.9-3.4 %, 526-682 Hz; model nnn 34 %, 10.9 %, 825 Hz.
+For Da Boss: is this the muffled L you hear? (the starting point for the hum work)
+**Da Boss's verdict:** (pending)
