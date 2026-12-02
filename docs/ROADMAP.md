@@ -71,7 +71,14 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     by frame (hum 57-71 % vs his 58-67 %, bright 0.0-0.7 % vs 0.8-1.0 %, centre 384-498 Hz vs 457-531 Hz),
     the loudness total improves (15.4 -> 13.1), but the recogniser hears "r" and "m" less (total 24.0 -> 31.0):
     the "ũ" after the "m" is now as dark as the "m" (the vowel search had closed its mouth completely, which
-    only sounded like "u" through the old bright nose), so the "m"'s release is lost. Next: the "ũ" re-adapted.
+    only sounded like "u" through the old bright nose), so the "m"'s release is lost.
+  - **H4 trial 1** (🎧 `hum2_held.wav`, `hum2_phrase.wav`; verdict pending): the "ũ", "ɐ˞" and "r" re-adapted to
+    the rabbit nose + palate rule, their own controls, each under the cap. Total 23.99 -> 22.87 (loudness 15.38 ->
+    12.96, pronunciation 8.61 -> 9.91); "m" heard 0.96 (through his nose now), "r" 0.70, "n" 0.84-0.99; held "mmm"
+    61 % / 0.0 % / 484 Hz (his 64 / 1.0 / 498), "nnn" 40 % / 1.4 % / 591 Hz. Open: "ɐ˞" 4.20 -> 5.71 (its own
+    sound moved from "ɑ" toward "a"; within the cap, but more than half the m/n gain); the "nnn"'s 0.5-1.5 kHz
+    (46 % vs his 28-36 %). Found on the way: the recogniser's verdict on the last "iː" follows phrase 1 (it
+    listens across the clip), not the "iː"'s own sound.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

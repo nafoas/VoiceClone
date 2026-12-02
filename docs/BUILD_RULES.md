@@ -204,6 +204,15 @@ carries those losses (fitted factor, bounded 1-25x a smooth tube). This is NOT t
 "tissue damping" (that was the mouth walls, for the ee); it is the nose, on new evidence:
 x16 alone took the nasal tone errors from 10.7 to 8.1 dB ("n") and 10.4 to 7.8 dB ("m").
 
+### TRIAL (Hummy Bnuy, 2026-12-02, pending Da Boss's ear): his nose as a rabbit's; his soft palate on time
+Normal rabbit anatomy, not an adaptation (Xi et al. 2016, NZW rabbit, scaled to his nose): the breathing scrolls'
+lined surface (~57 cm2 both sides: lining x9.5 of a round tube, nose_loss 2.45), a lateral recess off each passage
+(~1 cm3, slit ostium 3-6 mm2 -> 0.85 cm3, 0.04 cm2), the olfactory labyrinth (a dead end; volume not measured, 0.5
+cm3 is my choice). And a movement rule, the poses' physical need carried into timing: the soft palate is fully
+open by the time the mouth closes for a nasal and starts closing no earlier than it opens (checkpoint 8's fitted
+timing had it open 27 ms after the lips shut for the "m"). Files: models/his_spaces_rabbitnose.json,
+models/trial_rabbitnose_ruar_mouth.json, render_his VELUM_RULE=1. Listening: reference/archive/hum2_*.
+
 ### Walls radiate (physics the model already implied)
 The model's walls yield (Sondhi & Schroeter's wall term, the ~200 Hz wall resonance), but the
 sound those moving walls give off was never added to the output. With the mouth shut ("m",

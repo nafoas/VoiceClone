@@ -327,3 +327,33 @@ Measured (share of loudness as the ear hears it): his m 64 % hum (< 500 Hz), 1.0
 model mmm 50 %, 7.8 %, 672 Hz. His n's 45-53 %, 1.9-3.4 %, 526-682 Hz; model nnn 34 %, 10.9 %, 825 Hz.
 For Da Boss: is this the muffled L you hear? (the starting point for the hum work)
 **Da Boss's verdict:** (pending)
+
+## hum2_held.wav + hum2_phrase.wav (2026-12-02: Hummy Bnuy, H4 trial 1: his nose as a rabbit's + his soft palate on time)
+Two changes, both in his mouth (nothing done to the sound):
+1. **His nose as a rabbit's** (Xi et al. 2016, scaled to his nose): the breathing scrolls' lined surface
+   (nose_loss 2.45), a lateral recess off each passage (0.85 cm3, slit opening 0.04 cm2) and the olfactory
+   labyrinth (a dead end, 0.5 cm3: not measured, my choice). models/his_spaces_rabbitnose.json.
+2. **His soft palate on time** (render_his VELUM_RULE): it is fully open by the time his mouth closes for a nasal
+   and does not start closing before it opens again. Checkpoint 8's timing opened it 27 ms AFTER his lips shut
+   for the "m", trapping his voice for ~40 ms (mouth and nose both shut).
+Then the three sounds the old bright nose had shaped around were re-adapted, their own controls only, each under
+the 50 % cap: the "ũ" (its mouth had been closed completely), the "ɐ˞", the "r". models/trial_rabbitnose_ruar_mouth.json.
+
+hum2_held.wav: his "n" (0.05), "n" (0.30), "m" (0.52), "n" (0.73), each alone; then the trial humming a held "mmm"
+(220 Hz) and "nnn" (259 Hz), his own buzz (as hum1_before.wav, which is the baseline doing the same).
+| | his | baseline (hum1) | trial |
+|---|---|---|---|
+| "mmm" hum < 500 Hz / bright > 4 kHz / centre | 64 % / 1.0 % / 498 Hz | 50 % / 7.8 % / 672 Hz | 61 % / 0.0 % / 484 Hz |
+| "nnn" | 45-53 % / 1.9-3.4 % / 526-682 Hz | 34 % / 10.9 % / 825 Hz | 40 % / 1.4 % / 591 Hz |
+(the "nnn" still has too much at 0.5-1.5 kHz: 46 % vs his 28-36 %)
+
+hum2_phrase.wav: per phrase, his clip | baseline | trial. Voiced sounds only, his own buzz (his p, tʰ, ɕ and the
+unreleased t's are missing in both, as in every file since the engine switch: consonant work, Priority #2).
+In the phrase his "m" now matches his clip frame by frame (hum 57-71 % vs his 58-67 %, bright 0.0-0.7 % vs his
+0.8-1.0 %). Scores (hum2_phrase_scores_*.json): total 23.99 -> 22.87, loudness 15.38 -> 12.96, pronunciation 8.61 ->
+9.91. The recogniser hears "m" 0.96 (baseline 0.87, from the trapped voice), "r" 0.70 (0.86), "n" 0.84-0.99.
+Worse: "ɐ˞" 4.20 -> 5.71 (+36 %; its own sound, heard "a/n" instead of "n/ɑ"; within the cap, but it loses more than
+half the m/n gain), "iː@2.09" +0.20 (the recogniser listening across the clip: its own sound is unchanged).
+For Da Boss: does he hum? Do the "m" and "n"s sound like M and N, not a muffled L? Is the "ɐ˞" (the "ar" of
+"nannar") worse to your ear?
+**Da Boss's verdict:** (pending)
