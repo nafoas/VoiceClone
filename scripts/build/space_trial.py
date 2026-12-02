@@ -1,0 +1,75 @@
+"""Add one of his mouth's missing spaces under Da Boss's rule (ROADMAP "His mouth's missing spaces", 2026-12-02).
+
+A space is tried at several sizes on the search's starting mouth (models/vowel_search.json). Every voiced sound is
+scored as in the protected search (loudness as the ear hears it + pronunciation by the recogniser). A size is
+allowed only if no sound (served or not) loses more than 50 % of what the served sounds gain together, no sound
+falls below where it started (noise allowance as measured), and the total gets better. The best allowed size is
+kept; if none is allowed, the space is not added (a finding).
+
+    python scripts/build/space_trial.py sinus|fossa|... -> out/vtlmouth/space_<name>.json
+"""
+import json
+import os
+import sys
+
+SPACE = sys.argv[1]
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.argv = sys.argv[:1]
+import numpy as np  # noqa: E402
+
+import anatomy_search as A  # noqa: E402
+
+NASAL = ["n@0.05", "ã@0.15", "n@0.30", "m@0.52", "ũ@0.61", "n@0.73"]
+EE = ["i@0.79", "iː@1.52", "iː@1.77", "iː@2.09"]
+# name -> (sounds it serves, list of settings: dict of vtl_mouth.PHYS entries)
+SPACES = {
+    "sinus": (NASAL, [dict(sinus=s) for s in (0.15, 0.25, 0.35, 0.45, 0.55)]),   # his maxillary + conchal sinuses
+    "fossa": (EE, [dict(fossa=(l, v)) for l in (0.6, 1.0, 1.4) for v in (0.05, 0.15, 0.3)]),   # piriform fossae
+    # robustness: the neighbourhood of a candidate size (a space counts only if sizes near it are allowed too)
+    "fossa_near": (EE, [dict(fossa=(l, v)) for l, v in ((1.2, 0.25), (1.2, 0.35), (1.6, 0.25), (1.6, 0.35), (1.4, 0.22), (1.4, 0.4), (1.3, 0.3), (1.5, 0.3))]),
+}
+
+
+def run(setting):
+    if not A._W:
+        A.setup()
+    import vtl_mouth as VM
+    VM.PHYS.update(setting)
+    u0 = A.encode(A._W["z0"], A._W["ph0"], A._W["size0"])
+    return A.scores(u0)
+
+
+def judge(S, S0, served):
+    d = {k: S0[k] - S[k] for k in S}
+    gain = sum(d[k] for k in served)
+    why = []
+    for k in S:   # Da Boss's rule from the start (= the cumulative form of the floor, corrected 2026-12-02)
+        if max(0.0, -d[k] - A.eps(S0[k], k)) > 0.5 * max(gain, 0.0):
+            why.append(f"{k} loses {-d[k]:.2f} (> half the gain {0.5 * max(gain, 0):.2f})")
+    if gain <= 0:
+        why.append(f"the served sounds do not gain ({gain:+.2f})")
+    if sum(d.values()) <= 0:
+        why.append(f"the total gets worse ({-sum(d.values()):+.2f})")
+    return (not why), gain, sum(d.values()), why
+
+
+if __name__ == "__main__":
+    from multiprocessing import Pool
+    served, settings = SPACES[SPACE]
+    A.setup()
+    with Pool(4) as pool:
+        R = pool.map(run, [dict()] + settings)   # the base: his mouth with the spaces accepted so far
+    S0, res = R[0], []
+    print(f"{SPACE}: serves {', '.join(served)}; start total {sum(S0.values()):.2f}")
+    for st, S in zip(settings, R[1:]):
+        if S is None:
+            print(f"   {st}: unstable"); continue
+        ok, gain, tot, why = judge(S, S0, served)
+        res.append(dict(setting={k: v for k, v in st.items()}, allowed=ok, gain=round(gain, 3), total_gain=round(tot, 3),
+                        why=why, changes={k: round(S0[k] - S[k], 3) for k in S}))
+        print(f"   {st}: {'ALLOWED' if ok else 'refused'}  served gain {gain:+.2f}, total {tot:+.2f}" + ("" if ok else "  <- " + "; ".join(why[:3])))
+        print("      per sound (+ = better): " + " ".join(f"{k} {S0[k] - S[k]:+.2f}" for k in S))
+    allowed = [r for r in res if r["allowed"]]
+    best = max(allowed, key=lambda r: r["total_gain"]) if allowed else None
+    print("best allowed:", best["setting"] if best else "none: the space is not added")
+    json.dump(dict(space=SPACE, served=served, S0=S0, trials=res, best=best), open(f"out/vtlmouth/space_{SPACE}.json", "w"), indent=1, ensure_ascii=False)

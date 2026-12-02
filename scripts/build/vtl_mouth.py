@@ -32,11 +32,20 @@ _ready = [False]
 # His physical settings, as multiples of checkpoint 8's (all 1 = checkpoint 8's mouth exactly); the search sets them.
 #   tissue: region -> (mass, damping, stiffness) x checkpoint 8's walls (bun_vtl.REGIONS, + "nose")
 #   loss_q: x the tube losses (Sondhi & Schroeter q); nose_loss: x the nose lining; nostril: x the nostril damping
-PHYS = dict(flow_peak=FLOW_PEAK, loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={})
+PHYS = dict(flow_peak=FLOW_PEAK, loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={},
+            sinus=None, fossa=None)   # his side spaces: sinus scale (human sinuses x scale^3 in volume), fossa (cm, cm3)
+# the spaces accepted into his mouth so far (models/his_spaces.json; SPACES=0 for the mouth without them)
+if os.environ.get("SPACES", "1") == "1":
+    import json as _json
+    from pathlib import Path as _P
+    _sp = _P(__file__).resolve().parents[2] / "models/his_spaces.json"
+    if _sp.exists():
+        PHYS.update({k: (tuple(v) if isinstance(v, list) else v) for k, v in _json.load(open(_sp)).items() if not k.startswith("_")})
 
 
 def _setup(Z):
-    BV.set_his_side(M.BUNSIZE[0], float(Z[6]), fossa=None)   # his windpipe, his nose, no human pockets (every call:
+    BV.set_his_side(M.BUNSIZE[0], float(Z[6]), fossa=PHYS["fossa"],       # his windpipe, his nose, his pockets (every call:
+                    sinus=BV.SINUS if PHYS["sinus"] is None else PHYS["sinus"])
     if not _ready[0]:                                          # his size and nose length may change in a search)
         V.set_wall_radiation(True)
         V.set_slit(SLIT)
