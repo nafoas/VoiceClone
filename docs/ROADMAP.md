@@ -125,6 +125,16 @@ Agreed with Da Boss after the first vowel round:
    2026-12-02). Safety: a hard ceiling on total tries; the refusal rate is reported.
 Implemented in `scripts/build/anatomy_search.py`.
 
+## New baseline and the consonant review (2026-12-02)
+Da Boss: the revamped mouth is the new baseline (models/baseline_2026-12-02; checkpoint 8 kept in storage);
+"every consonant still sounds like L". Full review: docs/CONSONANT_REVIEW.md. Main finding: the model has no
+air (his buzz enters as a prescribed flow: no lungs, no pressure, no folds that open), so every consonant that
+needs air (bursts, hiss, aspiration) collapses into the one that needs none: the tongue tip going up with the
+voice on, an "l". The voiced-only files since the engine switch did not make his voiceless consonants at all.
+Proposed next: (1) lungs and folds that can open, keeping his buzz (the folds' opening follows his recorded
+buzz); (2) the engine's noise sources with real airflow; (3) consonant gestures with their own timing; (4) tongue
+shapes (groove, blade, side channels, clean closures); (5) consonant scores from his clip; then the search.
+
 ## His mouth's missing spaces (Da Boss, 2026-12-02): revamp, under the same rules, then restart the search
 The protected search (anatomy_search.py run 1, stopped at round 80: total 39.4 -> 32.2, best mouth
 models/anatomy_search_1_best_u.npy) showed the limit: "ɐ˞" lacks his r-colouring (his third resonance pulled
