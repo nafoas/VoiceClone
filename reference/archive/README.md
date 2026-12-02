@@ -356,4 +356,29 @@ Worse: "ɐ˞" 4.20 -> 5.71 (+36 %; its own sound, heard "a/n" instead of "n/ɑ";
 half the m/n gain), "iː@2.09" +0.20 (the recogniser listening across the clip: its own sound is unchanged).
 For Da Boss: does he hum? Do the "m" and "n"s sound like M and N, not a muffled L? Is the "ɐ˞" (the "ar" of
 "nannar") worse to your ear?
+**Da Boss's verdict:** "It sounds like a low, indistinct warbling to me. I can hear some vibrations, but they are very
+consistent, homogenous, and basic. I can also sort of make out the consonants, but barely. It sounds indistinct, like
+I'm hearing him through a window or some other surface. It doesn't sound bright, warm, and hummy. It doesn't sound like
+a warm, bnuy hum. It is an improvement, but only just. But that's still progress. Don't move on yet, let's keep working"
+
+## hum3_held.wav + hum3_phrase.wav (2026-12-02: after "through a window": what I found, two things to hear)
+What I measured after Da Boss's verdict on hum2 (share of loudness as the ear hears it, all voiced sounds):
+| | 1-2 kHz | 2-4 kHz | 4-8 kHz | 8-12 kHz |
+|---|---|---|---|---|
+| his | 15.4 % | 17.3 % | 8.4 % | 2.6 % |
+| trial 1 (hum2) | 12.7 % | 13.5 % | 13.8 % | 0.8 % |
+| trial 1 + checkpoint 8's vowel shapes | 15.6 % | 13.7 % | 10.2 % | 0.7 % |
+His middle (where a voice is clear and "forward") is weak and a thin sheen at 4-8 kHz takes its place: a voice
+through glass. Cause found: the vowel searches moved the vowels away from his resonances (his "ee" keeps its 2nd and
+3rd resonances together at 3.2-4.0 kHz; the searched "ee" puts its 3rd at 4.5-4.8 kHz; the "ã"'s 1st fell from his
+1100 Hz to 770). With checkpoint 8's own vowel shapes the engine had them nearly right (ee 3rd at 3.7-3.9 kHz; ã's
+loudness score 0.60 vs 1.14 now). The recogniser prefers the searched vowels, so our test refuses putting them back
+(total 22.87 -> 27.78, all of it pronunciation; loudness better). Open in every version (checkpoint 8 too): 2-4 kHz
+still short (13-14 % vs his 17 %).
+hum3_held.wav: his n, n, m, n alone; then trial 1's held "mmm" and "nnn" moving with his own pitch from phrase 1
+(hum2's held hum sat on one pitch: "consistent, homogenous, basic"; his pitch moves -31..+90 cents inside his m alone).
+mmm 63 % hum / 0.0 % bright / 434 Hz; nnn 45 % / 0.8 % / 585 Hz (his m 64 / 1.0 / 498; his n's 45-53 / 1.9-3.4).
+hum3_phrase.wav: per phrase, his clip | trial 1 (as hum2) | trial 1 with checkpoint 8's vowel shapes (ã, ee, i only;
+m, n, r, ɐ˞, ũ as trial 1). Voiced sounds only.
+For Da Boss: is the third piece clearer, brighter, less "through a window"? Does the held hum sound less basic?
 **Da Boss's verdict:** (pending)

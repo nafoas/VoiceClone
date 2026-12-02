@@ -79,6 +79,15 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     sound moved from "ɑ" toward "a"; within the cap, but more than half the m/n gain); the "nnn"'s 0.5-1.5 kHz
     (46 % vs his 28-36 %). Found on the way: the recogniser's verdict on the last "iː" follows phrase 1 (it
     listens across the clip), not the "iː"'s own sound.
+    **Da Boss on trial 1:** "a low, indistinct warbling ... vibrations ... very consistent, homogenous, and basic
+    ... like I'm hearing him through a window ... It doesn't sound bright, warm, and hummy ... an improvement, but
+    only just ... Don't move on yet, let's keep working."
+  - Found: (1) the held hum sat on one pitch (my test; he never does): now his own phrase-1 pitch movement.
+    (2) "Through a window": his 1-4 kHz (clear, forward) is short and a 4-8 kHz sheen takes its place; the vowel
+    searches moved his vowels' resonances away from his (ee 3rd resonance 4.5-4.8 kHz vs his 3.5-4.0; ã 1st 770 vs
+    1100), pulled by the recogniser. Checkpoint 8's vowel shapes in the engine are close to his; our test refuses
+    them only on the recogniser's say. 🎧 `hum3_held.wav`, `hum3_phrase.wav` (his | trial 1 | + ck8 vowels).
+    Open everywhere: 2-4 kHz short (13-14 % vs his 17 %).
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

@@ -1,7 +1,7 @@
 """Prince's Priority #1, Hummy Bnuy: the hum test (ROADMAP "THE PLAN NOW", H1; reused for every fix).
 
-A held "mmm" and "nnn" from his mouth: his own buzz (his recovered vocal-cord cycles, in his own order, at a steady
-pitch: his "m"'s and his "n"s' own median pitch in the clip), his breath rising at the start and falling at the end,
+A held "mmm" and "nnn" from his mouth: his own buzz (his recovered vocal-cord cycles, in his own order, around his
+"m"'s and his "n"s' own median pitch in the clip, moving as his pitch moves through phrase 1; HUM_MELODY=0: steady), his breath rising at the start and falling at the end,
 the mouth held in its "m" / "n" shape, through the engine (vtl_mouth.py) exactly as in the phrase. Nothing is done
 to the sound afterwards except one playback gain per piece (equal loudness, so the comparison is of quality).
 
@@ -29,13 +29,27 @@ HOLD_S = float(os.environ.get("HOLD_S", 1.0))
 GROUPS = [(0, 500), (500, 1500), (1500, 4000), (4000, 12000)]
 
 
+MELODY = os.environ.get("HUM_MELODY", "1") == "1"   # Da Boss (hum2): a steady pitch sounds "consistent, homogenous,
+#   basic"; he never holds one pitch (inside his 90 ms "m" alone it moves -31..+90 cents). The held hum follows his own
+#   pitch movement from phrase 1 (his "nannarmunis", hummed through), centred on the sound's own pitch. 0 = steady.
+
+
+def his_melody(n, sr):
+    """His phrase-1 pitch movement (cents re its median) over n samples (his own contour, from his clip)."""
+    VC = A._W["VC"]; TT, FF0 = VC.TT, VC.FF0
+    k = (TT >= 0.05) & (TT <= 0.99) & (FF0 > 0); t, c = TT[k], 1200 * np.log2(FF0[k] / np.median(FF0[k]))
+    return np.interp(t[0] + np.arange(n) / sr, t, c)
+
+
 def held(lab, f0, dur=HOLD_S):
-    """His buzz at a steady pitch through the mouth held at `lab`'s shape (as render_his builds a voiced run)."""
+    """His buzz through the mouth held at `lab`'s shape (as render_his builds a voiced run), at his own pitch
+    movement around f0 (MELODY) or at a steady f0."""
     VC = A._W["VC"]; R = VC.R; M = R.M; Z = R.Z; sr = VC.SR
     import vtl_mouth as VM
     BK = R.bank(); src = min(BK, key=lambda b: abs(np.log(b["f0"] / f0)))
     n = int((dur + 0.1) * sr); tn = np.arange(n) / sr
-    ph = np.cumsum(np.full(n, f0 / sr)); k = np.floor(ph).astype(int)
+    f0t = f0 * 2 ** (his_melody(n, sr) / 1200) if MELODY else np.full(n, f0)
+    ph = np.cumsum(f0t / sr); k = np.floor(ph).astype(int)
     cut = np.r_[0, np.flatnonzero(np.diff(k)) + 1, n]
     buf = np.zeros(n + 4096); mins = []
     rc = lambda u: 0.5 - 0.5 * np.cos(np.pi * np.clip(u, 0, 1))
