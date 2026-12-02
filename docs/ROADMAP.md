@@ -101,6 +101,30 @@ buzz unchanged, with VocalTractLab's time-domain physics added (docs/VTL_BUN.md 
 Da Boss's ear: the consonants made by the engine's airflow, then Steps 3-6 on this base (tissue, scoring
 including the buzz cells, the search).
 
+## The search's method (Da Boss, 2026-12-02): every sound protected, anatomy within limits
+Agreed with Da Boss after the first vowel round:
+1. **Scored on loudness and pronunciation, per sound.** Loudness = how loud each part of the spectrum is as the
+   ear hears it (critical bands, the ear's sensitivity, compressed like loudness; bands under his recording's
+   noise floor carry none), as a pattern vs his: how much of his loudness is misplaced. Pronunciation = how a
+   phoneme recogniser hears the sound vs his clip. Each sound's score = the two, equally weighted (each scaled
+   so checkpoint 8's average is 1).
+2. **His anatomy may change, within +-15 % of where it is now** (size, larynx depth, head, larynx space, nose,
+   the tube's shape bends: each bend at most +-15 % of width). Articulation (the vowels' shapes) and his tissue
+   keep their earlier limits. His buzz is never touched.
+3. **Da Boss's rule:** a change aimed at one sound is refused if ANY other sound loses more than 50 % of what the
+   aimed sound gains. Added (agreed): the total must also improve; no sound may end worse than where this
+   search started (a floor, against slow erosion); changes smaller than the measuring noise do not count (the
+   noise measured per sound: twice its score's wobble under inaudible changes, mostly the phoneme recogniser,
+   which hears in context and flips on tiny changes: up to 0.11 for "ũ").
+4. **Each round aims at the worst sound** among the vowels (the sounds being fixed); all voiced sounds are
+   protected. If the aimed sound cannot be improved for a while, the next worst is aimed at. An attempt aimed at
+   a vowel moves that vowel's own shape and the shared anatomy and tissue; the other vowels' shapes stay.
+5. **Refused attempts are not counted** (Da Boss): an attempt thrown out under the rule is replaced, so the
+   budget is spent only on attempts that respect it. They still tell the search how far they broke the rule, so
+   it learns to steer away (from an already tuned mouth, almost every blind step trips the rule somewhere: tested
+   2026-12-02). Safety: a hard ceiling on total tries; the refusal rate is reported.
+Implemented in `scripts/build/anatomy_search.py`.
+
 ## Step 2. Folds that really vibrate (the source of his hum)
 2.1 Switch from the prescribed-opening glottis to a **self-oscillating** model (two-mass or triangular
     glottis, both in the engine): fold masses and springs set vibrating by his breath, interacting with his

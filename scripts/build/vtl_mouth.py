@@ -36,8 +36,8 @@ PHYS = dict(flow_peak=FLOW_PEAK, loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue=
 
 
 def _setup(Z):
-    if not _ready[0]:
-        BV.set_his_side(M.BUNSIZE[0], float(Z[6]), fossa=None)   # his windpipe, his nose, no human pockets
+    BV.set_his_side(M.BUNSIZE[0], float(Z[6]), fossa=None)   # his windpipe, his nose, no human pockets (every call:
+    if not _ready[0]:                                          # his size and nose length may change in a search)
         V.set_wall_radiation(True)
         V.set_slit(SLIT)
         if os.environ.get("NOISE", "1") == "0":   # (tests) turbulence noise at narrowings off

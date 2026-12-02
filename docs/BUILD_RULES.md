@@ -316,6 +316,12 @@ response is replaced by the engine's moving time-domain tube driven by his buzz 
 through a moving mouth, real airflow (losses at narrowings, turbulence noise), the coupled nose. His airflow
 (5 cm3/s peak) set against his clip. The model folds (Step 2) are REJECTED as his voice: they replaced his buzz.
 
+### The search may change his anatomy within +-15 % (Da Boss, 2026-12-02: "try 15 percent for now")
+Natural variation (3a): his shared anatomy (size, larynx depth, head, larynx space, nose length/lining/nostrils,
+the tube's shape bends) may move up to +-15 % from its current values, under the protection rule (ROADMAP:
+"The search's method"): no other sound may lose more than 50 % of the aimed sound's gain. Every accepted
+anatomy change is logged here with the sound it served once the search ends.
+
 ### Rejected (do not reintroduce without new evidence)
 2× size; puffed cheeks; wider jaw drop; wider lip opening; extra lip
 protrusion; 2.5 cm larynx travel; stamped hum; free per-frame poses; formant
