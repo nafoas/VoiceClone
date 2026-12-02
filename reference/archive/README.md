@@ -292,3 +292,16 @@ For Da Boss: does the third still sound like checkpoint 8, his buzz and all? Any
 and more bnuy, but I think this was part of the missing link we've been missing for a while. It's hard for something
 to hum if it literally can't vibrate. And it does sound better, despite being a little bit more off." -> the search,
 vowels first (ROADMAP Step 6 on this base).
+
+## vtl_mouth2_vowels.wav (2026-12-02: the vowel search on the new base)
+Per phrase: his clip | vtl_mouth1 (checkpoint 8's mouth + VocalTractLab physics) | after the vowel search
+(models/vowel_search.json; scripts/build/vowel_search.py). Voiced sounds only, as before; his buzz untouched.
+The search (250 rounds x 16, CMA-ES) varied the vowels' bun controls and the engine's physics (tissue per region,
+losses, nostrils, airflow), scoring each vowel on its own (78 cells) plus the whole voiced phrase: J 13.8 -> 5.8.
+"ee"s softer: mid harmonics under the first 38/38/42 -> 48.5/47/44 dB (his 49/42/45); first "ee" hum 17.7 ->
+23.4 dB (his 31.8); "ɐ˞" mid 26 -> 17 (his 12.5); the "ee"s' 5-9 kHz now near his. Worse: "ã" and the "n" just
+before "i" brighter at 5-9 kHz (the "n"s are not scored on their own yet). Found: heavier, less damped larynx,
+throat and lip tissue; stiffer lips and mouth walls (lips near the x5 limit); a darker nose; airflow at its
+minimum (1 cm3/s: his buzz already carries his airflow's effects).
+For Da Boss: is the hum softer, more bnuy? Anything lost?
+**Da Boss's verdict:** (pending)
