@@ -157,6 +157,21 @@ Plan:
    r-colouring (~2.2 kHz). (f) Found: the model's "r" seals his mouth completely (tongue tip, 0.000 cm2 at
    section 36): a real "r" narrows but never closes; part of why it is heard as "a/n/l".
    Trial results: docs/spaces/.
+   **Revamp, second pass (2026-12-02; Da Boss: "try to fix what went wrong, using both bun anatomy and a hybrid if
+   need be, but ideally we get all of these without any sounds being 50 percent worse than they were when we
+   started"):** test = served sounds and total better, no sound > 1.5 x its score at the start of the revamp
+   (his per-change rule reported too). (1) The "r" no longer seals (rule: an r narrows, never closes; gap
+   0.165 cm2, scripts/build/shape_fix.py): heard as "r" 0.86 (his 0.81; was "a/l"), and the "m" heard as "m"
+   0.87 again (was "l"): the sealed r had made the m sound like l. (2) Rabbit-shaped sinuses (maxillary in 2
+   compartments + conchal, small: 0.05+0.05+0.03 cm3) accepted (nasal sounds +0.45); human-shaped refused. (3)
+   His cheek spaces (open side cavities by the cheek teeth) refused everywhere (ruin his "ee"s and "n"s). (4) The
+   space under his tongue: not added (bun and hybrid sizes, tuned 1.8-2.6 kHz, alone and together with "ɐ˞"'s
+   shape: no gain for "ɐ˞" within the cap). (5) "ɐ˞" reshaped with its own shape bends: 4.29 -> 4.20 (barely);
+   its r-colouring is still missing: his third resonance merges with his second near 2 kHz (17 % of his
+   loudness at 1.7-2.3 kHz; the model 6 %, its F3 near 4 kHz), and the recogniser judges "ɐ˞" on one 20 ms frame
+   (his: a soft "ʌ/ɑ/ə" mix; the model: a clean "ɑ"). Total 39.39 -> 23.99 (checkpoint 8: 24.0); every sound
+   within 50 % of its start (most far better). Mouth: models/revamp_mouth.json; spaces: models/his_spaces.json.
+   Listening: reference/archive/vtl_mouth3_revamp.wav.
 5. **Then restart the protected search from the beginning** (models/vowel_search.json, +-15 % anatomy) with
    the new spaces in his mouth.
 

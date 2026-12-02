@@ -322,6 +322,13 @@ the tube's shape bends) may move up to +-15 % from its current values, under the
 "The search's method"): no other sound may lose more than 50 % of the aimed sound's gain. Every accepted
 anatomy change is logged here with the sound it served once the search ends.
 
+### His mouth's spaces and two shape fixes (the revamp, 2026-12-02)
+Anatomy he has, now in the model (accepted under Da Boss's test: no sound > 50 % worse than at the start, total
+better): piriform fossae (1.4 cm, 0.3 cm3; his "ee"s); rabbit sinuses (maxillary 2 x 0.05 cm3, conchal 0.03 cm3;
+his nasal sounds). Articulation rule: an "r" narrows his mouth but never seals it (>= 0.03 cm2); with it, his "r"
+and "m" are heard right again. Not added: human-shaped sinuses (his "n"s heard as "m"), open cheek spaces (ruin
+"ee" and "n"), the space under his tongue (no gain for "ɐ˞"). All in models/his_spaces.json, models/revamp_mouth.json.
+
 ### Rejected (do not reintroduce without new evidence)
 2× size; puffed cheeks; wider jaw drop; wider lip opening; extra lip
 protrusion; 2.5 cm larynx travel; stamped hum; free per-frame poses; formant

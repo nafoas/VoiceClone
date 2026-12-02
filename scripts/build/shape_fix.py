@@ -26,6 +26,8 @@ _W = {}
 def setup():
     A.setup(); M = A._W["M"]
     idx = np.r_[np.arange(M.PO[LAB].start, M.PO[LAB].stop), np.arange(M.EX[LAB].start, M.EX[LAB].stop)]
+    if os.environ.get("SC", "0") == "1":   # + the sound's 6 smooth shape bends along the tube (approved per-sound terms)
+        idx = np.r_[idx, np.arange(M.SC[LAB].start, M.SC[LAB].stop)]
     _W.update(M=M, idx=idx, z0=A._W["z0"].copy(), ph0=A._W["ph0"], size0=A._W["size0"])
 
 
@@ -61,7 +63,8 @@ if __name__ == "__main__":
         cap = sum(max(0.0, S[k] - T.CAP * S_start[k] - A.eps(S_start[k], k)) for k in S)
         # Da Boss's test for the revamp: no sound more than 50 % worse than at the start, the total better (the sound
         # fixed may itself stay within its cap: an opened "r" first sounds like "l", until it has its r-colouring)
-        return sum(S.values()) + 0.5 * S[key] + 3.0 * cap + 50.0 * max(0.0, rule.get("min_gap", 0) - g)
+        w = 3.0 if os.environ.get("SERVED_SELF", "0") == "1" else 0.5
+        return sum(S.values()) + w * S[key] + 3.0 * cap + 50.0 * max(0.0, rule.get("min_gap", 0) - g)
 
     es = cma.CMAEvolutionStrategy(x0, 0.15, {"bounds": [0, 1], "popsize": 12, "maxiter": ITERS, "verbose": -9, "seed": 3})
     best = None
@@ -72,7 +75,8 @@ if __name__ == "__main__":
                 if S is None:
                     F.append(1e3); continue
                 F.append(fit(S, g))
-                ok, gain, tot, why, per = T.judge_cap(S, S0, list(S), S_start)   # served = every sound: the total
+                served = [key] if os.environ.get("SERVED_SELF", "0") == "1" else list(S)   # the sound itself must gain, or the total
+                ok, gain, tot, why, per = T.judge_cap(S, S0, served, S_start)
                 if ok and g >= rule.get("min_gap", 0) and (best is None or tot > best[2]):
                     best = (np.array(x), S, tot, g, per)
             es.tell(X, F)

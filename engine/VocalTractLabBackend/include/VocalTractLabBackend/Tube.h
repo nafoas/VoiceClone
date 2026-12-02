@@ -166,6 +166,8 @@ public:
   // (area, length) and cavity volume. setPocketNecks changes only the neck openings (e.g. as the tongue tip lifts).
   void setPockets(const int *coupling, const double *neckArea, const double *neckLength, const double *volume);
   void setPocketNecks(const double *neckArea);
+  // [bun] Each sinus (4 slots on the nose) set individually: neck area/length, volume (a rabbit has 2: maxillary, conchal)
+  void setSinuses(const double *neckArea, const double *neckLength, const double *volume);
   // [bun] Wall tissue per pharynx-mouth section (mass g/cm^2, resistance dyn s/cm^3, stiffness dyn/cm^3,
   // per cm^2 of wall) and one value for the nose. Kept when the geometry changes; carried by copyStaticParts.
   void setWalls(const double *mass, const double *resistance, const double *stiffness,

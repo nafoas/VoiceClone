@@ -854,6 +854,8 @@ C_EXPORT int vtlTdsSetWallRadiation(bool on);
 // Rebuilds the network's wiring and resets its motion. vtlSetPocketNecks changes the neck openings only.
 C_EXPORT int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *volume);
 C_EXPORT int vtlSetPocketNecks(double *neckArea);
+// [bun] The 4 sinus slots on the nose, each set individually (neck area cm^2, neck length cm, volume cm^3).
+C_EXPORT int vtlSetSinuses(double *neckArea, double *neckLength, double *volume);
 
 // [bun] Sondhi & Schroeter's tube losses (air friction + heat at the walls, ~sqrt(frequency)), as in the bun mouth
 // model: per section (rho len / A) sqrt(j w q) [q x sqrt(refArea / A) if refArea > 0; nose x noseFactor];

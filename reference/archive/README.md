@@ -305,3 +305,14 @@ throat and lip tissue; stiffer lips and mouth walls (lips near the x5 limit); a 
 minimum (1 cm3/s: his buzz already carries his airflow's effects).
 For Da Boss: is the hum softer, more bnuy? Anything lost?
 **Da Boss's verdict:** "It sounds a lot better, but I think we could still improve the vowels before we move on."
+
+
+## vtl_mouth3_revamp.wav (2026-12-02: his mouth's spaces revamped, the "r" unsealed)
+Per phrase: his clip | before the revamp (the round-1 vowel search, vtl_mouth2) | after the revamp. Voiced sounds
+only, his own buzz. Changes: the "r" no longer seals his mouth (an r narrows, never closes), his throat pockets
+(piriform fossae) and small rabbit sinuses added, "ɐ˞" and the "r" reshaped; every sound within 50 % of its score
+at the start (Da Boss's test), most far better. The recogniser now hears his "r" as "r" (0.86; his 0.81; before:
+"a/l") and his "m" as "m" (0.87; before: "l"). Total score 39.4 -> 24.0 (checkpoint 8: 24.0). Still missing:
+"ɐ˞"'s r-colouring.
+For Da Boss: do the "r" and the "m" sound right now? The "L" in "nannarmunis"?
+**Da Boss's verdict:** (pending)

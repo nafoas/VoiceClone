@@ -28,6 +28,19 @@ SPACES = {
     # the space under his tongue (r-colouring): a pocket in front of the tongue tip's narrowing, opening as the tip lifts
     "sublingual": (["ɐ˞@0.38", "ɹ@0.47"], [dict(pockets=[dict(at=at, neck=nk, neck_len=0.2, volume=vol, open_by="tip", lo=0.5, hi=0.75)])
                                          for at in (36, 37) for nk in (0.02, 0.06) for vol in (0.05, 0.15, 0.3)]),
+    # the same, tuned: the pocket's own resonance f = (c / 2 pi) sqrt(neck / (volume x neck length)) at 1.8 / 2.2 / 2.6 kHz
+    # (his "ɐ˞" carries extra loudness at 2.0-2.3 kHz); a bun-sized cavity (0.3 cm3) and a larger, hybrid one (0.6 cm3)
+    "sublingual_tuned": (["ɐ˞@0.38", "ɹ@0.47"], [dict(pockets=[dict(at=at, neck=(f / 5570.0) ** 2 * vol * 0.2, neck_len=0.2, volume=vol,
+                                                                   open_by="tip", lo=0.5, hi=0.75)])
+                                               for at in (35, 36, 37) for vol in (0.3, 0.6) for f in (1800.0, 2200.0, 2600.0)]),
+    # rabbit-shaped sinuses: the maxillary sinus (2 compartments) and the conchal sinus, each a pocket on the nose;
+    # neck for a resonance f: neck = (f / 5570)^2 x volume x neck length (neck 0.1 cm)
+    "sinus_rabbit": (NASAL, [dict(sinuses=[((fm / 5570.0) ** 2 * vm * 0.1, 0.1, vm), ((fm / 5570.0) ** 2 * vm * 0.1, 0.1, vm),
+                                           ((fc / 5570.0) ** 2 * vc * 0.1, 0.1, vc)])
+                             for vm in (0.05, 0.15) for fm in (3000.0, 5500.0) for vc in (0.03, 0.08) for fc in (6000.0,)]),
+    # his cheek spaces (the vestibule beside the cheek teeth; always open), for the "ee" cluster
+    "cheek": (EE, [dict(pockets=[dict(at=at, neck=(f / 5570.0) ** 2 * vol * 0.2, neck_len=0.2, volume=vol)])
+                   for at in (28, 31, 34) for vol in (0.1, 0.25) for f in (3500.0, 4500.0)]),
     # robustness: the neighbourhood of a candidate size (a space counts only if sizes near it are allowed too)
     "fossa_near": (EE, [dict(fossa=(l, v)) for l, v in ((1.2, 0.25), (1.2, 0.35), (1.6, 0.25), (1.6, 0.35), (1.4, 0.22), (1.4, 0.4), (1.3, 0.3), (1.5, 0.3))]),
 }

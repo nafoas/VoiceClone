@@ -34,7 +34,7 @@ _ready = [False]
 #   loss_q: x the tube losses (Sondhi & Schroeter q); nose_loss: x the nose lining; nostril: x the nostril damping
 PHYS = dict(flow_peak=FLOW_PEAK, loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={},
             sinus=None, fossa=None,   # his side spaces: sinus scale (human sinuses x scale^3 in volume), fossa (cm, cm3)
-            pockets=[])   # side pockets off his mouth (<= 4): dict(at=section 16..38 of the 40, neck=cm2, neck_len=cm,
+            pockets=[], sinuses=None)   # sinuses: None, or each of 4 nose slots (neck cm2, neck cm, volume cm3)   # side pockets off his mouth (<= 4): dict(at=section 16..38 of the 40, neck=cm2, neck_len=cm,
 #                           volume=cm3, open_by=None|"tip", lo=, hi=: opening from 0 at tip <= lo to 1 at tip >= hi)
 # the spaces accepted into his mouth so far (models/his_spaces.json; SPACES=0 for the mouth without them)
 if os.environ.get("SPACES", "1") == "1":
@@ -59,6 +59,8 @@ def _setup(Z):
     if LOSSES:   # checkpoint 8's tube losses (Sondhi & Schroeter, x sqrt(3/A)), its nose lining, its nostrils
         V.set_losses(True, q=4.0 * PHYS["loss_q"], ref_area=3.0, nose_factor=float(M.B.NOSE_SURF) * PHYS["nose_loss"],
                      nostril_damping=float(Z[7]) * PHYS["nostril"])
+    if PHYS.get("sinuses"):   # his own sinuses (after set_his_side, which sets the scaled human ones)
+        V.set_sinuses(PHYS["sinuses"])
     pk = PHYS["pockets"]
     V.set_pockets([int(q["at"]) for q in pk], [q["neck"] for q in pk], [q.get("neck_len", 0.2) for q in pk], [q["volume"] for q in pk])
     na = BV.his_nose(M.BUNSIZE[0], float(Z[6]))[1]

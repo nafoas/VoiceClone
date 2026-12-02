@@ -2587,6 +2587,17 @@ int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *v
   return 0;
 }
 
+int vtlSetSinuses(double *neckArea, double *neckLength, double *volume)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  tube->setSinuses(neckArea, neckLength, volume);
+  return 0;
+}
+
 int vtlSetPocketNecks(double *neckArea)
 {
   if (!vtlApiInitialized)

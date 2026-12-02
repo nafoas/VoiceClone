@@ -120,6 +120,17 @@ def set_pockets(coupling, neck_area, neck_len, volume):
         raise RuntimeError(f"vtlSetPockets returned {r} (coupling {c})")
 
 
+if hasattr(_LIB, "vtlSetSinuses"):
+    _LIB.vtlSetSinuses.argtypes = [_D, _D, _D]; _LIB.vtlSetSinuses.restype = ctypes.c_int
+
+
+def set_sinuses(sinuses):
+    """Each of the 4 sinus slots on the nose: list of (neck area cm2, neck length cm, volume cm3); missing = none."""
+    s = list(sinuses) + [(1e-4, 0.01, 1e-4)] * (4 - len(sinuses))
+    arr = [np.ascontiguousarray([q[j] for q in s[:4]], np.float64) for j in range(3)]
+    _LIB.vtlSetSinuses(*[a.ctypes.data_as(_D) for a in arr])
+
+
 def set_pocket_necks(neck_area):
     a = np.ascontiguousarray(np.r_[neck_area, [1e-4] * (4 - len(neck_area))][:4], np.float64)
     _LIB.vtlSetPocketNecks(a.ctypes.data_as(_D))

@@ -863,6 +863,17 @@ void Tube::setPockets(const int *coupling, const double *neckArea, const double 
   }
 }
 
+void Tube::setSinuses(const double *neckArea, const double *neckLength, const double *volume)
+{
+  for (int i = 0; i < NUM_SINUS_SECTIONS; i++)
+  {
+    Section *ts = &sinusSection[i];
+    ts->area_cm2 = neckArea[i] < MIN_AREA_CM2 ? MIN_AREA_CM2 : neckArea[i];
+    ts->length_cm = neckLength[i] < 0.01 ? 0.01 : neckLength[i];
+    ts->volume_cm3 = volume[i] < 1e-4 ? 1e-4 : volume[i];
+  }
+}
+
 void Tube::setPocketNecks(const double *neckArea)
 {
   for (int i = 0; i < NUM_POCKET_SECTIONS; i++)
