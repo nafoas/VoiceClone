@@ -288,4 +288,7 @@ The third: the same buzz (his), the same shapes and movements, the same head, wa
 air into VocalTractLab's tube, which moves with his mouth. Measured vs his clip: 8.3 dB (checkpoint 8: 7.1), the
 difference mostly the "n"s' 5-9 kHz (the engine's nose brighter).
 For Da Boss: does the third still sound like checkpoint 8, his buzz and all? Any better or worse?
-**Da Boss's verdict:** (pending)
+**Da Boss's verdict:** "it's a lot better. I am not entirely happy with the humminess yet, it could be a tiny bit softer
+and more bnuy, but I think this was part of the missing link we've been missing for a while. It's hard for something
+to hum if it literally can't vibrate. And it does sound better, despite being a little bit more off." -> the search,
+vowels first (ROADMAP Step 6 on this base).

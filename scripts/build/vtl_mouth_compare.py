@@ -10,14 +10,13 @@ import os
 import sys
 from pathlib import Path
 
-OUT = sys.argv[1]
 ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT, ROOT / "scripts", ROOT / "scripts/build", ROOT / "scripts/listen", ROOT / "analysis/physics"):
     sys.path.insert(0, str(p))
 os.environ.setdefault("MOUTH_V1", "1"); os.environ.setdefault("FAST", "0.015"); os.environ.setdefault("NH", "40")
 os.environ.setdefault("TRANS", "models/transitions_F14.json"); os.environ.setdefault("ZFILE", "models/mouth_inverse_F14.json")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-sys.argv = sys.argv[:1]
+_ARGS = sys.argv[1:]; sys.argv = sys.argv[:1]
 import numpy as np  # noqa: E402
 import parselmouth as pm  # noqa: E402
 import soundfile as sf  # noqa: E402
@@ -70,6 +69,7 @@ def render(z, tp, cons=True):   # = perc.render (EFFORT=copy)
 if __name__ == "__main__":
     st = json.loads((ROOT / "models/perc_state.json").read_text())
     z = load_state(st)
+    OUT = _ARGS[0]
     y = render(z, st["tp"], cons=CONS_ON)
     np.save(OUT, y)
     print(f"wrote {OUT} (VTL_MOUTH={os.environ.get("VTL_MOUTH", "0")}, LAYER={int(CONS_ON)}), peak {np.abs(y).max():.3f}, finite {np.isfinite(y).all()}")

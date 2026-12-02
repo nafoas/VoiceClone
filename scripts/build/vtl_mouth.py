@@ -29,6 +29,10 @@ SLIT = float(os.environ.get("SLIT", 0.01))
 LOSSES = os.environ.get("LOSSES", "1") == "1"   # checkpoint 8's frequency-dependent tube losses in the engine
 ART = np.full(40, V.OTHER); ART[12:38] = V.TONGUE; ART[38] = V.INCISORS; ART[39] = V.LOWER_LIP
 _ready = [False]
+# His physical settings, as multiples of checkpoint 8's (all 1 = checkpoint 8's mouth exactly); the search sets them.
+#   tissue: region -> (mass, damping, stiffness) x checkpoint 8's walls (bun_vtl.REGIONS, + "nose")
+#   loss_q: x the tube losses (Sondhi & Schroeter q); nose_loss: x the nose lining; nostril: x the nostril damping
+PHYS = dict(flow_peak=FLOW_PEAK, loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={})
 
 
 def _setup(Z):
@@ -40,12 +44,25 @@ def _setup(Z):
             V.set_options(noise=False)
         if os.environ.get("TURB", "1") == "0":    # (tests) the airflow's own losses at narrowings off
             V.set_options(turbulence=False)
-        if LOSSES:   # checkpoint 8's tube losses (Sondhi & Schroeter, x sqrt(3/A)), its nose lining, its nostrils
-            V.set_losses(True, q=4.0, ref_area=3.0, nose_factor=float(M.B.NOSE_SURF), nostril_damping=float(Z[7]))
-            na = BV.his_nose(M.BUNSIZE[0], float(Z[6]))[1]
-            nm, nr, nk = BV.ck8_walls(np.array([na.mean()]))   # its nose walls (the same wall term)
-            BV.set_his_tissue({"nose": (nm[0] / V.HUMAN_WALL[0], nr[0] / V.HUMAN_WALL[1], nk[0] / V.HUMAN_WALL[2])}, slit=SLIT)
         _ready[0] = True
+    if LOSSES:   # checkpoint 8's tube losses (Sondhi & Schroeter, x sqrt(3/A)), its nose lining, its nostrils
+        V.set_losses(True, q=4.0 * PHYS["loss_q"], ref_area=3.0, nose_factor=float(M.B.NOSE_SURF) * PHYS["nose_loss"],
+                     nostril_damping=float(Z[7]) * PHYS["nostril"])
+    na = BV.his_nose(M.BUNSIZE[0], float(Z[6]))[1]
+    nm, nr, nk = BV.ck8_walls(np.array([na.mean()]))   # its nose walls (the same wall term)
+    fm, fr_, fk = PHYS["tissue"].get("nose", (1.0, 1.0, 1.0))
+    BV.set_his_tissue({"nose": (nm[0] * fm / V.HUMAN_WALL[0], nr[0] * fr_ / V.HUMAN_WALL[1], nk[0] * fk / V.HUMAN_WALL[2])}, slit=SLIT)
+
+
+def walls_of(areas):
+    """Checkpoint 8's walls for these sections, times his region multipliers (PHYS["tissue"])."""
+    m, r, k = BV.ck8_walls(areas)
+    if PHYS["tissue"]:
+        m, r, k = m.copy(), r.copy(), k.copy()
+        for name, idx in BV.REGIONS.items():
+            fm, fr_, fk = PHYS["tissue"].get(name, (1.0, 1.0, 1.0)); ii = list(idx)
+            m[ii] *= fm; r[ii] *= fr_; k[ii] *= fk
+    return m, r, k
 
 
 XMODE = os.environ.get("XMODE", "1") == "1"
@@ -73,7 +90,7 @@ def airflow(src, mins):
     c, m = np.array(mins).T
     env = np.interp(np.arange(len(src)), c, m)
     u = np.where(voiced, np.maximum(src - env, 0.0), 0.0)
-    return u * (FLOW_PEAK / max(u.max(), 1e-12))
+    return u * (PHYS["flow_peak"] / max(u.max(), 1e-12))
 
 
 def through_engine(src48, mins, poses, hop, Z, sr):
@@ -90,7 +107,7 @@ def through_engine(src48, mins, poses, hop, Z, sr):
         if pz[5] < 0.04:   # the lips seal as they actually close (as checkpoint 8)
             a = M.seal(a, "m")
         fr = BV.frame(a, L, frac, ART, L - 0.48, port)
-        frames.append(fr); walls.append(BV.ck8_walls(fr["areas"]))
+        frames.append(fr); walls.append(walls_of(fr["areas"]))
         fcs.append(1.84 * 35000 / (np.pi * 2 * np.sqrt(a.max() / np.pi)))   # his mouth's first cross-wise resonance
     y44 = V.synth_flow(frames, np.r_[u44, np.zeros((nfr - 1) * V.STEP - len(u44))], walls)
     y = resample_poly(y44, 160, 147)
