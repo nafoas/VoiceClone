@@ -64,6 +64,8 @@ def numbers(w, sr):
 
 if __name__ == "__main__":
     A.setup(); u = A.encode(A._W["z0"], A._W["ph0"], A._W["size0"]); A.render(u)   # his mouth's settings (PHYS, size)
+    if os.environ.get("HUM_PHYS"):   # a candidate change to his mouth (H4 trials), e.g. '{"nose_loss": 2.45}'
+        A._W["VM"].PHYS.update(json.loads(os.environ["HUM_PHYS"]))
     X, sr = A._W["X"], A._W["sr"]; VC = A._W["VC"]; TT, FF0 = VC.TT, VC.FF0
     from build_catalogue import PHRASES
     his = [(l, s, e) for ph in PHRASES for l, s, e, _ in ph if l in ("n", "m")]

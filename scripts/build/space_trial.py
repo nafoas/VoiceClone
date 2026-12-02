@@ -41,6 +41,13 @@ SPACES = {
     # his cheek spaces (the vestibule beside the cheek teeth; always open), for the "ee" cluster
     "cheek": (EE, [dict(pockets=[dict(at=at, neck=(f / 5570.0) ** 2 * vol * 0.2, neck_len=0.2, volume=vol)])
                    for at in (28, 31, 34) for vol in (0.1, 0.25) for f in (3500.0, 4500.0)]),
+    # Hummy Bnuy: his nose as a rabbit's (Xi et al. 2016, NZW rabbit, scaled to his nose length): the breathing scrolls'
+    # lining (x9.5 of a round tube: nose_loss 2.45), both lateral recesses (0.85 cm3, slit ostium 0.04 cm2), the olfactory
+    # labyrinth (dead-end, volume not measured: 0.5 or 1.0 cm3)
+    "rabbit_nose": (NASAL, [dict(nose_loss=2.45, sinuses=[[0.04, 0.1, 0.85], [0.04, 0.1, 0.85]]),
+                            dict(nose_loss=2.45, sinuses=[[0.04, 0.1, 0.85], [0.04, 0.1, 0.85], [0.1, 0.2, 0.5]]),
+                            dict(nose_loss=2.45, sinuses=[[0.04, 0.1, 0.85], [0.04, 0.1, 0.85], [0.1, 0.2, 1.0]]),
+                            dict(sinuses=[[0.04, 0.1, 0.85], [0.04, 0.1, 0.85]])]),
     # robustness: the neighbourhood of a candidate size (a space counts only if sizes near it are allowed too)
     "fossa_near": (EE, [dict(fossa=(l, v)) for l, v in ((1.2, 0.25), (1.2, 0.35), (1.6, 0.25), (1.6, 0.35), (1.4, 0.22), (1.4, 0.4), (1.3, 0.3), (1.5, 0.3))]),
 }
@@ -50,8 +57,12 @@ def run(setting):
     if not A._W:
         A.setup()
     import vtl_mouth as VM
+    setting = dict(setting); ph = dict(A._W["ph0"])
+    for k in ("nose_loss", "loss_q", "nostril", "flow_peak"):   # settings the render takes from the search's variables
+        if k in setting:
+            ph[k] = setting.pop(k)
     VM.PHYS.update(setting)
-    u0 = A.encode(A._W["z0"], A._W["ph0"], A._W["size0"])
+    u0 = A.encode(A._W["z0"], ph, A._W["size0"])
     return A.scores(u0)
 
 

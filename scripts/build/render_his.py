@@ -184,6 +184,29 @@ def voiced_runs(vs):
     return runs
 
 
+# Hummy Bnuy (H2e/H4, 2026-12-02): his soft palate's timing around a nasal, a physical need like the poses' own
+# (docs/BUN_MOUTH.md "the physical needs"). Checkpoint 8's fitted timings opened his palate 27 ms AFTER his lips shut
+# for the "m" (and let the last "n"'s opening and closing overlap so it never opened fully): for ~40 ms of his "m"
+# both mouth and nose were shut and his voice was trapped. In speech the palate lowers ahead of a nasal's closure and
+# is fully open by the time the mouth closes (Bell-Berti 1980; Krakow 1993), and it does not start closing before the
+# mouth opens again; his clip shows it (his murmur starts inside his "r", ~30 ms before the "m"). Applied the same
+# way to every boundary into or out of a nasal; the timings are only clamped to the possible side, nothing is fitted.
+VELUM_RULE = os.environ.get("VELUM_RULE", "0") == "1"
+NASALS = ("n", "m", "ŋ")
+
+
+def velum_rule(vs, bnd, par, fast):
+    par = np.array(par, float).copy()
+    for b, (i, tb) in enumerate(bnd):
+        c, w, dl, dv = par[b]; a, z = vs[i], vs[i + 1]; wf = min(w, fast)
+        va, vz = a["pose"][TR_VEL], z["pose"][TR_VEL]
+        if z["lab"] in NASALS and vz > va:     # into a nasal: open by the time the closer (lips for m, tip for n) shuts
+            par[b, 3] = min(dv, (dl if z["lab"] == "m" else 0.0) + (wf - w) / 2)
+        elif a["lab"] in NASALS and vz < va:   # out of a nasal: starts closing no earlier than the mouth opens
+            par[b, 3] = max(dv, (dl if a["lab"] == "m" else 0.0) + (w - wf) / 2)
+    return par
+
+
 def render_phrase(ph, x, tt, ff0, BK, breath=None):
     """breath: (times, dB) smooth breath-pressure contour; None = steady."""
     global _BRNG
@@ -199,6 +222,8 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
         tr = _all.get(str(PHRASES.index(ph)))
         if tr:
             bnd = [(int(i), float(tb)) for i, tb in tr["bounds"]]; par = np.array(tr["par"])
+            if VELUM_RULE:
+                par = velum_rule(vs, bnd, par, TR.FAST)
             poses = np.array([TR.pose_at(s0 + k * hop / SR, vs, bnd, par) for k in range(n // hop + 1)])
         else:
             poses = pose_track(vs, s0, n, hop)

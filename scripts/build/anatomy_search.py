@@ -41,7 +41,8 @@ VOWELS = ["ã", "ɐ˞", "ũ", "i", "iː"]
 VOICED = {"n", "ã", "ɐ˞", "ɹ", "m", "ũ", "i", "iː"}
 REGIONS = ["larynx", "throat", "soft_palate", "mouth", "gums", "lips", "nose"]
 PHYS_VARS = [(f"{r}_{k}", 0.2, 10.0 if k == "stiff" else 5.0) for r in REGIONS for k in ("mass", "damp", "stiff")] + [
-    ("loss_q", 0.3, 3.0), ("nose_loss", 0.5, 2.0), ("nostril", 0.3, 3.0), ("flow_peak", 0.3, 40.0)]
+    ("loss_q", 0.3, 3.0), ("nose_loss", 0.5, 4.0), ("nostril", 0.3, 3.0), ("flow_peak", 0.3, 40.0)]   # nose lining to x4 of
+    # checkpoint 8's (Hummy Bnuy, 2026-12-02: a rabbit's measured nasal scrolls give x2.45, above the old x2 limit)
 ANAT_REL = 0.15        # +-15 % of the starting value
 SHAPE_ABS = 0.63       # a shape bend: +-0.63 in its coefficient ~ +-15 % of width where it peaks (ortho DCT, 40 sections)
 _W = {}

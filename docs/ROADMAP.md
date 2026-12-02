@@ -49,6 +49,29 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
   surface and length, how rabbits vocalise with the mouth closed) so each fix is anatomy he has.
 - **H4. Fix it in his mouth**, one cause at a time, each under the revamp's test (no sound more than 50 % worse
   than at the start, the total better) and each 🎧 held hum + phrase for Da Boss's ear.
+  **Progress (2026-12-02):**
+  - H1 done (`hum1_before.wav`; his verdict pending). Held "mmm": hum 50 %, bright 7.8 %, centre 672 Hz (his "m"
+    64 %, 1.0 %, 498 Hz); held "nnn": 34 %, 10.9 %, 825 Hz (his "n"s 45-53 %, 1.9-3.4 %, 526-682 Hz).
+  - H2 (a, c, d; `hum_paths.py`): no leak through the closure (mouth path -35 to -70 dB); the walls -11 to -17 dB;
+    **the nostrils carry everything**, and the nose path's upper resonances ring too freely (m: 1.9 kHz and
+    ~5.9 kHz, n: 1.9 kHz at -4 dB and 5.6 kHz). (b) his nose is too bright.
+  - H3: a rabbit's nose (Xi et al. 2016, NZW rabbit): the breathing scrolls are a huge lined surface (~57 cm2
+    both sides, lining x9.5 of a round tube: nose_loss 2.45), a lateral recess off each passage (~1 cm3, a slit
+    ostium of 3-6 mm2; scaled to his nose 0.85 cm3, 0.04 cm2) and the olfactory labyrinth (a large dead end,
+    volume not measured: 0.5 cm3 tried). Held hum with it: "mmm" 61 %, 0.0 %, 484 Hz; "nnn" 40 %, 1.4 %, 591 Hz.
+  - **H2 (e), found in the phrase: his soft palate's timing.** Checkpoint 8's fitted movement opened his palate
+    27 ms AFTER his lips shut for the "m": for ~40 ms of his "m" (0.53-0.57 s) mouth AND nose were shut and his
+    voice was trapped (port 0.002 cm2; the closed-mouth, muffled sound). The last "n"'s opening and closing
+    overlapped, so it never opened fully (0.11 of its 0.29 cm2). His clip shows the opposite: his murmur starts
+    inside his "r", ~30 ms before the "m" (hum 48-55 %, bright < 2.5 % from 0.49 s). The recogniser's "m 0.87" on
+    the baseline came from that trapped voice: with the palate open on time and the old nose, it hears "m 0.43,
+    l 0.27" (Da Boss's "L"). Fix: one rule for every boundary into or out of a nasal (render_his `VELUM_RULE`):
+    fully open by the time the mouth closes, closing no earlier than it opens (Bell-Berti 1980; Krakow 1993).
+  - H4 trial, rabbit nose + palate rule (+ the "r" re-adapted): his "m" in the phrase now matches his clip frame
+    by frame (hum 57-71 % vs his 58-67 %, bright 0.0-0.7 % vs 0.8-1.0 %, centre 384-498 Hz vs 457-531 Hz),
+    the loudness total improves (15.4 -> 13.1), but the recogniser hears "r" and "m" less (total 24.0 -> 31.0):
+    the "ũ" after the "m" is now as dark as the "m" (the vowel search had closed its mouth completely, which
+    only sounded like "u" through the old bright nose), so the "m"'s release is lost. Next: the "ũ" re-adapted.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

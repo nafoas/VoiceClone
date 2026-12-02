@@ -40,7 +40,7 @@ PHYS = dict(flow_peak=FLOW_PEAK, loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue=
 if os.environ.get("SPACES", "1") == "1":
     import json as _json
     from pathlib import Path as _P
-    _sp = _P(__file__).resolve().parents[2] / "models/his_spaces.json"
+    _sp = _P(__file__).resolve().parents[2] / os.environ.get("SPACES_FILE", "models/his_spaces.json")
     if _sp.exists():
         PHYS.update({k: (tuple(v) if isinstance(v, list) else v) for k, v in _json.load(open(_sp)).items() if not k.startswith("_")})
 

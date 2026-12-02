@@ -5,7 +5,8 @@ if every sound ends no more than 50 % worse than at the start of the revamp and 
   ɹ: "an r narrows the mouth but never seals it": its narrowest gap in the mouth >= 0.03 cm2 (the model's r had
      its tongue tip sealing the mouth, 0.000 cm2 at section 36).
 
-    python scripts/build/shape_fix.py ɹ [iterations] -> models/revamp_mouth.json (the mouth with the fix)
+    python scripts/build/shape_fix.py ɹ [iterations] -> models/revamp_mouth.json (the mouth with the fix;
+    OUT_MOUTH=<json> for a trial)
 """
 import json
 import os
@@ -89,5 +90,6 @@ if __name__ == "__main__":
     print("per sound vs start of the revamp: " + " ".join(f"{k} {S[k] / S_start[k] * 100 - 100:+.0f}%" for k in S))
     out = json.load(open(A.ROOT / A.START)); out["z"] = z.tolist(); out.setdefault("fixes", []).append(
         dict(sound=LAB, rule=rule, gap=[g0, g], score=[S0[key], S[key]], total=[sum(S0.values()), sum(S.values())], per_change_rule=per))
-    json.dump(out, open(A.ROOT / "models/revamp_mouth.json", "w"), indent=1, ensure_ascii=False)
-    print("wrote models/revamp_mouth.json")
+    dest = os.environ.get("OUT_MOUTH", "models/revamp_mouth.json")   # trials write their own file (the baseline stays)
+    json.dump(out, open(A.ROOT / dest, "w"), indent=1, ensure_ascii=False)
+    print(f"wrote {dest}")
