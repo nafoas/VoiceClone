@@ -23,7 +23,7 @@ import sys
 
 ITERS = int(sys.argv[1]) if len(sys.argv) > 1 else 150
 os.environ["VTL_MOUTH"] = "1"; os.environ["LAYER"] = "0"
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
 from pathlib import Path  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,9 +36,14 @@ TAG = os.environ.get("TAG", "")
 VOWELS = ["ã", "ɐ˞", "ũ", "i", "iː"]
 REGIONS = ["larynx", "throat", "soft_palate", "mouth", "gums", "lips", "nose"]
 # physics: name, lo, hi (log-scaled multipliers of checkpoint 8's; flow in cm3/s)
-PHYS_VARS = [(f"{r}_{k}", 0.2, 5.0) for r in REGIONS for k in ("mass", "damp", "stiff")] + [
-    ("loss_q", 0.3, 3.0), ("nose_loss", 0.5, 2.0), ("nostril", 0.3, 3.0), ("flow_peak", 1.0, 40.0)]
-BAND = dict(band=3.0, hum=3.0, hnr=3.0, mid_buzz=3.0, upper=3.0, purity=4.0, move=1.5, whole=4.0)
+PHYS_VARS = [(f"{r}_{k}", 0.2, 10.0 if k == "stiff" else 5.0) for r in REGIONS for k in ("mass", "damp", "stiff")] + [   # stiffness to x10 (round 1: lips at x4.8 of x5)
+    ("loss_q", 0.3, 3.0), ("nose_loss", 0.5, 2.0), ("nostril", 0.3, 3.0), ("flow_peak", 0.3, 40.0)]   # airflow from 0.3 (round 1: at its 1.0 limit)
+BAND = dict(band=3.0, hum=3.0, hnr=3.0, mid_buzz=3.0, upper=3.0, purity=4.0, move=1.5, whole=4.0, diction=0.08)
+# Diction (2026-12-02): the first vowel round reshaped "ɐ˞" and "ũ" a lot; pronunciation was not scored. Now each
+# vowel is also scored on how a phoneme recogniser hears it vs his clip (scripts/listen/diction.py: JS distance;
+# checkpoint 8: 0.01-0.14), and the other voiced sounds ("n", "m", "ɹ") are guarded: no worse than where this
+# round starts (+0.03). DICTION=0 turns it off.
+DICTION = os.environ.get("DICTION", "1") == "1"
 _W = {}
 
 
@@ -75,6 +80,13 @@ def setup():
                     tg.append(dict(lab=lab, s=s, e=e, a=a, b=b, f0=q["f0"], his_b=bands(w, sr), his_q=q,
                                    his_c=C.cells(w, sr, q["f0"]), one=C.floor_limited(X, sr, (a, b), floor),
                                    his_m=movement(X[int(s * sr): int(e * sr)], sr)))
+    if DICTION:
+        from diction import Diction
+        _W["D"] = Diction(PHRASES)
+        _W["dsegs"] = [(lab, s, e) for ph in PHRASES for lab, s, e, _ in ph if lab in VC.M.SOUNDS]
+        gp = ROOT / f"out/vtlmouth/dguard{TAG}.json"
+        if gp.exists() and os.environ.get("_GUARD_READY") == "1":
+            _W["dguard"] = json.load(open(gp))
     idx = np.r_[tuple(np.r_[np.arange(VC.M.PO[v].start, VC.M.PO[v].stop), np.arange(VC.M.EX[v].start, VC.M.EX[v].stop)] for v in VOWELS)]
     _W.update(VC=VC, C=C, Q=Q, st=st, z0=np.array(z0, float), tg=tg, allv=allv, idx=idx, sr=sr)
 
@@ -96,6 +108,13 @@ def encode_start():
     for n, lo, hi in PHYS_VARS:
         v = 5.0 if n == "flow_peak" else 1.0
         up.append((np.log(v) - np.log(lo)) / (np.log(hi) - np.log(lo)))
+    return np.r_[uz, up]
+
+
+def encode(z, ph):
+    VC = _W["VC"]; M = VC.M; idx = _W["idx"]
+    uz = np.clip((np.asarray(z, float)[idx] - M.LO[idx]) / (M.HI[idx] - M.LO[idx]), 0, 1)
+    up = [(np.log(np.clip(ph[n], lo, hi)) - np.log(lo)) / (np.log(hi) - np.log(lo)) for n, lo, hi in PHYS_VARS]
     return np.r_[uz, up]
 
 
@@ -134,6 +153,14 @@ def evaluate(u, detail=False, keep=False):
             if np.isfinite(mc[k]) and np.isfinite(t["his_c"][k]):
                 cells[f"{nm} {k}"] = (mc[k], t["his_c"][k], BAND["purity" if k.startswith("purity") else k], 1 if t["one"].get(k) else 0)
         cells[f"{nm} movement"] = (movement(y[int(t["s"] * sr): int(t["e"] * sr)], sr), t["his_m"], BAND["move"], 0)
+    if DICTION:
+        dd = _W["D"].per_sound(y, _W["dsegs"]); guard = _W.get("dguard", {})
+        for (lab, s, e_), (k, v) in zip(_W["dsegs"], dd.items()):
+            if lab in VOWELS:
+                cells[f"{k} diction"] = (v, 0.0, BAND["diction"], 0)
+            elif k in guard:   # guard: no worse than at the start of this round (+0.03)
+                cells[f"{k} diction guard"] = (max(v, guard[k]), guard[k], BAND["diction"], 0)
+        _W["last_dd"] = dd
     e = [bands(y[int(a * sr): int(b * sr)], sr) - hb for a, b, hb in _W["allv"]]
     cells["whole voiced phrase"] = (float(np.sqrt(np.mean(np.square(e)))), 0.0, BAND["whole"], 0)
     ex = {}
@@ -152,13 +179,18 @@ if __name__ == "__main__":
     import cma
     from multiprocessing import Pool
     setup(); u0 = encode_start()
-    if os.environ.get("START_FROM"):
-        u0 = np.load(os.environ["START_FROM"])
+    if os.environ.get("START_FROM"):   # a saved result (models/vowel_search*.json)
+        _s = json.load(open(os.environ["START_FROM"])); u0 = encode(_s["z"], _s["phys"])
+    if DICTION:   # the guards: the other voiced sounds as they are at this round's start
+        z_, ph_ = decode(u0); apply_phys(ph_); y_ = _W["VC"].render(z_, _W["st"]["tp"], cons=False)
+        dd = _W["D"].per_sound(y_, _W["dsegs"])
+        _W["dguard"] = {k: v + 0.03 for (lab, s, e), (k, v) in zip(_W["dsegs"], dd.items()) if lab not in VOWELS}
+        json.dump(_W["dguard"], open(ROOT / f"out/vtlmouth/dguard{TAG}.json", "w"))
     J0, d0 = evaluate(u0, detail=True)
     print(f"start: J {J0:.3f}  variables {len(u0)}", flush=True)
     for k, v in sorted(d0.items(), key=lambda kv: -kv[1][2])[:12]:
         print(f"   {k:30} model {v[0]:7.2f}  his {v[1]:7.2f}  excess {v[2]}", flush=True)
-    _W.clear()
+    _W.clear(); os.environ["_GUARD_READY"] = "1"   # workers load this round's guards
     es = cma.CMAEvolutionStrategy(u0, float(os.environ.get("SIGMA", 0.08)),
                                   {"bounds": [0, 1], "popsize": 16, "maxiter": ITERS, "verbose": -9, "seed": 5})
     best = (J0, u0)
@@ -173,6 +205,7 @@ if __name__ == "__main__":
     J, det = evaluate(best[1], detail=True, keep=True)
     z, ph = decode(best[1])
     np.save(ROOT / f"out/vtlmouth/vowel_best{TAG}.npy", _W["last_y"])
-    json.dump(dict(J=J, J_start=J0, cells=det, cells_start=d0, z=z.tolist(), phys=ph, vowels=VOWELS),
+    json.dump(dict(J=J, J_start=J0, cells=det, cells_start=d0, z=z.tolist(), phys=ph, vowels=VOWELS,
+                   start_from=os.environ.get("START_FROM", "checkpoint 8 + engine"), diction=DICTION),
               open(ROOT / f"models/vowel_search{TAG}.json", "w"), indent=1, ensure_ascii=False)
     print(f"final J {J:.3f} (start {J0:.3f})", flush=True)

@@ -304,4 +304,4 @@ before "i" brighter at 5-9 kHz (the "n"s are not scored on their own yet). Found
 throat and lip tissue; stiffer lips and mouth walls (lips near the x5 limit); a darker nose; airflow at its
 minimum (1 cm3/s: his buzz already carries his airflow's effects).
 For Da Boss: is the hum softer, more bnuy? Anything lost?
-**Da Boss's verdict:** (pending)
+**Da Boss's verdict:** "It sounds a lot better, but I think we could still improve the vowels before we move on."
