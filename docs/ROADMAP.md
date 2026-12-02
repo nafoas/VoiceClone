@@ -125,6 +125,29 @@ Agreed with Da Boss after the first vowel round:
    2026-12-02). Safety: a hard ceiling on total tries; the refusal rate is reported.
 Implemented in `scripts/build/anatomy_search.py`.
 
+## His mouth's missing spaces (Da Boss, 2026-12-02): revamp, under the same rules, then restart the search
+The protected search (anatomy_search.py run 1, stopped at round 80: total 39.4 -> 32.2, best mouth
+models/anatomy_search_1_best_u.npy) showed the limit: "ɐ˞" lacks his r-colouring (his third resonance pulled
+down to ~2-2.3 kHz; the model's sits at 3.7-4.4 kHz) and nothing the search may change makes it; "r" is heard as
+"a/n/l" and "m" as "l" (his: "r" 0.81, "m" 0.98). Da Boss: "we thoroughly revamp his mouth space in order to
+add every single space that the model doesn't currently have, that it would need to have to produce certain
+sounds ... following these same rules, such that we don't let the addition of any of these spaces compromise
+any other sound ... and we use the recognizer to check ourselves. Once we are happy with that, we restart this
+algorithm test from the beginning."
+Plan:
+1. **Diagnose** every sound the model cannot make (recogniser + loudness pattern vs his): what is missing, where.
+2. **Inventory** the spaces a small rabbit's mouth has (literature) vs the model's: which are missing, which
+   sound each could serve (earlier tests of cheek pockets and piriform fossae were for the "ee" tones in the old
+   engine only).
+3. **Engine:** side spaces as real tubes branching off his main tube (position, length, opening, volume), in
+   our build.
+4. **Add them one at a time under the rule:** each space sized for the sound it serves; refused if any other
+   sound loses more than 50 % of the gain, if any sound falls below where it started, or if the total gets
+   worse (noise allowance as measured); the recogniser is the check. A space rabbits have is anatomy he has
+   (logged); a space they lack would be an adaptation (logged with the sound it serves, Da Boss's OK).
+5. **Then restart the protected search from the beginning** (models/vowel_search.json, +-15 % anatomy) with
+   the new spaces in his mouth.
+
 ## Step 2. Folds that really vibrate (the source of his hum)
 2.1 Switch from the prescribed-opening glottis to a **self-oscillating** model (two-mass or triangular
     glottis, both in the engine): fold masses and springs set vibrating by his breath, interacting with his
