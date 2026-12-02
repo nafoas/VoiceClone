@@ -3,7 +3,7 @@
 Building the voice of Prince ("Little Prince"), Da Boss's small round white
 rabbit, from a physical model of his own little mouth and voice box.
 
-**The current ordered plan is `docs/ROADMAP.md`: follow it step by step.**
+**The current ordered plan is `docs/ROADMAP.md` ("THE PLAN NOW": Prince's Priority #1, Hummy Bnuy, first): follow it step by step.**
 
 **Before changing anything about how he sounds, read `docs/BUILD_RULES.md`**
 (acceptable vs unacceptable changes, the ledgers, the checklist), then:

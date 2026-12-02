@@ -1,10 +1,80 @@
-# Roadmap: Prince's voice, from here (2026-11-23)
+# Roadmap: Prince's voice, from here (re-ordered 2026-12-02)
 
-The single ordered plan, compiled from everything Da Boss and I agreed. It supersedes the step list in
-`docs/PLAN.md` (kept for history). Work top to bottom; do not skip ahead. Each step ends with its
+The single ordered plan. **The order that counts now is "THE PLAN NOW" below**; everything after it is the
+record of how we got here (kept, not deleted). Work top to bottom; do not skip ahead. Each step ends with its
 **done when** check and, where marked 🎧, a listening file for Da Boss before the next step starts.
+Verdicts and findings so far: `docs/VERDICTS_2026-11-24_to_12-02.md`. Baseline: `models/baseline_2026-12-02`
+(checkpoint 8 kept in storage: `models/perc_state.json`).
+**The ground rules (section 0 under History) apply to every step, always** (rule zero; his ear is the judge; no
+post-processing or per-utterance fitting; one bun; fix causes; log, archive, commit, report honestly).
 
 ---
+
+## THE PLAN NOW (Da Boss, 2026-12-02)
+
+### PRINCE'S PRIORITY #1: HUMMY BNUY (blocking: nothing else moves on until he hums)
+Da Boss: *"he still can't hum. You need vibration to make an "m" or "n" sound, and clearly he just can't do that
+yet, since it never sounds like an M or an N, always an L. Maybe a closemouthed, muffled L, but still just an L
+... Even in these latest few, with the vibrations added, it hasn't really amounted to a hum, at least to my ear-
+it just sounds a bit more turbulent, maybe, but that isn't a hum. We can't and won't move on until he is able to
+hum."* Every fix comes from his mouth: no post-processing, no fitting after the fact.
+
+**What a hum is (what has to be true in his mouth).** His voice keeps vibrating with his mouth closed; the
+sound leaves through his nose (one strong, low "nasal murmur": the long nose with its lined scrolls swallows the
+highs) and through his vibrating tissue (lips, cheeks, throat: heavy, soft tissue passes only the low part);
+the closed mouth behind the closure takes out a band (where depends on where it is closed: that is what tells
+"m" from "n"); and enough air escapes through the nose that the voice does not choke.
+
+**Measured now (his clip vs the baseline; loudness as the ear hears it):**
+
+| | his "n"/"m" | baseline "n"/"m" |
+|---|---|---|
+| the hum itself (< 500 Hz) | 45-64 % | 34-57 % |
+| bright/hissy part (> 4 kHz) | 1-3 % | 6-14 % (2-7x his) |
+| centre of the sound | 500-680 Hz | 610-885 Hz |
+
+The voice does vibrate through every model "n"/"m" (his buzz plays); what is wrong is where that vibration ends
+up: too little as the low hum, too much leaking out bright and thin. That is the "turbulent, muffled L".
+
+**Steps**
+- **H1. 🎧 The "before":** a held "mmm" and "nnn" (about a second, his buzz at a steady pitch, from the baseline
+  mouth) next to his clip's "n"s and "m", so Da Boss's ear and the numbers start from the same place.
+- **H2. Find where the bright part comes from**, one candidate at a time, measured (diagnostic renders, never his
+  voice): (a) a leak through the closure (the engine's smallest area; his lips/tongue seal), (b) his nose too
+  short/narrow or too little lined (a rabbit's nasal scrolls are a huge lined surface), (c) the nostrils, (d) the
+  closed mouth's walls radiating their own ring (every wall section radiates in our build; real cheeks are thick
+  and soft, they pass the low part only), (e) the soft palate's opening, (f) his buzz cycles used in the "n"s,
+  (g) the engine itself (losses, the closed glottis).
+- **H3. Look up the hum's physics and a rabbit's nose** (nasal murmur, tissue radiation, the nasal scrolls'
+  surface and length, how rabbits vocalise with the mouth closed) so each fix is anatomy he has.
+- **H4. Fix it in his mouth**, one cause at a time, each under the revamp's test (no sound more than 50 % worse
+  than at the start, the total better) and each 🎧 held hum + phrase for Da Boss's ear.
+- **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
+  sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
+  the recogniser hearing "m"/"n" (a check, not the judge).
+
+### PRIORITY #2: CONSONANTS (after he hums; review: docs/CONSONANT_REVIEW.md)
+- **C1. Lungs and folds that can open, keeping his buzz** (Da Boss approved, 2026-12-02: *"as long as it still
+  amounts to absolutely no post processing or retroactively fitting it. It has to come from his little mouth"*):
+  lung pressure drives air through folds whose opening follows his own recorded buzz; held open for voiceless
+  sounds. First check: his vowels unchanged by ear (A/B).
+- **C2. The engine's burst and hiss noise** with real airflow, set once against his "tʰ" and soft "s".
+- **C3. Consonant timing:** fast releases (a few ms), closure lengths and the unreleased final "t" from his clip.
+- **C4. Tongue shapes:** a groove for "s"-type sounds, his soft-"s" narrowing, side channels as a control (for a real
+  "l"), clean closures at lips / tip / back.
+- **C5. Consonant scores from his clip** (burst centre and length, noise share, hiss level and centre, voice onset).
+- 🎧 the phrase with his consonants made by his mouth.
+
+### PRIORITY #3: THE SEARCH, VOWELS AND CONSONANTS TOGETHER
+The protected search (Da Boss's rule; anatomy within +-15 %; loudness + pronunciation + consonant scores), from
+the baseline; "ɐ˞"'s r-colouring (still missing) included. Sparse 🎧 milestones.
+
+### LATER (unchanged)
+His way of talking (Step 7), new material (Step 8), the room (Step 9).
+
+---
+
+## HISTORY (how we got here; kept for the record)
 
 ## 0. Ground rules (every step, always)
 - **RULE ZERO:** if I deviate from Da Boss's idea, I say so plainly *before* doing it, and ask.
