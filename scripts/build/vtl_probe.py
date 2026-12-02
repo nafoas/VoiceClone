@@ -7,7 +7,7 @@ import numpy as np
 
 import vtl_tube as V
 
-NS = 93; NB = NS + 4; FIRST_PHARYNX = 25
+NS = 97; NB = NS + 4; FIRST_PHARYNX = 25   # (97 sections since the pocket slots)
 _D = ctypes.POINTER(ctypes.c_double); _I = ctypes.POINTER(ctypes.c_int)
 L = V._LIB
 L.vtlTdsResetMotion.restype = ctypes.c_int

@@ -2571,6 +2571,33 @@ int vtlTdsSetBunLosses(bool on, double q, double refArea_cm2, double noseFactor,
   return 0;
 }
 
+int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *volume)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  for (int i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // off the mouth from the velum on (the solver's band)
+  {
+    if (coupling[i] >= 0 && (coupling[i] < Tube::NUM_PHARYNX_SECTIONS || coupling[i] >= Tube::NUM_PHARYNX_MOUTH_SECTIONS - 1)) { return 2; }
+  }
+  tube->setPockets(coupling, neckArea, neckLength, volume);
+  tdsModel->setPocketCoupling(coupling);
+  return 0;
+}
+
+int vtlSetPocketNecks(double *neckArea)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  tube->setPocketNecks(neckArea);
+  return 0;
+}
+
 int vtlTdsSetWallRadiation(bool on)
 {
   if (!vtlApiInitialized)

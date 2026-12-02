@@ -97,6 +97,14 @@ Tube::Tube()
   // Init the static parts.
   staticPartsInitialized = false;
   customWalls = false;   // [bun] human walls until setWalls()
+  for (int p_ = 0; p_ < NUM_POCKET_SECTIONS; p_++)   // [bun] no pockets: a sealed, vanishing cavity on no section
+  {
+    pocketCoupling[p_] = -1;
+    pocketSection[p_].pos_cm = 0.0; pocketSection[p_].area_cm2 = MIN_AREA_CM2; pocketSection[p_].length_cm = 0.1;
+    pocketSection[p_].volume_cm3 = 1e-4;
+    pocketSection[p_].wallMass_cgs = 0.0; pocketSection[p_].wallResistance_cgs = 6500.0;
+    pocketSection[p_].wallStiffness_cgs = STANDARD_WALL_STIFFNESS_CGS; pocketSection[p_].articulator = OTHER_ARTICULATOR;
+  }
 
   initSubglottalCavity();
   initNasalCavity();
@@ -617,6 +625,11 @@ void Tube::createSectionList()
     section[FIRST_SINUS_SECTION + i] = &sinusSection[i];
   }
 
+  for (i=0; i < NUM_POCKET_SECTIONS; i++)   // [bun]
+  {
+    section[FIRST_POCKET_SECTION + i] = &pocketSection[i];
+  }
+
 }
 
 
@@ -765,6 +778,7 @@ void Tube::copyStaticParts(const Tube *t)
   for (i = 0; i < NUM_NOSE_SECTIONS; i++) { noseSection[i] = t->noseSection[i]; }
   for (i = 0; i < NUM_SINUS_SECTIONS; i++) { sinusSection[i] = t->sinusSection[i]; }
   for (i = 0; i < NUM_FOSSA_SECTIONS; i++) { fossaSection[i] = t->fossaSection[i]; }
+  for (i = 0; i < NUM_POCKET_SECTIONS; i++) { pocketSection[i] = t->pocketSection[i]; pocketCoupling[i] = t->pocketCoupling[i]; }
   for (i = 0; i < NUM_PHARYNX_MOUTH_SECTIONS; i++)   // the walls only (the geometry is interpolated)
   {
     pharynxMouthSection[i].wallMass_cgs = t->pharynxMouthSection[i].wallMass_cgs;
@@ -830,6 +844,31 @@ void Tube::setSideAnatomy(const double tracheaLength_cm, const double tracheaAre
 
   setVelumOpening(rawVelumOpening_cm2);
   calcPositions();
+}
+
+
+// ****************************************************************************
+/// [bun] Side pockets off the mouth.
+// ****************************************************************************
+
+void Tube::setPockets(const int *coupling, const double *neckArea, const double *neckLength, const double *volume)
+{
+  for (int i = 0; i < NUM_POCKET_SECTIONS; i++)
+  {
+    pocketCoupling[i] = coupling[i];
+    Section *ts = &pocketSection[i];
+    ts->area_cm2 = neckArea[i] < MIN_AREA_CM2 ? MIN_AREA_CM2 : neckArea[i];
+    ts->length_cm = neckLength[i] < 0.01 ? 0.01 : neckLength[i];
+    ts->volume_cm3 = volume[i] < 1e-4 ? 1e-4 : volume[i];
+  }
+}
+
+void Tube::setPocketNecks(const double *neckArea)
+{
+  for (int i = 0; i < NUM_POCKET_SECTIONS; i++)
+  {
+    pocketSection[i].area_cm2 = neckArea[i] < MIN_AREA_CM2 ? MIN_AREA_CM2 : neckArea[i];
+  }
 }
 
 

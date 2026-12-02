@@ -268,6 +268,9 @@ public:
   /// [bun] Sound leaves through the walls of the whole pharynx and mouth (the volume each yielding wall section
   /// moves), instead of VocalTractLab's single throat patch. Off by default (VocalTractLab's behaviour).
   bool wallRadiation;
+  /// [bun] the pharynx-mouth section each side pocket hangs off (-1 = none); set with setPocketCoupling
+  int pocketCoupling[Tube::NUM_POCKET_SECTIONS];
+  void setPocketCoupling(const int *coupling);
 
   /// [bun] Sondhi & Schroeter's tube losses (air friction and heat exchange at the walls): a series impedance per
   /// section of (rho len / A) sqrt(j w q), growing with frequency and, with a reference area, as the tube narrows

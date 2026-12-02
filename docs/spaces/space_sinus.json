@@ -1,0 +1,190 @@
+{
+ "space": "sinus",
+ "served": [
+  "n@0.05",
+  "ã@0.15",
+  "n@0.30",
+  "m@0.52",
+  "ũ@0.61",
+  "n@0.73"
+ ],
+ "S0": {
+  "n@0.05": 1.3523382523045986,
+  "ã@0.15": 1.894637560689005,
+  "n@0.30": 1.8708532437977068,
+  "ɐ˞@0.38": 4.2147655944447235,
+  "ɹ@0.47": 6.50942655742376,
+  "m@0.52": 9.891126571333396,
+  "ũ@0.61": 3.4671903020057178,
+  "n@0.73": 2.9524708452623107,
+  "i@0.79": 2.854787230483334,
+  "iː@1.52": 1.366058929574037,
+  "iː@1.77": 1.390482979864566,
+  "iː@2.09": 1.6276682159057727
+ },
+ "trials": [
+  {
+   "setting": {
+    "sinus": 0.15
+   },
+   "allowed": false,
+   "gain": -2.663,
+   "total_gain": -6.05,
+   "why": [
+    "ã@0.15 below its start by 0.23",
+    "n@0.30 below its start by 2.43",
+    "ɐ˞@0.38 below its start by 1.15",
+    "ɹ@0.47 below its start by 1.67",
+    "n@0.73 below its start by 2.33",
+    "i@0.79 below its start by 0.96",
+    "the served sounds do not gain (-2.66)",
+    "the total gets worse (+6.05)"
+   ],
+   "changes": {
+    "n@0.05": 0.126,
+    "ã@0.15": -0.232,
+    "n@0.30": -2.434,
+    "ɐ˞@0.38": -1.148,
+    "ɹ@0.47": -1.668,
+    "m@0.52": 0.627,
+    "ũ@0.61": 1.579,
+    "n@0.73": -2.329,
+    "i@0.79": -0.965,
+    "iː@1.52": 0.093,
+    "iː@1.77": 0.321,
+    "iː@2.09": -0.021
+   }
+  },
+  {
+   "setting": {
+    "sinus": 0.25
+   },
+   "allowed": false,
+   "gain": -2.192,
+   "total_gain": -2.154,
+   "why": [
+    "n@0.05 below its start by 0.02",
+    "n@0.30 below its start by 1.47",
+    "ɐ˞@0.38 below its start by 1.72",
+    "m@0.52 below its start by 0.16",
+    "n@0.73 below its start by 2.25",
+    "i@0.79 below its start by 1.35",
+    "the served sounds do not gain (-2.19)",
+    "the total gets worse (+2.15)"
+   ],
+   "changes": {
+    "n@0.05": -0.023,
+    "ã@0.15": 0.14,
+    "n@0.30": -1.467,
+    "ɐ˞@0.38": -1.717,
+    "ɹ@0.47": 2.46,
+    "m@0.52": -0.164,
+    "ũ@0.61": 1.571,
+    "n@0.73": -2.25,
+    "i@0.79": -1.348,
+    "iː@1.52": 0.133,
+    "iː@1.77": 0.381,
+    "iː@2.09": 0.13
+   }
+  },
+  {
+   "setting": {
+    "sinus": 0.35
+   },
+   "allowed": false,
+   "gain": -3.663,
+   "total_gain": -7.45,
+   "why": [
+    "n@0.30 below its start by 1.15",
+    "ɐ˞@0.38 below its start by 1.44",
+    "ɹ@0.47 below its start by 0.26",
+    "n@0.73 below its start by 3.30",
+    "i@0.79 below its start by 2.47",
+    "iː@2.09 below its start by 0.09",
+    "the served sounds do not gain (-3.66)",
+    "the total gets worse (+7.45)"
+   ],
+   "changes": {
+    "n@0.05": 0.011,
+    "ã@0.15": 0.101,
+    "n@0.30": -1.146,
+    "ɐ˞@0.38": -1.441,
+    "ɹ@0.47": -0.263,
+    "m@0.52": -0.028,
+    "ũ@0.61": 0.696,
+    "n@0.73": -3.298,
+    "i@0.79": -2.472,
+    "iː@1.52": 0.096,
+    "iː@1.77": 0.385,
+    "iː@2.09": -0.093
+   }
+  },
+  {
+   "setting": {
+    "sinus": 0.45
+   },
+   "allowed": false,
+   "gain": -5.096,
+   "total_gain": -8.869,
+   "why": [
+    "n@0.05 below its start by 0.09",
+    "n@0.30 below its start by 0.80",
+    "ɐ˞@0.38 below its start by 1.45",
+    "ɹ@0.47 below its start by 0.36",
+    "m@0.52 below its start by 0.29",
+    "n@0.73 below its start by 3.93",
+    "i@0.79 below its start by 2.42",
+    "the served sounds do not gain (-5.10)",
+    "the total gets worse (+8.87)"
+   ],
+   "changes": {
+    "n@0.05": -0.094,
+    "ã@0.15": 0.166,
+    "n@0.30": -0.803,
+    "ɐ˞@0.38": -1.453,
+    "ɹ@0.47": -0.365,
+    "m@0.52": -0.289,
+    "ũ@0.61": -0.149,
+    "n@0.73": -3.926,
+    "i@0.79": -2.424,
+    "iː@1.52": 0.025,
+    "iː@1.77": 0.389,
+    "iː@2.09": 0.054
+   }
+  },
+  {
+   "setting": {
+    "sinus": 0.55
+   },
+   "allowed": false,
+   "gain": -0.079,
+   "total_gain": -3.026,
+   "why": [
+    "n@0.05 below its start by 0.04",
+    "n@0.30 below its start by 1.32",
+    "ɐ˞@0.38 below its start by 1.76",
+    "ɹ@0.47 below its start by 0.32",
+    "m@0.52 below its start by 0.23",
+    "iː@1.52 below its start by 0.19",
+    "iː@1.77 below its start by 0.74",
+    "the served sounds do not gain (-0.08)",
+    "the total gets worse (+3.03)"
+   ],
+   "changes": {
+    "n@0.05": -0.035,
+    "ã@0.15": 0.197,
+    "n@0.30": -1.319,
+    "ɐ˞@0.38": -1.755,
+    "ɹ@0.47": -0.317,
+    "m@0.52": -0.231,
+    "ũ@0.61": 0.991,
+    "n@0.73": 0.318,
+    "i@0.79": -0.088,
+    "iː@1.52": -0.189,
+    "iː@1.77": -0.745,
+    "iː@2.09": 0.147
+   }
+  }
+ ],
+ "best": null
+}

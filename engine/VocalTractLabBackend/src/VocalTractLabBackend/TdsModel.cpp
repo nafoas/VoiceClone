@@ -48,6 +48,7 @@ const double TdsModel::NOISE_CUTOFF_FREQ = 500.0;
 
 TdsModel::TdsModel()
 {
+  for (int p_ = 0; p_ < Tube::NUM_POCKET_SECTIONS; p_++) { pocketCoupling[p_] = -1; }   // [bun]
   constrictionBuffer = new Constriction[CONSTRICTION_BUFFER_SIZE];
   constrictionMonitorTubeSection = 0;
   minEllipseHalfAxis_cm = 0.6;   // [bun] settable: vtlTdsSetSlitHalfWidth
@@ -142,6 +143,12 @@ void TdsModel::initModel()
   {
     branchCurrent[Tube::FIRST_SINUS_SECTION + i].sourceSection = 
       Tube::FIRST_NOSE_SECTION + Tube::SINUS_COUPLING_SECTION[i];
+  }
+
+  for (i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // [bun] side pockets: off their mouth section, or on nothing
+  {
+    branchCurrent[Tube::FIRST_POCKET_SECTION + i].sourceSection =
+      pocketCoupling[i] < 0 ? -1 : Tube::FIRST_PHARYNX_SECTION + pocketCoupling[i];
   }
 
   // The two currents from the mouth opening in to free space.
@@ -973,7 +980,8 @@ void TdsModel::prepareTimeStep()
 
     // The Helmholtz-Resonators are special.
 
-    if ((i >= Tube::FIRST_SINUS_SECTION) && (i <= Tube::LAST_SINUS_SECTION))
+    if (((i >= Tube::FIRST_SINUS_SECTION) && (i <= Tube::LAST_SINUS_SECTION)) ||
+        ((i >= Tube::FIRST_POCKET_SECTION) && (i <= Tube::LAST_POCKET_SECTION)))   // [bun] pockets: Helmholtz too
     {
       ts->L    = AMBIENT_DENSITY_CGS*(ts->length / ts->area);
       ts->C    = ts->volume / (AMBIENT_DENSITY_CGS*SOUND_VELOCITY_CGS*SOUND_VELOCITY_CGS);
@@ -1018,7 +1026,8 @@ void TdsModel::prepareTimeStep()
   	if ((options.softWalls) && (i != Tube::LOWER_GLOTTIS_SECTION) && (i != Tube::UPPER_GLOTTIS_SECTION))
   	{
       // What is the area of the wall ?
-      if ((i >= Tube::FIRST_SINUS_SECTION) && (i <= Tube::LAST_SINUS_SECTION))
+      if (((i >= Tube::FIRST_SINUS_SECTION) && (i <= Tube::LAST_SINUS_SECTION)) ||
+          ((i >= Tube::FIRST_POCKET_SECTION) && (i <= Tube::LAST_POCKET_SECTION)))   // [bun]
       {
         surface = 4.0*M_PI*pow((3.0*ts->volume)/(4.0*M_PI), 2.0/3.0); // Surface of a sphere
       }
@@ -2717,4 +2726,16 @@ void TdsModel::bunThermal(int section)
     bunThAlpha[section] += bunThA[section][k];
     bunThBeta[section] += bunThB[section][k];
   }
+}
+
+
+// ****************************************************************************
+/// [bun] Hang the side pockets off their mouth sections (re-builds the network's wiring).
+// ****************************************************************************
+
+void TdsModel::setPocketCoupling(const int *coupling)
+{
+  for (int i = 0; i < Tube::NUM_POCKET_SECTIONS; i++) { pocketCoupling[i] = coupling[i]; }
+  initModel();
+  resetMotion();
 }

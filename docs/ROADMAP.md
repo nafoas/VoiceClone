@@ -145,6 +145,18 @@ Plan:
    sound loses more than 50 % of the gain, if any sound falls below where it started, or if the total gets
    worse (noise allowance as measured); the recogniser is the check. A space rabbits have is anatomy he has
    (logged); a space they lack would be an adaptation (logged with the sound it serves, Da Boss's OK).
+   **Progress (2026-12-02):** (a) My floor ("no sound below where the search started") turned out stricter than
+   Da Boss's rule (it forbade any loss at all); corrected to his rule applied cumulatively from the start.
+   (b) Piriform fossae (rabbits have them; the engine's own pocket): accepted at 1.4 cm / 0.3 cm3 (his "ee"s
+   +1.09, total +2.33), on a stable ridge of allowed sizes (models/his_spaces.json). (c) Sinuses, human-shaped
+   (the engine's 4): refused at every size: they fix his nasal sounds' loudness but the recogniser then hears
+   his "n"s as "m"; rabbit-shaped (maxillary + conchal) to try. (d) Engine: 4 side-pocket slots (neck +
+   cavity) hung off his mouth, their necks opening per 2.5 ms (vtlSetPockets; empty slots: bit-identical).
+   (e) The space under his tongue (opens as the tip lifts): allowed at 0.3 cm3 with a narrow neck (total
+   +0.6-0.7, mostly the "r" and "m"), but "ɐ˞" barely moves: its resonance (~3.2 kHz) must be tuned to his
+   r-colouring (~2.2 kHz). (f) Found: the model's "r" seals his mouth completely (tongue tip, 0.000 cm2 at
+   section 36): a real "r" narrows but never closes; part of why it is heard as "a/n/l".
+   Trial results: docs/spaces/.
 5. **Then restart the protected search from the beginning** (models/vowel_search.json, +-15 % anatomy) with
    the new spaces in his mouth.
 

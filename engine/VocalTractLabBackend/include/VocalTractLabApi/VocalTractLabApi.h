@@ -849,6 +849,12 @@ C_EXPORT int vtlTdsSetSlitHalfWidth(double halfWidth_cm);
 // flow), instead of VocalTractLab's single throat patch. Default off.
 C_EXPORT int vtlTdsSetWallRadiation(bool on);
 
+// [bun] Side pockets off the mouth (4 slots): per slot the pharynx-mouth section (0..39) it hangs off (-1 = none;
+// 16..38: from the velum to just behind the lips), its neck area and length (cm^2, cm) and cavity volume (cm^3).
+// Rebuilds the network's wiring and resets its motion. vtlSetPocketNecks changes the neck openings only.
+C_EXPORT int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *volume);
+C_EXPORT int vtlSetPocketNecks(double *neckArea);
+
 // [bun] Sondhi & Schroeter's tube losses (air friction + heat at the walls, ~sqrt(frequency)), as in the bun mouth
 // model: per section (rho len / A) sqrt(j w q) [q x sqrt(refArea / A) if refArea > 0; nose x noseFactor];
 // nostril damping rho c / A x nostrilDamping. sqrt(s) ~ sum_k coefs[k] s / (s + poles[k]) (rad/s). Default off.

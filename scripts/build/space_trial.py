@@ -25,6 +25,9 @@ EE = ["i@0.79", "iː@1.52", "iː@1.77", "iː@2.09"]
 SPACES = {
     "sinus": (NASAL, [dict(sinus=s) for s in (0.15, 0.25, 0.35, 0.45, 0.55)]),   # his maxillary + conchal sinuses
     "fossa": (EE, [dict(fossa=(l, v)) for l in (0.6, 1.0, 1.4) for v in (0.05, 0.15, 0.3)]),   # piriform fossae
+    # the space under his tongue (r-colouring): a pocket in front of the tongue tip's narrowing, opening as the tip lifts
+    "sublingual": (["ɐ˞@0.38", "ɹ@0.47"], [dict(pockets=[dict(at=at, neck=nk, neck_len=0.2, volume=vol, open_by="tip", lo=0.5, hi=0.75)])
+                                         for at in (36, 37) for nk in (0.02, 0.06) for vol in (0.05, 0.15, 0.3)]),
     # robustness: the neighbourhood of a candidate size (a space counts only if sizes near it are allowed too)
     "fossa_near": (EE, [dict(fossa=(l, v)) for l, v in ((1.2, 0.25), (1.2, 0.35), (1.6, 0.25), (1.6, 0.35), (1.4, 0.22), (1.4, 0.4), (1.3, 0.3), (1.5, 0.3))]),
 }

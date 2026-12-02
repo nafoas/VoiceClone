@@ -103,12 +103,34 @@ def set_losses(on=True, q=4.0, ref_area=3.0, nose_factor=1.0, nostril_damping=0.
         raise RuntimeError("vtlTdsSetBunLosses failed")
 
 
+POCKETS = [None]
+if hasattr(_LIB, "vtlSetPockets"):
+    _LIB.vtlSetPockets.argtypes = [_I, _D, _D, _D]; _LIB.vtlSetPockets.restype = ctypes.c_int
+    _LIB.vtlSetPocketNecks.argtypes = [_D]; _LIB.vtlSetPocketNecks.restype = ctypes.c_int
+
+
+def set_pockets(coupling, neck_area, neck_len, volume):
+    """Side pockets off his mouth (our build; 4 slots): the section (of the 40) each hangs off (-1 = none;
+    16..38), neck area/length (cm2, cm), cavity volume (cm3). Rebuilds the engine's wiring."""
+    c = np.ascontiguousarray(np.r_[coupling, [-1] * (4 - len(coupling))][:4], np.int32)
+    arr = [np.ascontiguousarray(np.r_[v, [1e-4] * (4 - len(v))][:4], np.float64) for v in (neck_area, neck_len, volume)]
+    POCKETS[0] = (c, arr)
+    r = _LIB.vtlSetPockets(c.ctypes.data_as(_I), *[a.ctypes.data_as(_D) for a in arr])
+    if r != 0:
+        raise RuntimeError(f"vtlSetPockets returned {r} (coupling {c})")
+
+
+def set_pocket_necks(neck_area):
+    a = np.ascontiguousarray(np.r_[neck_area, [1e-4] * (4 - len(neck_area))][:4], np.float64)
+    _LIB.vtlSetPocketNecks(a.ctypes.data_as(_D))
+
+
 def set_wall_radiation(on):
     """Sound leaves through the yielding walls of the whole pharynx and mouth (our build)."""
     WALLRAD[0] = bool(on); _LIB.vtlTdsSetWallRadiation(WALLRAD[0])
 
 
-def synth_flow(frames, flow, walls=None):
+def synth_flow(frames, flow, walls=None, necks=None):
     """The tube driven by a given airflow at the top of the folds (his own buzz), the engine's folds unused.
     frames: one dict per 2.5 ms (as synth); flow: cm3/s per sample at SR, (len(frames) - 1) * STEP long;
     walls: optional per-frame (mass, resistance, stiffness) arrays of 40, set before each frame."""
@@ -117,6 +139,8 @@ def synth_flow(frames, flow, walls=None):
     for k, fr in enumerate(frames):
         if walls is not None:
             set_walls(*walls[k])
+        if necks is not None:
+            set_pocket_necks(necks[k])
         n = 0 if k == 0 else STEP
         L = np.ascontiguousarray(fr["lengths"], np.float64)
         A = np.ascontiguousarray(np.maximum(fr["areas"], 1e-4 if k == 0 else 0.0), np.float64)
@@ -182,6 +206,8 @@ def use_speaker(path):
         set_wall_radiation(WALLRAD[0])
     if LOSSES[0] is not None:
         set_losses(*LOSSES[0])
+    if POCKETS[0] is not None:
+        _LIB.vtlSetPockets(POCKETS[0][0].ctypes.data_as(_I), *[a.ctypes.data_as(_D) for a in POCKETS[0][1]])
     c = [ctypes.c_int() for _ in range(5)]; d = ctypes.c_double()
     _LIB.vtlGetConstants(*[ctypes.byref(q) for q in c], ctypes.byref(d))
     global SR, NT, NTRACT, NGLOT, STEP

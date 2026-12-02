@@ -73,8 +73,9 @@ public:
   static const int NUM_NOSE_SECTIONS     = 19;
   static const int NUM_SINUS_SECTIONS    = 4;
   static const int NUM_FOSSA_SECTIONS    = 5;
+  static const int NUM_POCKET_SECTIONS   = 4;    // [bun] side pockets off the mouth (neck + cavity), e.g. under the tongue
   static const int NUM_SECTIONS          = NUM_TRACHEA_SECTIONS + NUM_GLOTTIS_SECTIONS + 
-    NUM_PHARYNX_MOUTH_SECTIONS + NUM_NOSE_SECTIONS + NUM_SINUS_SECTIONS + NUM_FOSSA_SECTIONS;
+    NUM_PHARYNX_MOUTH_SECTIONS + NUM_NOSE_SECTIONS + NUM_SINUS_SECTIONS + NUM_FOSSA_SECTIONS + NUM_POCKET_SECTIONS;
 
   static const int FIRST_TRACHEA_SECTION = 0;
   static const int FIRST_GLOTTIS_SECTION = FIRST_TRACHEA_SECTION + NUM_TRACHEA_SECTIONS;
@@ -85,6 +86,7 @@ public:
   static const int FIRST_NOSE_SECTION    = FIRST_PHARYNX_SECTION + NUM_PHARYNX_MOUTH_SECTIONS;
   static const int FIRST_FOSSA_SECTION   = FIRST_NOSE_SECTION + NUM_NOSE_SECTIONS;
   static const int FIRST_SINUS_SECTION   = FIRST_FOSSA_SECTION + NUM_FOSSA_SECTIONS;
+  static const int FIRST_POCKET_SECTION  = FIRST_SINUS_SECTION + NUM_SINUS_SECTIONS;   // [bun]
 
   static const int LAST_TRACHEA_SECTION  = FIRST_TRACHEA_SECTION + NUM_TRACHEA_SECTIONS - 1;
   static const int LAST_PHARYNX_SECTION  = FIRST_PHARYNX_SECTION + NUM_PHARYNX_SECTIONS - 1;
@@ -92,6 +94,7 @@ public:
   static const int LAST_NOSE_SECTION     = FIRST_NOSE_SECTION + NUM_NOSE_SECTIONS - 1;
   static const int LAST_FOSSA_SECTION    = FIRST_FOSSA_SECTION + NUM_FOSSA_SECTIONS - 1;
   static const int LAST_SINUS_SECTION    = FIRST_SINUS_SECTION + NUM_SINUS_SECTIONS - 1;
+  static const int LAST_POCKET_SECTION   = FIRST_POCKET_SECTION + NUM_POCKET_SECTIONS - 1;   // [bun]
 
   static const int FOSSA_COUPLING_SECTION = 3;    // Piriform fossa coupling section
   static const int SINUS_COUPLING_SECTION[NUM_SINUS_SECTIONS];
@@ -118,6 +121,8 @@ public:
   Section noseSection[NUM_NOSE_SECTIONS];
   Section sinusSection[NUM_SINUS_SECTIONS];
   Section fossaSection[NUM_FOSSA_SECTIONS];
+  Section pocketSection[NUM_POCKET_SECTIONS];   // [bun] neck area/length, cavity volume
+  int pocketCoupling[NUM_POCKET_SECTIONS];      // [bun] pharynx-mouth section each hangs off (-1 = none)
 
   /// List of pointers to ALL tube sections of the model
   Section *section[NUM_SECTIONS];
@@ -157,6 +162,10 @@ public:
   // [bun] Copy the static side parts (windpipe, nose beyond the velum, sinuses, piriform fossa)
   // from another tube, so a synthesizer's working tube carries the speaker's own anatomy.
   void copyStaticParts(const Tube *t);
+  // [bun] Side pockets: per slot the pharynx-mouth section it hangs off (-1 = none; from the velum on), its neck
+  // (area, length) and cavity volume. setPocketNecks changes only the neck openings (e.g. as the tongue tip lifts).
+  void setPockets(const int *coupling, const double *neckArea, const double *neckLength, const double *volume);
+  void setPocketNecks(const double *neckArea);
   // [bun] Wall tissue per pharynx-mouth section (mass g/cm^2, resistance dyn s/cm^3, stiffness dyn/cm^3,
   // per cm^2 of wall) and one value for the nose. Kept when the geometry changes; carried by copyStaticParts.
   void setWalls(const double *mass, const double *resistance, const double *stiffness,
