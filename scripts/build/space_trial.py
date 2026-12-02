@@ -12,7 +12,7 @@ import json
 import os
 import sys
 
-SPACE = sys.argv[1]
+SPACE = sys.argv[1] if len(sys.argv) > 1 else None
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.argv = sys.argv[:1]
 import numpy as np  # noqa: E402
@@ -42,6 +42,37 @@ def run(setting):
     return A.scores(u0)
 
 
+CAP = 1.5   # Da Boss (2026-12-02): "ideally we get all of these without any sounds being 50 percent worse than they
+#             were when we started": every sound <= 1.5 x its score at the start of the revamp (+ noise)
+
+
+def start_scores():
+    """Every sound's score at the start of the revamp (the protected search's starting mouth, no spaces): cached."""
+    path = "out/vtlmouth/S_start.json"
+    if not os.path.exists(path):
+        import vtl_mouth as VM
+        keep = dict(VM.PHYS); VM.PHYS.update(sinus=None, fossa=None, pockets=[])
+        S = A.scores(A.encode(A._W["z0"], A._W["ph0"], A._W["size0"])); VM.PHYS.clear(); VM.PHYS.update(keep)
+        json.dump(S, open(path, "w"), indent=1, ensure_ascii=False)
+    return json.load(open(path))
+
+
+def judge_cap(S, S0, served, S_start):
+    """The revamp's test: the served sounds and the total improve on the current mouth, and no sound ends more than
+    50 % worse than at the start. Also reports Da Boss's per-change rule (no sound loses > half the served gain)."""
+    d = {k: S0[k] - S[k] for k in S}
+    gain = sum(d[k] for k in served); why = []
+    for k in S:
+        if S[k] > CAP * S_start[k] + A.eps(S_start[k], k):
+            why.append(f"{k} {S[k] / S_start[k] * 100 - 100:+.0f}% vs its start")
+    if gain <= 0:
+        why.append(f"the served sounds do not gain ({gain:+.2f})")
+    if sum(d.values()) <= 0:
+        why.append(f"the total gets worse ({-sum(d.values()):+.2f})")
+    rule = all(max(0.0, -d[k] - A.eps(S0[k], k)) <= 0.5 * max(gain, 0.0) for k in S)
+    return (not why), gain, sum(d.values()), why, rule
+
+
 def judge(S, S0, served):
     d = {k: S0[k] - S[k] for k in S}
     gain = sum(d[k] for k in served)
@@ -62,12 +93,13 @@ if __name__ == "__main__":
     A.setup()
     with Pool(4) as pool:
         R = pool.map(run, [dict()] + settings)   # the base: his mouth with the spaces accepted so far
-    S0, res = R[0], []
-    print(f"{SPACE}: serves {', '.join(served)}; start total {sum(S0.values()):.2f}")
+    S0, res = R[0], []; S_start = start_scores()
+    print(f"{SPACE}: serves {', '.join(served)}; current total {sum(S0.values()):.2f} (start of the revamp {sum(S_start.values()):.2f})")
     for st, S in zip(settings, R[1:]):
         if S is None:
             print(f"   {st}: unstable"); continue
-        ok, gain, tot, why = judge(S, S0, served)
+        ok, gain, tot, why, rule = judge_cap(S, S0, served, S_start)
+        why = why + ([] if rule else ["(per-change rule: no)"])
         res.append(dict(setting={k: v for k, v in st.items()}, allowed=ok, gain=round(gain, 3), total_gain=round(tot, 3),
                         why=why, changes={k: round(S0[k] - S[k], 3) for k in S}))
         print(f"   {st}: {'ALLOWED' if ok else 'refused'}  served gain {gain:+.2f}, total {tot:+.2f}" + ("" if ok else "  <- " + "; ".join(why[:3])))
