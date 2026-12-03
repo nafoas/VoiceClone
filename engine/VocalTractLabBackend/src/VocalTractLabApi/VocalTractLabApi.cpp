@@ -2620,6 +2620,22 @@ int vtlTdsSetWallRadiation(bool on)
   return 0;
 }
 
+int vtlSetOutputBandwidth(double bandwidth_hz)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  if ((bandwidth_hz < 1000.0) || (bandwidth_hz >= 0.5 * SAMPLING_RATE))
+  {
+    printf("Error in vtlSetOutputBandwidth(): bandwidth out of range.\n");
+    return 2;
+  }
+  synthesizer->setOutputBandwidth(bandwidth_hz);
+  return 0;
+}
+
 int vtlTdsSetSlitHalfWidth(double halfWidth_cm)
 {
   if (!vtlApiInitialized)

@@ -213,6 +213,17 @@ open by the time the mouth closes for a nasal and starts closing no earlier than
 timing had it open 27 ms after the lips shut for the "m"). Files: models/his_spaces_rabbitnose.json,
 models/trial_rabbitnose_ruar_mouth.json, render_his VELUM_RULE=1. Listening: reference/archive/hum2_*.
 
+### TRIAL (Hummy Bnuy, 2026-12-03, pending Da Boss's ear): his top octave counted once
+Consistency, not new anatomy: his buzz (ONE voice, rule 2b) was recovered through checkpoint 8's mouth, so the
+engine must not take away again what that mouth already left inside the buzz. (1) The piriform fossae (accepted in
+the revamp) act on every voiced sound and checkpoint 8's mouth had none: their effect is already in his buzz, and
+the engine's fossae took 13-16 dB more off 8-12 kHz. Trial: off in the engine (models/his_spaces_rabbitnose_nofossa
+.json). This TAKES OUT accepted anatomy, so it is Da Boss's call. (2) The engine's 12 kHz output cut (VocalTractLab's
+own, for a human tube; his clip reaches 16 kHz; checkpoint 8 had none): our build's `vtlSetOutputBandwidth`
+(default 12 kHz, unchanged), trial at 20 kHz (vtl_mouth OUT_BW=20000); checked against the exact tube to ~16 kHz.
+(3) The trial-1 rabbit sinuses at a quarter of the volume I chose (models/his_spaces_rabbitnose_nofossa_sin25.json).
+Listening: reference/archive/hum4_*.
+
 ### Walls radiate (physics the model already implied)
 The model's walls yield (Sondhi & Schroeter's wall term, the ~200 Hz wall resonance), but the
 sound those moving walls give off was never added to the output. With the mouth shut ("m",

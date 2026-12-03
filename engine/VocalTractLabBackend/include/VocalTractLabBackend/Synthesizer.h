@@ -67,6 +67,8 @@ public:
   // [bun] The tube driven by a given airflow at the top of the folds (his own buzz), one value per sample
   // (cm^3/s); the engine's vocal folds are not used (held shut, no aspiration).
   void addFlow(Tube *newTube, const double *flow_cm3_s, int numSamples, vector<double> &audio);
+  // [bun] The output's band limit (Hz; VocalTractLab's own: SYNTHETIC_SPEECH_BANDWIDTH_HZ = 12000).
+  void setOutputBandwidth(double bandwidth_hz);
 
   // **************************************************************************
 

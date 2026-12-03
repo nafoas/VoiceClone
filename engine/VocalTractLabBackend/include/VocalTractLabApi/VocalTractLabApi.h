@@ -848,6 +848,8 @@ C_EXPORT int vtlTdsSetSlitHalfWidth(double halfWidth_cm);
 // [bun] Sound leaves through the yielding walls of the whole pharynx and mouth (each section's wall volume
 // flow), instead of VocalTractLab's single throat patch. Default off.
 C_EXPORT int vtlTdsSetWallRadiation(bool on);
+// [bun] The synthesizer output's band limit in Hz (VocalTractLab's own: 12000).
+C_EXPORT int vtlSetOutputBandwidth(double bandwidth_hz);
 
 // [bun] Side pockets off the mouth (4 slots): per slot the pharynx-mouth section (0..39) it hangs off (-1 = none;
 // 16..38: from the velum to just behind the lips), its neck area and length (cm^2, cm) and cavity volume (cm^3).

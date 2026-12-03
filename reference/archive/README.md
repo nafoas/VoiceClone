@@ -389,3 +389,25 @@ guy saying it, especially with the qualities, brightness, and distinct idiolect 
 are there, but it still sounds like you're hearing him through a wall, or underwater, or something. It sounds almost
 deeper? Darker? It isn't so much about computeriness or tinniness than it is about that. It just doesn't sound as rich
 and bnuy."
+
+## hum4_phrase.wav + hum4_held_A.wav + hum4_held_B.wav (2026-12-03: after "through a wall": his top octave)
+What I found after Da Boss's verdict on hum3 ("dark, deep, through a wall, underwater"): the engine takes away his
+top octave, which his clip has and checkpoint 8's mouth (the one his buzz was recovered through) kept.
+(1) The piriform fossae, counted twice: his buzz already carries them; the engine's took 13-16 dB more off 8-12 kHz
+of every voiced sound. (2) The engine's 12 kHz output cut (VocalTractLab's, for a human): his voice reaches 16 kHz.
+(3) For his "m"/"n": the rabbit sinuses of trial 1 (sizes my choice) took 10-25 dB off 3-7 kHz.
+Share of loudness as the ear hears it, all voiced sounds:
+| | 0-500 Hz | 0.5-1 kHz | 1-2 kHz | 2-4 kHz | 4-8 kHz | 8-12 kHz |
+|---|---|---|---|---|---|---|
+| his | 34.1 % | 22.1 % | 15.4 % | 17.3 % | 8.4 % | 2.6 % |
+| hum3's third piece | 37.0 % | 23.0 % | 15.6 % | 13.7 % | 10.2 % | 0.7 % |
+| + (1)(2) | 36.0 % | 21.8 % | 16.8 % | 13.8 % | 9.3 % | 2.2 % |
+| + (1)(2)(3) | 34.1 % | 21.7 % | 18.2 % | 14.0 % | 10.2 % | 1.8 % |
+hum4_phrase.wav: per phrase, his clip | hum3's third piece | + (1)(2) | + (1)(2)(3). Voiced sounds only. Totals
+27.78 / 28.74 / 25.83 (pronunciation differences up to ~0.8 per sound are not real: content only above 12 kHz,
+which the recogniser cannot hear, moved it that much).
+hum4_held_A.wav: his n, n, m, n; then held "mmm", "nnn" with (1)(2): 63 % hum / 0.2 % above 4 kHz / 441 Hz; 46 % /
+0.2 % / 574 Hz (his m 64 / 1.0 / 498; his n's 45-53 / 1.9-3.4 / 526-682). hum4_held_B.wav: the same with (1)(2)(3):
+57 % / 3.2 % / 516 Hz; 42 % / 3.6 % / 684 Hz.
+For Da Boss: is piece 3 or 4 less "through a wall", more present? Held hum A or B: which is more his warm bnuy hum?
+**Da Boss's verdict:** (pending)

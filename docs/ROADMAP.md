@@ -88,6 +88,26 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     1100), pulled by the recogniser. Checkpoint 8's vowel shapes in the engine are close to his; our test refuses
     them only on the recogniser's say. 🎧 `hum3_held.wav`, `hum3_phrase.wav` (his | trial 1 | + ck8 vowels).
     Open everywhere: 2-4 kHz short (13-14 % vs his 17 %).
+    **Da Boss on hum3:** "slightly better ... still indistinct ... m-colored, very nasally yet also very dark and
+    deep ... like you're hearing him through a wall, or underwater ... deeper? Darker?"
+  - Found (2026-12-03), "through a wall" = his top octave lost in the engine, three ways (same shape, flow
+    driven, engine vs checkpoint 8's exact mouth, the one his buzz was recovered through):
+    (1) **The piriform fossae counted twice.** His buzz (one voice for every sound) was recovered through
+    checkpoint 8's mouth, which had no fossae: whatever his real fossae do is already inside it. The engine's
+    fossae then take 13-16 dB more off 8-12 kHz from every voiced sound. Counted once (off in the engine): his
+    8-12 kHz share 0.7 % -> 2.2-2.7 % (his 2.6 %); everything else unchanged (loudness score 12.35 -> 12.63).
+    (2) **The engine's 12 kHz output cut** (VocalTractLab's, set for a human tube): his clip has his voice to
+    16 kHz; ck8's mouth had no such cut. Our build now has a switch (`vtlSetOutputBandwidth`, default 12 kHz
+    unchanged); at 20 kHz the engine matches the exact tube to ~16 kHz.
+    (3) **His nasal sounds, the trial-1 rabbit sinuses** (sizes my choice): they take 10-25 dB off his m and n at
+    3-7 kHz (held hum above 4 kHz 0.2 % vs his 1.0-3.4 %). At a quarter of that volume the held "nnn" lands in
+    his n's ranges (42 % / 19 % / 3.6 %). In the phrase his own m is dark above 4 kHz, so the loudness score
+    prefers the big ones there; Da Boss's ear decides.
+    Also found: content ONLY above 12 kHz (which the recogniser cannot hear) moved its scores by up to 0.84 per
+    sound (its input is level-normalised): pronunciation differences of that size are not real.
+    🎧 `hum4_phrase.wav` (his | hum3's | + (1)(2) | + (1)(2)(3)), `hum4_held_A.wav` ((1)(2)), `hum4_held_B.wav`
+    ((1)(2)(3)). Totals: hum3's 27.78; + (1)(2) 28.74; + (1)(2)(3) 25.83. Not adopted: Da Boss's call (rule zero:
+    (1) takes out an accepted anatomy, because his buzz already carries it).
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

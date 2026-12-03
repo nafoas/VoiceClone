@@ -49,6 +49,18 @@ Synthesizer::Synthesizer()
 
 
 // ****************************************************************************
+/// [bun] The output's band limit: an 8-pole Chebyshev lowpass at bandwidth_hz (VocalTractLab's own is
+/// SYNTHETIC_SPEECH_BANDWIDTH_HZ, 12 kHz, chosen for a human-sized tube).
+// ****************************************************************************
+
+void Synthesizer::setOutputBandwidth(double bandwidth_hz)
+{
+  outputPressureFilter.createChebyshev(bandwidth_hz / (double)SAMPLING_RATE, false, 8);
+  outputPressureFilter.resetBuffers();
+}
+
+
+// ****************************************************************************
 /// Destructor.
 // ****************************************************************************
 

@@ -29,6 +29,7 @@ SLIT = float(os.environ.get("SLIT", 0.01))
 LOSSES = os.environ.get("LOSSES", "1") == "1"   # checkpoint 8's frequency-dependent tube losses in the engine
 ART = np.full(40, V.OTHER); ART[12:38] = V.TONGUE; ART[38] = V.INCISORS; ART[39] = V.LOWER_LIP
 _ready = [False]
+OUT_BW = float(os.environ.get("OUT_BW", "0"))   # 0 = VocalTractLab's own output band limit (12 kHz)
 # His physical settings, as multiples of checkpoint 8's (all 1 = checkpoint 8's mouth exactly); the search sets them.
 #   tissue: region -> (mass, damping, stiffness) x checkpoint 8's walls (bun_vtl.REGIONS, + "nose")
 #   loss_q: x the tube losses (Sondhi & Schroeter q); nose_loss: x the nose lining; nostril: x the nostril damping
@@ -51,6 +52,8 @@ def _setup(Z):
     if not _ready[0]:                                          # his size and nose length may change in a search)
         V.set_wall_radiation(True)
         V.set_slit(SLIT)
+        if OUT_BW:   # TRIAL (Hummy Bnuy): the engine's output band limit (VocalTractLab's own 12 kHz is set for a human
+            V.set_output_bandwidth(OUT_BW)   # tube; his clip has his voice up to 16 kHz, and ck8's mouth had no such cut)
         if os.environ.get("NOISE", "1") == "0":   # (tests) turbulence noise at narrowings off
             V.set_options(noise=False)
         if os.environ.get("TURB", "1") == "0":    # (tests) the airflow's own losses at narrowings off

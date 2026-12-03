@@ -69,6 +69,7 @@ def set_walls(mass, resistance, stiffness, nose=HUMAN_WALL):
 
 
 WALLRAD = [None]
+OUTBW = [None]   # the output's band limit (Hz; None = VocalTractLab's own 12 kHz), re-applied after every speaker load
 if hasattr(_LIB, "vtlSynthesisAddTubeFlow"):
     _LIB.vtlSynthesisAddTubeFlow.argtypes = [ctypes.c_int, _D, _D, _D, _I, ctypes.c_double, ctypes.c_double, ctypes.c_double, _D]
     _LIB.vtlSynthesisAddTubeFlow.restype = ctypes.c_int
@@ -134,6 +135,13 @@ def set_sinuses(sinuses):
 def set_pocket_necks(neck_area):
     a = np.ascontiguousarray(np.r_[neck_area, [1e-4] * (4 - len(neck_area))][:4], np.float64)
     _LIB.vtlSetPocketNecks(a.ctypes.data_as(_D))
+
+
+def set_output_bandwidth(hz):
+    """The synthesizer output's band limit, Hz (our build; VocalTractLab's own: 12000, set for a human-sized tube)."""
+    OUTBW[0] = float(hz)
+    if _LIB.vtlSetOutputBandwidth(ctypes.c_double(OUTBW[0])) != 0:
+        raise RuntimeError("vtlSetOutputBandwidth failed")
 
 
 def set_wall_radiation(on):
@@ -215,6 +223,8 @@ def use_speaker(path):
         set_slit(SLIT[0])
     if WALLRAD[0] is not None:
         set_wall_radiation(WALLRAD[0])
+    if OUTBW[0] is not None:
+        set_output_bandwidth(OUTBW[0])
     if LOSSES[0] is not None:
         set_losses(*LOSSES[0])
     if POCKETS[0] is not None:
