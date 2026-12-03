@@ -381,4 +381,11 @@ mmm 63 % hum / 0.0 % bright / 434 Hz; nnn 45 % / 0.8 % / 585 Hz (his m 64 / 1.0 
 hum3_phrase.wav: per phrase, his clip | trial 1 (as hum2) | trial 1 with checkpoint 8's vowel shapes (ã, ee, i only;
 m, n, r, ɐ˞, ũ as trial 1). Voiced sounds only.
 For Da Boss: is the third piece clearer, brighter, less "through a window"? Does the held hum sound less basic?
-**Da Boss's verdict:** (pending)
+**Da Boss's verdict:** "Okay, it is slightly better. But it still just sounds... indistinct. Like, it overwhelmingly still
+just sounds like a slightly m-colored, very nasally yet also very dark and deep sound. ... In the clip, you're there with
+the little guy. He sounds present. His hum is warm and rich and very bnuy, it isn't too wet or deep sounding, his
+consonants are there, the little sibilants are very bun, and the little peet teet tee part; you can imagine the little
+guy saying it, especially with the qualities, brightness, and distinct idiolect he says them in. For this one, the bones
+are there, but it still sounds like you're hearing him through a wall, or underwater, or something. It sounds almost
+deeper? Darker? It isn't so much about computeriness or tinniness than it is about that. It just doesn't sound as rich
+and bnuy."
