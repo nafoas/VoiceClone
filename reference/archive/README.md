@@ -432,3 +432,7 @@ Still different from his (1/3 octaves, all voiced sounds): 2.2-2.9 kHz 6-7 dB sh
 1.8 kHz 5 dB over; his 1-2 kHz tones carry more breath/irregularity than the model's (27.9 vs 34.8 dB).
 **Da Boss's verdict:** "It's not perfect, but it's a little better." (Asked whether the rest should come from the
 algorithmic search when it starts again.)
+**Da Boss on H5 (do the m and n now sound like M and N?):** "Almost I do." Then his proposal: a "Consonant Hardness
+Scale" that measures how distinct his consonants are, not only which sound he technically made ("Nannarmunis" still
+not distinct; no more "La La Lillies" or "a generic garbled tongue-up consonant"); still part of Hummy Bnuy, before
+any new phrase or "peet teet tee". -> docs/ROADMAP.md H5b.

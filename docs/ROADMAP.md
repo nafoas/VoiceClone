@@ -125,6 +125,23 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     scores 45.47 (checkpoint 8 44.00); worst sounds: ɹ 5.76, ɐ˞ 5.58 (its resonances 2.4x checkpoint 8's distance),
     n@0.73 5.51 (its tone clarity and top octave). The recogniser's allowances: 0.1-0.61 per sound.
     Still open: whether he now hears M and N in the hum (H5); the search comes when the roadmap reaches it.
+    **Da Boss on H5 (hum5):** "Almost I do." Then his proposal: a **Consonant Hardness Scale**, "how distinct his
+    consonants are", not just which sound he technically made ("Nannarmunis" still not distinct; no more "La La
+    Lillies" or "a generic garbled tongue-up consonant"). Still Hummy Bnuy: these are hummy consonants failing, fixed
+    before any new phrase or "peet teet tee".
+  - **H5b (proposed 2026-12-04, awaiting Da Boss's go-ahead): the Consonant Hardness Scale.** Every term in the score
+    is measured in the middle of a sound; nothing sees the edges between sounds, where a consonant's hardness is.
+    Per consonant, against his clip (probe: scripts/listen/hardness_probe.py): contrast (how far it drops below the
+    vowels beside it, 0.8-7 kHz), snap (dB per 10 ms at the closure and release), its own colour (0.5-4 kHz shape:
+    m vs n vs l), hum through (< 500 Hz carries on: a guard). Target: his hardness, not the most (two-sided).
+    First reading, contrast his / baseline (dB): n@0.05 27 / 23, n@0.30 19 / 28, ɹ 24 / 11, m 17 / 1.4, n@0.73
+    17 / -1.6; release snap m 17 / 5, n@0.73 14 / 7. "Nanna" is hard (the 2nd n harder than his); "-rmunis" is mush.
+    Causes found: the "ũ" between the m and the last n has its lips shut (pose 0.001 cm2; in the phrase the mouth's
+    narrowest median 0.001 cm2, nose port open 0.24-0.27), so "m-u-n" is one hum through his nose (ũ 11 dB too dark
+    at 1-2 kHz; the "iː" after the last n 8-11 dB too dark at 0.5-1 and 2-13 kHz); the m and the last n leak 8-12 dB
+    too much at 1-4 kHz (the band an l carries). Past verdicts cannot check the scale (checkpoint 8 reads about the
+    same as the baseline: those verdicts heard everything at once); proposed: calibrate it once to Da Boss's ear (one
+    piece in three versions differing only in hardness, ranked by him), then a term and a guard in scorecard 2.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
