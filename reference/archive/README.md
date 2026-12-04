@@ -430,4 +430,5 @@ Settings: VELUM_RULE=1 OUT_BW=20000 BREATH_HP=11000 BREATH=0.002 SPACES_FILE=mod
 .json START_FROM=models/trial_V1_ck8vowels_mouth.json (held: trial_rabbitnose_ruar_mouth.json).
 Still different from his (1/3 octaves, all voiced sounds): 2.2-2.9 kHz 6-7 dB short, 0.56-1.1 kHz 3-4 dB short,
 1.8 kHz 5 dB over; his 1-2 kHz tones carry more breath/irregularity than the model's (27.9 vs 34.8 dB).
-**Da Boss's verdict:** (pending)
+**Da Boss's verdict:** "It's not perfect, but it's a little better." (Asked whether the rest should come from the
+algorithmic search when it starts again.)

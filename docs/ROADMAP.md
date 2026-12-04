@@ -115,6 +115,8 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     19.1 / 19.0 / 12.1 / 9.4 (gaps between his ringing upper tones filled, his airy top too clean). Trial: his
     breath as a hiss rising to 11 kHz, set once: 25.0 / 22.9 / 10.6 / 6.4. 🎧 `hum5_phrase.wav`, `hum5_held.wav`.
     Next suspects if still not rich: 2.2-2.9 kHz 6-7 dB short; 0.56-1.1 kHz 3-4 dB short; 1.8 kHz 5 dB over.
+    **Da Boss on hum5:** "It's not perfect, but it's a little better." Asked whether the rest should come from the
+    search when it starts again.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
