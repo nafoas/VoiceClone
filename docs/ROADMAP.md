@@ -148,20 +148,25 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     alone in the real render (engine: vtlSetOutputPathWeights, diagnostics only; default renders unchanged):
     - in "m-u-n" nearly all sound leaves by his nose, the u's too (its mouth adds little): the palate rule keeps the
       nose open between two nasals, as real speakers do, so the u is a fourth nasal;
-    - the u is the wrong vowel: his is a central "ʉ" (analysis/REFERENCE_ANALYSIS.md) with 1-2 kHz 9-15 dB above the
-      model's; the model's back "u" keeps a hole there even opened past its limits (lips 0.15 cm2: 1-2 kHz -33 dB re
-      his ã, his -18.5; 0.5-1 kHz and 2-4 kHz rise instead);
+    - the u does not ring where his does. CORRECTED (2026-12-04, after Da Boss asked): his u is NOT a central "ʉ"
+      (that was the early analysis's interpretation); analysis/IPA_TRANSCRIPTION.md and PRINCE_IDENTITY.md: a nearly
+      closed, rounded, back, humming u ("he only opens a crack"), F1 384, F2 1317 Hz, very clean tone. Its middle
+      (peak level per band re its strongest): his 600-1000 Hz -22, 1200-1400 -25 dB; the model's -34/-35 and -37 (12 dB
+      short), with 1.6-2.3 kHz 5-15 dB too much (the nose's sound) and 3 kHz 20 dB short. No tried u (lips, palate,
+      tongue forward, opened past its limits) brings 0.6-1.4 kHz: opened wide its second resonance goes to 2.3-2.6 kHz;
     - the m and n's nose sound has 8-13 dB too much at 1-2 kHz (and 4-7 kHz): they fill the band the u leaves empty;
     - his own n's differ by ~20 dB with their neighbours (mouth band re hum: n@0.30 -21, n@0.73 -42 dB); the model's
       n has one shape (-28 to -33 everywhere): n@0.30 150 % of his hardness, n@0.73 0 %.
     Tested and not the lever (m / last n contrast, of 16.7 / 17.4 dB): u lips +0.4/+0.2; u palate (0.24 -> 0.04 cm2)
     +0.1/0; u tongue forward +0.9/+0.4; u wide open past its limits +2.4/+2.3; the nasals' nose opening x0.25 +1.2/0;
     faster movements (HOLD; the fitted movements override it) 0; breath, engine noise, cross-modes 0. The n's tongue
-    body from its neighbours (GEST=1; not adopted 2026-11-20 on the old engine: "still L, still K, more artificial") moves the n's most (n@0.30 150 ->
-    86 %, colour 12.9 -> 3.5 dB from his) but makes n@0.05 and n@0.73 worse: structural, not tuned.
+    body from its neighbours (GEST=1; not adopted 2026-11-20 on the old engine: "still L, still K, more
+    artificial") moves the n's most (n@0.30 150 -> 86 %, colour 12.9 -> 3.5 dB from his) but makes n@0.05 and
+    n@0.73 worse (the first borrows from his resting mouth before the phrase, the last from the u): structural.
     Proposed to Da Boss: tune the scale on the fix steps themselves (each listening file carries the scale's
     prediction, written before he listens; two disagreements stop and fix the scale first), and the fixes in order:
-    (a) his u as a central ʉ, (b) each n's tongue from its neighbours, (c) the nasals' 1-2 kHz.
+    (a) his hummy u ringing at his resonances (384 / ~1300 Hz) through its crack of a mouth, (b) each n's tongue
+    from its neighbours, (c) what is left of the nasals' 1.6-2.3 kHz.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
