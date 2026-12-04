@@ -471,3 +471,34 @@ and 10 ms into the vowels beside it. His verdicts are now a ledger the scale mus
 (reference/archive/ear_verdicts.json; scripts/listen/hardness_ear_check.py): it agrees with all 5, over a x8 range of
 the weight between its two parts. Leaving each verdict out in turn, the other four predict it, except hum6 piece 3:
 that verdict alone sets how much the brightness counts.
+
+## hum7_phrase.wav + hum7_held.wav (2026-12-04: the hummy consonants fixed under scale version 2)
+Da Boss's OK (2026-12-04): the recogniser becomes half of the scale for n, m, r; every fix may make no n, m or r more
+"L" (brighter than the baseline in the band an "l" carries by more than 0.3 dB, its wobble under inaudible changes).
+Each fix searched one sound's own mouth shape in the engine (scripts/build/hum_fix.py), under his rules:
+- + n: the n's own shape (one shape for all three n's): jaw lower, tongue root forward, larynx higher. Scorecard 2
+  (+ the scale) 50.41 -> 46.51; the first n and the n before "ee" +2.16 each, Nanna's 2nd n -0.71 (inside the
+  per-change rule). models/trial_fixN_mouth.json
+- + m: the m's own shape. 46.51 -> 44.41 (m +2.07). models/trial_fixNM_mouth.json
+- + u: the u's own shape (from the hummy-u fit). 44.41 -> 42.20 (u +2.17; no consonant more L).
+  models/trial_fixNMU_mouth.json
+hum7_phrase.wav: per phrase, his clip | piece 2: baseline | piece 3: + n | piece 4: + n + m | piece 5: + n + m + u.
+Voiced sounds only, as hum5/hum6. Numbers: hum7_phrase_scores.json.
+hum7_held.wav: his n, n, m, n; then held "mmm", "nnn" with piece 5's shapes (the baseline's: hum5_held.wav, the same
+numbers re-measured today). Held mmm 71 % hum / 0.6 % above 4 kHz / centre 386 Hz (baseline 57 / 3.8 / 524; his m
+64 / 1.0 / 498): darker and deeper than his. Held nnn 43 % / 5.3 % / 697 Hz (baseline 42 / 3.9 / 689): about the same.
+**The scale's predictions (version 2), written before Da Boss listens** (per consonant, lower = more like his;
+checkpoint 8 around 0.12 each; hum6 piece 3, which he heard as more L, was +0.02 in total over the baseline):
+| | Nanna 1st n | Nanna 2nd n | r | m ("-mu-") | n before "ee" | total |
+|---|---|---|---|---|---|---|
+| piece 2 | 0.105 | 0.111 | 0.097 | 0.068 | 0.211 | 0.592 |
+| piece 3 | 0.098 | 0.039 | 0.093 | 0.047 | 0.190 | 0.468 |
+| piece 4 | 0.098 | 0.039 | 0.095 | 0.018 | 0.186 | 0.435 |
+| piece 5 | 0.098 | 0.039 | 0.094 | 0.014 | 0.192 | 0.437 |
+In words: (1) piece 3 less L than piece 2: Nanna's 2nd n clearly more N (the biggest step), the m and the n before
+"ee" a little; the 1st n about the same. (2) Piece 4 less L than piece 3: the m clearly more M. (3) Piece 5 the same
+as piece 4 in its consonants (only the u changes). (4) Still not his: the n before "ee" stays the most L (9 dB too
+bright), then Nanna's 1st n (5 dB): "-nis" will still have something of an L.
+Caveat the scale does not see: scorecard 2 (loudness pattern, tone clarity) has Nanna's 2nd n 1.27 worse in pieces
+3-5 than in piece 2. If Da Boss hears that n worse, the scale disagrees with him on it.
+A disagreement: he hears the opposite of (1), (2) or (3).

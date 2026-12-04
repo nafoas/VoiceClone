@@ -214,6 +214,12 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     scripts/listen/hardness_ear_check.py, exit 1 on any disagreement): agrees with all 5 over a x8 range of the
     weight; every new verdict goes in, and a disagreement stops everything until the scale is fixed. Asked Da Boss
     first (rule zero): the recogniser, until now only a check, becomes half of the scale for n, m, r.
+    **Da Boss: "You have my ok."** Calibrated once (scripts/build/hardness_calibrate.py -> models/hardness2.json):
+    the term / checkpoint 8's mean, and the no-more-L guard (no n, m or r brighter in the l band than the baseline
+    by more than 0.3 dB, its wobble under inaudible changes); it refuses fix (a) and (a)+(b) as his ear did. The
+    fixes redone under it (hum_fix.py): + n's own shape 50.41 -> 46.51, + m's own shape -> 44.41, + u's own shape
+    -> 42.20; scale (sum over n, m, r) 0.592 -> 0.468 -> 0.435 -> 0.437. hum7_phrase.wav + hum7_held.wav, the
+    scale's predictions sealed in reference/archive/README.md. The held mmm comes out darker and deeper than his.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
