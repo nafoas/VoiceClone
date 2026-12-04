@@ -514,6 +514,11 @@ Plan:
 7.1 Pitch, loudness, timing and diction as HIS patterns, learned from the clip, not copied: his pitch levels
     (calm ~215 Hz, raised ~265, excited 330-390), plateaus with changes inside consonants, stress steps,
     final stops dissolving, breath and effort as loudness (old Step 5b), context (excited? out of breath?).
+    What is still copied from his clip until then (Da Boss 2026-12-04: "so it's entirely from him"): his pitch
+    track, each sound's start and end, the loudness contour (as the push of air through his folds) and the fitted
+    movements between sounds. Not copied, kept: his recovered buzz (his own voice), and two fixed steps computed
+    from his anatomy after the engine (his 3.9 cm head: lows wrap round it, highs beam forward; the fade above his
+    mouth's first cross-wise resonance, 10-25 kHz, where a lengthwise-only tube stops being true).
 7.2 Similar, not robotically identical: natural variation in how he says the same sound.
 7.3 Text -> his idiolect (`VOICE_SPEC.md`) -> his movements -> sound. **Done when:** a new sentence he never
     said sounds like him without any per-utterance work.
