@@ -120,6 +120,10 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     from what he heard and with a score that hears what he hears. **Da Boss: "Sounds great."** So: (a) hum5's third
     piece is the baseline of 2026-12-04 (models/baseline_2026-12-04/); (b) the score gains his resonances, his tone
     clarity and his top octave, and the recogniser becomes a check (its allowance = its measured arbitrariness).
+    Done: (a) models/baseline_2026-12-04/ (bit-identical to hum5's third piece; checkpoint 8 unchanged); (b) scorecard 2
+    (docs/BUILD_RULES.md; models/scorecard2.json): it agrees with 3 of his 4 verdicts (the old score: 2); the baseline
+    scores 45.47 (checkpoint 8 44.00); worst sounds: ɹ 5.76, ɐ˞ 5.58 (its resonances 2.4x checkpoint 8's distance),
+    n@0.73 5.51 (its tone clarity and top octave). The recogniser's allowances: 0.1-0.61 per sound.
     Still open: whether he now hears M and N in the hum (H5); the search comes when the roadmap reaches it.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;

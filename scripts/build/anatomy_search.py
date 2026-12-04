@@ -1,7 +1,11 @@
 """The search with Da Boss's protection rule (ROADMAP "The search's method", 2026-12-02).
 
-Scored per voiced sound: loudness pattern as the ear hears it (scripts/listen/loudness.py) + pronunciation as a
-phoneme recogniser hears it (scripts/listen/diction.py), each scaled so checkpoint 8's average is 1, summed.
+Scored per voiced sound (SCORECARD=2, Da Boss 2026-12-04: "a score that hears what he hears"): loudness pattern as
+the ear hears it (scripts/listen/loudness.py) + where his resonances sit + how his tones ring above his breath + his
+top octave (scripts/listen/his_ear.py), each scaled so checkpoint 8's average is 1, summed. The phoneme recogniser
+(scripts/listen/diction.py) is a CHECK, not in the total: no sound may be heard worse than at the start by more than
+the recogniser's own measured arbitrariness (models/scorecard2.json). SCORECARD=1: the old score (loudness +
+pronunciation in the total), for reproducing earlier searches.
 Varied: the vowels' shapes (full limits), his tissue/losses/airflow (earlier limits), and his anatomy within
 +-15 % of where it starts (size, larynx depth, head, larynx space, nose length/lining/nostrils, the tube's shape
 bends at most +-15 % of width each). His buzz is never touched.
@@ -49,6 +53,29 @@ _W = {}
 
 
 NOISE = {}   # each sound's score wobble under inaudible changes (std; out/vtlmouth/score_noise.json, measured at the start)
+SCORECARD = int(os.environ.get("SCORECARD", "2"))
+CARD2 = ROOT / "models/scorecard2.json"   # scorecard 2's scales, measuring noise, recogniser allowances, the baseline's scores
+ALLOW = {}   # per sound: how much worse the recogniser may hear it than at the start (its measured arbitrariness)
+
+
+class Scores(dict):
+    """Per-sound scores (what each sound counts with); .pron: the recogniser's verdict per sound (scorecard 2: a check,
+    not in the scores); .terms: each sound's scaled terms."""
+    pron = None
+    terms = None
+
+
+def guard(S, start):
+    """The recogniser as a check (scorecard 2): how far any sound is heard worse than at the start beyond its allowance
+    (0 = passes)."""
+    if SCORECARD != 2 or getattr(S, "pron", None) is None or getattr(start, "pron", None) is None:
+        return 0.0
+    return sum(max(0.0, S.pron[k] - start.pron[k] - ALLOW.get(k, 0.5)) for k in S.pron)
+
+
+def card2_start():
+    """The baseline's scores under scorecard 2 (the start for the next search), from models/scorecard2.json."""
+    c = json.load(open(CARD2)); S = Scores(c["start"]["total"]); S.pron = dict(c["start"]["pron"]); return S
 
 
 def eps(s, k=None):
@@ -86,6 +113,12 @@ def setup():
                    pron=float(np.mean([_W["D"].js(P, s, e) for l, s, e in segs])))
         json.dump(lam, open(sc, "w"))
     _W["lam"] = json.load(open(sc))
+    if SCORECARD == 2:
+        from his_ear import HisEar
+        _W["EAR"] = HisEar(X, sr, segs)
+        if CARD2.exists():
+            c = json.load(open(CARD2)); _W["lam"] = c["lam"]; NOISE.update(c["noise"]); ALLOW.update(c["allow"])
+        return
     nz = ROOT / "out/vtlmouth/score_noise.json"
     if nz.exists():
         NOISE.update(json.load(open(nz)))
@@ -138,18 +171,29 @@ def scores(u):
         return None
     if not np.isfinite(y).all() or np.abs(y).max() > 50:
         return None
+    return score_audio(y)
+
+
+def score_audio(y):
+    """Scores of a rendered clip (voiced sounds), as scores() gives them."""
     X, sr, lam = _W["X"], _W["sr"], _W["lam"]; P = _W["D"].probs(y)
-    out = {}
-    for (l, s, e), (a, b), nm in zip(_W["segs"], _W["win"], names()):
-        ld = _W["LD"].distance(y[int(a * sr): int(b * sr)], X[int(a * sr): int(b * sr)])
-        out[nm] = ld / lam["loud"] + _W["D"].js(P, s, e) / lam["pron"]
+    out = Scores(); out.pron, out.terms = {}, {}
+    for k, ((l, s, e), (a, b), nm) in enumerate(zip(_W["segs"], _W["win"], names())):
+        ld = _W["LD"].distance(y[int(a * sr): int(b * sr)], X[int(a * sr): int(b * sr)]) / lam["loud"]
+        out.pron[nm] = _W["D"].js(P, s, e) / lam["pron"]
+        if SCORECARD == 2:
+            E = _W["EAR"]; d = E.distance(E.measure(y, k), k)
+            t = dict(loud=ld, **{q: d[q] / lam[q] for q in ("fmt", "clar", "top") if q in d})
+            out.terms[nm] = t; out[nm] = sum(t.values())
+        else:
+            out[nm] = ld + out.pron[nm]
     return out
 
 
 def violation(S, inc, start, aim):
     """How far an attempt breaks the rule (0 = allowed): what the search learns from refused attempts, so it steers
     away from changes that cost other sounds (they are still refused and not counted)."""
-    d = {k: inc[k] - S[k] for k in S}; g = max(d[aim], 0.0); v = 0.0
+    d = {k: inc[k] - S[k] for k in S}; g = max(d[aim], 0.0); v = guard(S, start)
     for k in S:
         v += max(0.0, S[k] - start[k] - eps(start[k], k))
         if k != aim:
@@ -169,6 +213,8 @@ def rule(S, inc, start, aim):
     """Da Boss's rule. Returns (allowed, gain on the aimed sound, total gain)."""
     d = {k: inc[k] - S[k] for k in S}
     gain = d[aim]; g = max(gain, 0.0)
+    if guard(S, start) > 0:
+        return False, gain, sum(d.values())                # the recogniser hears a sound worse than its allowance
     for k in S:
         if S[k] > start[k] + eps(start[k], k):
             return False, gain, sum(d.values())            # worse than where the search started

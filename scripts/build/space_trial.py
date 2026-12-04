@@ -71,7 +71,10 @@ CAP = 1.5   # Da Boss (2026-12-02): "ideally we get all of these without any sou
 
 
 def start_scores():
-    """Every sound's score at the start of the revamp (the protected search's starting mouth, no spaces): cached."""
+    """Every sound's score at the start (scorecard 2: the baseline of 2026-12-04, models/scorecard2.json; scorecard 1:
+    the start of the revamp, the protected search's starting mouth without spaces, cached)."""
+    if A.SCORECARD == 2:
+        return A.card2_start()
     path = "out/vtlmouth/S_start.json"
     if not os.path.exists(path):
         import vtl_mouth as VM
@@ -93,6 +96,9 @@ def judge_cap(S, S0, served, S_start):
         why.append(f"the served sounds do not gain ({gain:+.2f})")
     if sum(d.values()) <= 0:
         why.append(f"the total gets worse ({-sum(d.values()):+.2f})")
+    if A.guard(S, S_start) > 0:
+        why.append("the recogniser hears a sound worse than its allowance: " + ", ".join(
+            k for k in S.pron if S.pron[k] - S_start.pron[k] > A.ALLOW.get(k, 0.5)))
     rule = all(max(0.0, -d[k] - A.eps(S0[k], k)) <= 0.5 * max(gain, 0.0) for k in S)
     return (not why), gain, sum(d.values()), why, rule
 

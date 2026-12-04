@@ -65,7 +65,7 @@ if __name__ == "__main__":
         # Da Boss's test for the revamp: no sound more than 50 % worse than at the start, the total better (the sound
         # fixed may itself stay within its cap: an opened "r" first sounds like "l", until it has its r-colouring)
         w = 3.0 if os.environ.get("SERVED_SELF", "0") == "1" else 0.5
-        return sum(S.values()) + w * S[key] + 3.0 * cap + 50.0 * max(0.0, rule.get("min_gap", 0) - g)
+        return sum(S.values()) + w * S[key] + 3.0 * cap + 3.0 * A.guard(S, S_start) + 50.0 * max(0.0, rule.get("min_gap", 0) - g)
 
     es = cma.CMAEvolutionStrategy(x0, 0.15, {"bounds": [0, 1], "popsize": 12, "maxiter": ITERS, "verbose": -9, "seed": 3})
     best = None

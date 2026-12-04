@@ -233,6 +233,20 @@ higher-pitched (eddies scale with the gap): trial BREATH_HP=11000 (a hiss rising
 set ONCE against his clip's tone clarity per region (scripts/build/tone_clarity.py). Now the default for his voice.
 Listening: reference/archive/hum5_*.
 
+### Scorecard 2: a score that hears what Da Boss hears (2026-12-04; Da Boss: "Sounds great")
+The old score (loudness pattern + the phoneme recogniser) did not hear what his ear did: hum5's breath fix moved it
+12.92 -> 12.87, the recogniser moved up to 0.84 per sound from changes no one can hear, and it had pulled his vowels
+away from his resonances. Now, per voiced sound, each scaled so checkpoint 8's mean is 1, summed: the loudness pattern
++ where his resonances sit (Praat F1-F3, Bark; mouth-open sounds) + how his tones ring above his breath (2-4, 4-6, 6-9,
+9-13 kHz) + his top octave (8-13 kHz re 1-4 kHz); his recording's own background taken out of both (it is not his
+voice). The recogniser is a CHECK: no sound may be heard worse than at the start by more than its measured
+arbitrariness (0.1-0.61 per sound: content above 12.5 kHz, phase-only filters, the engine's own output filter).
+Code: scripts/listen/his_ear.py, scripts/build/anatomy_search.py (SCORECARD=2, the default; 1 = the old score);
+calibrated once on the 2026-12-04 baseline: models/scorecard2.json (scripts/build/scorecard2_calibrate.py).
+Against his verdicts (each step he heard as a little better): 2026-12-02 baseline 49.09 -> hum2 47.39 (agrees) ->
+hum3 51.02 (disagrees: its brighter vowel middles against the same dark top) -> hum4 47.19 (agrees) -> hum5 45.51
+(agrees); the old score agreed on 2 of the 4. Baseline under scorecard 2: 45.47 (checkpoint 8: 44.00).
+
 ### Walls radiate (physics the model already implied)
 The model's walls yield (Sondhi & Schroeter's wall term, the ~200 Hz wall resonance), but the
 sound those moving walls give off was never added to the output. With the mouth shut ("m",
