@@ -436,3 +436,24 @@ algorithmic search when it starts again.)
 Scale" that measures how distinct his consonants are, not only which sound he technically made ("Nannarmunis" still
 not distinct; no more "La La Lillies" or "a generic garbled tongue-up consonant"); still part of Hummy Bnuy, before
 any new phrase or "peet teet tee". -> docs/ROADMAP.md H5b.
+
+## hum6_phrase.wav (2026-12-04: Hummy Bnuy H5b, the first hardness fixes; the scale's predictions sealed below)
+Per phrase: his clip | piece 2: baseline 2026-12-04 (as hum5's third piece) | piece 3: + fix (a), his hummy u
+ringing near his resonances (only the u's own mouth changed; models/trial_fixA_mouth.json) | piece 4: + fix (a) +
+fix (b), each m and n taking its tongue body from the vowels beside it (COART=1). Voiced sounds only, as hum5.
+Piece 4 is refused by the rules (the recogniser hears the first n and the "a" of "Nanna" worse than allowed); it is
+here only to test the scale against Da Boss's ear. Fix (c) (his nose) changed nothing that passed: no piece for it.
+Numbers: hum6_phrase_scores.json. Scorecard 2: 45.47 / 42.68 / 45.32.
+**The scale's predictions, written before Da Boss listens** (contrast / snap, % of his; 100 = as hard as his):
+| | Nanna 1st n | Nanna 2nd n | r | m ("-mu-") | n before "ee" |
+|---|---|---|---|---|---|
+| piece 2 | 86 / 117 | 150 / 135 | 47 / 91 | 8 / 26 | -9 / 52 |
+| piece 3 | 86 / 117 | 150 / 135 | 47 / 91 | 22 / 29 | 4 / 73 |
+| piece 4 | 52 / 76 | 86 / 93 | 48 / 91 | 35 / 53 | -21 / 16 |
+In words: (1) Piece 3 vs 2: "Nanna" and the r the same; the m of "-munis" and the n before "ee" a little more
+distinct, but both still far softer than his: "-munis" a little less mushy, not yet hard. (2) Piece 4 vs 3: the m
+clearer still; Nanna's 2nd n closer to his (less bright and over-hard, more like his n); Nanna's 1st n softer; the n
+before "ee" the mushiest of all four pieces. (3) Closest to his overall: Nanna -> piece 2 or 3 for the 1st n, piece 4
+for the 2nd; "-munis" -> piece 3 (piece 4's m is better, its last n worse).
+A disagreement: Da Boss hears the opposite of one of (1)-(3). Two disagreements: the scale is fixed before it goes
+into scorecard 2.

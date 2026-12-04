@@ -89,6 +89,7 @@ CLOSED = {"n", "m"}
 #   n: tongue tip sealed at the ridge + soft palate open (jaw helps the tip); tongue body: from the neighbours
 #   open sounds (vowels, ɹ): no contact anywhere in the mouth
 GEST = os.environ.get("GEST", "0") == "1"
+COART = os.environ.get("COART", "0") == "1"   # the tongue part of GEST only (pose_inst)
 OWN = {"m": [0, 5, 7], "n": [0, 2, 3, 7]}                  # m: jaw, lips, soft palate; n: jaw, tongue front (backs the tip), tip, soft palate
 OPEN_MIN = float(os.environ.get("OPEN_MIN", "0.008"))      # cm^2: narrower than this is contact
 GESTW = float(os.environ.get("GESTW", "10"))
@@ -387,11 +388,17 @@ def area_of(z, p):
 
 def pose_inst(z, s, ctx=None):
     """One instance's position. GEST: a consonant sets only its own controls (OWN); everything else is
-    the mouth the neighbouring sounds are carrying it through (their mean)."""
+    the mouth the neighbouring sounds are carrying it through (their mean).
+    COART=1 (Hummy Bnuy H5b fix (b), Da Boss 2026-12-04): the same for the tongue and the rest of the mouth only
+    (none of GEST's other changes to the voice); a phrase-initial consonant takes the vowel it leads into (the
+    tongue already on its way to it), not the resting mouth before the phrase."""
     p = pose_full(z, s)
-    if not GEST or s not in OWN or not ctx or not any(ctx):
+    if not (GEST or COART) or s not in OWN or not ctx or not any(ctx):
         return p
-    base = np.mean([REST[: len(p)] if q == "rest" else pose_full(z, q) for q in ctx if q], 0)
+    nb = [q for q in ctx if q and (GEST or q != "rest")]
+    if not nb:
+        return p
+    base = np.mean([REST[: len(p)] if q == "rest" else pose_full(z, q) for q in nb], 0)
     base[OWN[s]] = p[OWN[s]]
     return base
 

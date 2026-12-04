@@ -174,6 +174,35 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     track), and two fixed output filters standing in for physics (his head; the fade above his mouth's first
     cross-wise resonance). Checked: with a steady push instead of the copied contour the hardness readings move 2-5
     dB (m 8 -> -5 %, n@0.73 -9 -> 14 %, n@0.05 86 -> 105 %, ɹ 47 -> 30 %): the hardness problem is in the mouth.
+    **The fixes (Da Boss: "begin with all of the fixes", 2026-12-04).** Each judged by scorecard 2 per sound + the
+    hardness scale for n, m, r (each term / checkpoint 8's mean over the consonants), under the rules: 1.5x cap vs the
+    baseline, served sounds and total improve, recogniser allowances, hum-through guard (no consonant's hum-through
+    more than 1.5 dB further from his). Tools: scripts/build/hum_fix.py (one sound's own controls, CMA-ES in the
+    engine), scripts/build/hum_fix_scan.py (his nose's settings at a few values).
+    - (a) **kept as a trial** (models/trial_fixA_mouth.json): the u's own 18 controls only, started from a fit of its
+      shape to 384 / 1317 Hz (inside its limits: no limit had to be widened). Combined 62.90 -> 59.33, scorecard 2
+      45.47 -> 42.68 (ũ +1.16, last n +1.63; nothing else moves), per-change rule met, recogniser within allowances.
+      The u now rings near his second resonance (1.2-1.4 kHz -29 dB re its peak; his -25, baseline -37); 0.6-1 kHz
+      still 11 dB short. Hardness (contrast / snap % of his): m 8/26 -> 22/29, last n -9/52 -> 4/73. A first step only.
+      (A first in-engine try straight from the fast-model fit, before the search: m 39 %, but the recogniser heard
+      the u as "m": refused.)
+    - (b) **refused by the rules** (COART=1 in mouth_inverse.py: only the tongue part of the old GEST switch; m and
+      n keep their own seal, jaw and palate, the rest of the tongue from the vowels beside them). On the baseline:
+      total +2.47 worse, the recogniser hears the first n and the "ã" worse beyond allowance. On top of (a): m 35/53 %,
+      Nanna's 2nd n 150 -> 86 % (colour 12.8 -> 3.5 dB from his), but Nanna's 1st n 86 -> 52 % and the last n
+      4/73 -> -21/16 %. The scale and the rules disagree only on the m and Nanna's 2nd n: kept as piece 4 of
+      hum6 to test the scale, not adopted.
+    - (c) **traced; not in his nose.** Each exit heard alone on (a): the m's and n's sound leaves by the nostrils
+      (mouth 30-65 dB under, walls 10-20 dB under), 12-17 dB too much at 0.6-2.3 kHz (last n), 5-12 dB (m). One nose
+      thing at a time (diagnosis, some beyond his anatomy): sinuses off, nose length x0.85 / x1.15, lining x2 / x4
+      (to 9.8x checkpoint 8's), turbinate surface x2, nostrils x0.5 / x3, all tube losses x2, the m/n nose opening
+      x0.5 / x0.25: none moves those bands more than 2-5 dB. More loss in a nose that narrow makes it act as a
+      resistance: quieter, not darker. Within his anatomy (lining to 4.0, nostrils, nose walls) the best is
+      nostrils x1.2: +0.2 on the total, per-change rule not met; nose walls have no effect at all. Not adopted.
+      So the brightness reaches the nose from behind it: the throat and the closed mouth behind the seal (the pocket
+      that should carve a gap into an n), or his voice itself during the hum. Next: trace that (diagnosis only).
+    hum6_phrase.wav (reference/archive/README.md): his | baseline | + (a) | + (a) + (b), the scale's predictions
+    written and committed before Da Boss listens.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
