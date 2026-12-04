@@ -187,6 +187,11 @@ void Synthesizer::addFlow(Tube *newTube, const double *flow_cm3_s, int numSample
 
     totalFlow_cm3_s = tdsModel->proceedTimeStep(mouthFlow_cm3_s, nostrilFlow_cm3_s, skinFlow_cm3_s);
 
+    if ((pathWeight[0] != 1.0) || (pathWeight[1] != 1.0) || (pathWeight[2] != 1.0))   // [bun] diagnostics only
+    {
+      totalFlow_cm3_s = pathWeight[0] * mouthFlow_cm3_s + pathWeight[1] * nostrilFlow_cm3_s + pathWeight[2] * skinFlow_cm3_s;
+    }
+
     int pos = tdsModel->getSampleIndex();
     k = pos & TDS_BUFFER_MASK;
     outputFlow[k] = totalFlow_cm3_s;

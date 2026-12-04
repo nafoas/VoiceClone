@@ -144,6 +144,16 @@ def set_output_bandwidth(hz):
         raise RuntimeError("vtlSetOutputBandwidth failed")
 
 
+PATHW = [None]
+
+
+def set_path_weights(mouth=1.0, nostrils=1.0, walls=1.0):
+    """(Diagnostics) how much of each exit the flow render hears (our build; default all 1 = the real sound)."""
+    PATHW[0] = (float(mouth), float(nostrils), float(walls))
+    if _LIB.vtlSetOutputPathWeights(*[ctypes.c_double(v) for v in PATHW[0]]) != 0:
+        raise RuntimeError("vtlSetOutputPathWeights failed")
+
+
 def set_wall_radiation(on):
     """Sound leaves through the yielding walls of the whole pharynx and mouth (our build)."""
     WALLRAD[0] = bool(on); _LIB.vtlTdsSetWallRadiation(WALLRAD[0])
@@ -225,6 +235,8 @@ def use_speaker(path):
         set_wall_radiation(WALLRAD[0])
     if OUTBW[0] is not None:
         set_output_bandwidth(OUTBW[0])
+    if PATHW[0] is not None:
+        set_path_weights(*PATHW[0])
     if LOSSES[0] is not None:
         set_losses(*LOSSES[0])
     if POCKETS[0] is not None:

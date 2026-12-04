@@ -129,9 +129,9 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     consonants are", not just which sound he technically made ("Nannarmunis" still not distinct; no more "La La
     Lillies" or "a generic garbled tongue-up consonant"). Still Hummy Bnuy: these are hummy consonants failing, fixed
     before any new phrase or "peet teet tee".
-  - **H5b (proposed 2026-12-04, awaiting Da Boss's go-ahead): the Consonant Hardness Scale.** Every term in the score
+  - **H5b (Da Boss: "Good, proceed", 2026-12-04): the Consonant Hardness Scale.** Every term in the score
     is measured in the middle of a sound; nothing sees the edges between sounds, where a consonant's hardness is.
-    Per consonant, against his clip (probe: scripts/listen/hardness_probe.py): contrast (how far it drops below the
+    Per consonant, against his clip (scripts/listen/hardness.py): contrast (how far it drops below the
     vowels beside it, 0.8-7 kHz), snap (dB per 10 ms at the closure and release), its own colour (0.5-4 kHz shape:
     m vs n vs l), hum through (< 500 Hz carries on: a guard). Target: his hardness, not the most (two-sided).
     First reading, contrast his / baseline (dB): n@0.05 27 / 23, n@0.30 19 / 28, ɹ 24 / 11, m 17 / 1.4, n@0.73
@@ -142,6 +142,26 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     too much at 1-4 kHz (the band an l carries). Past verdicts cannot check the scale (checkpoint 8 reads about the
     same as the baseline: those verdicts heard everything at once); proposed: calibrate it once to Da Boss's ear (one
     piece in three versions differing only in hardness, ranked by him), then a term and a guard in scorecard 2.
+    **Built** (scripts/listen/hardness.py, < 1 s per render). **The ranking piece as approved cannot be made:** the
+    u's lips (shut 0.001 / half 0.004 / open 0.007 cm2, its whole range) move "-munis" by 0.4 dB of a 15-19 dB gap;
+    the u's lips are not what makes it mush (my named cause was wrong). Found instead, each exit of his head heard
+    alone in the real render (engine: vtlSetOutputPathWeights, diagnostics only; default renders unchanged):
+    - in "m-u-n" nearly all sound leaves by his nose, the u's too (its mouth adds little): the palate rule keeps the
+      nose open between two nasals, as real speakers do, so the u is a fourth nasal;
+    - the u is the wrong vowel: his is a central "ʉ" (analysis/REFERENCE_ANALYSIS.md) with 1-2 kHz 9-15 dB above the
+      model's; the model's back "u" keeps a hole there even opened past its limits (lips 0.15 cm2: 1-2 kHz -33 dB re
+      his ã, his -18.5; 0.5-1 kHz and 2-4 kHz rise instead);
+    - the m and n's nose sound has 8-13 dB too much at 1-2 kHz (and 4-7 kHz): they fill the band the u leaves empty;
+    - his own n's differ by ~20 dB with their neighbours (mouth band re hum: n@0.30 -21, n@0.73 -42 dB); the model's
+      n has one shape (-28 to -33 everywhere): n@0.30 150 % of his hardness, n@0.73 0 %.
+    Tested and not the lever (m / last n contrast, of 16.7 / 17.4 dB): u lips +0.4/+0.2; u palate (0.24 -> 0.04 cm2)
+    +0.1/0; u tongue forward +0.9/+0.4; u wide open past its limits +2.4/+2.3; the nasals' nose opening x0.25 +1.2/0;
+    faster movements (HOLD; the fitted movements override it) 0; breath, engine noise, cross-modes 0. The n's tongue
+    body from its neighbours (GEST=1; not adopted 2026-11-20 on the old engine: "still L, still K, more artificial") moves the n's most (n@0.30 150 ->
+    86 %, colour 12.9 -> 3.5 dB from his) but makes n@0.05 and n@0.73 worse: structural, not tuned.
+    Proposed to Da Boss: tune the scale on the fix steps themselves (each listening file carries the scale's
+    prediction, written before he listens; two disagreements stop and fix the scale first), and the fixes in order:
+    (a) his u as a central ʉ, (b) each n's tongue from its neighbours, (c) the nasals' 1-2 kHz.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

@@ -2636,6 +2636,19 @@ int vtlSetOutputBandwidth(double bandwidth_hz)
   return 0;
 }
 
+int vtlSetOutputPathWeights(double mouth, double nostrils, double walls)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  synthesizer->pathWeight[0] = mouth;
+  synthesizer->pathWeight[1] = nostrils;
+  synthesizer->pathWeight[2] = walls;
+  return 0;
+}
+
 int vtlTdsSetSlitHalfWidth(double halfWidth_cm)
 {
   if (!vtlApiInitialized)

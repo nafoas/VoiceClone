@@ -69,6 +69,8 @@ public:
   void addFlow(Tube *newTube, const double *flow_cm3_s, int numSamples, vector<double> &audio);
   // [bun] The output's band limit (Hz; VocalTractLab's own: SYNTHETIC_SPEECH_BANDWIDTH_HZ = 12000).
   void setOutputBandwidth(double bandwidth_hz);
+  // [bun] (diagnostics) how much of each exit is heard in addFlow(): mouth, nostrils, walls (default 1, 1, 1).
+  double pathWeight[3] = { 1.0, 1.0, 1.0 };
 
   // **************************************************************************
 
