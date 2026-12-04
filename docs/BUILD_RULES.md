@@ -224,6 +224,13 @@ own, for a human tube; his clip reaches 16 kHz; checkpoint 8 had none): our buil
 (3) The trial-1 rabbit sinuses at a quarter of the volume I chose (models/his_spaces_rabbitnose_nofossa_sin25.json).
 Listening: reference/archive/hum4_*.
 
+### TRIAL (Hummy Bnuy, 2026-12-04, pending Da Boss's ear): his breath as a bun's, set once against his clip
+The breath noise (pulsed aspiration, render_his BREATH) puts back his breath, which averaging his recovered cycles
+took out. Its spectrum was Klatt's human choice (as airflow, falling above ~400 Hz). A tiny glottis's turbulence is
+higher-pitched (eddies scale with the gap): trial BREATH_HP=11000 (a hiss rising to 11 kHz, flat above), BREATH=0.002,
+set ONCE against his clip's tone clarity per region (scripts/build/tone_clarity.py). Default unchanged until adopted.
+Listening: reference/archive/hum5_*.
+
 ### Walls radiate (physics the model already implied)
 The model's walls yield (Sondhi & Schroeter's wall term, the ~200 Hz wall resonance), but the
 sound those moving walls give off was never added to the output. With the mouth shut ("m",

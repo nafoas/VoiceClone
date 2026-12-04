@@ -87,6 +87,13 @@ FLOOR_CL = float(os.environ.get("FLOOR_CL", "0.5" if M.GEST else "1.0"))   # the
 CL_LEAD = float(os.environ.get("CL_LEAD", "0.015"))
 ONSET_EARLY = os.environ.get("ONSET_EARLY", "1") == "1"   # voicing starts with his own pitch, before the vowel label   # s: closure movement starts this much before the vowel label ends
 BREATH = float(os.environ.get("BREATH", "0.003"))   # pulsed aspiration (vocal-fold turbulence); 0.003 matches his measured noise between tones
+# its spectrum as airflow: falls above BREATH_FC (Hz). 392 Hz (pole 0.95) = Klatt's human-sized choice; a bun's tiny
+# glottis makes its turbulence higher (eddies scale with the gap), set against his clip's noise between his tones
+BREATH_FC = float(os.environ.get("BREATH_FC", "0"))   # 0: the original pole 0.95
+_BPOLE = 0.95 if BREATH_FC <= 0 else float(np.exp(-2 * np.pi * BREATH_FC / SR))
+# or (BREATH_HP > 0) a hiss that rises up to BREATH_HP Hz and is flat above (a small jet's turbulence)
+BREATH_HP = float(os.environ.get("BREATH_HP", "0"))
+_BFILT = (([1.0, -1.0], [1.0, -float(np.exp(-2 * np.pi * BREATH_HP / SR))]) if BREATH_HP > 0 else ([1.0], [1.0, -_BPOLE]))
 _BRNG = np.random.default_rng(11)
 VTL_MOUTH = os.environ.get("VTL_MOUTH", "0") == "1"   # his buzz into VocalTractLab's tube (vtl_mouth.py), not the fixed response
 XF = int(os.environ.get("XF", "4"))   # cycles over which the voice blends when it changes pool
@@ -338,7 +345,7 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
             pulse = np.interp(u, np.linspace(0, 1, len(cyc), endpoint=False), cyc) * g
             if BREATH > 0:   # pulsed aspiration: turbulence through the open fold gap, riding on this cycle's airflow
                 fl = pulse - pulse.min()                                    # the cycle's airflow (0 when shut)
-                nz_ = lfilter([1.0], [1.0, -0.95], _BRNG.standard_normal(len(pulse)))   # turbulence as flow: falls with
+                nz_ = lfilter(*_BFILT, _BRNG.standard_normal(len(pulse)))   # turbulence as flow: falls with
                 nz_ /= nz_.std() + 1e-12                                    # frequency, so after radiation it is broad
                 pulse = pulse + BREATH * nz_ * fl
             c = i0 + c0; pz = poses[min(c // hop, nfr - 1)]

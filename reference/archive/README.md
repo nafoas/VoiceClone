@@ -410,4 +410,24 @@ hum4_held_A.wav: his n, n, m, n; then held "mmm", "nnn" with (1)(2): 63 % hum / 
 0.2 % / 574 Hz (his m 64 / 1.0 / 498; his n's 45-53 / 1.9-3.4 / 526-682). hum4_held_B.wav: the same with (1)(2)(3):
 57 % / 3.2 % / 516 Hz; 42 % / 3.6 % / 684 Hz.
 For Da Boss: is piece 3 or 4 less "through a wall", more present? Held hum A or B: which is more his warm bnuy hum?
+**Da Boss's verdict:** "it sounds better, it's definitely in the right direction, but we're still missing something ...
+'Richer' and 'More Bnuy' ... It sounds way less like the little guy is actually there in the room ... it isn't even
+muffled, it's clear, it's just not as tonally rich or bright." (Asked: do rabbits have fossae; were they in the buzz?)
+
+## hum5_phrase.wav + hum5_held.wav (2026-12-04: "clear, but not as tonally rich or bright")
+Measured (scripts/build/tone_clarity.py): how far his tones stand above the breath between them, per region. His
+upper tones ring clean (2-4 kHz 24.8 dB, 4-6 kHz 21.6) and his very top is mostly breath (9-13 kHz 6.4). The model's
+breath noise (added because averaging his recovered cycles took his own breath out) had a human-sized spectrum
+(falling above ~400 Hz): it filled the gaps between his 2-6 kHz tones (19.1 / 19.0 dB) and left his top too clean
+(9.4). Changed for this trial: his breath as a hiss rising to 11 kHz (a tiny glottis's turbulence; BREATH_HP=11000,
+BREATH=0.002), set once against his clip: 25.0 / 22.9 / 10.6 / 6.4 dB (his 24.8 / 21.6 / 12.6 / 6.4). The engine's own
+turbulence noise plays no part (identical with it off).
+hum5_phrase.wav: per phrase, his clip | hum4's fourth piece | + his breath as a rising hiss. Loudness score 12.92 ->
+12.87; recogniser m 0.89, r 0.83 (its other moves are within its own arbitrariness).
+hum5_held.wav: his n, n, m, n; then held "mmm", "nnn" (hum4's B + the same breath; the held test now carries the
+breath the phrase has; hum2-4's held hums had none): 57 % / 3.8 % above 4 kHz / 524 Hz; 42 % / 3.9 % / 689 Hz.
+Settings: VELUM_RULE=1 OUT_BW=20000 BREATH_HP=11000 BREATH=0.002 SPACES_FILE=models/his_spaces_rabbitnose_nofossa_sin25
+.json START_FROM=models/trial_V1_ck8vowels_mouth.json (held: trial_rabbitnose_ruar_mouth.json).
+Still different from his (1/3 octaves, all voiced sounds): 2.2-2.9 kHz 6-7 dB short, 0.56-1.1 kHz 3-4 dB short,
+1.8 kHz 5 dB over; his 1-2 kHz tones carry more breath/irregularity than the model's (27.9 vs 34.8 dB).
 **Da Boss's verdict:** (pending)

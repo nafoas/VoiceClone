@@ -29,6 +29,7 @@ HOLD_S = float(os.environ.get("HOLD_S", 1.0))
 GROUPS = [(0, 500), (500, 1500), (1500, 4000), (4000, 12000)]
 
 
+HUM_BREATH = os.environ.get("HUM_BREATH", "1") == "1"   # the breath noise the phrase render adds (hum2-4 had none)
 MELODY = os.environ.get("HUM_MELODY", "1") == "1"   # Da Boss (hum2): a steady pitch sounds "consistent, homogenous,
 #   basic"; he never holds one pitch (inside his 90 ms "m" alone it moves -31..+90 cents). The held hum follows his own
 #   pitch movement from phrase 1 (his "nannarmunis", hummed through), centred on the sound's own pitch. 0 = steady.
@@ -61,6 +62,10 @@ def held(lab, f0, dur=HOLD_S):
             continue
         u = ph[c0: c1] - k[c0]
         pulse = np.interp(u, np.linspace(0, 1, len(cyc), endpoint=False), cyc) * g
+        if HUM_BREATH and R.BREATH > 0:   # his breath through the folds, as the phrase render adds it (hum2-4: none)
+            from scipy.signal import lfilter
+            fl = pulse - pulse.min(); nz_ = lfilter(*R._BFILT, R._BRNG.standard_normal(len(pulse))); nz_ /= nz_.std() + 1e-12
+            pulse = pulse + R.BREATH * nz_ * fl
         buf[c0: c1] += pulse; mins.append((c0 + 0.5 * len(pulse), float(pulse.min())))
     pose = M.pose_inst(Z, lab, None) if hasattr(M, "pose_inst") else M.pose_full(Z, lab)
     hop = 240; poses = np.tile(np.asarray(pose, float), (n // hop + 2, 1))
