@@ -1,6 +1,6 @@
 """Hummy Bnuy H5b fix (c): his nose's own settings tried at a few values on a mouth (default: the current trial),
-judged as hum_fix.py judges (scorecard 2 + the Consonant Hardness Scale, Da Boss's cap and per-change rule, the
-recogniser check, hum-through). Only his nose changes; nothing is done to the sound.
+judged as hum_fix.py judges (scorecard 2 + the Consonant Hardness Scale v2, Da Boss's cap and per-change rule, the
+recogniser check, hum-through, no more L). Only his nose changes; nothing is done to the sound.
 
     START_FROM=models/trial_fixA_mouth.json SCAN='nose_loss=3.0;nose_loss=4.0;nostril=1.2' SERVED=n,m NAME=fixC \
         python scripts/build/hum_fix_scan.py
@@ -41,10 +41,7 @@ if __name__ == "__main__":
     for st, S in zip(scan, R[1:]):
         if S is None:
             print(f"   {st}: unstable"); continue
-        ok, gain, tot, why, per = T.judge_cap(S, S0, served, SB)
-        hg = F.hum_guard(S, SB)
-        if hg > 0:
-            ok = False; why = why + ["a consonant's hum-through moves away from his"]
+        ok, gain, tot, why, per = F.allowed(S, S0, served, SB)
         print(f"   {st}: {'ALLOWED' if ok else 'refused'}  served gain {gain:+.2f}, total {tot:+.2f}, per-change rule "
               f"{'met' if per else 'not met'}" + ("" if ok else "  <- " + "; ".join(why[:3])))
         print("      per sound (+ = better): " + " ".join(f"{k} {S0[k] - S[k]:+.2f}" for k in S))

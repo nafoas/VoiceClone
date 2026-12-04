@@ -3,10 +3,13 @@
 consonants (n, m, r), under Da Boss's rules. Nothing is done to the sound: only that sound's mouth changes.
 
 Score per sound: scorecard 2 (loudness pattern, his resonances, tone clarity, top octave; each / checkpoint 8's mean)
-+ for n, m, r: hardness = contrast / l_c + snap / l_s + colour / l_col (each / checkpoint 8's mean over the
-consonants, as every other term). Kept only if: every sound within 1.5 x its score in the baseline of 2026-12-04 (+ noise), the served sounds and
-the total improve, the recogniser hears no sound worse than its allowance (vs the baseline), and no consonant's hum-through moves
-more than 1.5 dB further from his than in the baseline (he hums straight through n, m and r). Reports Da Boss's per-change rule too.
++ for n, m, r: the Consonant Hardness Scale version 2 (hardness.Hardness.ear: how differently from his the recogniser
+hears it + W_EAR x dB brighter than his in the band an "l" carries; / checkpoint 8's mean; models/hardness2.json,
+checked against Da Boss's verdicts). Kept only if: every sound within 1.5 x its score in the baseline of 2026-12-04
+(+ noise), the served sounds and the total improve, the recogniser hears no sound worse than its allowance (vs the
+baseline), no n, m or r gets more "L" (brighter in that band than in the baseline by more than its tolerance; Da
+Boss's OK 2026-12-04), and no consonant's hum-through moves more than 1.5 dB further from his than in the baseline
+(he hums straight through n, m and r). Reports Da Boss's per-change rule too.
 
     LAB=ũ SERVED=ũ,m,n@0.73 NAME=fixA python scripts/build/hum_fix.py [iterations]
       START_FROM=<mouth json> (default: the baseline) X0=<mouth json to start the sound's controls from>
@@ -29,6 +32,8 @@ import space_trial as T  # noqa: E402
 sys.path.insert(0, str(A.ROOT / "scripts/listen"))
 from hardness import Hardness, labelled  # noqa: E402
 
+CARD = json.load(open(A.ROOT / "models/hardness2.json"))   # scripts/build/hardness_calibrate.py
+
 HARD = ("n@", "m@", "ɹ@")
 _W = {}
 
@@ -38,20 +43,19 @@ def setup():
     groups = os.environ.get("GROUPS", "PO,EX,SC").split(",")
     idx = np.r_[tuple(np.arange(getattr(M, g)[LAB].start, getattr(M, g)[LAB].stop) for g in groups)]
     H = Hardness(A._W["X"], A._W["sr"], labelled())
-    y8 = np.load(A.ROOT / "out/vtlmouth/ck8_voiced.npy"); d8 = H.distance(H.measure(y8))
-    lam = {q: float(np.mean([v[q] for v in d8.values()])) for q in ("contrast", "snap", "colour")}
-    _W.update(M=M, idx=idx, z0=A._W["z0"].copy(), H=H, lam=lam)
+    _W.update(M=M, idx=idx, z0=A._W["z0"].copy(), H=H, lam=CARD["lam"])
 
 
 def score(y):
-    """Scorecard 2 per sound + hardness for the hummy consonants; .pron (recogniser), .terms, .hum (hum-through)."""
-    S = A.score_audio(y); H, lam = _W["H"], _W["lam"]; D = H.distance(H.measure(y))
-    out = A.Scores(S); out.pron, out.terms, out.hum = S.pron, S.terms, {}
+    """Scorecard 2 per sound + hardness (v2) for the hummy consonants; .pron (recogniser), .terms, .hum (hum-through),
+    .bright (dB brighter than his in the band an "l" carries)."""
+    S = A.score_audio(y); H, lam = _W["H"], _W["lam"]; D = H.distance(H.measure(y)); br = H.bright(y)
+    js = {k: S.pron[k] * A._W["lam"]["pron"] for k in S.pron}; e = H.ear(js, br)
+    out = A.Scores(S); out.pron, out.terms, out.hum, out.bright = S.pron, S.terms, {}, {}
     for k in S:
-        if k.startswith(HARD) and k in D:
-            h = {q: D[k][q] / lam[q] for q in ("contrast", "snap", "colour")}
-            out.terms[k] = dict(out.terms[k], **{f"hard_{q}": v for q, v in h.items()})
-            out[k] = S[k] + sum(h.values()); out.hum[k] = D[k]["hum"]
+        if k.startswith(HARD) and k in e:
+            out.terms[k] = dict(out.terms[k], hard=e[k] / lam)
+            out[k] = S[k] + e[k] / lam; out.hum[k] = D[k]["hum"]; out.bright[k] = br[k]
     return out
 
 
@@ -78,21 +82,39 @@ def hum_guard(S, S0):
     return sum(max(0.0, S.hum[k] - S0.hum[k] - 1.5) for k in S.hum)
 
 
+def l_guard(S, S0):
+    """No more "L": dB by which any n, m or r is brighter than in the baseline beyond its tolerance (0 = passes)."""
+    return sum(max(0.0, S.bright[k] - S0.bright[k] - CARD["bright_tol"].get(k, 0.3)) for k in S.bright)
+
+
+def allowed(S, S0, served, SB):
+    """Da Boss's rules (T.judge_cap) + hum-through + no more L: (ok, gain, total gain, why, per-change rule)."""
+    ok, gain, tot, why, per = T.judge_cap(S, S0, served, SB)
+    if hum_guard(S, SB) > 0:
+        ok = False; why = why + ["a consonant's hum-through moves away from his"]
+    if l_guard(S, SB) > 0:
+        ok = False; why = why + ["more L: " + ", ".join(f"{k} +{S.bright[k] - SB.bright[k]:.1f} dB" for k in S.bright
+                                                       if S.bright[k] - SB.bright[k] > CARD["bright_tol"].get(k, 0.3))]
+    return ok, gain, tot, why, per
+
+
 BASE = "models/baseline_2026-12-04/revamp_mouth.json"
 
 
 def base_scores():
     """The baseline's scores (scorecard 2 + hardness, with the recogniser's verdicts and hum-through): the start every
     fix is held to (Da Boss's 1.5 x cap, the recogniser's allowance, hum-through), cached in out/vtlmouth."""
-    path = A.ROOT / "out/vtlmouth/hum_fix_base.json"
+    path = A.ROOT / "out/vtlmouth/hum_fix_base_v2.json"
     if not path.exists():
+        if os.environ.get("COART", "0") == "1" or os.environ.get("GEST", "0") == "1":
+            raise RuntimeError("the baseline's scores are made without COART/GEST: run once without them first")
         if not _W:
             setup()
         b = json.load(open(A.ROOT / BASE)); z = np.array(b["z"], float); keep = A._W["z0"]; A._W["z0"] = z
         S = score(A.render(A.encode(z, dict(b["phys"]), float(b.get("size", A._W["size0"])))))
         A._W["z0"] = keep
-        json.dump(dict(scores=dict(S), pron=S.pron, hum=S.hum), open(path, "w"), indent=1, ensure_ascii=False)
-    c = json.load(open(path)); S = A.Scores(c["scores"]); S.pron, S.hum = c["pron"], c["hum"]; return S
+        json.dump(dict(scores=dict(S), pron=S.pron, hum=S.hum, bright=S.bright), open(path, "w"), indent=1, ensure_ascii=False)
+    c = json.load(open(path)); S = A.Scores(c["scores"]); S.pron, S.hum, S.bright = c["pron"], c["hum"], c["bright"]; return S
 
 
 if __name__ == "__main__":
@@ -112,7 +134,8 @@ if __name__ == "__main__":
 
     def fit(S):
         cap = sum(max(0.0, S[k] - T.CAP * SB[k] - A.eps(SB[k], k)) for k in S)
-        return sum(S.values()) + sum(S[k] for k in served) + 3.0 * cap + 10.0 * A.guard(S, SB) + 3.0 * hum_guard(S, SB)
+        return (sum(S.values()) + sum(S[k] for k in served) + 3.0 * cap + 10.0 * A.guard(S, SB) + 3.0 * hum_guard(S, SB)
+                + 3.0 * l_guard(S, SB))
 
     es = cma.CMAEvolutionStrategy(x0, float(os.environ.get("SIGMA", "0.12")), {"bounds": [0, 1], "popsize": 12, "maxiter": ITERS, "verbose": -9, "seed": 7})
     best, log = None, []
@@ -123,8 +146,7 @@ if __name__ == "__main__":
                 if S is None:
                     F.append(1e3); continue
                 F.append(fit(S))
-                ok, gain, tot, why, per = T.judge_cap(S, S0, served, SB)
-                ok = ok and hum_guard(S, SB) == 0
+                ok, gain, tot, why, per = allowed(S, S0, served, SB)
                 if ok and (best is None or tot > best[2]):
                     best = (np.array(x), S, tot, per)
             es.tell(X, F); log.append(float(min(F)))
@@ -141,6 +163,6 @@ if __name__ == "__main__":
     out.setdefault("fixes", []).append(dict(sound=LAB, why="Hummy Bnuy H5b (consonant hardness)", name=name, served=served,
                                             total=[sum(S0.values()), sum(S.values())], per_change_rule=per))
     json.dump(out, open(A.ROOT / f"models/trial_{name}_mouth.json", "w"), indent=1, ensure_ascii=False)
-    rec.update(kept=dict(S), pron=S.pron, terms=S.terms, hum=S.hum, per_change_rule=per)
+    rec.update(kept=dict(S), pron=S.pron, terms=S.terms, hum=S.hum, bright=S.bright, per_change_rule=per)
     json.dump(rec, open(A.ROOT / f"out/vtlmouth/{name}.json", "w"), indent=1, ensure_ascii=False, default=float)
     print(f"wrote models/trial_{name}_mouth.json")
