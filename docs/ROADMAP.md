@@ -167,6 +167,13 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     prediction, written before he listens; two disagreements stop and fix the scale first), and the fixes in order:
     (a) his hummy u ringing at his resonances (384 / ~1300 Hz) through its crack of a mouth, (b) each n's tongue
     from its neighbours, (c) what is left of the nasals' 1.6-2.3 kHz.
+    Da Boss: "none of this involves post processing, right?" None of the fixes does: each changes his mouth only
+    (the u's shape, where his tongue sits in n and m, his nose), one shape / one rule for every phrase. Told him what
+    every render already has since checkpoint 8: the loudness contour copied from his clip into the push of air
+    through his folds (before the mouth, 25 ms smooth; docs/PLAN.md already plans to replace it with his own effort
+    track), and two fixed output filters standing in for physics (his head; the fade above his mouth's first
+    cross-wise resonance). Checked: with a steady push instead of the copied contour the hardness readings move 2-5
+    dB (m 8 -> -5 %, n@0.73 -9 -> 14 %, n@0.05 86 -> 105 %, ɹ 47 -> 30 %): the hardness problem is in the mouth.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
