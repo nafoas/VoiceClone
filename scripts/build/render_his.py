@@ -86,13 +86,14 @@ TAU_CL = float(os.environ.get("TAU_CL", "0.01" if M.GEST else "1e9"))   # s: how
 FLOOR_CL = float(os.environ.get("FLOOR_CL", "0.5" if M.GEST else "1.0"))   # the push it settles at (fraction) once the closure holds
 CL_LEAD = float(os.environ.get("CL_LEAD", "0.015"))
 ONSET_EARLY = os.environ.get("ONSET_EARLY", "1") == "1"   # voicing starts with his own pitch, before the vowel label   # s: closure movement starts this much before the vowel label ends
-BREATH = float(os.environ.get("BREATH", "0.003"))   # pulsed aspiration (vocal-fold turbulence); 0.003 matches his measured noise between tones
+_HIS_NOW = os.environ.get("VTL_MOUTH", "0") == "1"   # his voice now (baseline 2026-12-04); checkpoint 8 (VTL_MOUTH=0) unchanged
+BREATH = float(os.environ.get("BREATH", "0.002" if _HIS_NOW else "0.003"))   # pulsed aspiration (vocal-fold turbulence), set against his clip
 # its spectrum as airflow: falls above BREATH_FC (Hz). 392 Hz (pole 0.95) = Klatt's human-sized choice; a bun's tiny
 # glottis makes its turbulence higher (eddies scale with the gap), set against his clip's noise between his tones
 BREATH_FC = float(os.environ.get("BREATH_FC", "0"))   # 0: the original pole 0.95
 _BPOLE = 0.95 if BREATH_FC <= 0 else float(np.exp(-2 * np.pi * BREATH_FC / SR))
 # or (BREATH_HP > 0) a hiss that rises up to BREATH_HP Hz and is flat above (a small jet's turbulence)
-BREATH_HP = float(os.environ.get("BREATH_HP", "0"))
+BREATH_HP = float(os.environ.get("BREATH_HP", "11000" if _HIS_NOW else "0"))   # his: set once against his tone clarity (2026-12-04)
 _BFILT = (([1.0, -1.0], [1.0, -float(np.exp(-2 * np.pi * BREATH_HP / SR))]) if BREATH_HP > 0 else ([1.0], [1.0, -_BPOLE]))
 _BRNG = np.random.default_rng(11)
 VTL_MOUTH = os.environ.get("VTL_MOUTH", "0") == "1"   # his buzz into VocalTractLab's tube (vtl_mouth.py), not the fixed response
@@ -198,7 +199,7 @@ def voiced_runs(vs):
 # is fully open by the time the mouth closes (Bell-Berti 1980; Krakow 1993), and it does not start closing before the
 # mouth opens again; his clip shows it (his murmur starts inside his "r", ~30 ms before the "m"). Applied the same
 # way to every boundary into or out of a nasal; the timings are only clamped to the possible side, nothing is fitted.
-VELUM_RULE = os.environ.get("VELUM_RULE", "0") == "1"
+VELUM_RULE = os.environ.get("VELUM_RULE", "1" if _HIS_NOW else "0") == "1"   # his: on (baseline 2026-12-04)
 NASALS = ("n", "m", "ŋ")
 
 

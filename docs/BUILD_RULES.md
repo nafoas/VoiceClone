@@ -204,7 +204,7 @@ carries those losses (fitted factor, bounded 1-25x a smooth tube). This is NOT t
 "tissue damping" (that was the mouth walls, for the ee); it is the nose, on new evidence:
 x16 alone took the nasal tone errors from 10.7 to 8.1 dB ("n") and 10.4 to 7.8 dB ("m").
 
-### TRIAL (Hummy Bnuy, 2026-12-02, pending Da Boss's ear): his nose as a rabbit's; his soft palate on time
+### ADOPTED 2026-12-04 (Hummy Bnuy; trial of 2026-12-02): his nose as a rabbit's; his soft palate on time
 Normal rabbit anatomy, not an adaptation (Xi et al. 2016, NZW rabbit, scaled to his nose): the breathing scrolls'
 lined surface (~57 cm2 both sides: lining x9.5 of a round tube, nose_loss 2.45), a lateral recess off each passage
 (~1 cm3, slit ostium 3-6 mm2 -> 0.85 cm3, 0.04 cm2), the olfactory labyrinth (a dead end; volume not measured, 0.5
@@ -213,7 +213,7 @@ open by the time the mouth closes for a nasal and starts closing no earlier than
 timing had it open 27 ms after the lips shut for the "m"). Files: models/his_spaces_rabbitnose.json,
 models/trial_rabbitnose_ruar_mouth.json, render_his VELUM_RULE=1. Listening: reference/archive/hum2_*.
 
-### TRIAL (Hummy Bnuy, 2026-12-03, pending Da Boss's ear): his top octave counted once
+### ADOPTED 2026-12-04 (Hummy Bnuy; trial of 2026-12-03): his top octave counted once
 Consistency, not new anatomy: his buzz (ONE voice, rule 2b) was recovered through checkpoint 8's mouth, so the
 engine must not take away again what that mouth already left inside the buzz. (1) The piriform fossae (accepted in
 the revamp) act on every voiced sound and checkpoint 8's mouth had none: their effect is already in his buzz, and
@@ -222,13 +222,15 @@ the engine's fossae took 13-16 dB more off 8-12 kHz. Trial: off in the engine (m
 own, for a human tube; his clip reaches 16 kHz; checkpoint 8 had none): our build's `vtlSetOutputBandwidth`
 (default 12 kHz, unchanged), trial at 20 kHz (vtl_mouth OUT_BW=20000); checked against the exact tube to ~16 kHz.
 (3) The trial-1 rabbit sinuses at a quarter of the volume I chose (models/his_spaces_rabbitnose_nofossa_sin25.json).
+All three, with trial 1 and checkpoint 8's vowel shapes, are the baseline of 2026-12-04 (Da Boss: "Sounds great";
+models/baseline_2026-12-04/README.md). The fossae of the revamp are out of his mouth (counted once).
 Listening: reference/archive/hum4_*.
 
-### TRIAL (Hummy Bnuy, 2026-12-04, pending Da Boss's ear): his breath as a bun's, set once against his clip
+### ADOPTED 2026-12-04 (Hummy Bnuy): his breath as a bun's, set once against his clip
 The breath noise (pulsed aspiration, render_his BREATH) puts back his breath, which averaging his recovered cycles
 took out. Its spectrum was Klatt's human choice (as airflow, falling above ~400 Hz). A tiny glottis's turbulence is
 higher-pitched (eddies scale with the gap): trial BREATH_HP=11000 (a hiss rising to 11 kHz, flat above), BREATH=0.002,
-set ONCE against his clip's tone clarity per region (scripts/build/tone_clarity.py). Default unchanged until adopted.
+set ONCE against his clip's tone clarity per region (scripts/build/tone_clarity.py). Now the default for his voice.
 Listening: reference/archive/hum5_*.
 
 ### Walls radiate (physics the model already implied)

@@ -15,7 +15,7 @@ counted (Da Boss); they only tell the search how far they broke the rule, so it 
 total tries. A counted attempt that improves A (and the total) becomes the new best mouth.
 
     python scripts/build/anatomy_search.py [budget of counted attempts] -> models/anatomy_search{TAG}.json
-    START_FROM=models/vowel_search.json (default) TAG=...
+    START_FROM=models/baseline_2026-12-04/revamp_mouth.json (default) TAG=...
 """
 import json
 import os
@@ -34,7 +34,7 @@ sys.argv = sys.argv[:1]
 import numpy as np  # noqa: E402
 
 TAG = os.environ.get("TAG", "")
-START = os.environ.get("START_FROM", "models/vowel_search.json")
+START = os.environ.get("START_FROM", "models/baseline_2026-12-04/revamp_mouth.json")
 CAP = int(os.environ.get("CAP", 3 * BUDGET))          # hard ceiling on total tries (counted + refused)
 POP = 16
 VOWELS = ["ã", "ɐ˞", "ũ", "i", "iː"]

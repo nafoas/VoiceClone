@@ -116,7 +116,11 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     breath as a hiss rising to 11 kHz, set once: 25.0 / 22.9 / 10.6 / 6.4. 🎧 `hum5_phrase.wav`, `hum5_held.wav`.
     Next suspects if still not rich: 2.2-2.9 kHz 6-7 dB short; 0.56-1.1 kHz 3-4 dB short; 1.8 kHz 5 dB over.
     **Da Boss on hum5:** "It's not perfect, but it's a little better." Asked whether the rest should come from the
-    search when it starts again.
+    search when it starts again. My answer: yes for what is left (where his resonances sit and how strong), but only
+    from what he heard and with a score that hears what he hears. **Da Boss: "Sounds great."** So: (a) hum5's third
+    piece is the baseline of 2026-12-04 (models/baseline_2026-12-04/); (b) the score gains his resonances, his tone
+    clarity and his top octave, and the recogniser becomes a check (its allowance = its measured arbitrariness).
+    Still open: whether he now hears M and N in the hum (H5); the search comes when the roadmap reaches it.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

@@ -18,7 +18,7 @@ import sys
 OUT = sys.argv[1]; LABEL = sys.argv[2] if len(sys.argv) > 2 else ""
 os.environ["VTL_MOUTH"] = "1"; os.environ["LAYER"] = "0"
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("START_FROM", "models/baseline_2026-12-02/revamp_mouth.json")
+os.environ.setdefault("START_FROM", "models/baseline_2026-12-04/revamp_mouth.json")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.argv = sys.argv[:1]
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
