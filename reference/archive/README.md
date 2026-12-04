@@ -457,3 +457,17 @@ before "ee" the mushiest of all four pieces. (3) Closest to his overall: Nanna -
 for the 2nd; "-munis" -> piece 3 (piece 4's m is better, its last n worse).
 A disagreement: Da Boss hears the opposite of one of (1)-(3). Two disagreements: the scale is fixed before it goes
 into scorecard 2.
+**Da Boss's verdict:** "It sounds more like la la lillies than before. Can I be blunt? If my ear keeps hearing it as
+worse, but the scale says it is better, then the scale is wrong, and you need to fix it such that it matches what my
+ear is hearing." Read as: pieces 3 and 4 both more "L" than piece 2. The scale disagreed (prediction (1) said piece 3
+a little less mushy). Fix (a) is not adopted (the trial file stays as a record).
+What the scale got wrong: in piece 3 the u's new ring runs into the last n as a short open, bright onset (0.5-0.9 kHz
+louder than the u itself for ~20 ms, where his n drops 20 dB): an "l". Version 1 looked only at the middle of each
+sound and scored the fall after that burst as a hard "snap"; the fix search, steered by it, found exactly that burst.
+Version 1 disagreed with 4 of the 5 verdicts of his on these consonants on record.
+**Scale version 2** (scripts/listen/hardness.py): per consonant, how differently from his clip the recogniser hears
+it + how much brighter than his it is in the band an "l" carries (0.5-2.5 kHz re its own hum) over its whole stretch
+and 10 ms into the vowels beside it. His verdicts are now a ledger the scale must agree with
+(reference/archive/ear_verdicts.json; scripts/listen/hardness_ear_check.py): it agrees with all 5, over a x8 range of
+the weight between its two parts. Leaving each verdict out in turn, the other four predict it, except hum6 piece 3:
+that verdict alone sets how much the brightness counts.

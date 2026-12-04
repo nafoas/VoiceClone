@@ -203,6 +203,17 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
       that should carve a gap into an n), or his voice itself during the hum. Next: trace that (diagnosis only).
     hum6_phrase.wav (reference/archive/README.md): his | baseline | + (a) | + (a) + (b), the scale's predictions
     written and committed before Da Boss listens.
+    **Da Boss on hum6:** "It sounds more like la la lillies than before ... If my ear keeps hearing it as worse, but
+    the scale says it is better, then the scale is wrong, and you need to fix it such that it matches what my ear is
+    hearing." Fix (a) not adopted. The scale was wrong: in piece 3 the u's ring runs into the last n as a short open,
+    bright onset (an "l"); version 1 only looked at the middle of each sound and scored the fall after that burst as
+    a hard snap, and the search, steered by it, found exactly that burst. Version 1 disagreed with 4 of his 5 verdicts
+    on record about these consonants. **Scale version 2** (scripts/listen/hardness.py): per consonant, the
+    recogniser's distance from how it hears his + 0.0188 x dB brighter than his at 0.5-2.5 kHz (re its own hum) over
+    its whole stretch +-10 ms. **His verdicts are its ledger** (reference/archive/ear_verdicts.json, checked by
+    scripts/listen/hardness_ear_check.py, exit 1 on any disagreement): agrees with all 5 over a x8 range of the
+    weight; every new verdict goes in, and a disagreement stops everything until the scale is fixed. Asked Da Boss
+    first (rule zero): the recogniser, until now only a check, becomes half of the scale for n, m, r.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

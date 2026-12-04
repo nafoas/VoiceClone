@@ -1,6 +1,22 @@
 """The Consonant Hardness Scale (Da Boss, 2026-12-04: "how distinct his consonants are", not only which sound he
 technically made; no more "La La Lillies" or "a generic garbled tongue-up consonant").
 
+VERSION 2 (2026-12-04, after hum6; Da Boss: "If my ear keeps hearing it as worse, but the scale says it is better,
+then the scale is wrong, and you need to fix it such that it matches what my ear is hearing"). Per consonant (n, m, r):
+    ear = JS + W_EAR x bright          (lower = more like his; 0 = as his)
+- JS: how differently from his clip the phoneme recogniser hears the consonant (diction.Diction.js: the
+  distribution over its labelled stretch; an "l" or a "d" where his is "n" counts, so does a garbled mix).
+- bright: how much brighter than his the consonant is in the band an "l" carries (0.5-0.9, 0.9-1.6, 1.6-2.5 kHz,
+  each relative to its own hum 0-0.5 kHz), over its WHOLE stretch and 10 ms into the vowels beside it (5 slices;
+  mean of the dB above his; darker than his is not counted). This is where hum6's "l" was: a short open, bright
+  onset at the u -> n edge, louder at 0.5-0.9 kHz than the u itself, where his n drops 20 dB.
+W_EAR: the middle (geometric) of the range that agrees with every verdict in reference/archive/ear_verdicts.json
+(scripts/listen/hardness_ear_check.py; 0.0065-0.054 on 2026-12-04, x8.4). Every new verdict of his goes into that
+ledger; if the scale disagrees with one, the scale is fixed before it judges anything again.
+Version 1 (below: contrast, snap, colour, hum) disagreed with his ear on 4 of those 5 verdicts: it looked only at
+the middle of each sound, and counted the fall after an "l"-like burst as a hard "snap". Kept for the record;
+hum (hum-through) stays a guard.
+
 Every other measure in the score looks at the middle of a sound. A consonant's hardness is at its edges: the voice
 leaves his mouth suddenly, stays out while he hums through his nose, and comes back at the release; a muffled "l"
 glides in and out and never drops far. Per consonant, against his clip, on his own timing (the labelled segments):
@@ -26,6 +42,9 @@ VOWEL = {"ã", "ɐ˞", "ũ", "i", "iː"}
 MOUTH = (800, 7000)
 HUM = (0, 500)
 COLOUR = [(500, 1000), (1000, 2000), (2000, 4000)]
+LBAND = [(500, 900), (900, 1600), (1600, 2500)]   # version 2: the band an "l" carries
+PAD, NSLICE = 0.010, 5
+W_EAR = 0.0188
 
 
 class Hardness:
@@ -39,6 +58,7 @@ class Hardness:
         self.floor = np.mean([self._psd(clip[i * (n // 2): i * (n // 2) + n]) for i in np.argsort(e)[:n_quiet * 8]], 0)
         self.cons = [k for k, (l, s, e_) in enumerate(self.lab) if l in CONS]
         self.his = self.measure(clip)
+        self.his_prof = self.profile(clip)
 
     def _psd(self, w):
         return np.abs(np.fft.rfft(w * self.h, self.nfft)) ** 2 / np.sum(self.h ** 2)
@@ -78,6 +98,31 @@ class Hardness:
             out[f"{l}@{s:.2f}"] = r
         return out
 
+    def profile(self, y):
+        """Version 2: per consonant, NSLICE x len(LBAND) levels (dB re its own hum band), over its stretch +-PAD."""
+        y = np.asarray(y, float); n = self.N
+        idx = np.arange(0, len(y) - n, self.hop)
+        W = np.lib.stride_tricks.sliding_window_view(y, n)[idx] * self.h
+        P = np.abs(np.fft.rfft(W, self.nfft, axis=1)) ** 2 / np.sum(self.h ** 2)
+        P = np.maximum(P - self.floor, 0.01 * self.floor)
+        f = self.f; band = lambda lo, hi: 10 * np.log10(P[:, (f >= lo) & (f < hi)].sum(1) + 1e-20)
+        t = (idx + n / 2) / self.sr; hum = band(*HUM); C = np.array([band(lo, hi) - hum for lo, hi in LBAND]).T
+        out = {}
+        for k in self.cons:
+            l, s, e = self.lab[k]; ed = np.linspace(s - PAD, e + PAD, NSLICE + 1)
+            out[f"{l}@{s:.2f}"] = np.array([np.median(C[(t >= a) & (t < b)], 0) for a, b in zip(ed[:-1], ed[1:])])
+        return out
+
+    def bright(self, y):
+        """Version 2: per consonant, mean dB brighter than his in the "l" band over its whole stretch (0 = not)."""
+        pr = self.profile(y)
+        return {k: float(np.mean(np.maximum(v - self.his_prof[k], 0.0))) for k, v in pr.items()}
+
+    @staticmethod
+    def ear(js, bright, w=W_EAR):
+        """Version 2, per consonant: the recogniser's distance from his (js: {name: JS}) + w x bright."""
+        return {k: float(js[k] + w * bright[k]) for k in bright if k in js}
+
     def percent(self, r):
         """Contrast and snap as a percentage of his (100 % = as hard as he is)."""
         p = {}
@@ -115,6 +160,19 @@ if __name__ == "__main__":
     ROOT = Path(__file__).resolve().parents[2]
     X, sr = sf.read(ROOT / "reference/source/prince_reference.wav"); X = X.mean(1)
     H = Hardness(X, sr, labelled())
+    if "--v1" not in sys.argv:   # version 2 (the scale); --v1 for the old measures
+        import os
+        os.environ.setdefault("HF_HUB_OFFLINE", "1"); sys.path.insert(0, str(ROOT / "scripts"))
+        from diction import Diction
+        from build_catalogue import PHRASES
+        D = Diction(PHRASES)
+        for p in sys.argv[1:]:
+            y = np.load(p) if p.endswith(".npy") else sf.read(p)[0]; Pp = D.probs(y)
+            br = H.bright(y); js = {f"{H.lab[k][0]}@{H.lab[k][1]:.2f}": D.js(Pp, H.lab[k][1], H.lab[k][2]) for k in H.cons}
+            e = H.ear(js, br)
+            print(f"{p}: total {sum(e.values()):.3f}\n  " + "  ".join(f"{k} {e[k]:.3f} (heard {js[k]:.3f}, brighter {br[k]:.1f} dB)" for k in e))
+        sys.exit(0)
+    sys.argv = [a for a in sys.argv if a != "--v1"]
     print("his:", "  ".join(f"{k} contrast {m['contrast']:.1f} dB, snap {m['snap_in']:.0f}/{m['snap_out']:.0f}" for k, m in H.his.items()))
     for p in sys.argv[1:]:
         y = np.load(p) if p.endswith(".npy") else sf.read(p)[0]

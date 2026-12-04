@@ -1,0 +1,25 @@
+{
+ "_about": "Da Boss's ear on the hummy consonants of \"Nannarmunis\" (n, m, r): which piece he heard as more L / less distinct. The Consonant Hardness Scale must agree with every entry (scripts/listen/hardness_ear_check.py); if it disagrees with one, the scale is fixed before it judges anything again (Da Boss, 2026-12-04: 'If my ear keeps hearing it as worse, but the scale says it is better, then the scale is wrong'). Pieces are numbered as played in the file (1 = his clip). New verdicts are added here as they come.",
+ "pieces": {
+  "version1": ["morning_compare.wav", 2],
+  "ck8": ["morning_compare.wav", 3],
+  "cons1": ["cons1_compare.wav", 3],
+  "rebuild1": ["rebuild1_compare.wav", 3],
+  "hum4_D": ["hum5_phrase.wav", 2],
+  "baseline_2026-12-04": ["hum5_phrase.wav", 3],
+  "hum6_fixA": ["hum6_phrase.wav", 3],
+  "hum6_fixA_fixB": ["hum6_phrase.wav", 4]
+ },
+ "verdicts": [
+  {"worse": "rebuild1", "better": "ck8", "date": "2026-11-20", "file": "rebuild1_compare.wav",
+   "said": "worse. 'Pekeke' became 'Lelele' and 'La La Lillies' got a lot worse"},
+  {"worse": "version1", "better": "ck8", "date": "2026-11-20", "file": "morning_compare.wav",
+   "said": "checkpoint 8: 'Better' ... 'Lannlillies' for 'Nannarmunis' (version 1: 'La La Lillies')"},
+  {"worse": "ck8", "better": "baseline_2026-12-04", "date": "2026-12-04", "file": "hum5_phrase.wav (vs morning_compare.wav)",
+   "said": "hum5, do the m and n sound like M and N now: 'Almost I do' (checkpoint 8: 'Lannlillies'); across files"},
+  {"worse": "hum6_fixA", "better": "baseline_2026-12-04", "date": "2026-12-04", "file": "hum6_phrase.wav",
+   "said": "It sounds more like la la lillies than before"},
+  {"worse": "hum6_fixA_fixB", "better": "baseline_2026-12-04", "date": "2026-12-04", "file": "hum6_phrase.wav",
+   "said": "It sounds more like la la lillies than before"}
+ ]
+}
