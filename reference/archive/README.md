@@ -526,3 +526,26 @@ His n has a deep hole where the model's has a hump (1.25 kHz) and a ring the mod
 not moved by the n's own controls, the tip's tiny leak, where the tongue seals, his windpipe, his nose walls,
 lining, length or port, the mouth walls or the tube losses (it leaves by the nostrils and the mouth alike). His nose
 recesses (my sizes) take the ring away; smaller ones bring it back but are refused by his rules (vowels).
+
+**Da Boss on nan1 (2026-12-07):** "It just sounds.... lower fidelity? less clear, less natural, I really don't know
+what adjective to use since it doesn't really fall into a defined category. It's just uncanny valley. If you could
+find out why, I would really appreciate it."
+
+## why1.wav (2026-12-07: where in "nan" the uncanny lives; a TEST, not his voice)
+What the measurements show (his "nan" vs the model's, trial_fixN; scratch analysis, spectrograms):
+- **The n's.** His first n is nearly a pure hum: his fundamental and its octave, one soft ring at about 2.4 kHz,
+  almost nothing else. The model's has a full ladder of harmonics up to about 5 kHz, 12-24 dB stronger than his at
+  0.75-1.75 kHz: a buzz ("nnn" through a kazoo) instead of a hum. His second n is full and clear up to 4 kHz (his
+  ring); the model's is hollow there.
+- **Timing.** The model's second n closes 15-20 ms late (the tongue reaches the ridge at 0.32 s; his n starts at
+  0.30 s): his "a" is 150 ms, the model's 165 ms; his second n 75 ms, the model's 55-60 ms.
+- **The vowel.** 6 dB more hiss at 6-16 kHz than his (it is the breath noise: without it -37.9 dB, his -36.7), in
+  bands at the mouth's high resonances, switching on and off with the n's. Its resonances are sharper than his
+  (F2 bandwidth 89 vs 167 Hz, F3 157 vs 619 Hz, Praat).
+- **Not different:** pitch (follows his within a few Hz), loudness of each part, how sharp each change is,
+  how the high band pulses with each vocal-fold closure.
+The test: his | the model | his n's around the model's "a" | the model's n's around his "a". Each part is cut at its
+own boundaries (his release 0.153 s / closure 0.302 s; the model's 0.151 / 0.319), joined with a 4 ms cross-fade
+(about one cycle), each borrowed part at the loudness of the part it replaces; each piece at equal loudness.
+Spliced only to find which part his ear objects to; never in the voice (his voice comes from his mouth).
+If piece 4 sounds like piece 2 and piece 3 like piece 1, the uncanny is in the n's; the other way, in the "a".

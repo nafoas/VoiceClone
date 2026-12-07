@@ -236,6 +236,11 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     lining and length, the port, the mouth walls, the tube losses; it leaves by the nostrils and the mouth alike.
     His nose recesses (sizes I chose, 2026-12-02) take the 2-2.5 kHz ring away: smaller ones bring it back, but
     are refused by his rules (the recogniser hears his vowels worse; 46.51 -> 48.92 at x0.25).
+    **Da Boss on round 1:** "lower fidelity? less clear, less natural ... It's just uncanny valley. If you could
+    find out why, I would really appreciate it." Measured (reference/archive/README.md, why1.wav): the model's n
+    is a buzz (a full harmonic ladder to 5 kHz, 12-24 dB over his at 0.75-1.75 kHz) where his is a near-pure hum
+    with one ring; its second n closes 15-20 ms late; its vowel carries 6 dB more breath hiss, switching with the
+    n's. why1.wav (a splice test, never the voice) asks his ear whether the uncanny is in the n's or the "a".
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
