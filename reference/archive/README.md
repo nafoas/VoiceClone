@@ -502,3 +502,27 @@ bright), then Nanna's 1st n (5 dB): "-nis" will still have something of an L.
 Caveat the scale does not see: scorecard 2 (loudness pattern, tone clarity) has Nanna's 2nd n 1.27 worse in pieces
 3-5 than in piece 2. If Da Boss hears that n worse, the scale disagrees with him on it.
 A disagreement: he hears the opposite of (1), (2) or (3).
+
+**Da Boss on hum7 (2026-12-07):** "Hmm, it still sounds a bit... muffled? guttural? But it does sound a lot better,
+especially in the third one. The consonants still just aren't distinct enough. He really annunciates those things."
+Pieces 3-5 better than piece 2: the scale's prediction (1) held; ledger +3 verdicts, the scale agrees with all 8
+(scripts/listen/hardness_ear_check.py; weight range 0.0064-0.054). "The third one" (piece 3 or the third model
+piece): asked. "Muffled / guttural": the scale has no term for it yet (a two-sided "too dark" term broke the
+ledger); it waits for a verdict that shows it.
+
+## nan1.wav (2026-12-07: the "nan" loop, round 1)
+Da Boss: "Can we try comparing just "nan" between the two? just the "nan", until he can finally make a convincing
+hummy N sound? once we get that, M will be easy." His clip | the model | his clip | the model. Each piece is the
+same stretch of phrase 1 (0.035-0.385 s: "n-a-n", ending just before the "-ar"), at equal loudness, with the same
+10 ms fade at both cut edges; nothing else done to either. The model is trial_fixN (hum7 piece 3; pieces 4 and 5
+have the same "nan"), rendered from his mouth through the engine as every phrase.
+Scale v2 for the model's two n's: 0.098 (1st) and 0.039 (2nd), lower = more like his (checkpoint 8 about 0.12).
+What the numbers say is different, held n (dB re its own 0.2-0.5 kHz hum):
+| | 0.75k | 1k | 1.25k | 1.5k | 1.75k | 2k | 2.25k | 2.5k |
+|---|---|---|---|---|---|---|---|---|
+| his 1st n | -47 | -59 | -64 | -63 | -59 | -44 | -41 | -41 |
+| the model's n | -35 | -48 | -40 | -50 | -56 | -52 | -48 | -43 |
+His n has a deep hole where the model's has a hump (1.25 kHz) and a ring the model's lacks (2-2.5 kHz). The hump is
+not moved by the n's own controls, the tip's tiny leak, where the tongue seals, his windpipe, his nose walls,
+lining, length or port, the mouth walls or the tube losses (it leaves by the nostrils and the mouth alike). His nose
+recesses (my sizes) take the ring away; smaller ones bring it back but are refused by his rules (vowels).

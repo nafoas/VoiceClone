@@ -49,6 +49,13 @@ little instrument. Intermediate/learning stages are out of scope for now.
 - **"I's"** is said like "eyes" — so it ends in the soft [ʑ]: [aɪʑ].
 - Over-inflected forms (`thinkings`, `dids`, `happeneds`) are pronounced fully
   and sincerely, as real attempts at the word.
+- **Good diction (Da Boss, 2026-12-07).** "He really annunciates those
+  things": his consonants are distinct. "As an example, the S at the end of
+  "Nannarmunis..." is a very heavy sibilant. Like, it makes sense for him- he's
+  a little rabbit, he really needs to try to have good diction."
+  **Open (asked Da Boss):** "very heavy sibilant" disagrees with "Short and
+  quiet" above and with "Hissy: no sharp S anywhere" below. Left as written
+  until he says which wins (or whether heavy means strong [ɕ], not sharp [s]).
 
 ### Tendencies of his little mouth (not rules)
 
@@ -126,3 +133,5 @@ Narration is never spoken.
 1. **"Bun Brain Case™"** — is the ™ spoken?
 2. Recordings of Prince's real sniffs/huffs available?
 3. Runtime: Python locally? GPU? Existing TTS engine to integrate with?
+4. **His S (2026-12-07):** "a very heavy sibilant" (Da Boss) vs "Short and
+   quiet" / "no sharp S anywhere" (this spec). Which wins?

@@ -220,6 +220,22 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     fixes redone under it (hum_fix.py): + n's own shape 50.41 -> 46.51, + m's own shape -> 44.41, + u's own shape
     -> 42.20; scale (sum over n, m, r) 0.592 -> 0.468 -> 0.435 -> 0.437. hum7_phrase.wav + hum7_held.wav, the
     scale's predictions sealed in reference/archive/README.md. The held mmm comes out darker and deeper than his.
+    **Da Boss on hum7 (2026-12-07):** "it still sounds a bit... muffled? guttural? But it does sound a lot better,
+    especially in the third one. The consonants still just aren't distinct enough. He really annunciates those
+    things." Pieces 3-5 better than the baseline, as the scale predicted: 3 verdicts into the ledger; the scale
+    agrees with all 8. ("The third one": piece 3 or the third model piece, asked. "Muffled": no term yet; a two-sided
+    "too dark" term broke the ledger, so it waits for a verdict that shows it.)
+  - **H5c (Da Boss, 2026-12-07): the "nan" loop.** "Can we try comparing just "nan" between the two? just the
+    "nan", until he can finally make a convincing hummy N sound? once we get that, M will be easy." Each round: his
+    "nan" (phrase 1, 0.035-0.385 s) against the model's, nothing else; his words go in the ledger; the next round
+    changes only what he heard. Round 1 (reference/archive/nan1.wav): his | model (trial_fixN) | his | model.
+    What the numbers say is different (held n, dB re its own 0.2-0.5 kHz hum): his first n has a deep hole at
+    0.75-1.75 kHz (-47 to -64) and a ring at 2-2.5 kHz (-41 to -44); the model's n has a hump at 1.25 kHz (-40)
+    and is dark at 1.75-2.25 kHz (-48 to -56). Tested and NOT the hump's cause: the n's own controls, the tongue
+    tip's tiny leak, where the tongue seals (even at the lips), his windpipe (length, width), his nose walls, its
+    lining and length, the port, the mouth walls, the tube losses; it leaves by the nostrils and the mouth alike.
+    His nose recesses (sizes I chose, 2026-12-02) take the 2-2.5 kHz ring away: smaller ones bring it back, but
+    are refused by his rules (the recogniser hears his vowels worse; 46.51 -> 48.92 at x0.25).
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

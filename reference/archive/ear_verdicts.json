@@ -8,18 +8,69 @@
   "hum4_D": ["hum5_phrase.wav", 2],
   "baseline_2026-12-04": ["hum5_phrase.wav", 3],
   "hum6_fixA": ["hum6_phrase.wav", 3],
-  "hum6_fixA_fixB": ["hum6_phrase.wav", 4]
+  "hum6_fixA_fixB": ["hum6_phrase.wav", 4],
+  "hum7_baseline": ["hum7_phrase.wav", 2],
+  "hum7_n": ["hum7_phrase.wav", 3],
+  "hum7_n_m": ["hum7_phrase.wav", 4],
+  "hum7_n_m_u": ["hum7_phrase.wav", 5]
  },
  "verdicts": [
-  {"worse": "rebuild1", "better": "ck8", "date": "2026-11-20", "file": "rebuild1_compare.wav",
-   "said": "worse. 'Pekeke' became 'Lelele' and 'La La Lillies' got a lot worse"},
-  {"worse": "version1", "better": "ck8", "date": "2026-11-20", "file": "morning_compare.wav",
-   "said": "checkpoint 8: 'Better' ... 'Lannlillies' for 'Nannarmunis' (version 1: 'La La Lillies')"},
-  {"worse": "ck8", "better": "baseline_2026-12-04", "date": "2026-12-04", "file": "hum5_phrase.wav (vs morning_compare.wav)",
-   "said": "hum5, do the m and n sound like M and N now: 'Almost I do' (checkpoint 8: 'Lannlillies'); across files"},
-  {"worse": "hum6_fixA", "better": "baseline_2026-12-04", "date": "2026-12-04", "file": "hum6_phrase.wav",
-   "said": "It sounds more like la la lillies than before"},
-  {"worse": "hum6_fixA_fixB", "better": "baseline_2026-12-04", "date": "2026-12-04", "file": "hum6_phrase.wav",
-   "said": "It sounds more like la la lillies than before"}
- ]
+  {
+   "worse": "rebuild1",
+   "better": "ck8",
+   "date": "2026-11-20",
+   "file": "rebuild1_compare.wav",
+   "said": "worse. 'Pekeke' became 'Lelele' and 'La La Lillies' got a lot worse"
+  },
+  {
+   "worse": "version1",
+   "better": "ck8",
+   "date": "2026-11-20",
+   "file": "morning_compare.wav",
+   "said": "checkpoint 8: 'Better' ... 'Lannlillies' for 'Nannarmunis' (version 1: 'La La Lillies')"
+  },
+  {
+   "worse": "ck8",
+   "better": "baseline_2026-12-04",
+   "date": "2026-12-04",
+   "file": "hum5_phrase.wav (vs morning_compare.wav)",
+   "said": "hum5, do the m and n sound like M and N now: 'Almost I do' (checkpoint 8: 'Lannlillies'); across files"
+  },
+  {
+   "worse": "hum6_fixA",
+   "better": "baseline_2026-12-04",
+   "date": "2026-12-04",
+   "file": "hum6_phrase.wav",
+   "said": "It sounds more like la la lillies than before"
+  },
+  {
+   "worse": "hum6_fixA_fixB",
+   "better": "baseline_2026-12-04",
+   "date": "2026-12-04",
+   "file": "hum6_phrase.wav",
+   "said": "It sounds more like la la lillies than before"
+  },
+  {
+   "worse": "hum7_baseline",
+   "better": "hum7_n",
+   "date": "2026-12-07",
+   "file": "hum7_phrase.wav",
+   "said": "Hmm, it still sounds a bit... muffled? guttural? But it does sound a lot better, especially in the third one. The consonants still just aren't distinct enough."
+  },
+  {
+   "worse": "hum7_baseline",
+   "better": "hum7_n_m",
+   "date": "2026-12-07",
+   "file": "hum7_phrase.wav",
+   "said": "Hmm, it still sounds a bit... muffled? guttural? But it does sound a lot better, especially in the third one. The consonants still just aren't distinct enough."
+  },
+  {
+   "worse": "hum7_baseline",
+   "better": "hum7_n_m_u",
+   "date": "2026-12-07",
+   "file": "hum7_phrase.wav",
+   "said": "Hmm, it still sounds a bit... muffled? guttural? But it does sound a lot better, especially in the third one. The consonants still just aren't distinct enough."
+  }
+ ],
+ "_pending": "hum7 'especially in the third one': asked Da Boss whether that is piece 3 (+ n) or the third model piece (+ n + m); its ordering against the other two goes in once he says."
 }
