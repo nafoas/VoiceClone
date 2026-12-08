@@ -155,35 +155,42 @@ improvement in the morning."
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
-by your ear yet (rule 8).
+by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouched; everything new is a labelled
+candidate.
 
-**To listen to, in this order:**
-0. **morning4.wav** first: his clip | the current mouth | **VTL Prince v6**, the night's best. If you listen to only
-   one file, this one. Then **morning3.wav** (v5 and v5 with the second n unsealed) and **morning2.wav** (the bun
-   mouth widened x3).
-1. **morning1.wav** (phrase 1). Pieces: his clip | our current mouth | VTL Prince v3 | VTL Prince v4 (+ rabbit nose
-   and soft palate) | the current mouth with only that nose.
-2. **morning1_held.wav**: his n, n, m, n alone, then v4 humming a held mmm and nnn.
-   **morning2.wav**: his clip | the bun mouth itself, widened x3 with no bends (bun_w3) | VTL Prince v4 again. Its m
-   is the closest to his we've measured; the question is whether you hear an M there.
-3. **footing1.wav** (from last night, if not yet heard) and **splice1.wav**, a diagnostic: his clip and ours with
-   only the murmurs swapped.
-Every file's predictions are sealed in reference/archive/README.md.
+**To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
+1. **morning4.wav**: his clip | the current mouth | **VTL Prince v6**, the night's best. If you listen to only one
+   file, this one.
+2. **morning3.wav**: his | current | v5 | v5 with his second n not fully sealed.
+3. **morning2.wav**: his | the bun mouth itself, widened x3 with no bends | v4.
+4. **morning1.wav** (his | current | VTL Prince v3 | v4 | current + the rabbit nose) and **morning1_held.wav** (his
+   n, n, m, n, then v4 humming mmm and nnn).
+5. Diagnostics, if you have time: **splice1.wav** (his clip and ours with only the murmurs swapped) and
+   **footing1.wav** (last night's ladder).
 
 **What I did:**
-- Wrote the 9 stagnation rules (BUILD_RULES §0), the open-problems register and this log.
-- Capacity tests: the bun mouth (no bends) can't make his n, in the quick model or the engine. Its tube is 0.3-0.8
-  cm² wide, against 1.9-2.7 cm² for a human mouth shrunk to his size, and the old fitter's huge throats were it
-  reaching for that.
-- Built "VTL Prince": VocalTractLab's human tongue, jaw and lips shrunk to his size, vowels fitted to his inside its
-  own ranges, tongue tip on his timing, in his engine with his buzz, nose and head.
-- Found that every murmur we've made has 16-23 dB too much 4-8 kHz, coming through the nose.
-- Found a mechanism for his murmur shape: a rabbit's long soft palate narrowing the way into the mouth as the velum
-  opens. Fitted, together with a rabbit nose, to his four murmurs.
+- Wrote the 9 stagnation rules (BUILD_RULES §0), the open-problems register (now 28 entries) and this log.
+- Capacity tests: the bun mouth with no bends can't make his n. Its tube is ~3x narrower than a mouth his size needs
+  (0.3-0.8 cm² vs 1.9-2.7); widened x3 it can make his m (morning2) but still not his n.
+- Built "VTL Prince": VocalTractLab's human 3D tongue, jaw and lips shrunk to his size, its vowels fitted to his
+  inside its own ranges, his timing, his buzz, in his engine. Then, step by step (v3 -> v6):
+  - a rabbit nose and long soft palate, fitted to his four murmurs (every murmur we'd made had 16-23 dB too much
+    4-8 kHz through the nose);
+  - his nasal vowels (his ã and hummy u are nasalised; VocalTractLab shuts the velum);
+  - his 5.5-7.5 kHz notch: every voiced sound of his has one and none of ours did; with it, our band balance matches
+    his for the first time (4-8 kHz 5.6 % vs his 5.3; the current mouth 8.0);
+  - a faster tongue tip: VocalTractLab's slow tip made a brief l before the last n (the recogniser heard it); v6 has
+    none anywhere ("nanamuːnii"; his "nanʌmuni").
+- Tried and left out (logged): a fitted ɹ and an unsealed second n (both measured closer, but both heard as "l" by
+  the recogniser); a tongue-only n (fixes F2 at the release, ruins the murmur); a wider velum, a shorter throat,
+  20 tongue positions for the first n (none fixes its 1-2 kHz).
+
+**Still wrong, by the numbers:** the first n and the m are 10-12 dB over his at 1-2 kHz; the second n is 14-19 dB
+too dark (his is bright); F2 after the first n starts at 3.2 kHz and falls (his sits flat at 2.24).
 
 **Decisions that are yours (RULE ZERO, rule 9, §5):**
-- VTL Prince isn't a bun mouth; it's a shrunk human 3D mouth. If it's what makes his N, do we build on it, or bring
-  its proportions into his bun mouth? The bun's tube would get ~3x wider: a departure, logged for the ability it
-  serves.
-- The rabbit nose (shape and recesses beyond ±15 %) and the soft palate's narrowing: adopt or not. Its recesses are
-  close to hum2's, which you heard as "through a window".
+- VTL Prince isn't a bun mouth; it's a shrunk human 3D mouth (a departure from your bun mouth). If it gets closer to
+  his N, do we build on it, or bring its proportions into his bun mouth (its tube ~3x wider)?
+- The rabbit nose (beyond ±15 %), the soft palate's narrowing, and the 5.5-7.5 kHz dip on the voice's path (a new
+  element, standing in for the piriform fossae beside his larynx): adopt or not. The nose's recesses are close to
+  hum2's, which you heard as "through a window".

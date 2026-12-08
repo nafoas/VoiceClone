@@ -1,0 +1,74 @@
+"""Capacity test (BUILD_RULES §0 rule 1): can ANY VocalTractLab mouth shape, inside its own parameter ranges, make
+his nasal murmur in the engine (with the night's rabbit nose and soft palate, models/candidates/night_nose_fit3.json)?
+The first n (and the m) stay 10-12 dB over his at 1-2 kHz in every version. Free: the 17 tract parameters but the
+velum's (VO, VS: kept as VTL Prince's at the murmur), within VocalTractLab's ranges; the closure is kept (the
+narrowest front section must stay shut: a penalty), the lips shut for the m. Held murmur at his pitch with his
+voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1st tone (0.5-1/1-2/2-4/4-8 kHz,
+weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
+Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3).
+Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
+import os, sys, json
+os.environ["ISTH"] = "1"; os.environ.setdefault("TUBES", "out/footing/p1_prince_tc5_tubes.npz")
+sys.argv = sys.argv[:1]
+exec(open("scripts/footing/engine_nose2.py").read().split('if __name__ == "__main__":')[0])
+import vocaltractlab_cython as v
+from vocaltractlab_cython.VocalTractLabApi import _initialize, _close
+
+_close(); _initialize(os.environ.get("SPEAKER", "models/candidates/prince_vtl_r.speaker"))
+INFO = v.get_param_info("tract"); NAMES = [p["name"] for p in INFO]
+LO = np.array([p["min"] for p in INFO]); HI = np.array([p["max"] for p in INFO]); RNG = HI - LO
+FREE = [i for i, n in enumerate(NAMES) if n not in ("VS", "VO")]
+LAM = float(os.environ.get("LAM", 0.3))
+XN = np.array(json.load(open("models/candidates/night_nose_fit3.json"))["x"])
+PROF[0] = XN[:4]; _nl, _nloss, _nost = np.exp(XN[4:7]); ZN = np.array(z, float).copy(); ZN[6] = _nl
+VM.PHYS.update(nose_loss=_nloss, nostril=_nost, sinuses=sinuses_of(XN)); VM._setup(ZN)
+ISF = float(np.exp(XN[-1]))
+SND = {"n1": (0.05, 0.12), "m": (0.52, 0.57), "n3": (0.73, 0.76)}   # his label start, VTL Prince's mid-murmur time
+
+
+def frame_of(s, vel, closure):
+    ts = v.tract_state_to_tube_state(v.tract_state_to_limited_tract_state(s))
+    L = np.array(ts["tube_length"]); a = np.array(ts["tube_area"]); art = np.array(ts["tube_articulator"])
+    gap = a[38:].min() if closure == "lips" else a[24:38].min()   # the lips, or the tip at the ridge
+    fr = dict(lengths=L * K, areas=np.maximum(a * K * K, 1e-4), artic=art.astype(np.int32), incisor=float(ts["incisor_position"]) * K,
+              velum=vel, ts3=float(ts["tongue_tip_side_elevation"]))
+    return isthmus(fr, ISF), gap
+
+
+def held_of(s, t, vel, closure):
+    fr, gap = frame_of(s, vel, closure)
+    u = flow_for(t["f0"]); nfr = len(u) // V.STEP + 2
+    y = V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None)
+    return tones_of(y, t["f0"]), bands_of(y, t["f0"], V.SR, 0.12, 0.28), gap
+
+
+if __name__ == "__main__":
+    from scipy.optimize import least_squares
+    out = {}
+    for lab in os.environ.get("LABS", "n1,m,n3").split(","):
+        t0, tm = SND[lab]; t = [q for q in TS if round(q["t"][0], 2) == t0][0]; closure = "lips" if lab == "m" else "tip"
+        i = int(round(tm / DT)); s0 = D["tract"][i].copy(); vel = float(D["vel"][i]) * K * K
+
+        def resid(x):
+            s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE])
+            lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
+            return np.r_[e, BW * (bd - HISBANDS[t0]), 300 * max(gap - 0.002, 0), np.sqrt(LAM * 100) * (s[FREE] - s0[FREE]) / RNG[FREE]]
+
+        def show(x, tag):
+            s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE]); lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
+            r = float(np.sqrt(np.mean(e ** 2)))
+            print(f"{lab} {tag}: tones rms {r:5.1f} dB | bands minus his {np.round(bd - HISBANDS[t0], 1).tolist()} | gap {gap:.4f} cm2", flush=True)
+            return r, s
+        r0, _ = show(s0[FREE], "VTL Prince v6")
+        best = None
+        for st in range(int(os.environ.get("STARTS", 2))):
+            x0 = s0[FREE] + (0 if st == 0 else np.random.default_rng(st).normal(0, 0.1, len(FREE)) * RNG[FREE])
+            r = least_squares(resid, np.clip(x0, LO[FREE] + 1e-6, HI[FREE] - 1e-6), bounds=(LO[FREE], HI[FREE]), diff_step=0.02,
+                              max_nfev=int(os.environ.get("NFEV", 30)))
+            if best is None or r.cost < best.cost:
+                best = r
+        r1, s1 = show(best.x, "best VocalTractLab shape")
+        moved = {NAMES[j]: round(float(s1[j] - s0[j]), 2) for j in FREE if abs(s1[j] - s0[j]) > 0.05 * RNG[j]}
+        print(f"   moved (> 5 % of range): {moved}", flush=True)
+        out[lab] = dict(start=r0, best=r1, params=s1.tolist(), start_params=s0.tolist(), moved=moved)
+    json.dump(out, open(os.environ.get("OUTJ", "out/footing/capacity_vtl_n.json"), "w"), indent=1)
