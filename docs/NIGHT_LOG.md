@@ -349,7 +349,7 @@ improvement in the morning."
   - **v15** = v14 with: the last n closing 10 ms earlier and releasing 10 ms later and faster (new
     `vtl_warp.py`), the "ũ"'s lips held through it (`vtl_blend.py PARAMS=LD,LP`), the m closing at 0.488 s, the
     velum open by each closure (`vtl_velum.py LEAD=0`). No shape changes. Mean tone error **6.0** (ɹ 12.6 -> 10.5),
-    last n's bright share 5.2 -> 1.7 % (his 3.4), every release within 5 ms of his, recogniser "nanamuːni" (his
+    last n's bright share 5.2 -> 1.7 % (his 3.4), every release within 5 ms of his at 1-2 kHz (the m has no clear 2-4 kHz rise: dark ũ), recogniser "nanamuːni" (his
     "nanʌmuni"). Left: the m's first 30 ms are 15-20 dB dark at 1-2 kHz with the velum and mouth already in place
     (probably the "ɹ"'s voice pool, still used there); our closures into the second and last n are abrupt where his
     darken over ~20 ms.

@@ -1175,8 +1175,8 @@ Made by (scripts/footing/vtl_warp.py and the new options of vtl_blend.py and vtl
 then the v14 render with `TUBES=out/footing/p1_prince_v15_tubes.npz OUT=p15`.
 
 Numbers (advisory), current / v14 / v15: mean tone error 7.7 / 6.2 / **6.0** dB (the "ɹ" 12.6 -> 10.5; everything
-else the same); the last n's bright share (> 4 kHz) 13.9 / 5.2 / 1.7 % (his 3.4); release instants within 5 ms of
-his for all four nasals; recogniser "nanamuːni" (his "nanʌmuni"; v14 "nanamuːnii"), no "l". Band balance 2-4 kHz
+else the same); the last n's bright share (> 4 kHz) 13.9 / 5.2 / 1.7 % (his 3.4); release instants (steepest 1-2 kHz rise) +3 / +5 / +5 / +5 ms
+from his (current -3 / 0 / -12 / -17), though the m has no clear 2-4 kHz rise into the dark "ũ"; recogniser "nanamuːni" (his "nanʌmuni"; v14 "nanamuːnii"), no "l". Band balance 2-4 kHz
 12.0 % (his 14.9; v14 13.0).
 
 Anatomy audit: as morning11 (no shape changes; timing only).
