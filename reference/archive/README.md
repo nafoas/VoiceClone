@@ -1434,3 +1434,64 @@ vowels around them (2 N and 3 L), or in the 40 ms after each release (4 N, 5 L).
 **Sealed predictions (~45 %):** 2: N (the murmurs are now within a few dB of his everywhere but the second n's 2nd
 tone). 3: closer to N than v18d alone. 4: N. 5: N, maybe a softer first n. If 2 is L, the murmurs still carry it and
 the tone/band measures are missing what your ear hears in them: the next thing to find.
+
+## day1.wav (2026-12-08 day: VTL Prince v19e against the current mouth; a candidate, not adopted)
+Pieces (RMS-matched, 0.6 s gaps; every piece cut at 0.03-1.00 s, so his final "s" is not in his piece either):
+1. his clip | 2. our current mouth (baseline, trial_fixN) | 3. **VTL Prince v19e**.
+
+Why: v18e (morning18, unheard) carried faults no per-sound number showed, found today by looking at the whole
+phrase's spectrogram (NIGHT_LOG 19:25, open problem 39): its last n was closed by the lips (an m), with a pop where
+the lips opened before the tongue let go; the first n leaked twice inside its closure (a double release on "Na");
+the velum clicked shut into the "ee"; the voice's last cycle was cut (a click). v19e removes all of them, and its m
+is now closed by the lips alone (the corrected wide search).
+Made by: `SPEAKER=models/candidates/prince_vtl_r.speaker python
+scripts/footing/vtl_blend.py` on v17's tubes with `PJSON=models/candidates/capacity_vtl_n1_cma_noseBp.json KEY=n1
+WIN=0.06:0.14 RAMP=0.015`, then `capacity_vtl_n3_cma_noseBp_tip.json KEY=n3 WIN=0.742:0.78 RAMP=0.012`, then
+`capacity_vtl_n2_cma_noseBp.json KEY=n2 WIN=0.312:0.365 RAMP=0.012 PARAMS=HX,HY,JX,JA,TCX,TCY,TTX,TTY,TBX,TBY,TRX,TRY,TS1,TS2,TS3`,
+then `capacity_vtl_i_cma_v18.json KEY=i WIN=0.83:0.95 RAMP=0.02 LDMIN=0`, then `capacity_vtl_a_cma_v18.json KEY=a
+WIN=0.19:0.25 RAMP=0.015 LDMIN=0` (KEEPSEAL on throughout), `vel_ease.py VELMOD=0.800:0.845`, then
+`capacity_vtl_m_cma_noseBp_lips.json KEY=m WIN=0.515:0.60 RAMP=0.012` (-> out/footing/p1_prince_v19e_tubes.npz);
+rendered `SHAPES=vtl PHYS=neutral BUNSIZE=0.8 SRCNOTCH=6500:3:-22,12800:3:-12 VELA=0.155:0.30:0.15,0.375:0.47:0.15,0.61:0.73:0.2
+NOSE=models/candidates/night_nose_n1_isth035.json BANK_TRIM_MS=20 BANK_LOCK=1 BANK_FORCE=0.44:0.62:0.175,0.62:0.73:0.82:0.86
+CYCLE_END=1` (-> out/footing/p19e.npy), then `python scripts/footing/morning.py reference/archive/day1.wav
+out/footing/bun_fixN.npy out/footing/p19e.npy`.
+
+Numbers (advisory), current mouth -> v19e: tone error n 8.6 -> 3.9, ã 4.7 -> 2.8, n 13.3 -> 6.3, ar 9.7 -> 4.8, r 6.2
+-> 5.5, m 5.3 -> 3.7, ũ 6.5 -> 5.1, n 8.3 -> 4.0, ee 6.9 -> 4.8, mean **7.7 -> 4.6** dB; the review's "l" band
+(0.7-1.7 kHz over his, re each murmur's hum, L_REVIEW section 3) +13 / -9 / +8 / +13 -> **+2 / +2 / +1 / +1** dB; the
+"a"'s 3rd resonance width 157 -> 756 Hz (his 820); F2 at the first n's release off his 606 -> 129 Hz rms; release
+jumps (2-8 kHz, murmur - vowel) n -27 / -28 / m -12 / n -2 -> -23 / -14 / -18 / -32 (his -16 / -7 / -21 / -28);
+clicks (stripes.py) none above his clip's size outside a closure or release; every closure continuous
+(seal_check.py); recogniser "nanamuːni" (his "nanʌmunis"; the "s" is cut from every piece here).
+Still wrong: the second n (6.3 dB: his is bright above 3 kHz, ours 9 dB dark at 4-8 kHz, its 2nd tone too strong);
+the "ũ"'s 2nd tone 10 dB too strong (open problem 38: set by the nose/throat, no tongue shape fixes it, now confirmed
+with the phrase's own voice); the m's hum 2nd tone (open problem 36: the nose's length).
+
+Anatomy audit: VTL Prince is VocalTractLab's human 3D mouth shrunk x0.6 (not your bun mouth: your call); its shapes
+inside VocalTractLab's ranges; nose B' (1.9 cm, x1.46 the baseline's: beyond +-15 %, needs your OK, §5); the
+velum's closing into the "ee" eased (timing only); the tongue tip held to the ridge through blends (articulation).
+Not post-processing, but you should know: the 6.5/12.8 kHz dips are a filter on the airflow before the mouth,
+standing in for the piriform fossae (not built as tubes); his head's baffle filter is on every render (the baseline
+too).
+
+**Sealed predictions (written 19:34, before you hear it):**
+- Piece 3 vs piece 2: a clear step toward piece 1 (~70 %): the n's and the m darker and hummier, "-nee" with a clean
+  start, the vowels steadier.
+- At least one n or the m heard as N/M rather than L (~45 %): most likely the last n ("-nis") or the m; least likely
+  the second n ("-nar").
+- Something in piece 3 sounds synthetic/"through a window" (the nose's recesses) (~40 %).
+
+## day1_nose.wav (2026-12-08 day: the nose's length, with v19e; your call, open problem 36)
+Pieces: 1. his clip | 2. v19e (nose B', 1.9 cm) | 3. v19e with the nose 1.6 cm (everything else identical; the
+mouths were fitted with 1.9 cm). Numbers 1.9 / 1.6 cm: mean 4.6 / 4.7 dB; n 3.9 / 4.5, n 6.3 / 6.9, m 3.7 / **3.2**, r
+5.5 / 5.1, last n 4.0 / 4.2. Corrected capacity sums (best mouth per nasal) 29.1 / 32.7. Made by: as v19e with
+`NOSE=models/candidates/night_nose_n1_isth035_len16.json` (-> out/footing/p19e_len16.npy), then
+`python scripts/footing/morning.py reference/archive/day1_nose.wav out/footing/p19e.npy out/footing/p19e_len16.npy`.
+Anatomy audit: 1.6 cm is x1.23 the baseline's (beyond +-15 %).
+**Sealed predictions:** piece 3's m hums more, its "Na-" a little more nasal; which is more him: piece 2 (~50 %).
+
+## day1_fixes.wav (2026-12-08 day: last night's best v18e against v19e; diagnostic)
+Pieces: 1. his clip | 2. v18e (morning18) | 3. v19e. The difference is the faults above: listen at "Na" (the double
+release), "-nee" (the pop and the click after it) and the very end. Made by: `python scripts/footing/morning.py
+reference/archive/day1_fixes.wav out/footing/p18e.npy out/footing/p19e.npy`.
+**Sealed predictions:** piece 3 cleaner at "-nee" (~60 % you hear a difference there); elsewhere alike (~70 %).
