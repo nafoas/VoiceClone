@@ -536,6 +536,10 @@ improvement in the morning."
   1.9 / 1.6 / 1.3 cm, mean 4.5 / 4.7 / 5.1 dB; m 4.1 / 3.9 / 4.8; last n 3.4 / 3.3 / 4.1; first n 3.9 / 4.5 / 5.2; the
   recogniser hears his "r" before the m with the shorter noses ("nanarmuːni"). **morning18_nose.wav** (his | 1.9 |
   1.6 | 1.3 cm): made, predictions sealed. Your call (open problem 36).
+- **19:04** (the session sat idle from ~11:56; resumed now.) The nose's length, fair test at 1.6 cm too (the best
+  mouth per nasal, `nas_cma.py`, two seeds): held capacity sums 1.9 / 1.6 / 1.3 cm = **28.1 / 31.0 / 34.5** (first n
+  6.1 / 8.1 / 8.3, second n 12.0 / 13.0 / 16.7, m 5.0 / **4.1** / 4.5, last n 4.9 / 5.9 / 5.0). 1.6 cm wins only the m.
+  Nose B' (1.9 cm) stays the numbers' choice; the call is yours (morning18_nose.wav, open problem 36).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
