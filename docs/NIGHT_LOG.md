@@ -195,7 +195,7 @@ improvement in the morning."
   -> 8.8 (its fitted shape assumed the old velum; re-fitting). Kept as a candidate; not yet in a listening file.
   - Vowels: `capacity_vtl_n.py` now fits vowels too (a, ar, u, i: no closure, the velum held as the renders'
     VELA); running for all four with the new nose.
-- **08:45** Vowels fitted with the new nose (`capacity_vtl_n.py LABS=a,ar,u,i`): "ee" 8.7 -> **2.2 dB** held (lips
+- **08:41** Vowels fitted with the new nose (`capacity_vtl_n.py LABS=a,ar,u,i`): "ee" 8.7 -> **2.2 dB** held (lips
   forward, jaw a bit more open, blade up), "ar" 7.1 -> 6.0 (larynx up, tongue body down and back), "a" 5.9 -> 4.7
   held but worse in context (3.4 -> 5.6, left out), "ũ" no move.
   - Velum timing: held fully open through each release, the recogniser hears the first two n's as **"m"** (the
