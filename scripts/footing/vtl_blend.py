@@ -1,7 +1,7 @@
 """VTL Prince: blend the motor parameters toward a fitted shape over a window of his time (VocalTractLab's gesture
 model ignores shapes it doesn't know, e.g. vtl_r.py's "r"). Raised-cosine in over RAMP s, held, out over RAMP s;
 velum (VO, VS) untouched; the lips never open wider than the score has them (LD = min), so the m still closes on time.
-Env: TUBES (in), SHAPE ("r"), SPEAKER (holding it), WIN ("0.46:0.505"), RAMP (0.02), OUT (npz).
+Env: TUBES (in), SHAPE ("r") or PJSON + KEY (a fitted shape's params), SPEAKER (holding it), WIN ("0.46:0.505"), RAMP (0.02), OUT (npz).
 Run from the repo root: python scripts/footing/vtl_blend.py"""
 import os
 import numpy as np
@@ -11,7 +11,11 @@ from vocaltractlab_cython.VocalTractLabApi import _initialize, _close
 _close(); _initialize(os.environ.get("SPEAKER", "out/footing/prince_vtl_r.speaker"))
 D = dict(np.load(os.environ.get("TUBES", "out/footing/p1_prince3_tubes.npz")))
 NAMES = [p["name"] for p in v.get_param_info("tract")]
-tgt = v.get_shape(os.environ.get("SHAPE", "r"), "tract")
+if os.environ.get("PJSON"):   # a fitted shape's parameters from a json (e.g. capacity_vtl_n.py's, key KEY)
+    import json
+    tgt = np.array(json.load(open(os.environ["PJSON"]))[os.environ.get("KEY", "m")]["params"])
+else:
+    tgt = v.get_shape(os.environ.get("SHAPE", "r"), "tract")
 w0, w1 = (float(q) for q in os.environ.get("WIN", "0.46:0.505").split(":")); RAMP = float(os.environ.get("RAMP", 0.02))
 DT = 110 / 44100; T = D["tract"].copy(); t = np.arange(len(T)) * DT
 w = np.clip(np.minimum((t - (w0 - RAMP)) / RAMP, ((w1 + RAMP) - t) / RAMP), 0, 1); w = 0.5 - 0.5 * np.cos(np.pi * w)
@@ -26,4 +30,4 @@ for s in T:
         out[k].append(ts[key])
 out = {k: np.array(x) for k, x in out.items()}
 np.savez(os.environ.get("OUT", "out/footing/p1_prince_r_tubes.npz"), **out, tract=T)
-print("blended", int((w > 0).sum()), "frames toward", os.environ.get("SHAPE", "r"), "->", os.environ.get("OUT", "out/footing/p1_prince_r_tubes.npz"))
+print("blended", int((w > 0).sum()), "frames toward", os.environ.get("KEY") if os.environ.get("PJSON") else os.environ.get("SHAPE", "r"), "->", os.environ.get("OUT", "out/footing/p1_prince_r_tubes.npz"))
