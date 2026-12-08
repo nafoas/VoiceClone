@@ -1097,3 +1097,19 @@ shapes inside its own ranges; the "ũ"'s velum narrower than v12's).
 - Piece 4 vs piece 3: the "mu" clearer, the m a little more like a closed hum and the "u" opening out of it rather
   than smearing on from it. The "Nannar-" and "-nis" identical (they are).
 - Still not his "u": ours stays a little duller (2-4 kHz 3-6 dB under his).
+
+## morning10_held.wav (2026-12-08 morning: Hummy Bnuy H1 test for VTL Prince v13b)
+As morning7_held.wav, with v13b's m (re-fitted with his head counted) and first n. Made by
+`TUBES=out/footing/p1_prince_v13b_tubes.npz NOSE=models/candidates/night_nose_n1.json SRCNOTCH=6500:3:-22,12800:3:-12 BUNSIZE=0.8 python scripts/footing/hum_vtl.py reference/archive/morning10_held.wav`
+(v13b = morning10's v13 with the second n's lips open: open problem 32; the second n isn't in this file).
+| | hum < 500 Hz | 0.5-1.5 kHz | 1.5-4 kHz | bright > 4 kHz | centre | H1-H2 |
+|---|---|---|---|---|---|---|
+| his m | 64 % | 27 % | 8 % | 1.0 % | 498 Hz | 3.4 dB |
+| his first n / last n | 53 / 52 % | 28 / 36 % | 16 / 9 % | 3.2 / 3.4 % | 551 / 526 Hz | 16.6 / 15.7 dB |
+| VTL Prince v10 mmm / nnn (morning7_held) | 62 / 52 % | 28 / 31 % | 9 / 15 % | 0.9 / 1.7 % | 476 / 542 Hz | 12.9 / 20.9 dB |
+| **VTL Prince v13b mmm / nnn** | **65 / 52 %** | **27 / 31 %** | **7 / 15 %** | **1.0 / 1.7 %** | **447 / 542 Hz** | 15.4 / 20.9 dB |
+The mmm's loudness bands are now his to within a point; its 2nd tone is weaker still (H1-H2 15.4 dB, his 3.4), and
+its centre lower (447 vs 498 Hz). The nnn is v10's (same first n).
+
+**Sealed prediction (~40 %):** the mmm a soft closed hum, a little purer and hollower than his m (his has a
+strong 2nd tone, which makes his rounder and buzzier).
