@@ -479,6 +479,19 @@ candidate.
   at the release (-2 dB; his -28), as an l does; v11's has his jump (-26).
 - Left out on purpose: his "ɹ" matched (its resonances are an l's; every matching shape is heard as "l"); a joint
   nose re-fit (no gain, outside the caps); the first n shaped to release into his F2 (worse in context).
+- Timing matched to his clip (v15, morning12): his m starts 35 ms before its label (his "ɹ" is mostly m); every
+  closure, release and velum movement put on his measured instants.
+- **Found that the voice we play was spoiled at the edges** (v16, morning13): his recovered buzz carries his mouth
+  moving into or out of each nasal in every sound's first and last ~20 ms, and the pools were played as a loop, so
+  those cycles landed anywhere (v15's m started on them: 15-20 dB dark). v16 leaves them out and plays his cycles in
+  step with his clip. Vowel resonances closest yet (the "ũ"'s F2 1307 Hz, his 1319).
+- **Found what weakens every murmur's hum (2nd tone)**: nose B's length (x1.46 the baseline's). The baseline length
+  gives all four his 2nd tone and brings the first n's 1-2 kHz excess back: morning13_nose, your call.
+- **Retimed the movements into and out of the n's** to his formant tracks (v17, morning14): our first n let go over
+  25 ms where his does in ~10 (F1 jumps, F2 flat): a glide is how an l opens. The second n now closes as gently as
+  his. New `transitions.py`.
+- Found his "ar" is r-coloured (F3 ~3.2 kHz, ours ~4.5); VocalTractLab can shape it but our engine's nose drags its
+  F1 down; still open (37).
 
 **Where v15 / v16 / v17 stand, by the numbers (advisory; your ear decides):**
 
