@@ -475,7 +475,7 @@ improvement in the morning."
     (7.7 -> 5.5); switching at the "ar"'s end (0.44 s) gets both (4.8, 5.5).
   - **v18c** = v18 + the "ee" + the "ã"'s cycles from 0.44 s: mean tone error **4.7** dB (n 3.9, ã 3.5, n 6.1, ar
     4.8, r 5.5, m 4.1, ũ 5.5, n 3.4, ee 5.0). **morning17.wav** (his | current | v18b | v18c): made, predictions sealed.
-- **11:33** The "ũ"'s 2nd tone (held probe, `u_probe.py` in scratch; open problem 38): its F1 is high (491 Hz, his 372)
+- **11:29** The "ũ"'s 2nd tone (held probe, `u_probe.py` in scratch; open problem 38): its F1 is high (491 Hz, his 372)
   so H2 sits on it. The larynx tube or pharynx x2 (H2 +0.3 -> -6.4 / -6.8 re H1, his -9.3), the velar constriction
   x0.5 (-5.1) or the velum shut (-10.2) all lower F1, and all take 1-2 kHz 7-12 dB too dark: with his F1 our upper
   formants are too weak (source or bandwidths). Left open. Running: the wide search on the "ã" and "ar" (v18c).
