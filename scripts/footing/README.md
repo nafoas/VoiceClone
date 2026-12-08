@@ -34,7 +34,7 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
 2. `SPEAKER=out/footing/prince_vtl.speaker TAG=_prince python scripts/footing/vtl_human.py`
 3. `OUT=_prince3 python scripts/footing/vtl_prince.py`: the tongue tip later and faster, closures on his labels.
 4. `TUBES=out/footing/p1_prince3_tubes.npz SHAPES=vtl PHYS=neutral OUT=prince_v3 BUNSIZE=0.8 python scripts/footing/render_footing.py`
-5. Nose: `ONLY=2 NEXT=1 ISTH=1 BW=1.5,2,4,2 FROM=out/footing/nose_fit1.json OUTJ=out/footing/nose_fit3_2.json BUNSIZE=0.8 python scripts/footing/engine_nose2.py`
-   (`nose_fit1.json` comes from a plain `engine_nose2.py` run; the result is in `models/candidates/night_nose_fit3.json`).
+5. Nose: `ONLY=2 NEXT=1 ISTH=1 BW=1.5,2,4,2 FROM=models/candidates/night_nose_fit1.json OUTJ=out/footing/nose_fit3_2.json BUNSIZE=0.8 python scripts/footing/engine_nose2.py`
+   (the start, `night_nose_fit1.json`, came from a plain `engine_nose2.py` run; the result is in `models/candidates/night_nose_fit3.json`).
 6. v4 = step 4 with `NOSE=models/candidates/night_nose_fit3.json OUT=prince_v4`.
 7. `morning.py OUT.wav a.npy b.npy ...`: a listening file. `hum_vtl.py OUT.wav`: the held-hum test (Hummy Bnuy H1).
