@@ -60,3 +60,4 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
 - `capacity_vtl_n.py LABS=a,ar,u,i`: the capacity test for his vowels (no closure; velum held as the renders' VELA).
 - `capacity_vtl_n.py FIX=TTX,TTY`: hold chosen parameters too; `VOWVEL=u=0.2`: another velum for a vowel; `LABS=r`.
 - `vtl_blend.py W=0.5`: part way toward the shape. `hum_vtl.py` takes `TUBES=` and `SRCNOTCH=`.
+- `rise.py a.npy ...`: release abruptness at each nasal (1-2 and 2-4 kHz rise from the murmur into the vowel, and the steepest 10-ms rise), his vs ours.
