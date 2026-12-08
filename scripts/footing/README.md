@@ -77,3 +77,9 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
 - `BANK_SKIP=ɹ`: leave a recovered sound out by name.
 - `BANK_LOG=file.npy` (render_footing.py): save (time, pool pitch, recorded time) for every cycle played.
 - `transitions.py`: F1-F3 every 5 ms around each nasal's closure and release, his vs renders (rms per stretch).
+- `nas_cma.py`: wide capacity search for a held nasal (LAB=n1/n2/m/n3): CMA-ES over all 17 of VocalTractLab's tract
+  parameters inside their ranges (velum held), the closure kept (GAPMAX), cost = tones + bands as capacity_vtl_n.py;
+  two seeds; OUTJ writes the best shape for vtl_blend.py (`PJSON=... KEY=n1`). v18's n's come from it.
+- `vtl_blend.py` now keeps the input's tubes exactly outside its window (a time-warped input such as v17 has
+  interpolated tubes that its motor parameters don't regenerate).
+

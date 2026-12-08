@@ -433,6 +433,25 @@ improvement in the morning."
   - First n with the baseline nose's length (CMA, two seeds): held 7.2 -> 4.4 dB, 1-2 kHz +13 -> +5. With nose B'
     the same search: 4.2 -> 3.8 dB, 1-2 kHz -0.3. So the short nose costs the first n ~0.6 dB at best. Now running
     the m (and then the second and last n) with both noses: which nose gives all four murmurs more (open problem 36).
+- **11:16** **v18: three n's re-shaped by a wide search; the nose's length tested fairly.**
+  - `nas_cma.py` (now in scripts/footing): CMA-ES over all 17 of VocalTractLab's tract parameters for each held
+    nasal, both noses, two seeds. Best cost (tones dB), nose B' / baseline length: first n 6.1 (4.2) / 8.3 (4.6),
+    second n 12.0 (7.1) / 16.7 (9.0), m 5.0 (3.9) / 4.5 (3.3; H2 -11.3 / -6.6, his -3.1), last n 4.9 (3.2) /
+    5.0 (3.7). Nose B' is closer for the three n's, the short nose for the m (open problem 36, his call).
+  - The first n's velum opening x0.25-x3 with the short nose: no help (x1 and above identical).
+  - The second n's too-strong 2nd tone (+3.6 dB over H1, his -5.5) is set by its throat, not its mouth: the closed-
+    off mouth's areas x0.5-x2 or its walls rigid/soft move H2 < 0.4 dB; the pharynx widened x4 gives -0.6, the m's
+    throat -5.2, but H3 and 1-2 kHz then go 10-20 dB dark. Open problem 38.
+  - The early m kept in the r's mouth shape for 30 ms: 1-2 kHz at the m's start closer (-60 vs his -56, v17 -69) but
+    0.5-1 kHz darker; "r" 10.8 -> 11.3. Left out.
+  - Found that `vtl_blend.py` regenerated every frame's tubes from the motor parameters, which undid part of v17's
+    time warps (interpolated tubes, up to 0.45 cm² apart near the releases). Fixed: frames outside the window keep
+    the input's tubes.
+  - **v18** = v17 + the wide-search shapes for the first, last and second n (`vtl_blend.py`, windows inside each
+    murmur): tone error first n 4.5 -> **3.9**, second n 6.9 -> **6.1**, last n 4.1 -> **3.4**, mean 5.8 -> **5.6**;
+    last n's centre 596 -> 684 Hz (his 919); transitions, vowels (2.30 st) and the recogniser unchanged (no "l").
+    The m's wide-search shape: held better, in the phrase worse (5.5 -> 6.0): left out.
+    **morning15.wav** (his | current | v17 | v18): made, predictions sealed.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
@@ -441,7 +460,9 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-0. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
+0. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
+   wide search; timing, velum and vowels unchanged). Small differences; does any n move toward N?
+0a. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
    his formant tracks: the first n lets go faster, the second n closes more gently). Same colours as v16.
 1. **morning13.wav**: his clip | the current mouth | VTL Prince v15 | **v16** (v15's mouth; only which of his
    recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
@@ -507,21 +528,30 @@ candidate.
   25 ms where his does in ~10 (F1 jumps, F2 flat): a glide is how an l opens. The second n now closes as gently as
   his. New `transitions.py`.
 - Found his "ar" is r-coloured (F3 ~3.2 kHz, ours ~4.5); VocalTractLab can shape it but our engine's nose drags its
-  F1 down; still open (37).
+  F1 down; a wide search finds no shape with his F1 and his F3 together; still open (37).
+- **Re-shaped three n's with a wide search** (v18, morning15): every one of VocalTractLab's 17 tongue/jaw/lip
+  parameters searched at once inside its ranges (the old fits only moved locally). First n 4.5 -> 3.9 dB, second
+  6.9 -> 6.1, last 4.1 -> 3.4; nothing else moved. The m's re-shape was better held, worse in the phrase: left out.
+- **Tested the nose's length fairly** (open problem 36): the best mouth each nose allows, for every nasal. Nose B'
+  (1.9 cm) wins for all three n's; the baseline length (1.3 cm) only for the m (its 2nd tone -6.6 dB, his -3.1,
+  nose B' -11.3). The second n can't be fixed by any tongue shape with either nose: its throat sets its too-strong
+  2nd tone (widening the throat behind it fixes the 2nd tone and darkens everything else). Open problem 38.
 
-**Where v15 / v16 / v17 stand, by the numbers (advisory; your ear decides):**
+**Where v15 / v16 / v17 / v18 stand, by the numbers (advisory; your ear decides):**
 
-| | current mouth | v15 | v16 | v17 | his |
-|---|---|---|---|---|---|
-| mean tone error in the phrase | 7.7 dB | 6.0 dB | 5.8 dB | 5.8 dB | 0 |
-| vowel resonances off his (F1-F3) | | 2.78 st | 2.30 st | 2.30 st | 0 |
-| first n's release, F1 / F2 / F3 off his (rms over 65 ms) | 97 / 606 / 351 Hz | 102 / 221 / 347 | 124 / 211 / 410 | **87 / 133 / 303** | 0 |
-| murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 56 % | 56 / 45 / 68 / 57 % | 56 / 45 / 68 / 57 % | 55 / 40 / 64 / 49 % |
-| murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 1.7 % | 1.5 / 0.0 / 1.1 / 0.7 % | 1.5 / 0.0 / 1.1 / 1.5 % | 3.1 / 2.3 / 1.0 / 3.4 % |
-| release instants vs his at 1-2 kHz (n, n, m, n) | -3 / 0 / -12 / -17 ms | +3 / +5 / +5 / +5 ms | as v15 | first n faster | 0 |
-| murmur re the vowel after it, 0.5-4 kHz | -12 / -24 / -16 / +1 dB | -14 / -11 / -27 / -7 dB (v13b) | | | -12 / -15 / -23 / -7 dB |
-| release rise 1-2 / 2-4 kHz, last n (steepest 2-4 kHz in 10 ms) | +4 / +7 dB (10) | +11 / +30 dB (25) | +16 / +31 dB (21) | +16 / +31 dB (21) | +0 / +26 dB (28) |
-| held mmm: hum / bright / H1-H2 | (morning1_held) | 66 % / 1.0 % / 14.2 dB (v14) | | | 64 % / 1.0 % / 3.4 dB |
+| | current mouth | v15 | v16 | v17 | v18 | his |
+|---|---|---|---|---|---|---|
+| mean tone error in the phrase | 7.7 dB | 6.0 dB | 5.8 dB | 5.8 dB | **5.6 dB** | 0 |
+| tone error, n / n / m / n | | | 4.5 / 6.9 / 5.5 / 4.1 | 4.5 / 6.9 / 5.5 / 4.1 | **3.9 / 6.1** / 5.5 / **3.4** | 0 |
+| vowel resonances off his (F1-F3) | | 2.78 st | 2.30 st | 2.30 st | 2.30 st | 0 |
+| first n's release, F1 / F2 / F3 off his (rms over 65 ms) | 97 / 606 / 351 Hz | 102 / 221 / 347 | 124 / 211 / 410 | **87 / 133 / 303** | 87 / 133 / 306 | 0 |
+| murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 56 % | 56 / 45 / 68 / 57 % | 56 / 45 / 68 / 57 % | 57 / 47 / 68 / 55 % | 55 / 40 / 64 / 49 % |
+| murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 1.7 % | 1.5 / 0.0 / 1.1 / 0.7 % | 1.5 / 0.0 / 1.1 / 1.5 % | 1.2 / 0.0 / 1.1 / 1.4 % | 3.1 / 2.3 / 1.0 / 3.4 % |
+| last n's centre | | | | 596 Hz | 684 Hz | 919 Hz |
+| release instants vs his at 1-2 kHz (n, n, m, n) | -3 / 0 / -12 / -17 ms | +3 / +5 / +5 / +5 ms | as v15 | first n faster | as v17 | 0 |
+| murmur re the vowel after it, 0.5-4 kHz | -12 / -24 / -16 / +1 dB | -14 / -11 / -27 / -7 dB (v13b) | | | | -12 / -15 / -23 / -7 dB |
+| release rise 1-2 / 2-4 kHz, last n (steepest 2-4 kHz in 10 ms) | +4 / +7 dB (10) | +11 / +30 dB (25) | +16 / +31 dB (21) | +16 / +31 dB (21) | | +0 / +26 dB (28) |
+| held mmm: hum / bright / H1-H2 | (morning1_held) | 66 % / 1.0 % / 14.2 dB (v14) | | | | 64 % / 1.0 % / 3.4 dB |
 
 **Found in the night's last stretch:** the voice we play is his recovered buzz, and each recovered sound's first and
 last ~20 ms carry his mouth moving into or out of a nasal (10-15 dB dark at 1-2 kHz). Played as a loop, those cycles
@@ -541,7 +571,8 @@ into the second and last n are abrupt where his darken over ~20 ms; (v16) the la
   his N, do we build on it, or bring its proportions into his bun mouth (its tube ~3x wider)?
 - The nose's length: nose B (1.9 cm, x1.46 the baseline's 1.3) darkens the first n at 1-2 kHz but weakens every
   murmur's 2nd tone (the hum's 2nd harmonic); the baseline length gives his 2nd tone back and the 1-2 kHz excess with
-  it. Which matters more to your ear? (open problem 36)
+  it. With the best mouth for each, nose B' is closer for the three n's and the short nose for the m. Which matters
+  more to your ear? (open problem 36; morning13_nose)
 - The voice-bank change in v16 (his cycles in step with his clip, the spoiled edges left out): adopt or not.
 - The rabbit nose (beyond ±15 %), the soft palate's narrowing, and the 5.5-7.5 kHz dip on the voice's path (a new
   element, standing in for the piriform fossae beside his larynx): adopt or not. The nose's recesses are close to

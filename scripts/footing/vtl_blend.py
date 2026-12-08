@@ -4,6 +4,7 @@ velum (VO, VS) untouched; the lips never open wider than the score has them (LD 
 Env: TUBES (in), SHAPE ("r") or PJSON + KEY (a fitted shape's params), SPEAKER (holding it), WIN ("0.46:0.505"), RAMP (0.02), OUT (npz),
 LDMIN (1: lips never wider than the score's; 0 for a vowel's fitted lips), W (1.0: how far toward the shape),
 PARAMS ("LD,LP": blend only these motor parameters, e.g. carry a vowel's lip rounding through the next consonant).
+Frames outside the window keep the input's tubes exactly (12-08: a time-warped input, e.g. v17, has interpolated tubes).
 Run from the repo root: python scripts/footing/vtl_blend.py"""
 import os
 import numpy as np
@@ -30,7 +31,11 @@ for i in np.flatnonzero(w > 0):
         s[LD] = min(s[LD], T[i][LD])
     T[i] = s
 out = {k: [] for k in ("len", "area", "art", "inc", "tts", "vel")}
-for s in T:
+for i, s in enumerate(T):
+    if w[i] <= 0 and all(k in D for k in out):   # outside the window: the input's tubes exactly (a time-warped input's
+        for k in out:                             # tubes are interpolated, not regenerable from its motor parameters)
+            out[k].append(D[k][i])
+        continue
     ts = v.tract_state_to_tube_state(v.tract_state_to_limited_tract_state(s))
     for k, key in (("len", "tube_length"), ("area", "tube_area"), ("art", "tube_articulator"), ("inc", "incisor_position"),
                    ("tts", "tongue_tip_side_elevation"), ("vel", "velum_opening")):

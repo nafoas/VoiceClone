@@ -1276,3 +1276,37 @@ Anatomy audit: as morning13 (timing only).
 - Piece 4 vs piece 3: "Na-" opens more crisply (less of a glide out of the first n); "-nnar" closes more softly
   into the second n; "-nis" a touch smoother into the last n. Small differences; you may hear none.
 - The n's: still L to your ear (~70 %), but if any one n moves toward N it's the first.
+
+## morning15.wav (2026-12-08 morning: v17 vs v18, three n's re-fitted by a wide search; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v17 (morning14 piece 4) |
+4. **VTL Prince v18**.
+
+Why: the n's mouths were fitted by a local search (least squares from VocalTractLab's own n). A wide search (CMA-ES over
+all 17 of VocalTractLab's tongue, jaw and lip parameters, inside its ranges, the closure kept, held in our engine with
+his voice, nose B' and his head; two seeds each; `nas_cma.py`) finds better murmur colours for the first, second and
+last n. v18 = v17 with those three shapes blended in over each murmur (timing, velum and every vowel untouched). The m's
+re-fit was tried too and left out: held better, but in the phrase worse (m 5.5 -> 6.0 dB, its start 10.8 -> 11.3).
+The same searches with the baseline nose's length (1.3 cm) answer open problem 36's capacity question: held best cost
+(tones dB) with nose B' / short nose: first n 6.1 (4.2) / 8.3 (4.6); second n 12.0 (7.1) / 16.7 (9.0); m 5.0 (3.9) /
+4.5 (3.3, its 2nd tone -6.6 dB, his -3.1, nose B' -11.3); last n 4.9 (3.2) / 5.0 (3.7). Nose B' wins for the three
+n's, the short nose for the m only.
+Made by: `SPEAKER=models/candidates/prince_vtl_r.speaker python scripts/footing/vtl_blend.py` three times on v17's tubes:
+`PJSON=models/candidates/capacity_vtl_n1_cma_noseBp.json KEY=n1 WIN=0.06:0.14 RAMP=0.015`, then
+`PJSON=models/candidates/capacity_vtl_n3_cma_noseBp.json KEY=n3 WIN=0.742:0.78 RAMP=0.012`, then
+`PJSON=models/candidates/capacity_vtl_n2_cma_noseBp.json KEY=n2 WIN=0.312:0.365 RAMP=0.012`
+(-> out/footing/p1_prince_v18_tubes.npz; vtl_blend.py now keeps the input's tubes outside each window), rendered as
+v17 (`BANK_TRIM_MS=20 BANK_LOCK=1`, nose B', `OUT=p18`), then
+`python scripts/footing/morning.py reference/archive/morning15.wav out/footing/bun_fixN.npy out/footing/p17.npy out/footing/p18.npy`.
+
+Numbers (advisory), v17 -> v18: tone error first n 4.5 -> **3.9**, second n 6.9 -> **6.1**, last n 4.1 -> **3.4**,
+everything else unchanged, mean 5.8 -> **5.6** dB; murmur hum share / bright / centre: first n 56 / 1.5 / 725 -> 57 / 1.2
+/ 706 Hz (his 55 / 3.1 / 944), second n 45 / 0.0 / 901 -> 47 / 0.0 / 901 (his 40 / 2.3 / 1157), last n 57 / 1.5 / 596 ->
+55 / 1.4 / 684 (his 49 / 3.4 / 919); transitions unchanged except into the second n F3 286 -> 238 Hz rms and out of it
+F1 50 -> 56; vowels 2.30 st (unchanged); recogniser "nanamuːni", no "l".
+
+Anatomy audit: no change (VocalTractLab shapes inside its own ranges; nose B' as v16/v17).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: very small. If anything, the last n ("-nis") a little clearer and less muffled, the second n
+  ("-nnar") a little less boomy. ~60 % you hear no difference.
+- The n's: still L to your ear (~70 %).
