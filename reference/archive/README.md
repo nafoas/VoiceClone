@@ -568,3 +568,32 @@ short and the next 2 dB weaker; his release is smooth. Found by elimination (scr
 (Side finding: the 215 Hz buzz pool is stitched from three stretches of his clip, with seams every ~130 ms where the
 cycle shape jumps a little (match 0.94-0.96, peak 0.2 ms); smoothing them is allowed by his rules (46.51 -> 46.05) but
 it is not the pop.)
+**Correction (2026-12-08):** Da Boss: "I think you got the numbering mixed up. the fourth one, to my ear, is clearly
+his N with the model's A. Either way, the N needs very serious work." Checked sample by sample: piece 3 is his real
+n's around the model's "a", piece 4 the model's n's around his real "a" (each borrowed part matches its source at
+correlation 1.000). So the piece his ear took for "his N" carried the model's n's, and the one with his real n's
+sounded like the model's N: what his ear hears as the N lives largely in the vowel's movement into and out of it.
+
+## nan2.wav (2026-12-08: the "nan" loop, round 2; a TEST of the scale: the candidate is refused by his rules)
+Why the model's movement into and out of the n is wrong: in his mouth model the tongue tip reaches the ridge only
+when the whole tongue body is lifted (tip reach 6 mm on the reference rabbit; body 0.84 for the n, -0.98 for the
+"a"). So every n hauls the whole tongue up and back down: 10 ms after the first n the model's F2 is 3180 Hz and
+falls to 1970 in 35 ms; his is 2310 and falls to 2170. The second n also closes 15-20 ms late.
+Tried (scratch renders, each judged under his rules against the baseline 2026-12-04):
+| the n's tongue body | F2 10 ms after n1 | 2nd n closes | rules |
+|---|---|---|---|
+| its own (now, trial_fixN) | 3180 | 0.320 s | allowed (46.51) |
+| from its neighbours (COART=1, fix (b)) | 1990 | 0.294 s | refused: the tip no longer reaches the ridge (gap 0.016-0.04 cm2): 17 dB more L |
+| from its neighbours + its own jaw 0.38 -> 0.20, tip 1.0 (seals) | 2010 | 0.318 s | refused (57.47): 4 dB more L, the recogniser hears n1 differently |
+| half way (+ jaw 0.30, tip 1.0) | 2965 | 0.320 s | refused (49.34): vowels elsewhere heard worse |
+| 0.3 of the way (+ jaw 0.35, tip 1.0) | 3190 | 0.318 s | refused (48.11): same |
+(his: 2310 Hz, 0.302 s.) In his model, a smooth vowel and a dark n exclude each other; his real n has both.
+nan2.wav: his | now (trial_fixN, as nan1) | his | the sealed n from its neighbours (models/trial_nan2_coart_mouth.json,
+COART=1; full renders: nan2_render_now.wav, nan2_render_coart.wav). Cut, loudness and edges as nan1.
+**The scale's predictions (version 2), sealed before Da Boss listens** (lower = more like his):
+| | 1st n | 2nd n |
+|---|---|---|
+| now | 0.098 (heard 0.002, 5.1 dB brighter) | 0.039 (heard 0.021, 0.9 dB) |
+| candidate | 0.543 (heard 0.364, 9.5 dB brighter) | 0.171 (heard 0.120, 2.7 dB) |
+The scale says the candidate's n's are clearly less like his (more L). If Da Boss hears the candidate's N as more
+like his, the scale disagrees with him: it does not hear the vowel's movement around the n, and it is fixed first.

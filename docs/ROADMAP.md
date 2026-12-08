@@ -241,6 +241,12 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     is a buzz (a full harmonic ladder to 5 kHz, 12-24 dB over his at 0.75-1.75 kHz) where his is a near-pure hum
     with one ring; its second n closes 15-20 ms late; its vowel carries 6 dB more breath hiss, switching with the
     n's. why1.wav (a splice test, never the voice) asks his ear whether the uncanny is in the n's or the "a".
+    why1: the model's n's between his real vowels passed as his N; his real n's between the model's vowels sounded
+    like the model's (checked sample by sample). His ear hears the N in the vowel's movement around it. Cause: in
+    his model the tongue tip seals only with the whole tongue lifted, so each n hauls the tongue up and down
+    (F2 3180 -> 1970 Hz in 35 ms after the first n; his 2310 -> 2170). Taking the n's tongue from its vowels
+    (fix (b)) removes that, but its n's come out more L and the rules refuse it; part-way brings the swoop back.
+    Round 2 (nan2.wav) puts the sealed fix-(b) n before his ear as a test of the scale (predictions sealed).
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
