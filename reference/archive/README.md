@@ -549,3 +549,22 @@ own boundaries (his release 0.153 s / closure 0.302 s; the model's 0.151 / 0.319
 (about one cycle), each borrowed part at the loudness of the part it replaces; each piece at equal loudness.
 Spliced only to find which part his ear objects to; never in the voice (his voice comes from his mouth).
 If piece 4 sounds like piece 2 and piece 3 like piece 1, the uncanny is in the n's; the other way, in the "a".
+
+**Da Boss on why1 (2026-12-08):** "Okay, the fourth one actually sounds almost normal. His N is definitely the
+problem, although I must say there is some weird throaty popping sound, even with just his A, at the very end, that
+is a bit weird. But it is really mostly the N."
+Open (asked): piece 4 is the model's n's around his real "a"; if it sounds almost normal, the model's n's are mostly
+fine and the model's "a" carries most of the uncanny, which is the opposite of "mostly the N". How piece 3 (his real
+n's around the model's "a") sounds settles it.
+**The pop at the very end** (the model's second n letting go into "-ar", 0.374 s): the hum hiccups, one cycle 0.3 ms
+short and the next 2 dB weaker; his release is smooth. Found by elimination (scratch renders, phrase 1, trial_fixN):
+- the mouth held in the n through 0.40 s: the hiccup is gone. It is the release.
+- NOT his buzz: the pitch track is smooth there (214-215 Hz); his breath held steady instead of copying his loudness:
+  still there; his buzz pool from one stretch of his clip only (no stitches): still there.
+- NOT how fast the tongue tip moves: tip and lips opening over 30 ms instead of 15: still there (the seal opens in
+  the first few ms of the movement either way: from 0.0004 cm2 to 0.26 cm2 within about 6 ms).
+- At the same moment the back of his tongue rises for the "-ar" (narrowest 0.26 cm2 at the back of the mouth):
+  the "throaty" part.
+(Side finding: the 215 Hz buzz pool is stitched from three stretches of his clip, with seams every ~130 ms where the
+cycle shape jumps a little (match 0.94-0.96, peak 0.2 ms); smoothing them is allowed by his rules (46.51 -> 46.05) but
+it is not the pop.)
