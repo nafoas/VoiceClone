@@ -264,6 +264,13 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     so no more per-sound fixes and no more scale terms. Next, when he says go: a review of the structure (how the
     mouth moves, the tract's losses, the buzz, the scale itself), written for his OK before anything is built.
     The scale still disagrees with nan2 (hardness_ear_check.py exits 1): it judges nothing until then.
+    **The review: docs/L_REVIEW.md (2026-12-08).**
+    - The L is structural and not one defect: the murmur is 11-21 dB too bright, the vowel's resonances are too
+      sharp, and shapes no bun has make the edges slide.
+    - Which property his ear hears as the L is not isolated. why1 points at the vowel and its edges.
+    - Proposed, for his OK only: diagnostic splices first; then the mouth stripped back to anatomy; capacity tests
+      for a held n and a held "a" before any fitting; no scale fitted to his verdicts.
+    - Open questions for him: where the clip came from, and whether an anatomy-only mouth is acceptable.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

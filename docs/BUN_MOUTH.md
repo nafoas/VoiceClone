@@ -22,6 +22,15 @@ else is changed. The mouth's ranges are the ones written *before* fitting him
 (`BunMouth(extras=False)`, the default), so nothing has been tuned to him
 except larynx height.
 
+**Correction (2026-12-08, docs/L_REVIEW.md): this is no longer true of the mouth in use.**
+- Fitted per-sound bends have pushed the throat of his n to 3.2 cm². That is 7 times the widest throat these ranges
+  can make (0.46 cm²), and the bends reach up to 10.8 times the articulatory area.
+- His m is sealed by the tongue, not the lips.
+- Both "ee"s are fully rounded.
+- The physical settings found by search run from ×0.58 (tube losses) to ×4.8 (lip stiffness).
+
+The ranges written here are the anatomy. The fitted mouths have left them.
+
 What the one change does, all at once:
 1. **His resonances.** A longer air tube in the same small body (tract 5.6 ->
    ~9.3 cm, larynx ~3.8 cm lower).
