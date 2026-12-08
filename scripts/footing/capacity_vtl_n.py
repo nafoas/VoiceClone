@@ -52,7 +52,7 @@ if __name__ == "__main__":
         def resid(x):
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE])
             lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
-            return np.r_[e, BW * (bd - HISBANDS[t0]), 300 * max(gap - 0.002, 0), np.sqrt(LAM * 100) * (s[FREE] - s0[FREE]) / RNG[FREE]]
+            return np.r_[e, BW * (bd - HISBANDS[t0]), 300 * max(gap - float(os.environ.get("GAPMAX", 0.002)), 0), np.sqrt(LAM * 100) * (s[FREE] - s0[FREE]) / RNG[FREE]]
 
         def show(x, tag):
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE]); lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
