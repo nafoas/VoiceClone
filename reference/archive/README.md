@@ -751,3 +751,43 @@ scripts/footing/hum_vtl.py. Share of loudness as the ear hears it:
 | hum5_held (the baseline's own held hum, 12-04) | 57 / 42 % | | | 3.8 / 3.9 % | 524 / 689 Hz |
 **My prediction, sealed:** v4's held hum sounds like a hum, closer to his "m" than hum5's. The nnn is a little
 too bright.
+
+## morning2.wav (2026-12-09 morning: the bun mouth widened, a bun-based candidate; none adopted)
+Pieces (each RMS-matched, 0.6 s gaps): 1. his clip | 2. **the bun mouth widened x3, no bends, rabbit nose + soft
+palate** (bun_w3) | 3. VTL Prince v4 (morning1's piece 4, again for comparison).
+
+How piece 2 was made: the bun anatomy (BV.frame from M.area_of) with every free bend removed, every cross-section x3
+(open problem 26: the bun tube is ~3x narrower than a mouth his size needs), morning1's rabbit nose (night_nose_fit3)
+and soft-palate narrowing (x0.35), each sound's 9 controls fitted in the engine to his held tones and bands
+(scripts/footing/engine_bun.py; fit errors ã 5.5, ɐ˞ 5.4, ɹ 6.2, ũ 9.4, i 11.0, n 11.6, m 3.7 dB). Mouth:
+models/candidates/night_bun_w3_mouth.json.
+
+Anatomy audit (rule 2; §5 grey zone):
+
+| change | vs checkpoint 8 / anatomy | within caps? |
+|---|---|---|
+| free bends | removed (x0 of the fitted ones) | yes: no bends at all |
+| every cross-section | x3 | **no: beyond ±15 %, needs Da Boss's OK** |
+| nose shape, length 1.52, recesses | fitted (night_nose_fit3) | **no: beyond ±15 %, needs his OK** |
+| soft palate narrowing in front of the velum | x0.35 when open | **new mechanism, needs his OK** |
+| tissue, losses | checkpoint 8 (PHYS neutral) | yes |
+
+Numbers (advisory, rule 6). Murmur bands re the 1st tone, minus his (0.5-1 / 1-2 / 2-4 / 4-8 kHz) and the 2-8 kHz
+jump at the release (his n1 -16, n2 -7, m -21, n3 -28):
+
+| | n1 | n2 | m | n3 |
+|---|---|---|---|---|
+| bun_w3 | +7 +14 -11 +9, jump -27 | -9 -9 -25 +10, jump -24 | **+1 +6 +1 +4, jump -26** | -0 +8 +1 +6, jump -15 |
+| VTL Prince v4 | +2 +12 -4 +2, jump -29 | -14 -14 -16 +5, jump -35 | -7 +10 +4 +3, jump -10 | -2 +6 -1 +4, jump -18 |
+
+Vowel resonances: bun_w3 2.40 st mean error (v4 2.08, the best so far). Loudness share at
+4-8 kHz: his 5.3 %, bun_w3 10.0 %, v4 9.9 %.
+
+**Sealed predictions (written before Da Boss listens; ~35 % confidence):**
+- Piece 2: the **m** in "-munis" is the most M-like of any version so far (its murmur is the closest to his we've
+  made, and its release jump is about his). The first n still leans L (1-2 kHz +14, 4-8 kHz +9). The last n
+  ("-nis") still L-ish (its jump is half of his). Overall "Nannar-mulis" or "Lannar-munis", not "La La Lillies".
+- Piece 2 vs piece 3: piece 2 sounds more like one small animal's mouth (no human tongue), a little duller in the
+  vowels; piece 3 has the better first n.
+- If piece 2's m is still heard as L: the murmur bands are not what makes the L (open problem 9/23 weakened), and the
+  next suspect is timing (the transitions), not the spectrum.

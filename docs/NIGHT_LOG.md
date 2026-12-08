@@ -101,6 +101,10 @@ improvement in the morning."
   - His second n behaves like a tip that doesn't fully seal: a 0.04 cm² gap brings the held n from 12.2 to 5.6 dB. In
     context its 0.5-4 kHz comes right, but 4-8 kHz goes +20-25 dB over his (the gap lets the mouth's highs out), the
     very thing suspected of the L. Kept as a probe (prince_v5_*), not in the listening files. Open problem 27.
+- **07:30** The widened bun (x3 cross-sections, no bends, rabbit nose + soft palate, every sound fitted in the
+  engine) rendered in context as bun_w3. Its m is the closest murmur to his we've made (bands +1 +6 +1 +4 dB, release
+  jump -26 vs his -21); its first n is the worst (1-2 kHz +14, 4-8 kHz +9); the last n's jump is half of his. Vowels
+  2.40 st (v4 2.08). 4-8 kHz share 10.0 % (his 5.3). Put in **morning2.wav** next to v4, predictions sealed.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -110,6 +114,8 @@ by your ear yet (rule 8).
 1. **morning1.wav** (phrase 1). Pieces: his clip | our current mouth | VTL Prince v3 | VTL Prince v4 (+ rabbit nose
    and soft palate) | the current mouth with only that nose.
 2. **morning1_held.wav**: his n, n, m, n alone, then v4 humming a held mmm and nnn.
+   **morning2.wav**: his clip | the bun mouth itself, widened x3 with no bends (bun_w3) | VTL Prince v4 again. Its m
+   is the closest to his we've measured; the question is whether you hear an M there.
 3. **footing1.wav** (from last night, if not yet heard) and **splice1.wav**, a diagnostic: his clip and ours with
    only the murmurs swapped.
 Every file's predictions are sealed in reference/archive/README.md.
