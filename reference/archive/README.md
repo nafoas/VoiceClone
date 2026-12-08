@@ -597,3 +597,52 @@ COART=1; full renders: nan2_render_now.wav, nan2_render_coart.wav). Cut, loudnes
 | candidate | 0.543 (heard 0.364, 9.5 dB brighter) | 0.171 (heard 0.120, 2.7 dB) |
 The scale says the candidate's n's are clearly less like his (more L). If Da Boss hears the candidate's N as more
 like his, the scale disagrees with him: it does not hear the vowel's movement around the n, and it is fixed first.
+
+**Da Boss on nan2 (2026-12-08):** "The fourth one is better but it still just sounds uncanny valley. A little L-like,
+but also more distinct and hummy." The candidate's n's (piece 4) beat now's (piece 2): the opposite of the scale's
+sealed prediction. Ledger +1 verdict (only the two n's of "nan", and only what the cut let him hear: span
+0.045-0.375 s inside its 10 ms fades). Under his rule the scale is fixed before it judges anything again.
+
+## ab_ck8.wav (2026-12-08: a side-by-side to settle the one verdict the fixed scale cannot agree with)
+**Why the scale disagreed** (scratch analysis; numbers from scripts/listen/hardness_ear_check.py --grid):
+- The recogniser is not his ear on the first n. It hears the candidate's first n as "l" (65 %, n 25 %) where he
+  heard "a little L-like", and checkpoint 8's first n as "n" (98 %) where he heard "La" ("Lannlillies"). It gives
+  the candidate's first n +0.36, which alone outweighs everything else in "nan".
+- What changed for the better: how the vowel moves right after the n lets go. In the first 30 ms of the "a" after
+  the first n (0.155-0.185 s), the second resonance (F2) of now's vowel falls 3360 -> 2080 Hz; his barely moves
+  (2240 -> 2250); the candidate's holds (1910 -> 2090). This is why1's finding (his ear hears the N in the vowel's
+  movement).
+- The candidate's n's are also brighter than his in the "l" band (its murmur's 0.5-3 kHz sits 4.5 dB below its
+  vowel; his 10.6 dB; now's 11.5): his "a little L-like".
+**Version 3 candidate** (in the code, weight 0, not in use): per consonant, the vowel's F2 movement in its first 20 ms
+after the release, relative to the same vowel's steady middle, the model's minus his (semitones; Praat Burg, ceiling
+9 kHz, 20 ms window; the hummy u is not tracked, so the m counts 0). ear = JS + W_EAR x bright + V_MOVE x move.
+- Agrees with all 9 verdicts only at W_EAR 0.009-0.018 with V_MOVE 0.099-0.120 (27 of 9,680 grid points), and with
+  none if the stretch is 25 ms instead of 20, or the tracker's ceiling 9.5 kHz: a knife-edge, not adopted.
+- Without one verdict, it agrees over a wide range (at W_EAR 0.0188: V_MOVE 0.106-0.56; also with a 15-30 ms
+  stretch, a 25 ms window, an 8.5 kHz ceiling; not with an 8, 9.5 or 10 kHz ceiling or a 15 ms window: the F2
+  tracker itself has to suit his small mouth). That verdict is **checkpoint 8 worse than the hum5 baseline**
+  (2026-12-04), which I put in the ledger from two answers two weeks apart ("Lannlillies" on 2026-11-20 for
+  checkpoint 8, "Almost I do" on 2026-12-04 for hum5): he never heard them side by side.
+- Also tried, none agrees with all 9 at any recogniser weight (full, half, a quarter, a tenth): F2 movement on both
+  sides of each n (into and out of it) or over 40 ms (these agree with the same 8); only too-high or only too-low
+  F2, the shape of the spectrum 0.8-4 kHz in place of F2, the sharpness of each edge (these disagree with nan2
+  whatever else is left out).
+**The test.** ab_ck8.wav: his clip | piece 2 | his clip | piece 4, the whole of phrase 1 ("Nannarmunis"), each piece
+cut from its archived listening file (morning_compare.wav piece 3; hum5_phrase.wav piece 3), each at his loudness
+over the phrase (one gain per piece), 0.6 s apart; nothing else done. Asked blind: which of 2 and 4 has m and n's
+more like his.
+**Sealed predictions** (whole phrase, lower = more like his):
+| | checkpoint 8 | hum5 baseline |
+|---|---|---|
+| version 2 (in use) | 1.089 | 0.538: the baseline clearly better |
+| version 3 candidate, V_MOVE 0.24 (the middle without that verdict) | 3.32 | 3.98: checkpoint 8 better |
+(the candidate flips at V_MOVE 0.11.) In the candidate, checkpoint 8 wins on its vowels' movement after its n's
+(1.5 / 2.9 / 5.0 semitones from his, against the baseline's 5.6 / 1.9 / 6.9) and loses on its "-munis" (the
+recogniser: m 0.27, last n 0.48 against 0.05 / 0.04).
+- He hears checkpoint 8 as more like his: the old verdict is replaced by this one; version 3 goes in with V_MOVE the
+  middle of what agrees with all, and the scale judges again.
+- He hears the baseline as more like his: the old verdict stands, and the candidate is wrong as it is: something in
+  checkpoint 8 that his ear hears as L (its "La") is seen neither by the recogniser nor by brightness; that is
+  looked for next, before anything is judged.
+Answer key (blind for him; written down here before he listens): piece 2 = checkpoint 8, piece 4 = hum5 baseline.

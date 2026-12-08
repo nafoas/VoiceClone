@@ -45,6 +45,11 @@ COLOUR = [(500, 1000), (1000, 2000), (2000, 4000)]
 LBAND = [(500, 900), (900, 1600), (1600, 2500)]   # version 2: the band an "l" carries
 PAD, NSLICE = 0.010, 5
 W_EAR = 0.0188
+# version 3 CANDIDATE (2026-12-08, after nan2): how the vowel moves right after the consonant lets go. Not in use
+# (V_MOVE 0) until the ledger agrees with it: see hardness_ear_check.py --grid and reference/archive/README.md (nan2).
+MOVE_W = 0.020                       # the first 20 ms of the vowel after each release
+MOVE_CEIL, MOVE_FRAME = 9000, 0.020  # formant tracker (Praat Burg): ceiling for his small mouth, window
+V_MOVE = 0.0
 
 
 class Hardness:
@@ -59,6 +64,7 @@ class Hardness:
         self.cons = [k for k, (l, s, e_) in enumerate(self.lab) if l in CONS]
         self.his = self.measure(clip)
         self.his_prof = self.profile(clip)
+        self._clip, self._his_f2 = clip, None
 
     def _psd(self, w):
         return np.abs(np.fft.rfft(w * self.h, self.nfft)) ** 2 / np.sum(self.h ** 2)
@@ -118,10 +124,40 @@ class Hardness:
         pr = self.profile(y)
         return {k: float(np.mean(np.maximum(v - self.his_prof[k], 0.0))) for k, v in pr.items()}
 
+    def f2(self, y):
+        """Version 3 candidate: the second resonance (F2, Hz) every 2.5 ms (Praat Burg, MOVE_CEIL, MOVE_FRAME)."""
+        import parselmouth as pm
+        fm = pm.Sound(np.asarray(y, float), self.sr).to_formant_burg(0.0025, 5, MOVE_CEIL, MOVE_FRAME, 50)
+        t = np.array(fm.ts()); return t, np.array([fm.get_value_at_time(2, x) for x in t])
+
+    def move(self, y, until=None):
+        """Version 3 candidate, per consonant: how differently from his the vowel moves in its first MOVE_W after the
+        consonant lets go (semitones). F2 relative to the same vowel's own steady middle (its middle 40 %), the
+        model's minus his, mean |difference| over that stretch. A vowel steadily different from his does not count;
+        one that swoops where his holds (the model's n hauling the whole tongue up: 3360 -> 1950 Hz in 30 ms, his
+        2240 -> 2100) or holds where his moves does. Only releases into a vowel whose F2 can be tracked (not the
+        hummy u: m -> u counts 0). until: the end of what he heard (a verdict on a short cut); a release heard only
+        in part counts 0."""
+        if self._his_f2 is None:
+            self._his_f2 = self.f2(self._clip)
+        t, F = self.f2(y); th, Fh = self._his_f2; st = lambda v: 12 * np.log2(v); out = {}
+        for k in self.cons:
+            l, s, e = self.lab[k]; name = f"{l}@{s:.2f}"; out[name] = 0.0
+            if k + 1 >= len(self.lab) or self.lab[k + 1][0] not in VOWEL - {"ũ"} or abs(self.lab[k + 1][1] - e) > 0.01:
+                continue
+            _, a, b = self.lab[k + 1]; end = min(b, e + MOVE_W)
+            if until is not None and end > until:
+                continue
+            mid = lambda tt: (tt >= a + 0.3 * (b - a)) & (tt < b - 0.3 * (b - a)); win = lambda tt: (tt >= e) & (tt < end)
+            fm, fh = st(F[win(t)]), st(Fh[win(th)]); n = min(len(fm), len(fh))
+            out[name] = float(np.nanmean(np.abs((fm[:n] - st(np.nanmedian(F[mid(t)]))) - (fh[:n] - st(np.nanmedian(Fh[mid(th)]))))))
+        return out
+
     @staticmethod
-    def ear(js, bright, w=W_EAR):
-        """Version 2, per consonant: the recogniser's distance from his (js: {name: JS}) + w x bright."""
-        return {k: float(js[k] + w * bright[k]) for k in bright if k in js}
+    def ear(js, bright, w=W_EAR, move=None, v=V_MOVE):
+        """Per consonant: the recogniser's distance from his (js: {name: JS}) + w x bright (version 2)
+        + v x move (version 3 candidate; v = 0 while not in use)."""
+        return {k: float(js[k] + w * bright[k] + (v * move[k] if move is not None and v else 0.0)) for k in bright if k in js}
 
     def percent(self, r):
         """Contrast and snap as a percentage of his (100 % = as hard as he is)."""

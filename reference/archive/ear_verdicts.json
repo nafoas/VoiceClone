@@ -1,5 +1,5 @@
 {
- "_about": "Da Boss's ear on the hummy consonants of \"Nannarmunis\" (n, m, r): which piece he heard as more L / less distinct. The Consonant Hardness Scale must agree with every entry (scripts/listen/hardness_ear_check.py); if it disagrees with one, the scale is fixed before it judges anything again (Da Boss, 2026-12-04: 'If my ear keeps hearing it as worse, but the scale says it is better, then the scale is wrong'). Pieces are numbered as played in the file (1 = his clip). New verdicts are added here as they come.",
+ "_about": "Da Boss's ear on the hummy consonants of \"Nannarmunis\" (n, m, r): which piece he heard as more L / less distinct. The Consonant Hardness Scale must agree with every entry (scripts/listen/hardness_ear_check.py); if it disagrees with one, the scale is fixed before it judges anything again (Da Boss, 2026-12-04: 'If my ear keeps hearing it as worse, but the scale says it is better, then the scale is wrong'). Pieces are numbered as played in the file (1 = his clip). New verdicts are added here as they come. A verdict on a short cut (e.g. only \"nan\") lists the consonants he heard in \"only\" and what he heard of the phrase in \"span\" (seconds, inside the cut's 10 ms fades); a piece numbered 0 is a whole render kept in the archive.",
  "pieces": {
   "version1": ["morning_compare.wav", 2],
   "ck8": ["morning_compare.wav", 3],
@@ -12,7 +12,9 @@
   "hum7_baseline": ["hum7_phrase.wav", 2],
   "hum7_n": ["hum7_phrase.wav", 3],
   "hum7_n_m": ["hum7_phrase.wav", 4],
-  "hum7_n_m_u": ["hum7_phrase.wav", 5]
+  "hum7_n_m_u": ["hum7_phrase.wav", 5],
+  "nan2_now": ["nan2_render_now.wav", 0],
+  "nan2_coart": ["nan2_render_coart.wav", 0]
  },
  "verdicts": [
   {
@@ -70,6 +72,15 @@
    "date": "2026-12-07",
    "file": "hum7_phrase.wav",
    "said": "Hmm, it still sounds a bit... muffled? guttural? But it does sound a lot better, especially in the third one. The consonants still just aren't distinct enough."
+  },
+  {
+   "worse": "nan2_now",
+   "better": "nan2_coart",
+   "date": "2026-12-08",
+   "file": "nan2.wav (pieces 2 and 4; whole renders kept: nan2_render_*.wav)",
+   "only": ["n@0.05", "n@0.30"],
+   "said": "The fourth one is better but it still just sounds uncanny valley. A little L-like, but also more distinct and hummy.",
+   "span": [0.045, 0.375]
   }
  ],
  "_pending": "hum7 'especially in the third one': asked Da Boss whether that is piece 3 (+ n) or the third model piece (+ n + m); its ordering against the other two goes in once he says."

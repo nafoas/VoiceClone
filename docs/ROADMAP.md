@@ -247,6 +247,15 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     (F2 3180 -> 1970 Hz in 35 ms after the first n; his 2310 -> 2170). Taking the n's tongue from its vowels
     (fix (b)) removes that, but its n's come out more L and the rules refuse it; part-way brings the swoop back.
     Round 2 (nan2.wav) puts the sealed fix-(b) n before his ear as a test of the scale (predictions sealed).
+    **Da Boss on round 2:** the sealed fix-(b) n is better, "but it still just sounds uncanny valley. A little
+    L-like, but also more distinct and hummy." The scale (v2) said the opposite: it is being fixed before it judges
+    again. Found: the recogniser is not his ear on the first n (it hears the fix-(b) n as "l" 65 %, he "a little
+    L"; checkpoint 8's as "n" 98 %, he "La"); what his ear weighs is how the vowel moves in the first 20 ms after
+    each n lets go (a version-3 candidate term, scripts/listen/hardness.py move). With it the scale agrees with 8
+    of his 9 verdicts over a wide range; with all 9 only on a knife-edge. The odd one out is
+    checkpoint 8 vs the hum5 baseline, which I built from two answers two weeks apart, never side by side:
+    ab_ck8.wav asks his ear directly (blind, predictions sealed in reference/archive/README.md). Nothing is
+    dropped from the ledger without his word.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).
