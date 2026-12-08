@@ -76,4 +76,4 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
   is played as a loop (forward, then back) from wherever it is.
 - `BANK_SKIP=ɹ`: leave a recovered sound out by name.
 - `BANK_LOG=file.npy` (render_footing.py): save (time, pool pitch, recorded time) for every cycle played.
-
+- `transitions.py`: F1-F3 every 5 ms around each nasal's closure and release, his vs renders (rms per stretch).

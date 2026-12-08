@@ -398,6 +398,20 @@ improvement in the morning."
   n 4.1 -> 3.8, but the first n 4.5 -> 6.2 (1-2 kHz +6 -> +14 over his) and the second n 6.9 -> 8.2. Held, the first
   n's 1-2 kHz excess is the same with any of his three voice pools (+10..+17): its mouth and nose, not its voice.
   **morning13_nose.wav** (his | v16 | v16n): made, predictions sealed.
+- **10:46** **The movements into and out of the n's** (splice1: your ear puts the N there). New
+  `transitions.py` (F1-F3 every 5 ms around each closure and release, his vs ours):
+  - First n's release: his F1 303 -> 695 Hz in 10 ms with F2 flat ~2290; ours opened over 25 ms (F1 494 at +10 ms,
+    F2 ~2550 and F3 ~600 Hz high for 25 ms): a glide, the way an l opens. Tip opening compressed to ~12 ms (timing).
+  - Into the second n: his F1 glides down from 0.275 s; ours snapped shut in 7 ms from a wide mouth. Closing
+    stretched (same closure instant): F1 crosses 800 Hz at 0.290 s (his 0.291); 4-8 kHz now fades like his.
+  - Into the last n: our F2 rose ~10 ms ahead of his; retimed (closure kept at 0.727 s). Our 2-8 kHz still sweeps
+    up just before the seal where his fade (open problem 35, left).
+  - After the second n, his "ar" has an r-coloured F3 (~3.2 kHz), ours ~4.1-4.7 kHz (the "ar" shape; not timing).
+  - After the m, his F1 jumps to ~780 Hz within 10 ms; ours stays ~470. Wider lips (raises F2 instead) and the
+    velum held open (no change) don't do it; may be the tracker losing his weak "ũ" F2. Left.
+  - **v17** = v16 + the three retimings: transition errors F1/F2/F3 124/211/410 -> 87/133/303 Hz (first n),
+    F1 198 -> 143 (second n), F2 375 -> 253 (last n); held colours unchanged (5.8 dB); no "l" heard.
+    **morning14.wav** (his | current | v16 | v17): made, predictions sealed.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -405,6 +419,8 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
+0. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
+   his formant tracks: the first n lets go faster, the second n closes more gently). Same colours as v16.
 1. **morning13.wav**: his clip | the current mouth | VTL Prince v15 | **v16** (v15's mouth; only which of his
    recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
    Mean tone error 5.8 dB (current 7.7), vowel resonances the closest yet. If you listen to only one file, this one:

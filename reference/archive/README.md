@@ -1242,3 +1242,37 @@ Anatomy audit: the nose's length back to the baseline's (1.3 cm); nose B's (1.9,
 - Piece 3 vs 2: the m and the last n hummier and rounder (more "mmm" than "bmm"); the first n brighter and thinner,
   closer to an l to your ear than piece 2's.
 - Overall you prefer piece 3 for the hum, piece 2 for the first "Na-" (~50/50 which matters more).
+
+## morning14.wav (2026-12-08 morning: v16 vs v17, the movements into and out of the n's; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v16 (morning13 piece 4) |
+4. **VTL Prince v17**.
+
+Why: in splice1 your ear placed the N in the vowel's movement into and out of it. New `scripts/footing/transitions.py`
+tracks F1-F3 every 5 ms around each closure and release, his vs ours. v17 = v16 with three timing-only changes (no
+new shapes), each set to his measured tracks:
+- **The first n lets go faster.** His F1 jumps 303 -> 695 Hz in the first 10 ms after the release with F2 flat
+  (~2250-2300); v16's tip opened over 25 ms (F1 494 at +10 ms, F2 ~2550 for 25 ms, F3 ~600 Hz high). Now the tip
+  opens in ~12 ms: F1 842 at +15 ms (his 870), F2 2390-2490 settling sooner, F3 3740-3990 (his 3640-4100).
+- **The mouth starts closing for the second n when his does.** His F1 glides down from 0.275 s over ~25 ms; v16's
+  held until 0.285 and snapped shut in 7 ms. Now F1 crosses 800 Hz at 0.290 s (his 0.291), and the 4-8 kHz fades into
+  the closure as his does (-65 / -72 dB at 0.300 / 0.305 s, his -71 / -77; v16 -55 / -57).
+- **Into the last n, the tongue's front rises when his does** (F2 1395 / 1574 / 1778 Hz at 0.710 / 0.715 / 0.720 s,
+  his 1554 / 1626 / 1666; v16 1638 / 2002 / 2229, ~10 ms early). The closure stays at 0.727 s.
+Made by: `KNOTS=0.150:0.150,0.157:0.157,0.185:0.169,0.26:0.26` on v15's tubes, then
+`KNOTS=0.265:0.265,0.2918:0.2845,0.2993:0.2993,0.32:0.32`, then `KNOTS=0.69:0.69,0.705:0.712,0.727:0.7262,0.75:0.75`
+(`scripts/footing/vtl_warp.py`; -> out/footing/p1_prince_v17_tubes.npz), rendered as v16 (`BANK_TRIM_MS=20 BANK_LOCK=1`,
+`OUT=p17`), then `python scripts/footing/morning.py reference/archive/morning14.wav out/footing/bun_fixN.npy out/footing/p16.npy out/footing/p17.npy`.
+
+Numbers (advisory), v16 / v17: F1 / F2 / F3 rms vs his after the first n's release 124 / 211 / 410 -> **87 / 133 /
+303** Hz, into the second n 198 / 18 / 263 -> **143** / 20 / 286, into the last n F2 375 -> **253**; first n's
+steepest release rise (1-2 kHz in 10 ms) 18 -> 23 dB (his 22); tone error 5.8 / 5.8 (no sound's held colour moved);
+recogniser "nanamuːni", no "l".
+Tried and left out: lips opening wider just after the m (his F1 jumps to ~780 Hz there; wider lips raise F2, not F1)
+and the velum held open there (no change). His track there may be the tracker losing his weak "ũ" F2.
+
+Anatomy audit: as morning13 (timing only).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: "Na-" opens more crisply (less of a glide out of the first n); "-nnar" closes more softly
+  into the second n; "-nis" a touch smoother into the last n. Small differences; you may hear none.
+- The n's: still L to your ear (~70 %), but if any one n moves toward N it's the first.
