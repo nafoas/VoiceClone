@@ -495,6 +495,17 @@ improvement in the morning."
     into the second n F3 237 -> 219); the "ar" 4.8 -> 5.8 (left out).
   - **v18d** = v18c + that "ã": mean tone error **4.6** dB. No listening file yet (one small step); the next file
     will carry it.
+- **11:38** Tried and left out:
+  - The second n with the m's tongue-root/hyoid settings (and the m with the second n's): each gets closer to his 2nd
+    tone (n -> -4.1 dB re H1, his -5.5; m -> -4.9, his -3.1) and each gets worse overall (7.1 -> 8.0; 3.9 -> 7.1).
+  - `BANK_FORCE` can now reach another pitch's pool (its cycles stretched to the period). The "ũ" voiced by the
+    "ar"'s cycles measures better (5.5 -> 4.9), by the "ã"'s worse (6.2), by the late "ee"'s worse (8.0). Not adopted:
+    a voice from another pitch would be hiding the "ũ"'s too-high F1 (open problem 38), fitting around the model
+    (rule 9). The m's choice (v18b) stays: same pitch pool, and the "ar"'s 9 kept cycles are the suspect ones.
+  - The "ũ"'s velum opening 0.05 / 0.1 / 0.3 (VTL units; v18 0.2): 5.8 / 5.7 / 5.6 dB, v18's 0.2 stays (5.5).
+  - After the m's release his 0.5-1 kHz is 7-13 dB weaker than ours and his 2-4 kHz 7-10 dB stronger: the same
+    high-F1 "ũ". (His formant track there jumps to ~780 Hz, and his weak F2 is lost by the tracker; the band levels
+    are the more reliable comparison.)
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since

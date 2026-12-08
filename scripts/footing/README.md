@@ -81,7 +81,8 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
   parameters inside their ranges (velum held), the closure kept (GAPMAX), cost = tones + bands as capacity_vtl_n.py;
   two seeds; OUTJ writes the best shape for vtl_blend.py (`PJSON=... KEY=n1`). v18's n's come from it.
 - `BANK_FORCE="t0:t1:rec"` (render_his.py, with BANK_LOCK): over t0-t1 play the pool stretch recorded nearest clip time
-  rec (v18b: `0.48:0.62:0.175`, the m voiced by the "ã"'s cycles).
+  rec (v18b: `0.48:0.62:0.175`, the m voiced by the "ã"'s cycles); if this pitch's pool has no such stretch, any
+  pool's (its cycles stretched to the period).
 - `vtl_blend.py` now keeps the input's tubes exactly outside its window (a time-warped input such as v17 has
   interpolated tubes that its motor parameters don't regenerate).
 

@@ -78,13 +78,16 @@ def lock_pick(pool, t, st=None):
 BANK_FORCE = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("BANK_FORCE", "").split(",") if w]
 
 
-def forced_stretch(pool, t):
+def forced_stretch(pools, pool, t):
+    """(pool, stretch) BANK_FORCE asks for at t: the stretch recorded nearest rec, in this pitch's pool if it has one,
+    else in any pool (its cycles then play at this pitch: each cycle is stretched to the period)."""
     for t0, t1, rec in BANK_FORCE:
         if t0 <= t <= t1:
-            q = min(range(len(pool["st"])), key=lambda k: abs(pool["st"][k][0] - rec))
-            if abs(pool["st"][q][0] - rec) < 0.1:
-                return q
-    return None
+            for p_ in [pool] + [b for b in pools if b is not pool]:
+                q = min(range(len(p_["st"])), key=lambda k: abs(p_["st"][k][0] - rec))
+                if abs(p_["st"][q][0] - rec) < 0.1:
+                    return p_, q
+    return pool, None
 BANK_LOG = [None] if os.environ.get("BANK_LOG") else []   # debug: (time, pool, recorded time) per cycle -> BANK_LOG file
 
 
@@ -363,7 +366,8 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
         for c0, c1 in zip(cut[:-1], cut[1:]):
             t = tn[c0]; v = vs[who[c0]]; src = v["src"]
             if BANK_LOCK:   # his cycle recorded nearest this instant (see lock_pick)
-                j, st = lock_pick(src, t, forced_stretch(src, t))
+                src, fst = forced_stretch(BK, src, t)
+                j, st = lock_pick(src, t, fst)
                 if prev is not None and (src is not prev or st != cur_st) and xf == 0:
                     xf, old_lk = XF, (prev, cur_st)
                 if BANK_LOG:
