@@ -310,6 +310,17 @@ improvement in the morning."
     mouths, nose B with x0.35, models/candidates/night_nose_n1_isth035.json): first n 4.6 -> **3.9**, second n 8.8
     -> **7.5**, "ũ" 7.0 -> 6.8, m 3.4 -> 4.9, ɹ 12.2 -> 12.6; first n bands +7/-8 -> +3/-4 at 1-2/2-4 kHz. The m's
     mouth is being re-fitted for it, and m fits with its 2nd tone weighted (head counted) are running.
+- **10:00** Results and **v14**:
+  - m fitted with its 2nd tone weighted and the head counted (`TW=1,3,2` / `1,4,4`, soft palate x0.19): 2nd tone
+    -12.4 -> -8.6 / -6.1 dB (his -3.1) but tones 3.7 -> 4.3 / 4.4 and the tongue moves a lot (TBX -1.3, TBY +0.8 /
+    +2.2). Not used (rule 9: fitting around a model that can't make it plainly).
+  - m re-fitted for the x0.35 soft palate: held 5.7 -> 3.9 dB (bands within 1.4 dB of his). Second n re-fitted
+    for it: 6.9, nothing moves.
+  - **v14** = v13b + soft palate x0.35 (models/candidates/night_nose_n1_isth035.json) + that m. In the phrase: mean
+    tone error **6.2** dB (v13 6.4, current 7.7): first n 3.9, second n 7.5, m 3.4, "ũ" 6.8; first n bands +3/-4 at
+    1-2/2-4 kHz (v13 +7/-8); vowel resonances 2.73 semitones off (v12 2.93); recogniser "nanamuːnii", no "l".
+    Held (morning11_held): mmm 66 / 26 / 7 / 1.0 %, centre 438 Hz, H1-H2 14.2 dB (his 64 / 27 / 8 / 1.0, 498 Hz, 3.4).
+  - **morning11.wav** (his | current | v13b | v14) and **morning11_held.wav**: made, predictions sealed, sent.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -317,18 +328,18 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-1. **morning9.wav**: his clip | the current mouth | VTL Prince v11 | **v12**. If you listen to only one file, this
-   one. v11 has the best tone numbers; v12 keeps his top octave in the "ee" and "ar" (v11 lost 8-12 dB there,
-   the "through a wall" you heard on 12-03). Which "ee" sounds more like him tells me which to trust.
-2. **morning10.wav**: his clip | current | v12 | **v13**. v13 changes only the "-mu-" (m and "u" re-fitted with his
-   head included): is the "mu" clearer?
+1. **morning11.wav**: his clip | the current mouth | VTL Prince v13b | **v14** (the night's best by the numbers:
+   mean tone error 6.2 dB, current 7.7). If you listen to only one file, this one: does any of the n's still say L?
+2. **morning9.wav**: his | current | v11 | v12. v11 has better tones below 4 kHz in the "ee"; v12 keeps his top
+   octave there (v11 lost 8-12 dB: the "through a wall" you heard on 12-03). Which "ee" sounds more like him?
 3. **splice2.wav**: the murmurs alone swapped between his clip and v12 (as splice1 did with the current mouth).
    Piece 2 (his clip with v12's murmurs): N or L? That says whether the L is still in the murmurs.
-4. **morning7_held.wav**: his n, n, m, n alone, then v10/v11 humming a held mmm and nnn (Hummy Bnuy H1).
-5. The steps that got there, if you want them: **morning4** (v6) -> **morning5** (v8: the first-n nose) ->
-   **morning6** (v9: all four nasals) -> **morning7** (v10: the velum's timing, "ee" and "ar").
-6. Older: **morning3**, **morning2** (the bun mouth widened x3), **morning1** + **morning1_held**; diagnostics
-   **splice1** and **footing1**.
+4. **morning11_held.wav**: his n, n, m, n alone, then v14 humming a held mmm and nnn (Hummy Bnuy H1).
+5. The steps, if you want them: **morning4** (v6) -> **morning5** (v8: the first-n nose) -> **morning6** (v9: all
+   four nasals) -> **morning7** (v10: the velum's timing, "ee", "ar") -> **morning8** (v11: "ũ") -> **morning10**
+   (v13: the m and "ũ" with the head counted) -> morning11.
+6. Older: **morning3**, **morning2** (the bun mouth widened x3), **morning1** + held files; diagnostics **splice1**
+   and **footing1**.
 
 **What I did:**
 - Wrote the 9 stagnation rules (BUILD_RULES §0), the open-problems register (now 31 entries) and this log.
