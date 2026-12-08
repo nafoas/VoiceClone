@@ -5,7 +5,8 @@ velum's (VO, VS: kept as VTL Prince's at the murmur), within VocalTractLab's ran
 narrowest front section must stay shut: a penalty), the lips shut for the m. Held murmur at his pitch with his
 voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1st tone (0.5-1/1-2/2-4/4-8 kHz,
 weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
-Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3).
+Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3),
+NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ.
 Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
 import os, sys, json
 os.environ["ISTH"] = "1"; os.environ.setdefault("TUBES", "out/footing/p1_prince_tc5_tubes.npz")
@@ -19,7 +20,7 @@ INFO = v.get_param_info("tract"); NAMES = [p["name"] for p in INFO]
 LO = np.array([p["min"] for p in INFO]); HI = np.array([p["max"] for p in INFO]); RNG = HI - LO
 FREE = [i for i, n in enumerate(NAMES) if n not in ("VS", "VO")]
 LAM = float(os.environ.get("LAM", 0.3))
-XN = np.array(json.load(open("models/candidates/night_nose_fit3.json"))["x"])
+XN = np.array(json.load(open(os.environ.get("NOSEJ", "models/candidates/night_nose_fit3.json")))["x"])
 PROF[0] = XN[:4]; _nl, _nloss, _nost = np.exp(XN[4:7]); ZN = np.array(z, float).copy(); ZN[6] = _nl
 VM.PHYS.update(nose_loss=_nloss, nostril=_nost, sinuses=sinuses_of(XN)); VM._setup(ZN)
 ISF = float(np.exp(XN[-1]))

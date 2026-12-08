@@ -3,7 +3,7 @@ vowel's (~2240 Hz after the first n); VocalTractLab's n hauls the tongue body an
 starts ~600 Hz high and swoops. Here, around each n (his labels), the tongue body, root, hyoid (and the jaw unless
 JAW=0) are held at the NEXT vowel's tract parameters (raised-cosine in/out over RAMP s); the tip (TTX, TTY), its
 sides, the lips and the velum keep the score's. Checks that the tip still seals.
-Env: TUBES (in), SPEAKER, OUT (npz), JAW (1), RAMP (0.03), W (1.0: blend weight).
+Env: TUBES (in), SPEAKER, OUT (npz), JAW (1), RAMP (0.03), W (1.0: blend weight), NSEL ("0,1,2": which n's).
 Run from the repo root: python scripts/footing/vtl_tip.py"""
 import os
 import numpy as np
@@ -16,6 +16,7 @@ NAMES = [p["name"] for p in v.get_param_info("tract")]
 BODY = ["HX", "HY", "TCX", "TCY", "TBX", "TBY", "TRX", "TRY"] + (["JX", "JA"] if os.environ.get("JAW", "1") == "1" else [])
 BI = [NAMES.index(n) for n in BODY]; RAMP = float(os.environ.get("RAMP", 0.03)); WMAX = float(os.environ.get("W", 1.0))
 NS = [(0.05, 0.155, "a"), (0.30, 0.375, "6_low"), (0.73, 0.79, "i")]   # his n's and the vowel after each
+NS = [NS[int(q)] for q in os.environ.get("NSEL", "0,1,2").split(",")]   # which n's (0: first, 1: second, 2: last)
 DT = 110 / 44100; T = D["tract"].copy(); t = np.arange(len(T)) * DT
 for s0, s1, vw in NS:
     tgt = v.get_shape(vw, "tract")

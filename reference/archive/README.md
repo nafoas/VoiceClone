@@ -861,3 +861,38 @@ voice-path dip beyond ±15 %/new, need his OK; velum and tip timing within range
 - Piece 3: "Nannar-munis" closer than anything before: the "-munis" heard as "-munis" or "-mu-nis" (the u is his u,
   not "i"; no l before the last n). The first n may still lean L. If it's still "La La Lillies", the L is in
   something none of the numbers see: tell me where it is worst and I'll splice that spot alone.
+
+## morning5.wav (2026-12-09 morning: VTL Prince v8 vs v6; candidate, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. **VTL Prince v6** (morning4 piece 3) | 3. **VTL Prince v8**.
+
+v8 = v6 with two changes (nothing else differs; an A/B of the nose):
+1. the rabbit nose and soft palate re-fitted to **his first n alone** (`models/candidates/night_nose_n1.json`;
+   the v6 nose was fitted to all four murmurs at once and couldn't make the first n). The capacity test had shown
+   that no VocalTractLab mouth shape makes his first n with the v6 nose (7.1 dB, 1-2 kHz +10.5 whatever moves), so
+   the conflict was in the nose. An isolating swap (scripts/footing/nose_swap.py) shows it's the combination: no
+   single part (passage profile, length, lining, nostril, recesses, soft palate) does it alone.
+2. the m's mouth shape re-fitted to that nose (`capacity_vtl_n.py`, whole VocalTractLab mouth inside its ranges:
+   held m 7.4 -> 3.2 dB), blended over his m. The last n needed nothing (4.2 dB either way).
+
+Made by (after v6's first command, morning4):
+`TUBES=out/footing/p1_prince_tc5_tubes.npz PJSON=models/candidates/capacity_vtl_m_noseB.json KEY=m WIN=0.53:0.60 RAMP=0.02 SPEAKER=models/candidates/prince_vtl_r.speaker OUT=out/footing/p1_prince_v8m_tubes.npz python scripts/footing/vtl_blend.py`, then
+`TUBES=out/footing/p1_prince_v8m_tubes.npz SHAPES=vtl PHYS=neutral BUNSIZE=0.8 NOSE=models/candidates/night_nose_n1.json SRCNOTCH=6500:3:-22,12800:3:-12 VELA=0.155:0.30:0.15,0.375:0.47:0.15,0.61:0.73:0.4 OUT=p8m python scripts/footing/render_footing.py`.
+
+Numbers (advisory; v6 -> v8): tone error in context, first n 6.8 -> 4.6 dB, "ã" 4.2 -> 3.4, m 5.4 -> 4.0, last n
+4.6 -> 4.1, "ũ" 6.1 -> 7.7, second n 14.2 -> 15.0; mean 7.9 -> 7.6. The first n's 1-2 kHz over his: +12 -> +7 dB;
+murmur excess over his (measure.py) first n +8.2 -> +4.0, m +5.3 -> +3.7, last n +7.8 -> +1.9, second n -11.5 ->
+-16.3 (darker still; his is bright). F2 just after the first n's release 3.22 -> 2.84 kHz (his 2.24). Band balance
+unchanged (4-8 kHz 5.7 %, his 5.3). Recogniser: "nanamuːnii" for v6; v8 "nadamuːnii" (its second n heard as "d"),
+no "l" in either.
+
+Anatomy audit (v8's nose; checkpoint 8 = x1, caps x0.5-x2): passage length 1.91 cm (x1.47), lining x0.71,
+nostril x0.70, passage profile x0.58-x2.26 per section, **lateral recesses' volume x3.66 (over the cap)**, their
+neck x0.84, olfactory recess x1.79, **soft palate narrowing x0.19 in front of the velum (new)**. v6's nose was
+x1.17 long, recesses x3.54, olfactory x4.00, palate x0.35. Both noses need his OK (§5, rule 2); the mouth is
+VocalTractLab's shrunk x0.6 (RULE ZERO, as morning3-4).
+
+**Sealed predictions (~30 %):**
+- Piece 3 vs piece 2: the first n heard more as an n and less as an L (the "Na-" of "Nannar"); the m alike or a
+  touch rounder. The second n may sound like a "d" ("Nadar-munis"): it is darker still and the recogniser hears a d.
+- If the first n is no better by ear, the L isn't in the murmur's colour at 1-2 kHz (the one thing v8 moves), and
+  the next suspect is the release (F2 still starts ~600 Hz above his).

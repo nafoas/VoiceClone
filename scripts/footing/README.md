@@ -51,3 +51,6 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
 - `capacity_vtl_n.py`: can any VocalTractLab shape (inside its ranges, closure kept) make each of his nasals in the
   engine with the night's nose?
 - VTL Prince v6 (morning4 piece 3): see reference/archive/README.md "morning4.wav" for the two commands.
+- `nose_swap.py`: isolating A/B between two fitted noses (one part of nose B into nose A at a time).
+- `capacity_vtl_n.py NOSEJ=...`: the capacity test with another nose; `vtl_tip.py NSEL=0`: tip-only for chosen n's.
+- VTL Prince v8 (morning5 piece 3): see reference/archive/README.md "morning5.wav".

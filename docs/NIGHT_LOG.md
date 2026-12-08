@@ -162,6 +162,20 @@ improvement in the morning."
   - **second n: 14.4 -> 11.3**, still 9-14 dB too dark below 4 kHz with the mouth sealed: consistent with his
     second n not fully sealing (open problem 27).
   - Next: a nose fitted to the first n alone (running), to see whether one nose can't serve all four murmurs.
+- **08:20** One nose can't serve all four murmurs: the night's nose re-fitted to **his first n alone** gets it
+  (held 7.4 -> 4.4 dB, its 1-2 kHz +11 -> +1). An isolating swap (`nose_swap.py`: v6's nose with one part of the
+  new one at a time) shows no single part does it; it's the passage profile, its length and the soft palate together.
+  With the new nose, the m's mouth re-fitted (whole VocalTractLab mouth, capacity_vtl_n.py `NOSEJ=`): 7.4 -> 3.2
+  dB; the last n stays 4.2. So one nose plus each sound's own mouth reaches his first n, m and last n (4.4, 3.2,
+  4.2 held). The second n doesn't (with v6's nose, sealed or not: 9.8 at best with a 0.15 cm² gap, still 14 dB dark at
+  2-4 kHz; with the new nose: running).
+  - Re-tried the tongue-tip-only first n with the new nose (its soft palate might have shut off the cavity behind
+    the tip): no. F2 after the release becomes his (half the body held: 2.23 kHz flat, his 2.24), but the murmur gets
+    +13 to +22 dB, and a narrower soft palate makes it worse (the cavity behind the tip rings through it).
+  - **v8** = v6 + the first-n nose + the m re-shaped for it. In context: first n 6.8 -> 4.6 dB (1-2 kHz +12 -> +7),
+    m 5.4 -> 4.0, last n 4.6 -> 4.1, second n 14.2 -> 15.0; F2 after the first n 3.22 -> 2.84 kHz. Recogniser
+    "nadamuːnii": the darker second n is heard as a d.
+  - **morning5.wav**: his | v6 | v8 (an A/B of the nose). Predictions sealed in reference/archive/README.md.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -171,11 +185,13 @@ candidate.
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
 1. **morning4.wav**: his clip | the current mouth | **VTL Prince v6**, the night's best. If you listen to only one
    file, this one.
-2. **morning3.wav**: his | current | v5 | v5 with his second n not fully sealed.
-3. **morning2.wav**: his | the bun mouth itself, widened x3 with no bends | v4.
-4. **morning1.wav** (his | current | VTL Prince v3 | v4 | current + the rabbit nose) and **morning1_held.wav** (his
+2. **morning5.wav**: his | v6 | **v8** (v6 with a nose fitted to his first n, and the m re-shaped for it). Is the
+   first n less of an L in v8? Does the second n turn into a "d"?
+3. **morning3.wav**: his | current | v5 | v5 with his second n not fully sealed.
+4. **morning2.wav**: his | the bun mouth itself, widened x3 with no bends | v4.
+5. **morning1.wav** (his | current | VTL Prince v3 | v4 | current + the rabbit nose) and **morning1_held.wav** (his
    n, n, m, n, then v4 humming mmm and nnn).
-5. Diagnostics, if you have time: **splice1.wav** (his clip and ours with only the murmurs swapped) and
+6. Diagnostics, if you have time: **splice1.wav** (his clip and ours with only the murmurs swapped) and
    **footing1.wav** (last night's ladder).
 
 **What I did:**
@@ -195,7 +211,10 @@ candidate.
   the recogniser); a tongue-only n (fixes F2 at the release, ruins the murmur); a wider velum, a shorter throat,
   20 tongue positions for the first n (none fixes its 1-2 kHz).
 
-**Still wrong, by the numbers:** the first n and the m are 10-12 dB over his at 1-2 kHz; the second n is 14-19 dB
+- Found that one nose can't make all four of his murmurs: a nose fitted to his first n alone makes it (and the m,
+  with its mouth re-shaped; the last n too), which v6's couldn't. That's v8 (morning5).
+
+**Still wrong, by the numbers:** in v6 the first n and the m are 10-12 dB over his at 1-2 kHz (v8: +7 and +5); the second n is 14-19 dB
 too dark (his is bright); F2 after the first n starts at 3.2 kHz and falls (his sits flat at 2.24).
 
 **Decisions that are yours (RULE ZERO, rule 9, §5):**
