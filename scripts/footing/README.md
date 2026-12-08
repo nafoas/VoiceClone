@@ -1,0 +1,40 @@
+# scripts/footing: the footing ladder and the night of 2026-12-08 → 12-09
+
+All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (scratch, git-ignored); listening files go to
+`reference/archive/` (see its README for each file's pieces, numbers and sealed predictions).
+
+## The ladder (footing1.wav) and diagnostics
+- `vtl_human.py`: VocalTractLab's own human synthesizer saying phrase 1 on his timing (at its own pitch and at his),
+  plus its tube shapes every 2.5 ms. With `SPEAKER=... TAG=...` it uses another speaker file.
+- `render_footing.py`: phrase 1 through his engine (his buzz as airflow, his nose, his head).
+  - `SHAPES=bun|vtl`: our mouth, or VocalTractLab's tubes shrunk by `K`.
+  - `PHYS=fixN|neutral`: the search's tissue settings, or checkpoint 8's.
+  - `NOSE=`: a fitted nose (+ soft palate); `LEAKS=t0:t1:cm2`: an n that doesn't fully seal; `WIDE=`: the bun's
+    cross-sections xW.
+- `render_folds.py`: the same with pressure-driven folds instead of his buzz.
+- `ladder.py` → footing1.wav. `splice.py` → splice1.wav (murmurs swapped between his clip and ours; diagnostic only).
+- Measures:
+  - `measure.py`: murmur excess, vowel F1-F3;
+  - `vowels.py`: his five vowels' F1-F3 + widths, mean error in semitones;
+  - `edges.py`: murmur bands re the 1st tone, and the 2-8 kHz jump at each release;
+  - `cues.py`: band time courses.
+
+## Capacity tests (BUILD_RULES §0 rule 1)
+- `capacity_bun.py [labels]`: the bun anatomy alone (no bends), frequency-domain model, best pose per held sound.
+- `capacity_nose.py`: the same with one shared nose free.
+- `engine_nose.py`: VTL Prince's mouth held at each nasal, in the real engine.
+- `engine_nose2.py`: one nose (profile, length, lining, nostril, recesses) + the soft palate (`ISTH=1`), fitted in
+  the engine to his four murmurs.
+- `engine_bun.py [labels]`: the bun's poses fitted in the engine (`WIDE=`, `NOSE=`).
+- `bun_anat.py`: the bun mouth with every bend removed (the frequency-domain poses).
+
+## VTL Prince (a ladder rung, not his voice unless Da Boss says so)
+1. `K=0.6 python scripts/footing/vtl_vowels.py`: VocalTractLab's vowels fitted to his at his size →
+   `out/footing/prince_vtl.speaker` (a copy is in `models/candidates/`).
+2. `SPEAKER=out/footing/prince_vtl.speaker TAG=_prince python scripts/footing/vtl_human.py`
+3. `OUT=_prince3 python scripts/footing/vtl_prince.py`: the tongue tip later and faster, closures on his labels.
+4. `TUBES=out/footing/p1_prince3_tubes.npz SHAPES=vtl PHYS=neutral OUT=prince_v3 BUNSIZE=0.8 python scripts/footing/render_footing.py`
+5. Nose: `ONLY=2 NEXT=1 ISTH=1 BW=1.5,2,4,2 FROM=out/footing/nose_fit1.json OUTJ=out/footing/nose_fit3_2.json BUNSIZE=0.8 python scripts/footing/engine_nose2.py`
+   (`nose_fit1.json` comes from a plain `engine_nose2.py` run; the result is in `models/candidates/night_nose_fit3.json`).
+6. v4 = step 4 with `NOSE=models/candidates/night_nose_fit3.json OUT=prince_v4`.
+7. `morning.py OUT.wav a.npy b.npy ...`: a listening file. `hum_vtl.py OUT.wav`: the held-hum test (Hummy Bnuy H1).
