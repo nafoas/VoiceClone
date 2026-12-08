@@ -393,6 +393,11 @@ improvement in the morning."
     (bright 1.7 -> 0.7 %, his 3.4). The m's first 20 ms are still ~5 dB darker than the rest of it (the shape held
     at any instant from 0.505 s gives identical tones, pitch 214-221 Hz: something dynamic in the render; open).
   - **morning13.wav** (his | current | v15 | v16): made, predictions sealed.
+- **10:39** **The nose's length, for your ear** (open problem 36). v16n = v16 with nose B' at the baseline nose's
+  own length (1.3 cm; nose B is 1.9): m 5.5 -> 3.9 dB and its hum share / centre 64 % / 759 Hz (his 64 / 733), last
+  n 4.1 -> 3.8, but the first n 4.5 -> 6.2 (1-2 kHz +6 -> +14 over his) and the second n 6.9 -> 8.2. Held, the first
+  n's 1-2 kHz excess is the same with any of his three voice pools (+10..+17): its mouth and nose, not its voice.
+  **morning13_nose.wav** (his | v16 | v16n): made, predictions sealed.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -404,8 +409,10 @@ candidate.
    recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
    Mean tone error 5.8 dB (current 7.7), vowel resonances the closest yet. If you listen to only one file, this one:
    does any of the n's still say L, and does the "u" in "-mu-" sound more like his?
-1a. **morning12.wav**: his | current | v14 | v15 (v15 = v14 with every closure and release on his timing).
-1b. **morning11.wav**: his | current | v13b | v14 (v14: the soft palate x0.35 and the m re-fitted for it).
+1a. **morning13_nose.wav**: his | v16 | v16 with the baseline nose's length (open problem 36): which is more him,
+   the hum in the m and last n (piece 3) or the first "Na-" (piece 2)?
+1b. **morning12.wav**: his | current | v14 | v15 (v15 = v14 with every closure and release on his timing).
+1c. **morning11.wav**: his | current | v13b | v14 (v14: the soft palate x0.35 and the m re-fitted for it).
 2. **morning9.wav**: his | current | v11 | v12. v11 has better tones below 4 kHz in the "ee"; v12 keeps his top
    octave there (v11 lost 8-12 dB: the "through a wall" you heard on 12-03). Which "ee" sounds more like him?
 3. **splice2.wav**: the murmurs alone swapped between his clip and v12 (as splice1 did with the current mouth).

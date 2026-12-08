@@ -1219,3 +1219,26 @@ Anatomy audit: as morning12 (no shape changes). The voice is still his recovered
 - The n's and the m: **still heard as L** (~75 %). This changes his voice under every sound, not the nasals' cue.
 - Risk: the last n duller (darker than v15); a slight roughness where the voice jumps between stretches of his
   clip (in the second n, at the m).
+
+## morning13_nose.wav (2026-12-08 morning: the nose's length, open problem 36; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. **v16** (nose B': 1.9 cm long) | 3. **v16n** = v16 with nose B'
+at the baseline nose's own length, 1.3 cm (`models/candidates/night_nose_n1_isth035_len13.json`; nothing else
+changed). Made by the v16 render with `NOSE=models/candidates/night_nose_n1_isth035_len13.json OUT=p16n`, then
+`python scripts/footing/morning.py reference/archive/morning13_nose.wav out/footing/p16.npy out/footing/p16n.npy`.
+
+Why: every nasal's 2nd tone is weak in v16 (held m H2 -10 dB re the 1st, his -3; the n's 4-5 dB weak). Held, one
+thing at a time, only the nose's length moves it; at the baseline length all four have his 2nd tone, but the first
+n's 1-2 kHz comes back 10+ dB too strong (with any of his voice pools: it's the first n's mouth and nose, not the
+voice). Nose B's length was fitted to the first n alone.
+
+Numbers (advisory), v16 / v16n: mean tone error 5.8 / 5.9 (m 5.5 -> 3.9, last n 4.1 -> 3.8, "ɹ" 10.8 -> 9.3; first n
+4.5 -> 6.2, second n 6.9 -> 8.2, "ã" 3.3 -> 4.2, "ũ" 5.6 -> 6.5); murmurs' hum share / bright share / centre: m 68 /
+1.1 / 647 -> **64 / 1.9 / 759** (his 64 / 1.0 / 733), last n 57 / 0.7 / 567 -> 51 / 2.2 / 698 (his 49 / 3.4 / 919),
+first n 56 / 1.5 / 725 -> 54 / 0.8 / 719 (his 55 / 3.1 / 944); first n's 1-2 kHz re its 1st tone +6 -> +14 dB over his.
+
+Anatomy audit: the nose's length back to the baseline's (1.3 cm); nose B's (1.9, x1.46) was the departure.
+
+**Sealed predictions (~35 %):**
+- Piece 3 vs 2: the m and the last n hummier and rounder (more "mmm" than "bmm"); the first n brighter and thinner,
+  closer to an l to your ear than piece 2's.
+- Overall you prefer piece 3 for the hum, piece 2 for the first "Na-" (~50/50 which matters more).
