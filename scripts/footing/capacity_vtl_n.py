@@ -7,7 +7,7 @@ voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1s
 weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
 Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3),
 NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ, FIX, VOWVEL,
-RELF2/RELW/RELT (also ask the n to release into his F2: see f2_released), TW (weights on the lowest tones), HEAD=1 + SRCNOTCH (held as the render: voice-path dip, his head), BANDS5=1 (+ 8-12 kHz band).
+RELF2/RELW/RELT (also ask the n to release into his F2: see f2_released), F3T/F3W (a vowel's F3, e.g. his r-coloured "ar"), PJSTART, TW (weights on the lowest tones), HEAD=1 + SRCNOTCH (held as the render: voice-path dip, his head), BANDS5=1 (+ 8-12 kHz band).
 Vowels too (LABS a, ar, u, i, r): no closure, the velum held open as the renders' VELA. BW "1.5,2,4,2" (0 for 4-8 kHz
 if the voice-path dip matters: the held voice has none).
 Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
@@ -66,6 +66,17 @@ def f2_released(s, sv):
     return float(f[sel][pk][1] / K) if len(pk) > 1 else 0.0
 
 
+def f3_of(s):
+    """F3 at his size (Hz) of shape s: VocalTractLab's own transfer function (the oral tract), third peak / K."""
+    from scipy.signal import find_peaks
+    m = np.asarray(v.tract_state_to_transfer_function(v.tract_state_to_limited_tract_state(s))["magnitude_spectrum"]); f = np.arange(len(m)) * 44100 / len(m)
+    sel = (f > 150 * K) & (f < 6000 * K); pk, _ = find_peaks(20 * np.log10(m[sel] + 1e-12), prominence=2)
+    return float(f[sel][pk][2] / K) if len(pk) > 2 else 20000.0
+
+
+# F3T: also ask a vowel for his F3 (Hz; e.g. 3206 for his r-coloured "ar"), F3W per 100 Hz (default 2);
+# PJSTART="file.json:key": start from that shape's parameters instead of the tubes' (velum kept from the tubes)
+F3T = float(os.environ.get("F3T", 0)); F3W = float(os.environ.get("F3W", 2.0))
 TW = np.array([float(q) for q in os.environ["TW"].split(",")]) if os.environ.get("TW") else None
 RELF2 = float(os.environ.get("RELF2", 0)); RELW = float(os.environ.get("RELW", 3.0)); RELT = float(os.environ.get("RELT", 0.20))
 # RELF2: his F2 just after this n's release (Hz); the shape is also asked to release into it (RELW per 100 Hz; the
@@ -78,11 +89,15 @@ if __name__ == "__main__":
         t0, tm = SND[lab]; t = [q for q in M.T if round(q["t"][0], 3) == t0][0]; closure = "lips" if lab == "m" else ("none" if lab in VOW else "tip")
         i = int(round(tm / DT)); s0 = D["tract"][i].copy(); vel = max(float(D["vel"][i]), VOW[lab][3] if lab in VOW else 0) * K * K
         sv = D["tract"][int(round(RELT / DT))].copy()
+        if os.environ.get("PJSTART"):
+            _f, _k = os.environ["PJSTART"].split(":"); _p = np.array(json.load(open(_f))[_k]["params"])
+            s0[FREE] = _p[FREE]
 
         def resid(x):
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE])
             lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
             rel = [RELW * (f2_released(s, sv) - RELF2) / 100] if RELF2 else []
+            rel += [F3W * (f3_of(s) - F3T) / 100] if F3T else []
             if TW is not None:   # extra weight on the lowest tones (TW="1,4,4": tone 1, 2, 3; the hum's roundness)
                 e = e.copy(); e[: len(TW)] *= TW[: len(e)]
             return np.r_[e, BW * (bd - HISBANDS[t0]), 300 * max(gap - float(os.environ.get("GAPMAX", 0.002)), 0), np.sqrt(LAM * 100) * (s[FREE] - s0[FREE]) / RNG[FREE], rel]
@@ -91,7 +106,8 @@ if __name__ == "__main__":
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE]); lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
             r = float(np.sqrt(np.mean(e ** 2))); print(f"   first tones re the 1st, ours {np.round(lv[:4], 1).tolist()} his {np.round(t['level'][:4], 1).tolist()}")
             print(f"{lab} {tag}: tones rms {r:5.1f} dB | bands minus his {np.round(bd - HISBANDS[t0], 1).tolist()} | gap {gap:.4f} cm2"
-                  + (f" | F2 released {f2_released(s, sv):.0f} Hz (his {RELF2:.0f})" if RELF2 else ""), flush=True)
+                  + (f" | F2 released {f2_released(s, sv):.0f} Hz (his {RELF2:.0f})" if RELF2 else "")
+                  + (f" | F3 {f3_of(s):.0f} Hz (his {F3T:.0f})" if F3T else ""), flush=True)
             return r, s
         r0, _ = show(s0[FREE], "start (TUBES)")
         best = None

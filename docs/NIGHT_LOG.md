@@ -474,18 +474,19 @@ candidate.
 - Left out on purpose: his "ɹ" matched (its resonances are an l's; every matching shape is heard as "l"); a joint
   nose re-fit (no gain, outside the caps); the first n shaped to release into his F2 (worse in context).
 
-**Where v15 / v16 stand, by the numbers (advisory; your ear decides):**
+**Where v15 / v16 / v17 stand, by the numbers (advisory; your ear decides):**
 
-| | current mouth | v15 | v16 | his |
-|---|---|---|---|---|
-| mean tone error in the phrase | 7.7 dB | 6.0 dB | 5.8 dB | 0 |
-| vowel resonances off his (F1-F3) | | 2.78 st | 2.30 st | 0 |
-| murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 56 % | 56 / 45 / 68 / 57 % | 55 / 40 / 64 / 49 % |
-| murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 1.7 % | 1.5 / 0.0 / 1.1 / 0.7 % | 3.1 / 2.3 / 1.0 / 3.4 % |
-| release instants vs his at 1-2 kHz (n, n, m, n) | -3 / 0 / -12 / -17 ms | +3 / +5 / +5 / +5 ms | same mouth as v15 | 0 |
-| murmur re the vowel after it, 0.5-4 kHz | -12 / -24 / -16 / +1 dB | -14 / -11 / -27 / -7 dB (v13b) | -12 / -15 / -23 / -7 dB |
-| release rise 1-2 / 2-4 kHz, last n (steepest 2-4 kHz in 10 ms) | +4 / +7 dB (10) | +11 / +30 dB (25) | +0 / +26 dB (28) |
-| held mmm: hum / bright / H1-H2 | (morning1_held) | 66 % / 1.0 % / 14.2 dB | 64 % / 1.0 % / 3.4 dB |
+| | current mouth | v15 | v16 | v17 | his |
+|---|---|---|---|---|---|
+| mean tone error in the phrase | 7.7 dB | 6.0 dB | 5.8 dB | 5.8 dB | 0 |
+| vowel resonances off his (F1-F3) | | 2.78 st | 2.30 st | 2.30 st | 0 |
+| first n's release, F1 / F2 / F3 off his (rms over 65 ms) | 97 / 606 / 351 Hz | 102 / 221 / 347 | 124 / 211 / 410 | **87 / 133 / 303** | 0 |
+| murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 56 % | 56 / 45 / 68 / 57 % | 56 / 45 / 68 / 57 % | 55 / 40 / 64 / 49 % |
+| murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 1.7 % | 1.5 / 0.0 / 1.1 / 0.7 % | 1.5 / 0.0 / 1.1 / 1.5 % | 3.1 / 2.3 / 1.0 / 3.4 % |
+| release instants vs his at 1-2 kHz (n, n, m, n) | -3 / 0 / -12 / -17 ms | +3 / +5 / +5 / +5 ms | as v15 | first n faster | 0 |
+| murmur re the vowel after it, 0.5-4 kHz | -12 / -24 / -16 / +1 dB | -14 / -11 / -27 / -7 dB (v13b) | | | -12 / -15 / -23 / -7 dB |
+| release rise 1-2 / 2-4 kHz, last n (steepest 2-4 kHz in 10 ms) | +4 / +7 dB (10) | +11 / +30 dB (25) | +16 / +31 dB (21) | +16 / +31 dB (21) | +0 / +26 dB (28) |
+| held mmm: hum / bright / H1-H2 | (morning1_held) | 66 % / 1.0 % / 14.2 dB (v14) | | | 64 % / 1.0 % / 3.4 dB |
 
 **Found in the night's last stretch:** the voice we play is his recovered buzz, and each recovered sound's first and
 last ~20 ms carry his mouth moving into or out of a nasal (10-15 dB dark at 1-2 kHz). Played as a loop, those cycles
