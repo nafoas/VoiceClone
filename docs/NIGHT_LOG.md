@@ -185,7 +185,7 @@ improvement in the morning."
     mean tone error 7.6 -> **6.8** (current 7.7, v6 7.9): the best of any version. Recogniser "nanamuːnii", every n
     an n, no l. Tip-only second n (body at the next vowel) tried first: 13.8 -> 11.3 held, much less.
   - **morning6.wav**: his | current | v6 | **v9**, the new headline. Predictions sealed.
-- **08:40** **Every n of ours ended in a stop.** VocalTractLab's velic gestures (its human phoneme-to-gesture
+- **08:32** **Every n of ours ended in a stop.** VocalTractLab's velic gestures (its human phoneme-to-gesture
   timing) shut the velum 20-30 ms before the tongue tip or lips let go: first n shut at 0.14, released 0.157;
   second n 0.36 / 0.382; the m and the last n half shut at the release. So our n's ended with nose and mouth both
   closed (the 2-4 kHz falls to -71 dB over the n's last 30 ms; his stays at -43..-49 right to the release).
@@ -195,6 +195,16 @@ improvement in the morning."
   -> 8.8 (its fitted shape assumed the old velum; re-fitting). Kept as a candidate; not yet in a listening file.
   - Vowels: `capacity_vtl_n.py` now fits vowels too (a, ar, u, i: no closure, the velum held as the renders'
     VELA); running for all four with the new nose.
+- **08:45** Vowels fitted with the new nose (`capacity_vtl_n.py LABS=a,ar,u,i`): "ee" 8.7 -> **2.2 dB** held (lips
+  forward, jaw a bit more open, blade up), "ar" 7.1 -> 6.0 (larynx up, tongue body down and back), "a" 5.9 -> 4.7
+  held but worse in context (3.4 -> 5.6, left out), "ũ" no move.
+  - Velum timing: held fully open through each release, the recogniser hears the first two n's as **"m"** (the
+    nasal resonance hides the n's falling F2 at the release; F2 then rises from ~1.8 kHz, the m's pattern). Closing
+    15 ms before the release (half shut at it) keeps "n" and still fixes the n's end (first n's release jump -38 ->
+    -25 dB, his -16). The second n re-fitted for it: no better shape (7.8 -> 7.5 held, nothing moved).
+  - **v10** = v9 + that velum timing + the fitted "ar" and "ee": mean tone error in context **6.1 dB** (v9 6.8,
+    current 7.7), "ee" 9.2 -> 2.9, "ar" 8.1 -> 6.8, second n 7.9 -> 8.8. Recogniser "nanamuːnii", no l.
+  - **morning7.wav**: his | current | v9 | v10. Predictions sealed.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -202,8 +212,10 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-1. **morning6.wav**: his clip | the current mouth | VTL Prince v6 | **v9**, the night's best (all four of his
-   nasals matched for the first time). If you listen to only one file, this one.
+1. **morning6.wav**: his clip | the current mouth | VTL Prince v6 | **v9** (all four of his nasals matched for the
+   first time). If you listen to only one file, this one.
+   Then **morning7.wav**: his | current | v9 | **v10** (v9 with his "ee" and "ar" mouths fitted, and the velum
+   closing at each release instead of 20-30 ms before it; the best numbers of the night: 6.1 dB mean).
 2. **morning4.wav**: his clip | the current mouth | VTL Prince v6 (the best until 08:27).
 3. **morning5.wav**: his | v6 | **v8** (v6 with a nose fitted to his first n, and the m re-shaped for it). Is the
    first n less of an L in v8? Does the second n turn into a "d"?
@@ -235,6 +247,8 @@ candidate.
   with its mouth re-shaped; the last n too), which v6's couldn't. That's v8 (morning5). With that nose, a sealed
   mouth shape makes his second n too (the tongue already heading for the "ar"): **all four of his nasals matched by
   one model for the first time**. That's v9 (morning6): mean tone error 6.8 dB (current 7.7), every n heard as n.
+- Found that every n of ours ended in a stop: VocalTractLab shut the velum 20-30 ms before each release (moved to
+  close at the release in v10), and fitted his "ee" and "ar" mouths with the new nose: v10 (morning7), 6.1 dB.
 
 **Still wrong, by the numbers (v9):** F2 after the first n's release starts ~500 Hz above his and takes ~40 ms
 to settle (his is flat); the ɹ (12.2 dB; VocalTractLab has no shape for it) and the "ee" (9.2) are worse than the

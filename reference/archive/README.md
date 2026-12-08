@@ -933,3 +933,41 @@ x3.66 over the x2 cap; the soft palate's narrowing x0.19 is new): both need your
 - If piece 4 still says "La La Lillies", the L is not in any murmur's spectrum (all four now match his within a
   few dB held, 4-8 dB in context) but in the transitions: the next suspects are F2 at the first n's release (still
   ~500 Hz above his for ~40 ms) and the timing of the tip's release.
+
+## morning7.wav (2026-12-09 morning: VTL Prince v10; candidate, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v9 (morning6 piece 4) |
+4. **VTL Prince v10**.
+
+v10 = v9 with three changes:
+1. **The velum closes at each release, not before it.** VocalTractLab's own velic timing (a human's phoneme rules)
+   shut the velum 20-30 ms before the tongue tip or lips let go, so every n ended with nose and mouth both shut (its
+   2-4 kHz fell to -71 dB over the last 30 ms; his stays at -43..-49 to the release). `vtl_velum.py HOLD=-0.015`:
+   held at the murmur's widest until 15 ms before the release, then closing over 25 ms (half shut at the release).
+   Holding it fully open through the release made the recogniser hear the first two n's as "m" (the nasal resonance
+   hides the n's falling F2), so this is the middle setting; it hears "n" for both.
+2. **His "ar" and "ee" mouths fitted** with the night's nose (`capacity_vtl_n.py LABS=ar,i`, whole VocalTractLab mouth
+   inside its ranges): held "ee" 8.7 -> 2.2 dB, "ar" 7.1 -> 6.0. The "ee": lips forward (+44 % of their range),
+   jaw a bit more open, tongue blade up; the "ar": the hyoid (larynx) higher, tongue body down and back. The "a" fit
+   was tried and left out (better held, worse in context: 3.4 -> 5.6), and the "ũ" fit didn't move.
+
+Made by: `TUBES=out/footing/p1_prince_v9_tubes.npz OUT=out/footing/p1_v9h0.015.npz HOLD=-0.015 python scripts/footing/vtl_velum.py`, then
+`SPEAKER=models/candidates/prince_vtl_r.speaker RAMP=0.02 LDMIN=0 TUBES=out/footing/p1_v9h0.015.npz PJSON=models/candidates/capacity_vtl_ar.json KEY=ar WIN=0.40:0.45 OUT=out/footing/p1_v10h0.015.a.npz python scripts/footing/vtl_blend.py`,
+`SPEAKER=models/candidates/prince_vtl_r.speaker RAMP=0.02 LDMIN=0 TUBES=out/footing/p1_v10h0.015.a.npz PJSON=models/candidates/capacity_vtl_i.json KEY=i WIN=0.82:0.95 OUT=out/footing/p1_prince_v10_tubes.npz python scripts/footing/vtl_blend.py`, then
+the v9 render (morning6) with `TUBES=out/footing/p1_prince_v10_tubes.npz OUT=p10`.
+
+Numbers (advisory). Tone error in context, current / v9 / v10: first n 8.6 / 4.6 / 4.6, "ã" 4.7 / 3.4 / 3.4, second
+n 13.3 / 7.9 / 8.8, "ar" 9.7 / 8.1 / **6.8**, ɹ 6.2 / 12.2 / 12.2, m 5.3 / 4.0 / 4.0, "ũ" 6.5 / 7.7 / 7.7, last n
+8.3 / 4.1 / 4.1, "ee" 6.9 / 9.2 / **2.9**; **mean 7.7 / 6.8 / 6.1**. Release jumps (2-8 kHz, murmur - vowel; his -16,
+-7, -21, -28): v9 -38, -17, -2, -16; v10 -25, -22, -2, -26. Vowel resonances (vowels.py, mean |F1-F3| error):
+current 2.19 st, v9 3.16, v10 2.82 (the "ũ"'s F2 reads 2.46 kHz vs his 1.32; that measure is unreliable for nasal
+vowels). Band balance 33.4 25.8 20.1 13.6 5.7 1.4 % (his 33.0 25.4 19.1 14.9 5.3 2.3). Recogniser: "nanamuːnii"
+(his "nanʌmuni"), no "l".
+
+Anatomy audit: as morning6 (VocalTractLab's mouth shrunk x0.6, every shape inside its ranges; the nose's recesses
+x3.66 over the cap and the soft palate's narrowing x0.19 need your OK). The velum's timing is VocalTractLab's
+opening, moved in time only.
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: the "ee" at the end clearer and closer to his (it was v9's worst vowel); the first n's release
+  a touch crisper. The rest alike.
+- If the n's still read as L in both, it isn't the end of the murmur either (v10 changes it, v9 doesn't).
