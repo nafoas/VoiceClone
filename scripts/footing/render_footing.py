@@ -33,13 +33,16 @@ if os.environ.get("NOSE"):   # a fitted nose (scripts/footing/engine_nose2.py): 
         a_[4:] = a_[4:] * np.exp(np.clip(idct(np.r_[xn[:4], np.zeros(11)], norm="ortho"), np.log(0.25), np.log(4)))
         return L_, a_
     BV.his_nose = _his_nose_fit
-    nlen_f, nloss_f, nost_f, svol_f = np.exp(xn[4:])
+    nlen_f, nloss_f, nost_f = np.exp(xn[4:7])
     z = np.array(z, float).copy(); z[6] = nlen_f
-    VM.PHYS.update(nose_loss=nloss_f, nostril=nost_f,
-                   sinuses=[(q[0], q[1], q[2] * svol_f) for q in VM.PHYS["sinuses"]] if VM.PHYS.get("sinuses") else None)
+    sins = [tuple(q) for q in NZ["sinuses"]] if NZ.get("sinuses") else \
+        ([(q[0], q[1], q[2] * float(np.exp(xn[7]))) for q in VM.PHYS["sinuses"]] if VM.PHYS.get("sinuses") else None)
+    VM.PHYS.update(nose_loss=nloss_f, nostril=nost_f, sinuses=sins)
     VM.PHYS["tissue"].pop("nose", None) if isinstance(VM.PHYS.get("tissue"), dict) else None
     print("nose from", os.environ["NOSE"], "length", round(nlen_f, 2), "lining x", round(nloss_f, 2), "nostril x", round(nost_f, 2))
 
+ISTHMUS = float(json.load(open(os.environ["NOSE"])).get("isthmus") or 1.0) if os.environ.get("NOSE") else 1.0
+ISTHMUS = float(os.environ.get("ISTHMUS", ISTHMUS))
 if SHAPES == "vtl":
     D = np.load(os.environ.get("TUBES", "out/footing/p1_tubes.npz")); DT = 110 / 44100; NV = len(D["len"])
     AMIN = float(os.environ.get("AMIN", 1e-4))
@@ -57,6 +60,8 @@ if SHAPES == "vtl":
             a = np.maximum(lin("area") * K * K, AMIN)
             fr = dict(lengths=lin("len") * K, areas=a, artic=D["art"][i].astype(np.int32), incisor=float(lin("inc")) * K,
                       velum=float(lin("vel")) * K * K, ts3=float(lin("tts")))
+            if ISTHMUS != 1.0:   # his long soft palate drops onto the tongue as the velum opens (engine_nose2.py's isthmus)
+                fr["areas"] = a = a.copy(); a[16:20] *= np.exp(np.log(ISTHMUS) * np.clip(fr["velum"] / 0.33, 0, 1))
             frames.append(fr); walls.append(VM.walls_of(a))
             fcs.append(1.84 * 35000 / (np.pi * 2 * np.sqrt(a.max() / np.pi)))
         y44 = V.synth_flow(frames, np.r_[u44, np.zeros((nfr - 1) * V.STEP - len(u44))], walls, None)

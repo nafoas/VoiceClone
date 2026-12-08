@@ -15,6 +15,8 @@ from scipy.fft import idct
 X = sf.read("reference/source/prince_reference.wav")[0].mean(1); SRX = 48000
 WIN = {0.05: (0.07, 0.14), 0.30: (0.31, 0.365), 0.52: (0.535, 0.60), 0.73: (0.745, 0.785)}
 BANDS = ((500, 1000), (1000, 2000), (2000, 4000), (4000, 8000))
+BW = np.array([float(q) for q in os.environ.get("BW", "2,2,2,2").split(",")])
+NEXT = os.environ.get("NEXT", "0") == "1"   # also free: lateral recess neck area, olfactory volume
 
 
 def bands_of(y, f0, sr, a, b):
@@ -37,12 +39,31 @@ def his_nose_prof(size, nlen):
 BV.his_nose = his_nose_prof
 
 
+def sinuses_of(x):
+    """x[4:]: length, lining, nostril, lateral recess volume (x), [lateral recess neck area (x), olfactory volume (x)]"""
+    e = np.exp(x[4:-1] if ISTH else x[4:]); svol = e[3]; sneck = e[4] if len(e) > 4 else 1.0; ovol = e[5] if len(e) > 5 else svol
+    return [(q[0] * (sneck if i < 2 else 1.0), q[1], q[2] * (svol if i < 2 else ovol)) for i, q in enumerate(SINUS0)] or None
+
+
+ISTH = os.environ.get("ISTH", "0") == "1"   # + his long soft palate dropping onto the tongue as the velum opens
+IS0, IS1, VREF = 16, 20, 0.33              # the 4 sections just in front of the velum; full drop at a 0.33 cm2 port
+
+
+def isthmus(fr, f):
+    """The way into the mouth behind the velum narrowed by f (x the area), in step with the velum's opening."""
+    if f == 1.0:
+        return fr
+    fr = dict(fr); a = fr["areas"].copy(); a[IS0:IS1] *= np.exp(np.log(f) * np.clip(fr["velum"] / VREF, 0, 1)); fr["areas"] = a
+    return fr
+
+
 def held2(t, x):
-    PROF[0] = x[:4]; nlen, nloss, nost, svol = np.exp(x[4:])
+    PROF[0] = x[:4]; nlen, nloss, nost = np.exp(x[4:7])
     Z = np.array(z, float).copy(); Z[6] = nlen
-    VM.PHYS.update(nose_loss=nloss, nostril=nost, sinuses=[(s[0], s[1], s[2] * svol) for s in SINUS0] or None)
+    VM.PHYS.update(nose_loss=nloss, nostril=nost, sinuses=sinuses_of(x))
     VM._setup(Z)
-    fr = frame_at(MID[round(t["t"][0], 2)]); u = flow_for(t["f0"]); nfr = len(u) // V.STEP + 2
+    fr = isthmus(frame_at(MID[round(t["t"][0], 2)]), float(np.exp(x[-1])) if ISTH else 1.0)
+    u = flow_for(t["f0"]); nfr = len(u) // V.STEP + 2
     y = V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None)
     return tones_of(y, t["f0"]), bands_of(y, t["f0"], V.SR, 0.12, 0.28)
 
@@ -50,13 +71,14 @@ def held2(t, x):
 def resid(x):
     r = []
     for t in TS:
-        lv, bd = held2(t, x); r += [err(lv, t)[0], 2.0 * (bd - HISBANDS[round(t["t"][0], 2)])]
+        lv, bd = held2(t, x); r += [err(lv, t)[0], BW * (bd - HISBANDS[round(t["t"][0], 2)])]
     return np.concatenate(r)
 
 
 def show(x, tag):
     print(f"== {tag}: profile {np.round(x[:4], 2).tolist()}, length {np.exp(x[4]):.2f}, lining x{np.exp(x[5]):.2f}, "
-          f"nostril x{np.exp(x[6]):.2f}, recesses x{np.exp(x[7]):.2f}")
+          f"nostril x{np.exp(x[6]):.2f}, recesses x{np.round(np.exp(x[7:(-1 if ISTH else None)]), 2).tolist()} -> {sinuses_of(x)}"
+          + (f", isthmus x{np.exp(x[-1]):.2f}" if ISTH else ""))
     for t in TS:
         lv, bd = held2(t, x); e, k = err(lv, t)
         print(f"  {t['lab']}@{t['t'][0]:.2f}: tones rms {np.sqrt(np.mean(e ** 2)):5.1f} dB | bands ours {np.round(bd, 1).tolist()} "
@@ -64,16 +86,25 @@ def show(x, tag):
 
 
 if __name__ == "__main__":
-    x0 = np.r_[np.zeros(4), np.log([z[6], 1.0, 1.0, 1.0])]
+    OUTJ = os.environ.get("OUTJ", "out/footing/engine_nose2.json"); NX = 10 if NEXT else 8
+    XI = [np.log(0.3)] if ISTH else []
+    x0 = np.r_[np.zeros(4), np.log([z[6], 1.0, 1.0, 1.0]), np.zeros(NX - 8), XI]
     show(x0, "current nose")
-    lo = np.r_[np.full(4, -2.0), np.log([0.5 * z[6], 0.25, 0.25, 0.01])]; hi = np.r_[np.full(4, 2.0), np.log([2.5 * z[6], 40.0, 8.0, 20.0])]
+    lo = np.r_[np.full(4, -2.5), np.log([0.5 * z[6], 0.1, 0.1, 0.01]), np.full(NX - 8, np.log(0.05)), [np.log(0.03)] * len(XI)]
+    hi = np.r_[np.full(4, 2.5), np.log([2.5 * z[6], 40.0, 8.0, 40.0]), np.full(NX - 8, np.log(40.0)), [0.0] * len(XI)]
+    starts = [x0]
+    if os.environ.get("FROM"):
+        xf = np.array(json.load(open(os.environ["FROM"]))["x"]); starts.append(np.r_[xf, np.zeros(NX - len(xf)), XI])
+    starts.append(np.r_[np.zeros(4), np.log([z[6], 1.0, 1.0, 5.0]), np.zeros(NX - 8), XI])
     best = None
-    for s, xs in enumerate((x0, np.r_[np.zeros(4), np.log([z[6], 8.0, 1.0, 1.0])], np.r_[-0.8, 0, 0, 0, np.log([1.5 * z[6], 8.0, 1.0, 1.0])])):
-        r = least_squares(resid, np.clip(xs, lo + 1e-6, hi - 1e-6), bounds=(lo, hi), diff_step=0.05, max_nfev=40)
-        print(f"start {s}: cost {r.cost:.0f}", flush=True)
+    if os.environ.get("ONLY"):   # run one start only (several processes in parallel)
+        starts = [starts[int(os.environ["ONLY"])]]
+    for s_, xs in enumerate(starts):
+        r = least_squares(resid, np.clip(xs, lo + 1e-6, hi - 1e-6), bounds=(lo, hi), diff_step=0.05, max_nfev=int(os.environ.get("NFEV", 40)))
+        print(f"start {s_}: cost {r.cost:.0f}", flush=True)
         if best is None or r.cost < best.cost:
             best = r
     show(best.x, "fitted nose")
     L, a = his_nose_prof(size, np.exp(best.x[4]))
-    json.dump(dict(x=best.x.tolist(), cost=float(best.cost), nose_len=L.tolist(), nose_area=a.tolist(),
-                   area0=_his_nose0(size, z[6])[1].tolist()), open("out/footing/engine_nose2.json", "w"), indent=1)
+    json.dump(dict(x=best.x.tolist(), cost=float(best.cost), isthmus=float(np.exp(best.x[-1])) if ISTH else None, nose_len=L.tolist(), nose_area=a.tolist(), sinuses=sinuses_of(best.x),
+                   area0=_his_nose0(size, z[6])[1].tolist()), open(OUTJ, "w"), indent=1)

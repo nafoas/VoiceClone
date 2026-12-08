@@ -15,8 +15,9 @@ from scipy.optimize import least_squares
 ART = VM.ART
 if os.environ.get("NOSE"):
     NZ = json.load(open(os.environ["NOSE"])); xn = np.array(NZ["x"]); PROF[0] = xn[:4]
-    nlen_f, nloss_f, nost_f, svol_f = np.exp(xn[4:]); z = np.array(z, float); z[6] = nlen_f
-    VM.PHYS.update(nose_loss=nloss_f, nostril=nost_f, sinuses=[(s[0], s[1], s[2] * svol_f) for s in SINUS0] or None)
+    nlen_f, nloss_f, nost_f = np.exp(xn[4:7]); z = np.array(z, float); z[6] = nlen_f
+    VM.PHYS.update(nose_loss=nloss_f, nostril=nost_f, sinuses=[tuple(q) for q in NZ["sinuses"]] if NZ.get("sinuses") else
+                   [(s[0], s[1], s[2] * float(np.exp(xn[7]))) for s in SINUS0] or None)
 else:
     PROF[0] = np.zeros(4)
 VM._setup(z)

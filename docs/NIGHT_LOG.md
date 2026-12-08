@@ -60,3 +60,21 @@ improvement in the morning."
     again (open problem 15). Built as bun_anat_mouth.json, but its poses don't carry over into the engine (vowels miss
     by 2.93 semitones there; the n's are brighter, +21 dB). So I'm refitting the poses in the engine itself
     (engine_bun.py, held sounds, ~0.3 s per try).
+- 07:15 UTC:
+  - **Bun rebuild: a structural failure, reported rather than fitted around (rules 1, 9).** With no bends, the bun's
+    9 articulators fitted in the engine itself (engine_bun.py) can't make his n (19.6 dB off) or his m (17.8). In
+    context its murmurs are 29-35 dB too bright at 4-8 kHz and its vowels miss by 2.95 semitones. Why: the bun
+    anatomy's tube is 0.3-0.8 cm² wide everywhere (2.5-3.5 cm³ in all). VocalTractLab's human mouth shrunk to his
+    size is 1.9-2.7 cm² at its widest (7-11 cm³) and makes his vowels and n's far better. The old fitter's 3.2 cm²
+    throats (open problem 14) were it reaching for that width. Proposal for Da Boss (rule 9): his mouth's
+    cross-sections at human proportions for his size, logged as a departure for the ability it serves. Not adopted.
+  - VocalTractLab's own full synthesizer at his pitch has the brightest murmurs of all (2-8 kHz 18-40 dB over his)
+    and no 2-8 kHz jump at its releases. If Da Boss heard footing1's piece 3 as N, the murmur highs are not the L.
+  - **A mechanism for his murmurs: his long soft palate.** His first n has a valley at 0.8-1.8 kHz and a peak at
+    ~2.3 kHz; his last n is dark at 2-4 kHz. That is the textbook pattern of the closed mouth behind the tongue acting
+    as a side chamber. For the first n's valley to sit that low, the way into the mouth behind the velum must be
+    narrow, like a rabbit's soft palate dropping onto the tongue (the bun model's "soft palate" control). On VTL
+    Prince's held n's, narrowing the 4 sections in front of the velum to x0.3 brings out his ~2.2 kHz peak (first n
+    7.6 -> 6.8 dB, second 13.2 -> 10.2, m 8.4 -> 7.2). In context the first n's 2-4 kHz goes from 13 dB under his to
+    2 over, and the second n's from 25 under to 12 under. Now fitting it jointly with the nose (one setting, in step
+    with the velum's opening), 3 starts in parallel.
