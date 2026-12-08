@@ -231,7 +231,7 @@ improvement in the morning."
   some sounds and too weak in others at the same pitch. An m fitted with the 2nd tone weighted (`TW=1,4,4`) raises
   it (held -9.8 -> -5.5 dB; held mmm H1-H2 12.9 -> 9.2, his 3.4), but the m in context gets worse (4.0 -> 4.9): not
   adopted (fitting around, rule 9). Logged.
-- **09:40** **The held tests had no head.** Every held test tonight (nose fits, capacity tests) skipped the head
+- **09:24** **The held tests had no head.** Every held test tonight (nose fits, capacity tests) skipped the head
   filter and the voice-path dip that the phrase render applies. The head lifts 2-4 kHz 3-5 dB relative to a 220 Hz
   first tone, so the fits aimed a few dB dark in the mid-highs (that's part of why the m and first n came out +5..+7
   at 1-4 kHz in the phrase but ~+1 held). And the vowel fits never looked above 4 kHz: v11's "ee" lost 12 dB of its

@@ -1030,7 +1030,7 @@ the voice-path dip are new: all need your OK before anything is adopted.
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v11 (morning8 piece 3) |
 4. **VTL Prince v12**.
 
-Found at 09:35: every held test tonight (the nose fits and the capacity tests) left out two things the phrase render
+Found at 09:24: every held test tonight (the nose fits and the capacity tests) left out two things the phrase render
 does: his head (render_footing.py's head filter lifts 2-4 kHz 3-5 dB relative to a 220 Hz first tone) and the
 voice-path dip. So the held fits aimed a few dB dark in the mid-highs, and they never looked above 4 kHz for the
 vowels at all: the fitted "ee" in v10/v11 lost 12 dB of its top octave in the phrase (8-12 kHz -54.6 dB re its
