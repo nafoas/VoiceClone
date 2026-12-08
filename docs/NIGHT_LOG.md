@@ -452,6 +452,13 @@ improvement in the morning."
     last n's centre 596 -> 684 Hz (his 919); transitions, vowels (2.30 st) and the recogniser unchanged (no "l").
     The m's wide-search shape: held better, in the phrase worse (5.5 -> 6.0): left out.
     **morning15.wav** (his | current | v17 | v18): made, predictions sealed.
+- **11:20** **The m's voice** (v18b). His m has no voice of its own in the bank, so since v16 it has borrowed the
+  "ar"'s cycles (nearest in time). Only 9 of those survive the edge trim, and they are darker than the "ã"'s 20 (2nd /
+  3rd / 5th tone -2.8 / -3.5 / -7.6 dB): likely still recovery error. New probe `BANK_FORCE=t0:t1:rec` (render_his.py,
+  with BANK_LOCK): play the stretch recorded nearest clip time rec over t0-t1. The m voiced by the "ã"'s cycles: m
+  5.5 -> **4.1** dB, its start 10.8 -> **7.7**, mean 5.6 -> **5.1**; hum share / centre 68 % / 646 Hz -> **60 / 742** (his
+  64 / 733). The same for the second n: worse (6.1 -> 6.7 / 7.0); for the "ũ": no change. **v18b** = v18 + the m's
+  voice from the "ã". **morning16.wav** (his | current | v18 | v18b): made, predictions sealed.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
@@ -460,9 +467,11 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-0. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
+0. **morning16.wav**: his | current | v18 | **v18b** (v18 with the m voiced by his "ã"'s recorded cycles instead of
+   the "ar"'s, which are darker and fewer). Mean tone error 5.1 dB, the lowest yet; the m's colour lands on his.
+0a. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
    wide search; timing, velum and vowels unchanged). Small differences; does any n move toward N?
-0a. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
+0b. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
    his formant tracks: the first n lets go faster, the second n closes more gently). Same colours as v16.
 1. **morning13.wav**: his clip | the current mouth | VTL Prince v15 | **v16** (v15's mouth; only which of his
    recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
@@ -532,12 +541,15 @@ candidate.
 - **Re-shaped three n's with a wide search** (v18, morning15): every one of VocalTractLab's 17 tongue/jaw/lip
   parameters searched at once inside its ranges (the old fits only moved locally). First n 4.5 -> 3.9 dB, second
   6.9 -> 6.1, last 4.1 -> 3.4; nothing else moved. The m's re-shape was better held, worse in the phrase: left out.
+- **Voiced the m with his "ã"'s cycles** (v18b, morning16): the m has no recovered voice of its own and was
+  borrowing the "ar"'s, which are darker and fewer. m 5.5 -> 4.1 dB, mean 5.1, the m's colour on his.
 - **Tested the nose's length fairly** (open problem 36): the best mouth each nose allows, for every nasal. Nose B'
   (1.9 cm) wins for all three n's; the baseline length (1.3 cm) only for the m (its 2nd tone -6.6 dB, his -3.1,
   nose B' -11.3). The second n can't be fixed by any tongue shape with either nose: its throat sets its too-strong
   2nd tone (widening the throat behind it fixes the 2nd tone and darkens everything else). Open problem 38.
 
-**Where v15 / v16 / v17 / v18 stand, by the numbers (advisory; your ear decides):**
+**Where v15 / v16 / v17 / v18 stand, by the numbers (advisory; your ear decides):** (v18b = v18 with the m voiced by
+the "ã"'s cycles: mean **5.1 dB**, m **4.1**, the m's start 10.8 -> 7.7, m hum share / centre 60 % / 742 Hz, his 64 / 733)
 
 | | current mouth | v15 | v16 | v17 | v18 | his |
 |---|---|---|---|---|---|---|
@@ -573,7 +585,8 @@ into the second and last n are abrupt where his darken over ~20 ms; (v16) the la
   murmur's 2nd tone (the hum's 2nd harmonic); the baseline length gives his 2nd tone back and the 1-2 kHz excess with
   it. With the best mouth for each, nose B' is closer for the three n's and the short nose for the m. Which matters
   more to your ear? (open problem 36; morning13_nose)
-- The voice-bank change in v16 (his cycles in step with his clip, the spoiled edges left out): adopt or not.
+- The voice-bank change in v16 (his cycles in step with his clip, the spoiled edges left out): adopt or not. And
+  v18b's: the m voiced by the "ã"'s cycles rather than the nearest-in-time "ar"'s.
 - The rabbit nose (beyond ±15 %), the soft palate's narrowing, and the 5.5-7.5 kHz dip on the voice's path (a new
   element, standing in for the piriform fossae beside his larynx): adopt or not. The nose's recesses are close to
   hum2's, which you heard as "through a window".

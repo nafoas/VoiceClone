@@ -1310,3 +1310,29 @@ Anatomy audit: no change (VocalTractLab shapes inside its own ranges; nose B' as
 - Piece 4 vs piece 3: very small. If anything, the last n ("-nis") a little clearer and less muffled, the second n
   ("-nnar") a little less boomy. ~60 % you hear no difference.
 - The n's: still L to your ear (~70 %).
+
+## morning16.wav (2026-12-08 morning: v18 vs v18b, which of his voice cycles voice the m; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v18 (morning15 piece 4) |
+4. **VTL Prince v18b**.
+
+Why: his m has no voice of its own in the bank (its recovery isn't clean), so it borrows his recorded cycles at its
+pitch. Since v16 (`BANK_LOCK`) that has been the stretch recorded nearest in time: his "ar"'s. Only 9 of the "ar"'s
+cycles survive the edge trim, and they are darker than his "ã"'s 20 (2nd / 3rd / 5th tone 2.8 / 3.5 / 7.6 dB weaker),
+so they are the ones most likely to still carry recovery error. Held still, our m matched him better than it does in
+the phrase; this was the difference. v18b = v18 with the m (0.48-0.62 s) voiced by his "ã"'s cycles (new probe
+`BANK_FORCE` in render_his.py). Mouth, nose and timing identical. The same choice for the second n or the "ũ" makes
+nothing better (second n 6.1 -> 6.7 / 7.0; "ũ" unchanged), so only the m has it.
+Made by: as v18 (`TUBES=out/footing/p1_prince_v18_tubes.npz`), plus `BANK_FORCE=0.48:0.62:0.175`, then
+`python scripts/footing/morning.py reference/archive/morning16.wav out/footing/bun_fixN.npy out/footing/p18.npy out/footing/p18b.npy`.
+
+Numbers (advisory), v18 -> v18b: tone error m 5.5 -> **4.1**, the m's start (his "ɹ" label) 10.8 -> **7.7**, all else
+unchanged, mean 5.6 -> **5.1** dB; the m's hum share / bright / centre 68 / 1.1 / 646 Hz -> **60 / 0.5 / 742** (his
+64 / 1.0 / 733); the m's release rise 1-2 kHz +23 -> +15 dB (his +10), 2-4 kHz +11 -> +2 (his +14: the murmur is now
+brighter there, so less rise); its 2nd tone still weak (-11 dB re the 1st, his -3); recogniser "nanamuːni", no "l".
+
+Anatomy audit: no change (a voice-bank choice: which of his own recorded cycles play during the m).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: the "m" in "-mu-" a little more open and present, less muffled; the "-rmu-" join smoother.
+  ~50 % you hear it.
+- The m: still not quite his to your ear (its hum's 2nd tone is still weak), and the n's still L (~70 %).

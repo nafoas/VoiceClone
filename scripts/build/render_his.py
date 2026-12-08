@@ -73,6 +73,18 @@ def lock_pick(pool, t, st=None):
     a, b, idx = pool["st"][st]; L = b - a
     x = (t - a) % (2 * L) if L > 0 else 0.0; tau = a + (x if x <= L else 2 * L - x)
     return idx[int(np.argmin(np.abs(pool["t"][idx] - tau)))], st
+# probe: BANK_FORCE="t0:t1:rec,..." (with BANK_LOCK): over t0-t1 of the phrase, play the pool's stretch recorded nearest
+# clip time rec (e.g. "0.49:0.62:0.155": the m voiced with his "ã"'s cycles instead of the nearest stretch's)
+BANK_FORCE = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("BANK_FORCE", "").split(",") if w]
+
+
+def forced_stretch(pool, t):
+    for t0, t1, rec in BANK_FORCE:
+        if t0 <= t <= t1:
+            q = min(range(len(pool["st"])), key=lambda k: abs(pool["st"][k][0] - rec))
+            if abs(pool["st"][q][0] - rec) < 0.1:
+                return q
+    return None
 BANK_LOG = [None] if os.environ.get("BANK_LOG") else []   # debug: (time, pool, recorded time) per cycle -> BANK_LOG file
 
 
@@ -351,7 +363,7 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
         for c0, c1 in zip(cut[:-1], cut[1:]):
             t = tn[c0]; v = vs[who[c0]]; src = v["src"]
             if BANK_LOCK:   # his cycle recorded nearest this instant (see lock_pick)
-                j, st = lock_pick(src, t)
+                j, st = lock_pick(src, t, forced_stretch(src, t))
                 if prev is not None and (src is not prev or st != cur_st) and xf == 0:
                     xf, old_lk = XF, (prev, cur_st)
                 if BANK_LOG:
