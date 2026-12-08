@@ -270,7 +270,8 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     - Which property his ear hears as the L is not isolated. why1 points at the vowel and its edges.
     - Proposed, for his OK only: diagnostic splices first; then the mouth stripped back to anatomy; capacity tests
       for a held n and a held "a" before any fitting; no scale fitted to his verdicts.
-    - Open questions for him: where the clip came from, and whether an anatomy-only mouth is acceptable.
+    - Open questions for him: whether an anatomy-only mouth is acceptable, and whether to run the splices first.
+      (His n is a normal N, Da Boss 12-08; the review's "unusual n" was withdrawn.)
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

@@ -162,12 +162,13 @@ about the needed amount, and neither is anatomy:
 - **Soft cheeks and throat**, giving the shut cavity some give. The search made the walls stiffer instead (mouth
   ×2.6, lips ×4.8).
 
-**His n may be unusual, and the clip's origin matters.**
-- I have not measured a human n here. From the literature, a nasal murmur sits some tens of dB under its hum above
-  1 kHz. His first and last n sit 44-63 dB under.
-- If the clip is a processed or generated voice, part of that darkness may come from the processing, not from any
-  throat.
-- I don't know where the clip came from, and that changes what is possible.
+**His n is a normal N.** (Da Boss, 12-08: "It's a normal N... It only seems 'unusually dark' since you're comparing
+it to something not making an N sound at all.")
+- A first draft of this review called his n possibly "unusual" and asked whether the clip's origin made it too dark to
+  reach. That had no measurement behind it: no real N was compared, only a vague literature figure. In practice it
+  was judged against the model, which doesn't make an N at all. Withdrawn.
+- What it means: his n is what a real mouth with a nose does when the tongue seals it. The whole 15-20 dB miss is the
+  model's. Nothing about the target needs explaining away.
 
 ## 5. Finding 2: the vowel next to the n is wrong, and that is where your ear located it
 
@@ -365,6 +366,5 @@ makes his N.
 5. **No scale fitted to your verdicts.** Your ear on short A/B tests, with my predictions sealed and never adjusted.
 
 **Questions only you can answer:**
-- Where did the reference clip come from: a recorded voice (whose?), a processed one, or a generated one?
 - Are you willing to go back to an anatomy-only mouth, and accept a worse-sounding model while this is rebuilt?
 - Before any rebuilding, do you want the diagnostic splices (step 1) to pin down what your ear hears as the L?
