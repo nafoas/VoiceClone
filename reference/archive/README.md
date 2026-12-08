@@ -791,3 +791,40 @@ Vowel resonances: bun_w3 2.40 st mean error (v4 2.08, the best so far). Loudness
   vowels; piece 3 has the better first n.
 - If piece 2's m is still heard as L: the murmur bands are not what makes the L (open problem 9/23 weakened), and the
   next suspect is timing (the transitions), not the spectrum.
+
+## morning3.wav (2026-12-09 morning: the night's best line, VTL Prince v5; candidates, none adopted)
+Pieces (each RMS-matched, 0.6 s gaps): 1. his clip | 2. **our current mouth** (bun_fixN, the baseline he has heard:
+"La La Lillies") | 3. **VTL Prince v5** | 4. **v5 + his second n not fully sealed** (a 0.08 cm² gap).
+
+v5 = VTL Prince v4 (morning1 piece 4: VocalTractLab's tongue, jaw and lips shrunk to his size, his vowels fitted in
+its ranges, his timing, the rabbit nose and soft palate) plus two things found tonight:
+- **his nasal vowels**: his ã and hummy u are nasalised (PRINCE_IDENTITY); VocalTractLab's vowels shut the velum.
+  v5 holds it a little open (ã and ɐ˞ 0.15, ũ 0.4 of VocalTractLab's range). Tone error ã 5.0 -> 4.4, ũ 6.3 -> 5.9.
+- **his 5.5-7.5 kHz notch** (open problem 28): every voiced sound of his has one, 20-25 dB deep (not his fricative,
+  bursts or silence, so not the recording). Ours never had it. v5 puts a fixed dip on the voice's path only (6.5 kHz,
+  -22 dB; 12.8 kHz, -12 dB), standing in for lossy piriform fossae beside his larynx (the engine's single fossa gets
+  only part of the way: 13.5 -> 11.2 dB). Not post-processing: the mouth's own noise doesn't go through it.
+  Loudness share by band, phrase 1 (0-0.5 / 0.5-1 / 1-2 / 2-4 / 4-8 / 8-12 kHz): his 33.0 25.4 19.1 14.9 5.3 2.3;
+  current 31.7 24.4 20.2 12.6 8.0 3.0; v4 30.4 25.1 18.1 12.9 9.9 3.6; **v5 33.8 26.8 19.4 13.3 4.8 1.8**, the
+  first time our balance matches his.
+
+Piece 4: his second n is bright (open problem 27). With a 0.08 cm² gap under the tongue tip it matches his below
+4 kHz (tone error 13.4 -> 6.0 dB; bands +3 -3 -6 dB of his), but the gap opens a resonance near 4.4 kHz that his
+doesn't have.
+
+Anatomy audit (rule 2, §5): VocalTractLab's human mouth shrunk x0.6 (RULE ZERO: not a bun mouth; Da Boss decides);
+the rabbit nose and soft palate (beyond ±15 %, need his OK); velum during vowels 0.15-0.4 (within the velum's range);
+the voice-path dip (a new element standing in for fossae; needs his OK); the gap (a tongue that doesn't quite seal: a
+timing/gesture choice, within the tongue's range). Tissue and losses: checkpoint 8 (x1).
+
+Advisory numbers: tone error in context (tones_ctx.py), mean over 9 sounds: current 7.7, v4 8.0, v5 7.8, v5 + gap
+7.0 dB. The recogniser hears v5's last n as m (0.61; v4 0.49) and every version's other n's as n, including the
+current mouth's, which he hears as L, so it isn't a judge here.
+
+**Sealed predictions (before Da Boss listens; ~35 %):**
+- Piece 2: "La La Lillies", as before (a known anchor).
+- Piece 3: softer and less hissy on top than piece 2 and than v4, nearer his colour. The first n and the m a little
+  more N/M than piece 2. The last "-nis" may lean "-mis". Not yet a clean "Nannarmunis".
+- Piece 4: as piece 3, but "Nan-nar" closer to his: a lighter second n (risk: heard as "Nanyar" or "Nalar").
+- If pieces 3 and 4 still sound "La La Lillies" like piece 2: neither the murmur colour nor the top end is the L;
+  the next suspects are the timing and the movement into and out of each n (open problems 12, 17, 18).

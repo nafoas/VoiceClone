@@ -65,6 +65,18 @@ if SHAPES == "bun" and ISTHMUS != 1.0:   # the soft palate's drop for the bun mo
         ar_[16:20] *= np.exp(np.log(ISTHMUS) * np.clip(fr_["velum"] / 0.33, 0, 1)); fr_["areas"] = ar_
         return fr_
     BV.frame = _frame_isth
+SRCNOTCH = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("SRCNOTCH", "").split(",") if w]
+
+
+def _notch(u):
+    from scipy.signal import lfilter
+    for f0_, q_, g_ in SRCNOTCH:   # RBJ peaking filter, gain g_ dB (negative: a dip) at f0_, quality q_
+        A_ = 10 ** (g_ / 40); w_ = 2 * np.pi * f0_ / V.SR; al = np.sin(w_) / (2 * q_)
+        b_ = [1 + al * A_, -2 * np.cos(w_), 1 - al * A_]; a_ = [1 + al / A_, -2 * np.cos(w_), 1 - al / A_]
+        u = lfilter(b_, a_, u)
+    return u
+
+
 if SHAPES == "vtl":
     D = np.load(os.environ.get("TUBES", "out/footing/p1_tubes.npz")); DT = 110 / 44100; NV = len(D["len"])
     AMIN = float(os.environ.get("AMIN", 1e-4))
@@ -73,6 +85,8 @@ if SHAPES == "vtl":
         VM._setup(Z)
         s0 = R.render_phrase.poses[1]
         u44 = resample_poly(VM.airflow(src48, mins), 147, 160)
+        if SRCNOTCH:   # probe (open problem 28): a fixed zero on the voice's path only (not the mouth's noise), standing
+            u44 = _notch(u44)   # in for lossy piriform fossae beside his larynx; "f_Hz:Q:gain_dB"
         nfr = len(u44) // V.STEP + 2
         t = np.arange(nfr) * V.STEP / V.SR
         frames, walls, fcs = [], [], []

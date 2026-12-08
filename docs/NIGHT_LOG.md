@@ -126,12 +126,24 @@ improvement in the morning."
   holds only below ~5 kHz. Candidates: the piriform fossae beside his larynx (rabbits have them: their food channels),
   or his folds' real closing shape. First fossa probes (VocalTractLab's human fossa shrunk x0.6: 1.8 cm, 0.43 cm³) put
   a notch near 6.5 kHz but narrower than his; a size scan is running. Open problem 28.
+- **08:10** The fossa size scan (12 sizes): one fossa takes the vowels' 3.5-9.5 kHz error only from 13.5 to 11.2
+  dB (2.0 cm, 0.43 cm³); his notch is broader and deeper than one engine fossa makes. A fixed dip on the voice's
+  path (6.5 kHz -22 dB, 12.8 kHz -12 dB; render_footing `SRCNOTCH=`, standing in for lossy fossae) brings it to 8.4,
+  and the whole phrase's band balance to his (4-8 kHz 4.8 % vs his 5.3; v4 9.9). With the old nose, the murmurs'
+  4-8 kHz excess stays (+17-22): the rabbit nose fit wasn't compensating for the voice; both are needed.
+  - His second n with a gap under the tongue tip, on the notched voice: 0.08 cm² brings it 13.4 -> 6.0 dB (bands
+    within 3-6 dB below 4 kHz). Remaining: a 4.4 kHz resonance through the gap that his doesn't have (not noise:
+    identical with the engine's noise off).
+  - **morning3.wav**: his | current | VTL Prince v5 (v4 + nasalised vowels + the notch) | v5 + the gap. Predictions
+    sealed in reference/archive/README.md.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
 by your ear yet (rule 8).
 
 **To listen to, in this order:**
+0. **morning3.wav** first: his clip | the current mouth | VTL Prince v5 (the night's best line) | v5 with his second
+   n not fully sealed. If you only listen to one file, this one.
 1. **morning1.wav** (phrase 1). Pieces: his clip | our current mouth | VTL Prince v3 | VTL Prince v4 (+ rabbit nose
    and soft palate) | the current mouth with only that nose.
 2. **morning1_held.wav**: his n, n, m, n alone, then v4 humming a held mmm and nnn.
