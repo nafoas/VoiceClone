@@ -531,6 +531,11 @@ improvement in the morning."
     **-16** dB (his -21), into the last n F2 / F3 rms 278 / 664 -> 233 / 576 Hz.
   - **v18e** = v18d + that: mean tone error **4.5** dB. **morning18.wav** (his | current | v18c | v18e): made,
     predictions sealed.
+- **11:51** The first n voiced from the "ee"'s middle (as the "ũ" in v18e): no gain (3.9 / 4.3), left as v18e.
+  The m's 0.5-1 kHz is still 4-9 dB short through the whole m (its 2nd tone): the nose's length again. With v18e:
+  1.9 / 1.6 / 1.3 cm, mean 4.5 / 4.7 / 5.1 dB; m 4.1 / 3.9 / 4.8; last n 3.4 / 3.3 / 4.1; first n 3.9 / 4.5 / 5.2; the
+  recogniser hears his "r" before the m with the shorter noses ("nanarmuːni"). **morning18_nose.wav** (his | 1.9 |
+  1.6 | 1.3 cm): made, predictions sealed. Your call (open problem 36).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
@@ -542,6 +547,8 @@ candidate.
 0. **morning18.wav**: his | current | v18c | **v18e** (v18c with a closer "ã" and the "ũ" voiced from the middle of
    his "ee" rather than its phrase-final end). Mean tone error **4.5 dB** (current mouth 7.7), the lowest yet; the m's
    release is firmer again. If you listen to only one file, this one.
+0+. **morning18_nose.wav**: his | v18e at nose 1.9 cm | 1.6 cm | 1.3 cm (the baseline's own). The m's hum and the
+   last n's colour want the shorter nose; the first two n's the longer. Which is most him? (open problem 36)
 0a. **morning17.wav**: his | current | v18b | **v18c** (v18b with a closer "ee" and the r voiced like the m). 4.7 dB.
 0b. **morning16.wav**: his | current | v18 | **v18b** (v18 with the m voiced by his "ã"'s recorded cycles instead of
    the "ar"'s, which are darker and fewer). Mean tone error 5.1 dB, the lowest yet; the m's colour lands on his.

@@ -1396,6 +1396,33 @@ Anatomy audit: no change (a VocalTractLab shape inside its ranges; which of his 
   a touch more open. ~50 % you hear it.
 - The n's: still L to your ear (~65 %); if one moves toward N, the m.
 
+
+## morning18_nose.wav (2026-12-08 morning: the nose's length with v18e; your call, open problem 36)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. **v18e** (nose B', 1.9 cm) | 3. v18e with the nose 1.6 cm |
+4. v18e with the nose 1.3 cm (the baseline nose's own length). Everything else identical (v18e's mouths were fitted
+with the 1.9 cm nose, which favours piece 2 a little).
+Why: the m's weak hum (its 2nd tone ~8 dB under his; 0.5-1 kHz 4-9 dB short through the whole m) and the last n's
+dull colour are the nose's length; no mouth shape, throat, velum or voice fixes them. A shorter nose fixes both and
+costs the first two n's (their 1-2 kHz comes up). morning13_nose asked this with v16; this is the same question with
+the newest version.
+Made by: rendered as v18e with `NOSE=models/candidates/night_nose_n1_isth035_len16.json` / `..._len13.json`, then
+`python scripts/footing/morning.py reference/archive/morning18_nose.wav out/footing/p18e.npy out/footing/p18e_len16.npy out/footing/p18e_len13.npy`
+(piece 1 is his clip, added by morning.py).
+
+Numbers (advisory), 1.9 / 1.6 / 1.3 cm: mean tone error **4.5** / 4.7 / 5.1 dB; first n 3.9 / 4.5 / 5.2, second n 6.1 /
+6.6 / 7.4, m 4.1 / **3.9** / 4.8, the r into the m 5.5 / **5.1** / 5.3, last n 3.4 / **3.3** / 4.1; the m's hum share /
+centre 60 % / 742 Hz, 58 / 773, 55 / 822 (his 64 / 733); last n's bright share / centre 1.4 % / 687 Hz, 2.2 / 739,
+2.8 / 830 (his 3.4 / 919); bands re the 1st tone at 1-2 kHz (minus his) first n +3 / +8 / +11, m +5 / +9 / +13;
+recogniser: 1.9 cm "nanamuːni"; 1.6 and 1.3 cm "nanarmuːni" (it hears his "r" before the m), no "l" in any.
+
+Anatomy audit: 1.9 cm is x1.46 the baseline nose (beyond +-15 %, needs your OK, §5); 1.6 cm x1.23 (also beyond);
+1.3 cm is the baseline's own.
+
+**Sealed predictions (~35 %):**
+- Piece 4 (1.3 cm): the m and the last n hum more (fuller, more "mmm"), the first "Na-" more nasal/buzzy. Piece 3 in
+  between. Piece 2 the cleanest first n.
+- Which is most him: piece 3 (~40 %), piece 2 (~35 %), piece 4 (~25 %).
+
 ## splice3.wav (2026-12-08 morning: splice1/splice2 again, with VTL Prince v18d; diagnostic only)
 The same five pieces as splice1, with v18d (v18c + the wide-search "ã"; out/footing/p18d.npy: mean tone error 4.6 dB)
 as "ours": `OUTWAV=reference/archive/splice3.wav python scripts/footing/splice.py out/footing/p18d.npy`.
