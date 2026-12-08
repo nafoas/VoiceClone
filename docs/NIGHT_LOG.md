@@ -136,14 +136,31 @@ improvement in the morning."
     identical with the engine's noise off).
   - **morning3.wav**: his | current | VTL Prince v5 (v4 + nasalised vowels + the notch) | v5 + the gap. Predictions
     sealed in reference/archive/README.md.
+- **08:55** More probes on VTL Prince (numbers advisory, none heard):
+  - **His ɹ**: VocalTractLab has no shape for it; fitted one to his ɹ's resonances (vtl_r.py) and blended it in
+    (vtl_blend.py; its gesture model ignores unknown shapes). Tone error 12.0 -> 6.8 dB, vowel resonances 1.79 st
+    (best yet), but the recogniser hears it as "l" (0.94-0.97). Kept out of the main line.
+  - **The first n's 1-2 kHz excess** isn't the tongue body behind the tip (20 positions: never under +10.6 dB), the
+    velum's opening, or the throat's length (rabbit larynx up in the nasopharynx). His first n is 9 dB darker there
+    than his own last n, ours are alike. Lead: our voice is pooled by pitch, so his first n gets mid-phrase cycles,
+    not his softer phrase-onset ones.
+  - **Tip-only n** (tongue body and jaw held at the next vowel; open problems 12, 17): F2 after the first n goes from
+    falling 3.2 -> 2.2 kHz to rising 1.84 -> 2.14 (his flat 2.24), but the murmur gets +37 dB at 1-2 kHz (a big mouth
+    cavity behind the tip rings). VocalTractLab's raised body keeps the murmur dark; his tongue must drop fast at the
+    release. Rejected.
+  - **The recogniser hears an "l" in VTL Prince just before the last n** (v4 0.92, v5 0.43): the tip approaches
+    slowly with the mouth open. A faster tip (time constant 5 ms) removes it: v6 is heard "nanamuːnii", no l at all
+    (his "nanʌmuni"). The unsealed second n becomes "l" (0.49) with the faster tip, so it's out too.
+  - **morning4.wav**: his | current | **v6** (the headline file).
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
 by your ear yet (rule 8).
 
 **To listen to, in this order:**
-0. **morning3.wav** first: his clip | the current mouth | VTL Prince v5 (the night's best line) | v5 with his second
-   n not fully sealed. If you only listen to one file, this one.
+0. **morning4.wav** first: his clip | the current mouth | **VTL Prince v6**, the night's best. If you listen to only
+   one file, this one. Then **morning3.wav** (v5 and v5 with the second n unsealed) and **morning2.wav** (the bun
+   mouth widened x3).
 1. **morning1.wav** (phrase 1). Pieces: his clip | our current mouth | VTL Prince v3 | VTL Prince v4 (+ rabbit nose
    and soft palate) | the current mouth with only that nose.
 2. **morning1_held.wav**: his n, n, m, n alone, then v4 humming a held mmm and nnn.

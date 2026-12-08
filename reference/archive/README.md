@@ -828,3 +828,36 @@ current mouth's, which he hears as L, so it isn't a judge here.
 - Piece 4: as piece 3, but "Nan-nar" closer to his: a lighter second n (risk: heard as "Nanyar" or "Nalar").
 - If pieces 3 and 4 still sound "La La Lillies" like piece 2: neither the murmur colour nor the top end is the L;
   the next suspects are the timing and the movement into and out of each n (open problems 12, 17, 18).
+
+## morning4.wav (2026-12-09 morning: the headline file, VTL Prince v6; candidate, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth (the baseline: "La La Lillies") | 3. **VTL
+Prince v6**.
+
+v6 = v5 (morning3 piece 3) with the tongue tip moving faster (time constant 5 ms, VocalTractLab's fastest; was 8)
+and the voice-path dip a little narrower (Q 3; it was dulling his "ee"'s third resonance). Made by:
+`GES=models/candidates/p1_prince_r.ges SPEAKER=models/candidates/prince_vtl_r.speaker OUT=_prince_tc5 TC=0.005 python scripts/footing/vtl_prince.py`, then
+`TUBES=out/footing/p1_prince_tc5_tubes.npz SHAPES=vtl PHYS=neutral BUNSIZE=0.8 NOSE=models/candidates/night_nose_fit3.json SRCNOTCH=6500:3:-22,12800:3:-12 VELA=0.155:0.30:0.15,0.375:0.47:0.15,0.61:0.73:0.4 OUT=p6c python scripts/footing/render_footing.py`.
+
+Why the faster tip: with VocalTractLab's slower tip, the end of the "u" before the last n had ~20-30 ms with the
+tip almost at the ridge and the mouth still open (an l, by definition), and the phoneme recogniser heard an "l" there
+in v4 and v5 (0.41-0.92). With the faster tip it hears none anywhere: **"nanamuːnii"** (his clip: "nanʌmuni"; the
+current mouth: "nanarmumnini"). The recogniser is advisory only (it hears the current mouth's n's as n, and he
+doesn't), but it is the first version with no "l" in it at all.
+
+Left out on purpose (both measured better, both heard as "l" by the recogniser):
+- a fitted ɹ (VocalTractLab shape fitted to his ɹ's resonances, scripts/footing/vtl_r.py + vtl_blend.py): its tone
+  error 12.9 -> 6.8 dB, but it's a lip approximant and was heard as "l" (0.94-0.97);
+- the unsealed second n: with the faster tip, heard as "l" (0.49).
+
+Numbers (advisory): tone error in context 7.9 dB mean (current 7.7; v4 8.0); band balance 34.0 26.0 18.7 13.5 5.6
+2.2 % (his 33.0 25.4 19.1 14.9 5.3 2.3; current 31.7 24.4 20.2 12.6 8.0 3.0). Still off: the first n and the m are
++10-12 dB over his at 1-2 kHz; the second n is 14-19 dB too dark; F2 after the first n starts at 3.2 kHz (his 2.24).
+
+Anatomy audit: as morning3 (VocalTractLab's mouth shrunk x0.6, RULE ZERO; rabbit nose and soft palate and the
+voice-path dip beyond ±15 %/new, need his OK; velum and tip timing within range).
+
+**Sealed predictions (~35 %):**
+- Piece 2: "La La Lillies" (anchor).
+- Piece 3: "Nannar-munis" closer than anything before: the "-munis" heard as "-munis" or "-mu-nis" (the u is his u,
+  not "i"; no l before the last n). The first n may still lean L. If it's still "La La Lillies", the L is in
+  something none of the numbers see: tell me where it is worst and I'll splice that spot alone.

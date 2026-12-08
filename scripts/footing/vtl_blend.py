@@ -1,0 +1,29 @@
+"""VTL Prince: blend the motor parameters toward a fitted shape over a window of his time (VocalTractLab's gesture
+model ignores shapes it doesn't know, e.g. vtl_r.py's "r"). Raised-cosine in over RAMP s, held, out over RAMP s;
+velum (VO, VS) untouched; the lips never open wider than the score has them (LD = min), so the m still closes on time.
+Env: TUBES (in), SHAPE ("r"), SPEAKER (holding it), WIN ("0.46:0.505"), RAMP (0.02), OUT (npz).
+Run from the repo root: python scripts/footing/vtl_blend.py"""
+import os
+import numpy as np
+import vocaltractlab_cython as v
+from vocaltractlab_cython.VocalTractLabApi import _initialize, _close
+
+_close(); _initialize(os.environ.get("SPEAKER", "out/footing/prince_vtl_r.speaker"))
+D = dict(np.load(os.environ.get("TUBES", "out/footing/p1_prince3_tubes.npz")))
+NAMES = [p["name"] for p in v.get_param_info("tract")]
+tgt = v.get_shape(os.environ.get("SHAPE", "r"), "tract")
+w0, w1 = (float(q) for q in os.environ.get("WIN", "0.46:0.505").split(":")); RAMP = float(os.environ.get("RAMP", 0.02))
+DT = 110 / 44100; T = D["tract"].copy(); t = np.arange(len(T)) * DT
+w = np.clip(np.minimum((t - (w0 - RAMP)) / RAMP, ((w1 + RAMP) - t) / RAMP), 0, 1); w = 0.5 - 0.5 * np.cos(np.pi * w)
+keep = [NAMES.index("VO"), NAMES.index("VS")]; LD = NAMES.index("LD")
+for i in np.flatnonzero(w > 0):
+    s = T[i] + w[i] * (tgt - T[i]); s[keep] = T[i][keep]; s[LD] = min(s[LD], T[i][LD]); T[i] = s
+out = {k: [] for k in ("len", "area", "art", "inc", "tts", "vel")}
+for s in T:
+    ts = v.tract_state_to_tube_state(v.tract_state_to_limited_tract_state(s))
+    for k, key in (("len", "tube_length"), ("area", "tube_area"), ("art", "tube_articulator"), ("inc", "incisor_position"),
+                   ("tts", "tongue_tip_side_elevation"), ("vel", "velum_opening")):
+        out[k].append(ts[key])
+out = {k: np.array(x) for k, x in out.items()}
+np.savez(os.environ.get("OUT", "out/footing/p1_prince_r_tubes.npz"), **out, tract=T)
+print("blended", int((w > 0).sum()), "frames toward", os.environ.get("SHAPE", "r"), "->", os.environ.get("OUT", "out/footing/p1_prince_r_tubes.npz"))

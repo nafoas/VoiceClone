@@ -12,7 +12,7 @@ from vocaltractlab_cython.VocalTractLabApi import _initialize, _close
 DLY = [float(q) for q in os.environ.get("DLY", "0,0.025,0.03").split(",")]; ADV = float(os.environ.get("ADV", 0.0)); TC = float(os.environ.get("TC", 0.008))
 OUT = os.environ.get("OUT", "_prince3"); D = "out/footing"
 _close(); _initialize(os.environ.get("SPEAKER", f"{D}/prince_vtl.speaker"))
-g = open(f"{D}/p1_prince.ges").read()
+g = open(os.environ.get("GES", f"{D}/p1_prince.ges")).read()
 m = re.search(r'(<gesture_sequence type="tongue-tip-gestures"[^>]*>\n)(.*?)(  </gesture_sequence>)', g, re.S)
 rows = re.findall(r'<gesture value="([^"]*)" slope="([^"]*)" duration_s="([^"]*)" time_constant_s="([^"]*)" neutral="([^"]*)" />', m.group(2))
 # absolute boundaries, then move each closure's start later and its end earlier (the neutral gaps absorb it)
