@@ -1,0 +1,59 @@
+"""Footing ladder: render phrase 1 ("Nannarmunis") through his engine (his buzz as airflow, his nose, his head),
+with the mouth's shapes either ours (SHAPES=bun: the current fitted mouth) or VocalTractLab's own human articulation
+of the same phonemes on his timing, shrunk to his size (SHAPES=vtl: lengths x K, areas x K^2).
+PHYS=fixN: the search's tissue/loss settings (as now); PHYS=neutral: checkpoint 8's (all x1).
+Env: OUT name, K (0.6), TUBES (npz of VTL tube states). Run from the repo root: OUT=vtl_neutral SHAPES=vtl PHYS=neutral BUNSIZE=0.8 python scripts/footing/render_footing.py
+(needs out/footing/p1_tubes.npz from scripts/footing/vtl_human.py)."""
+import os, sys, json
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("START_FROM", "models/trial_fixN_mouth.json")
+sys.path.insert(0, "scripts/build"); sys.argv = sys.argv[:1]
+import numpy as np, soundfile as sf
+from scipy.signal import resample_poly
+import anatomy_search as A
+A.setup(); VC = A._W["VC"]; R = VC.R; VM = A._W["VM"]; M = A._W["M"]
+import bun_vtl as BV, vtl_tube as V
+import build_catalogue
+
+SHAPES = os.environ.get("SHAPES", "bun"); PHYSM = os.environ.get("PHYS", "fixN"); K = float(os.environ.get("K", 0.6))
+OUT = os.environ["OUT"]
+z, ph, size = A.decode(A.encode(A._W["z0"], A._W["ph0"], A._W["size0"]))
+if PHYSM == "fixN":
+    VM.PHYS.update(flow_peak=ph["flow_peak"], loss_q=ph["loss_q"], nose_loss=ph["nose_loss"], nostril=ph["nostril"],
+                   tissue={r: (ph[f"{r}_mass"], ph[f"{r}_damp"], ph[f"{r}_stiff"]) for r in A.REGIONS})
+else:
+    VM.PHYS.update(flow_peak=ph["flow_peak"], loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={})
+M.BUNSIZE[0] = size
+
+if SHAPES == "vtl":
+    D = np.load(os.environ.get("TUBES", "out/footing/p1_tubes.npz")); DT = 110 / 44100; NV = len(D["len"])
+    AMIN = float(os.environ.get("AMIN", 1e-4))
+
+    def through_vtl(src48, mins, poses, hop, Z, sr):
+        VM._setup(Z)
+        s0 = R.render_phrase.poses[1]
+        u44 = resample_poly(VM.airflow(src48, mins), 147, 160)
+        nfr = len(u44) // V.STEP + 2
+        t = np.arange(nfr) * V.STEP / V.SR
+        frames, walls, fcs = [], [], []
+        for tt in t:
+            q = float(np.clip((s0 + tt) / DT, 0, NV - 1)); i = int(q); f = q - i; j = min(i + 1, NV - 1)
+            lin = lambda key: (1 - f) * D[key][i] + f * D[key][j]
+            a = np.maximum(lin("area") * K * K, AMIN)
+            fr = dict(lengths=lin("len") * K, areas=a, artic=D["art"][i].astype(np.int32), incisor=float(lin("inc")) * K,
+                      velum=float(lin("vel")) * K * K, ts3=float(lin("tts")))
+            frames.append(fr); walls.append(VM.walls_of(a))
+            fcs.append(1.84 * 35000 / (np.pi * 2 * np.sqrt(a.max() / np.pi)))
+        y44 = V.synth_flow(frames, np.r_[u44, np.zeros((nfr - 1) * V.STEP - len(u44))], walls, None)
+        y = resample_poly(y44, 160, 147)
+        y = BV.head_baffle_filter(y, sr, float(Z[1]))
+        if VM.XMODE:
+            y = VM.cross_mode_limit(y, sr, t, np.array(fcs))
+        n = len(src48)
+        return np.r_[y, np.zeros(max(0, n - len(y)))][:n]
+    VM.through_engine = through_vtl
+
+R.PHRASES = [build_catalogue.PHRASES[0]]
+y = VC.render(z, A._W["st"]["tp"], cons=False)
+np.save(f"out/footing/{OUT}.npy", y); sf.write(f"out/footing/{OUT}.wav", y / np.abs(y).max() * 0.5, 48000)
+print("done", OUT, len(y) / 48000)

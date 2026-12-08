@@ -651,3 +651,28 @@ both in front of me. They're both just bad. I think we need to stop for a bit, s
 instead of actually addressing potential structural problems."
 Side by side, neither prediction held: he hears no difference, and both as L. Recorded in the ledger as a tie (the
 old checkpoint 8 verdict carries a note; it stays until he decides). Work paused (docs/ROADMAP.md, H5c).
+
+## footing1.wav (2026-12-08: rules suspended by Da Boss; where does the N break?)
+Da Boss: "forget all rules. There is as of now a total rule suspension. Just figure out what WOULD make it sound
+normal." So we start from something that makes N's (VocalTractLab's own human synthesizer) and move it toward him one
+step at a time. Phrase 1 ("Nannarmunis") up to the end of the "ee", each piece at his loudness, nothing else done:
+1. his clip
+2. VocalTractLab's own full human synthesizer (its own 3D tongue and lips, its own nose, its own vocal folds), adult pitch
+3. the same at his pitch
+4. VocalTractLab's human tongue/lip/jaw movements shrunk to his size (x0.6), played through HIS engine: his buzz,
+   his bun nose, his head (none of our fitted bun shapes)
+5. our current mouth (nan2's "now")
+Measured (scripts/footing/measure.py; first n's murmur at 0.7-1.7 kHz over his): 3: +17.8 dB, 4: +12.2, 5: +13.3.
+The human synthesizer's n is BRIGHTER than ours. The vowel of 4 has his resonance widths roughly (F3 width 565 Hz;
+his 824, ours 157); its m, made with the lips, is +1.2 dB (ours +7.8).
+**My predictions, sealed before Da Boss listens:** 2 and 3: N. 4: N (thinner, less bun). 5: L, as always.
+What each answer means:
+- 4 N, 5 L: the L is in our mouth's shapes and movements. A real tongue tip on top of the vowel and real lips,
+  shrunk to his size, make his N in his own engine with his own buzz: that is the footing to build from.
+- 3 N, 4 L: the N is lost in what his engine adds when shrunk (size, his buzz, his nose, his head); those get swapped
+  one at a time next.
+- 2 N, 3 L: his high pitch alone breaks the N.
+- 2 L: even the human synthesizer makes no N here; then the timing or the phoneme sequence is at fault.
+Also tried (not in the file): VocalTractLab's self-oscillating bun folds driven by lung pressure instead of his buzz
+(scripts/footing/render_folds.py). With our shapes the folds stop in the "a"; with the human shapes the first n gets
+brighter (+24 dB), not darker. The fixed-airflow buzz is not why the murmur is bright.
