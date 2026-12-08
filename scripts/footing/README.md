@@ -62,3 +62,7 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
 - `vtl_blend.py W=0.5`: part way toward the shape. `hum_vtl.py` takes `TUBES=` and `SRCNOTCH=`.
 - `rise.py a.npy ...`: release abruptness at each nasal (1-2 and 2-4 kHz rise from the murmur into the vowel, and the steepest 10-ms rise), his vs ours.
 - `humshare.py a.npy ...`: the Hummy Bnuy numbers (ROADMAP H table) per murmur: loudness share under 500 Hz, over 4 kHz, and the loudness centre.
+- `vtl_warp.py` (`WARP=` / `KNOTS=`): move a closure or release in time (and make it faster) without changing any
+  shape. `vtl_blend.py PARAMS=LD,LP`: blend only some motor parameters (a vowel's lip rounding carried through the
+  next consonant). `vtl_velum.py LEAD=0`: the velum fully open by each closure.
+- `render_folds.py` takes `TUBES`, `NOSE`, `VELA` (VTL Prince with real folds).

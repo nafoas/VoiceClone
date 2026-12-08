@@ -1151,3 +1151,37 @@ As morning10_held.wav, with v14's nose (soft palate x0.35) and m. Made by
 | VTL Prince v13b mmm / nnn (morning10_held) | 65 / 52 % | 27 / 31 % | 7 / 15 % | 1.0 / 1.7 % | 447 / 542 Hz | 15.4 / 20.9 dB |
 | **VTL Prince v14 mmm / nnn** | **66 / 53 %** | **26 / 33 %** | **7 / 12 %** | **1.0 / 2.0 %** | **438 / 531 Hz** | 14.2 / 21.1 dB |
 **Sealed prediction (~40 %):** as morning10_held; the nnn a touch rounder. Both still a little purer than his.
+
+## morning12.wav (2026-12-08 morning: v14 vs v15, timing only; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v14 (morning11 piece 4) |
+4. **VTL Prince v15**.
+
+v15 = v14 with no new shapes, only timing, each change matched to an instant measured in his clip:
+- **His m starts 35 ms before its label.** His "ɹ" (labelled 0.47-0.52 s) is acoustically m from ~0.488 s (every
+  band already at his m murmur's levels), so his m murmur is ~120 ms long. Ours stayed an open vowel until 0.518 s
+  (a 90 ms m). v15's lips close at 0.488 s.
+- **The last n**: closes at 0.727 s and releases at 0.813 s (his 0.730-0.735 and 0.810; v14 0.737 and 0.803), and
+  its release is faster (steepest 2-4 kHz rise 25 dB in 10 ms, his 28, v14 14).
+- **The lips keep the "ũ"'s rounding through the last n** until its release. v14 opened them before the tongue tip
+  closed, a brief open vowel between "u" and "n" (0.5-1 kHz 15 dB over his at 0.72-0.73 s); most of it is gone.
+- **The velum is fully open by each closure.** VocalTractLab's velum was still opening 30-50 ms into the second n,
+  m and last n.
+Made by (scripts/footing/vtl_warp.py and the new options of vtl_blend.py and vtl_velum.py):
+`TUBES=out/footing/p1_prince_v14_tubes.npz OUT=out/footing/p1_v14w2.npz KNOTS=0.74:0.74,0.788:0.803,0.815:0.813,0.90:0.90 python scripts/footing/vtl_warp.py`,
+`TUBES=out/footing/p1_v14w2.npz OUT=out/footing/p1_v14w3.npz KNOTS=0.69:0.69,0.737:0.727,0.79:0.79 python scripts/footing/vtl_warp.py`,
+`SPEAKER=models/candidates/prince_vtl_r.speaker LDMIN=0 RAMP=0.015 PARAMS=LD,LP TUBES=out/footing/p1_v14w3.npz PJSON=models/candidates/capacity_vtl_u_head_v02.json KEY=u WIN=0.70:0.80 OUT=out/footing/p1_v14w3L.npz python scripts/footing/vtl_blend.py`,
+`TUBES=out/footing/p1_v14w3L.npz OUT=out/footing/p1_v15a.npz KNOTS=0.44:0.44,0.518:0.488,0.60:0.60 python scripts/footing/vtl_warp.py`,
+`TUBES=out/footing/p1_v15a.npz OUT=out/footing/p1_prince_v15_tubes.npz HOLD=-0.015 LEAD=0.0 python scripts/footing/vtl_velum.py`,
+then the v14 render with `TUBES=out/footing/p1_prince_v15_tubes.npz OUT=p15`.
+
+Numbers (advisory), current / v14 / v15: mean tone error 7.7 / 6.2 / **6.0** dB (the "ɹ" 12.6 -> 10.5; everything
+else the same); the last n's bright share (> 4 kHz) 13.9 / 5.2 / 1.7 % (his 3.4); release instants within 5 ms of
+his for all four nasals; recogniser "nanamuːni" (his "nanʌmuni"; v14 "nanamuːnii"), no "l". Band balance 2-4 kHz
+12.0 % (his 14.9; v14 13.0).
+
+Anatomy audit: as morning11 (no shape changes; timing only).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: "-armu-" shorter in the vowel and longer in the hum (the m comes in earlier, as his does); the
+  "-ni" ending cleaner, with no little "uh" between the "u" and the "n". The first "Nannar" identical.
+- If the "-ar-" now sounds clipped or swallowed, his "r" needs more than 15 ms of its own and the m came too early.

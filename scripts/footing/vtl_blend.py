@@ -2,7 +2,8 @@
 model ignores shapes it doesn't know, e.g. vtl_r.py's "r"). Raised-cosine in over RAMP s, held, out over RAMP s;
 velum (VO, VS) untouched; the lips never open wider than the score has them (LD = min), so the m still closes on time.
 Env: TUBES (in), SHAPE ("r") or PJSON + KEY (a fitted shape's params), SPEAKER (holding it), WIN ("0.46:0.505"), RAMP (0.02), OUT (npz),
-LDMIN (1: lips never wider than the score's; 0 for a vowel's fitted lips), W (1.0: how far toward the shape).
+LDMIN (1: lips never wider than the score's; 0 for a vowel's fitted lips), W (1.0: how far toward the shape),
+PARAMS ("LD,LP": blend only these motor parameters, e.g. carry a vowel's lip rounding through the next consonant).
 Run from the repo root: python scripts/footing/vtl_blend.py"""
 import os
 import numpy as np
@@ -21,6 +22,8 @@ w0, w1 = (float(q) for q in os.environ.get("WIN", "0.46:0.505").split(":")); RAM
 DT = 110 / 44100; T = D["tract"].copy(); t = np.arange(len(T)) * DT
 w = np.clip(np.minimum((t - (w0 - RAMP)) / RAMP, ((w1 + RAMP) - t) / RAMP), 0, 1); w = float(os.environ.get("W", 1.0)) * (0.5 - 0.5 * np.cos(np.pi * w))
 keep = [NAMES.index("VO"), NAMES.index("VS")]; LD = NAMES.index("LD")
+if os.environ.get("PARAMS"):   # only these move; every other parameter keeps the score's
+    keep = [j for j, nm in enumerate(NAMES) if nm not in os.environ["PARAMS"].split(",")]
 for i in np.flatnonzero(w > 0):
     s = T[i] + w[i] * (tgt - T[i]); s[keep] = T[i][keep]
     if os.environ.get("LDMIN", "1") == "1":   # the lips never wider than the score's (keeps an m's closure on time)

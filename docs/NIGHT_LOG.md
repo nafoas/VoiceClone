@@ -335,6 +335,25 @@ improvement in the morning."
   - **Tube losses x2** (the cap): vowel resonances 2.73 -> 2.36 semitones off his (the "ũ"'s F2 1892 -> 1394 Hz, his
     1319), mean tone error the same (6.2), second n worse (7.5 -> 8.2). A candidate for open problem 10 (our
     resonances too sharp); not adopted on its own.
+- **10:14** **Timing, matched to his clip** (new `rise.py`-style instants: the steepest 10-ms band change near
+  each label):
+  - Release instants (1-2 / 2-4 kHz): his n1 .158/.160, n2 .378/.383, m .607/.605, n3 .812/.810; v14 n3 .800/.802
+    (10 ms early, and slow: the tip opened over 25 ms). Closures: his n2 .293, m **.485**, n3 .730; v14 n3 .742,
+    m .520.
+  - **His m starts 35 ms before its label**: his "ɹ" (0.47-0.52) is m from ~0.488 s (every band at his m murmur's
+    levels), so his m murmur is ~120 ms; ours was a vowel until 0.518 (a 90 ms m). That's most of the "ɹ" error.
+  - Between the "ũ" and the last n, v14's lips opened before the tip closed: a brief open vowel (0.5-1 kHz 15 dB
+    over his at 0.72-0.73 s), like an "uh" in "mu-ni".
+  - VocalTractLab's velum is still opening 30-50 ms into the second n, m and last n (his murmurs are steady from
+    the closure).
+  - **v15** = v14 with: the last n closing 10 ms earlier and releasing 10 ms later and faster (new
+    `vtl_warp.py`), the "ũ"'s lips held through it (`vtl_blend.py PARAMS=LD,LP`), the m closing at 0.488 s, the
+    velum open by each closure (`vtl_velum.py LEAD=0`). No shape changes. Mean tone error **6.0** (ɹ 12.6 -> 10.5),
+    last n's bright share 5.2 -> 1.7 % (his 3.4), every release within 5 ms of his, recogniser "nanamuːni" (his
+    "nanʌmuni"). Left: the m's first 30 ms are 15-20 dB dark at 1-2 kHz with the velum and mouth already in place
+    (probably the "ɹ"'s voice pool, still used there); our closures into the second and last n are abrupt where his
+    darken over ~20 ms.
+  - **morning12.wav** (his | current | v14 | v15): made, predictions sealed.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -342,8 +361,10 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-1. **morning11.wav**: his clip | the current mouth | VTL Prince v13b | **v14** (the night's best by the numbers:
-   mean tone error 6.2 dB, current 7.7). If you listen to only one file, this one: does any of the n's still say L?
+1. **morning12.wav**: his clip | the current mouth | VTL Prince v14 | **v15** (the night's best by the numbers:
+   mean tone error 6.0 dB, current 7.7; v15 = v14 with every closure and release on his timing). If you listen to
+   only one file, this one: does any of the n's still say L?
+1b. **morning11.wav**: his | current | v13b | v14 (v14: the soft palate x0.35 and the m re-fitted for it).
 2. **morning9.wav**: his | current | v11 | v12. v11 has better tones below 4 kHz in the "ee"; v12 keeps his top
    octave there (v11 lost 8-12 dB: the "through a wall" you heard on 12-03). Which "ee" sounds more like him?
 3. **splice2.wav**: the murmurs alone swapped between his clip and v12 (as splice1 did with the current mouth).
