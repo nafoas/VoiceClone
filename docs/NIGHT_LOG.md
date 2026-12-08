@@ -21,3 +21,14 @@ improvement in the morning."
 
 ## Log
 - 06:25 UTC: rules written; register started. footing1.wav (the ladder) sent before bed; his verdict pending.
+- 06:40 UTC: footing measurements (scripts/footing/measure.py, vowels.py).
+  - The n murmur's brightness is probably not the L. VocalTractLab's own human n is brighter still (+17.8 dB over
+    his at 0.7-1.7 kHz). Its shapes in our engine are similar (+12.2). With pressure-driven folds it is +24.
+  - Our fitted shapes cause the vowel's too-sharp resonances: the "a"'s F3 width is 513-565 Hz with VocalTractLab's
+    shapes against 157 with ours (his 824). Open problem 10.
+  - With the lips doing the closing, the m's murmur is +1.2 dB over his instead of +7.8.
+  - The 2.4-9.6 kHz rise at each n release is not engine noise: with the noise off, the levels are identical. It is
+    the vowel's F2 starting at the n's locus (~2,900-3,360 Hz against his ~2,240). Open problem 17.
+  - VTL Prince, step 1: VocalTractLab's vowels refitted to his at size K = 0.6, inside its own parameter ranges.
+    Fitted "a" 1086/2117/3759 (his 1080/2118/3724); "u" 377/1328/4082; "i" 359/3365/4289. The score uses "6_low"
+    for the ɐ˞; refitting that now.

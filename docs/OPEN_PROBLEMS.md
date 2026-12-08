@@ -22,7 +22,7 @@ Check this before building on any model or baseline. The "current mouth" is mode
 | 14 | 12-08 | **Shapes no bun has**: throats up to 7× the anatomy (n 3.22 cm², ɹ 2.03, i 1.86, m 1.67, ũ 1.48, iː 1.09); bends ×0.06-×10.8 | L_REVIEW §6; scripts/review/throat.py | OPEN: capped from now on (rule 2) |
 | 15 | 12-08 | Both "ee"s have fully rounded lips (round 0.99, 1.00) | L_REVIEW §6 | OPEN |
 | 16 | 12-08 | Tissue and loss settings far from checkpoint 8's (lips stiffness ×4.8, nose ×4.4, losses ×0.58) | L_REVIEW §6 | OPEN: capped (rule 2) |
-| 17 | 12-08 | **Bursts at the n's releases and closures**: 2.4-9.6 kHz overshoots the vowel by up to 17 dB, where his edges rise smoothly. Also with VocalTractLab's shapes, so it comes from the engine or the source. | footing measurements (NIGHT_LOG) | OPEN: candidate |
+| 17 | 12-08 | **The vowel's F2 starts high at each n release**: about 2,900 Hz with VocalTractLab's shapes and 3,360 with ours, against his ~2,240. That is the n's locus, and it passes through 2.4-4.8 kHz as F2 falls. These were first logged as "bursts"; with the engine's turbulence noise off, nothing changes (identical to 0.1 dB), so they are not noise. | NIGHT_LOG 12-08 | OPEN |
 | 18 | 12-08 | The second n closes 15-20 ms late (0.32 s vs his 0.30) | README why1 | OPEN |
 | 19 | 12-08 | A "throaty pop" at the second n's release into "-ar" | README why1 | OPEN |
 | 20 | 12-08 | **His buzz**: recovered by inverse filtering at 215-330 Hz (unreliable there), with ripples up to 16 dB; the 215 Hz pool has seams every ~130 ms. It is a fixed airflow that can't respond to the mouth closing. | L_REVIEW §4, §8; README why1 | OPEN |
