@@ -85,8 +85,13 @@ if SHAPES == "vtl":
         VM._setup(Z)
         s0 = R.render_phrase.poses[1]
         u44 = resample_poly(VM.airflow(src48, mins), 147, 160)
+        if os.environ.get("FLOWAC") == "1":   # probe (diagnostic only, 12-08): the airflow's steady part removed (10-ms running
+            from scipy.ndimage import uniform_filter1d   # mean), so no pressure can build behind a closure; unphysical
+            u44 = u44 - uniform_filter1d(u44, int(0.010 * V.SR))
         if SRCNOTCH:   # probe (open problem 28): a fixed zero on the voice's path only (not the mouth's noise), standing
             u44 = _notch(u44)   # in for lossy piriform fossae beside his larynx; "f_Hz:Q:gain_dB"
+        if os.environ.get("DUMPFLOW"):   # diagnostic: the airflow the engine is fed (44.1 kHz, phrase time from s0)
+            np.save(os.environ["DUMPFLOW"], np.r_[s0, u44])
         nfr = len(u44) // V.STEP + 2
         t = np.arange(nfr) * V.STEP / V.SR
         frames, walls, fcs = [], [], []

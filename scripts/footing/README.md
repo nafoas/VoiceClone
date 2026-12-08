@@ -87,3 +87,21 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
 - `vtl_blend.py` now keeps the input's tubes exactly outside its window (a time-warped input such as v17 has
   interpolated tubes that its motor parameters don't regenerate).
 
+
+**12-08 (day): faults found in the v18 series, and the checks that catch them**
+- `capacity_vtl_n.py` (and so `nas_cma.py`): the closure is found by VocalTractLab's articulator labels (1 tongue,
+  3 lower lip), not by section number. Before, a lip closure could slide into sections 24-38 and pass as the tongue
+  tip's: every wide-search "last n" was really closed by the lips (an m), and one m was sealed by the tongue behind the
+  lips (an n). The other articulator must now stay open (`OPENMIN`, 0.1 cm2).
+- `vtl_blend.py KEEPSEAL` (default on): a frame the input has sealed by the tongue stays sealed in the blend (the tip
+  pressed to the ridge, TTY raised, while the body moves). Halfway between two sealed shapes need not be sealed:
+  v18-v19b's first n leaked twice inside its closure (0.052, 0.147 s), the new last n once (0.788 s): flaps.
+- `seal_check.py`: each nasal's closure, frame by frame; reports any reopening between its first seal and its release.
+- `stripes.py`: clicks, as 1.5-ms spikes > 10 dB in any of four bands (his clip has two, 12 dB).
+- `vel_ease.py VELMOD=t0:t1`: the velum's closing eased on a raised cosine. VocalTractLab's score shut it into the
+  "ee" in ~20 ms, two frames before the n's ringing had died: a click (+27 dB at 1.5-3 kHz, 0.823 s, v16-v19a).
+- `render_his.py CYCLE_END=1`: the folds finish the cycle they are in when a voiced run ends (the last, partial cycle
+  closes on a half-cosine instead of being cut: a click at 6-10 kHz at 1.035 s). Off by default (the baseline's render
+  is unchanged).
+- `render_footing.py FLOWAC=1` (diagnostic only: the airflow's steady part removed) and `DUMPFLOW=path` (save the
+  airflow the engine is fed).

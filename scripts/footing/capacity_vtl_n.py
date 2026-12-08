@@ -40,7 +40,11 @@ for _k, (_t0, _tm, _w, _va) in VOW.items():
 def frame_of(s, vel, closure):
     ts = v.tract_state_to_tube_state(v.tract_state_to_limited_tract_state(s))
     L = np.array(ts["tube_length"]); a = np.array(ts["tube_area"]); art = np.array(ts["tube_articulator"])
-    gap = a[38:].min() if closure == "lips" else (a[24:38].min() if closure == "tip" else 0.0)   # the lips, the tip at the ridge, or none (a vowel)
+    # the closure by VocalTractLab's own articulator labels (1 tongue, 3 lower lip), not by section number: a lip closure
+    # can slide into sections 24-38, so until 12-08 19:30 a "tip" closure could be made by the lips (an m), and an m
+    # sealed by the tongue behind the lips passed as an m. The other articulator must stay open (> OPENMIN cm2).
+    tg = a[art == 1].min(); lp = a[art == 3].min() if (art == 3).any() else 9.0; om = float(os.environ.get("OPENMIN", 0.1))
+    gap = (lp if tg > om else 1.0) if closure == "lips" else ((tg if lp > om else 1.0) if closure == "tip" else 0.0)
     fr = dict(lengths=L * K, areas=np.maximum(a * K * K, 1e-4), artic=art.astype(np.int32), incisor=float(ts["incisor_position"]) * K,
               velum=vel, ts3=float(ts["tongue_tip_side_elevation"]))
     return isthmus(fr, ISF), gap

@@ -77,6 +77,10 @@ def lock_pick(pool, t, st=None):
 # nearest clip time rec (e.g. "0.49:0.62:0.155": the m voiced with his "ã"'s cycles instead of the nearest stretch's);
 # with tau0, t0 plays the cycle recorded at tau0 and on from there (mirrored at the stretch's ends) instead of t's own
 BANK_FORCE = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("BANK_FORCE", "").split(",") if w]
+# CYCLE_END=1 (VTL Prince, 12-08): the folds finish the cycle they are in at the end of a voiced run (the run's last,
+# partial cycle closes on a half-cosine instead of being cut mid-cycle: a step in the airflow, a click at 6-10 kHz).
+# Off by default, so the baseline's render is unchanged.
+CYCLE_END = os.environ.get("CYCLE_END") == "1"
 
 
 def forced_stretch(pools, pool, t):
@@ -401,6 +405,8 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
                 g *= np.exp(-(t - rr_[3]) / TAU_OFF)   # pressure behind the sealed mouth evens out (no dead cut)
             u = ph[c0: c1] - k[c0]
             pulse = np.interp(u, np.linspace(0, 1, len(cyc), endpoint=False), cyc) * g
+            if CYCLE_END and c1 == len(k) and u[-1] < 0.98 and len(pulse) > 1:   # the run's last cycle, cut short: it closes
+                pulse = pulse * (0.5 + 0.5 * np.cos(np.pi * np.arange(len(pulse)) / (len(pulse) - 1)))
             if BREATH > 0:   # pulsed aspiration: turbulence through the open fold gap, riding on this cycle's airflow
                 fl = pulse - pulse.min()                                    # the cycle's airflow (0 when shut)
                 nz_ = lfilter(*_BFILT, _BRNG.standard_normal(len(pulse)))   # turbulence as flow: falls with
