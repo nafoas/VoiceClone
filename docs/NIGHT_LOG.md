@@ -310,7 +310,7 @@ improvement in the morning."
     mouths, nose B with x0.35, models/candidates/night_nose_n1_isth035.json): first n 4.6 -> **3.9**, second n 8.8
     -> **7.5**, "ũ" 7.0 -> 6.8, m 3.4 -> 4.9, ɹ 12.2 -> 12.6; first n bands +7/-8 -> +3/-4 at 1-2/2-4 kHz. The m's
     mouth is being re-fitted for it, and m fits with its 2nd tone weighted (head counted) are running.
-- **10:00** Results and **v14**:
+- **09:59** Results and **v14**:
   - m fitted with its 2nd tone weighted and the head counted (`TW=1,3,2` / `1,4,4`, soft palate x0.19): 2nd tone
     -12.4 -> -8.6 / -6.1 dB (his -3.1) but tones 3.7 -> 4.3 / 4.4 and the tongue moves a lot (TBX -1.3, TBY +0.8 /
     +2.2). Not used (rule 9: fitting around a model that can't make it plainly).
