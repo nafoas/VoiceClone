@@ -321,6 +321,20 @@ improvement in the morning."
     1-2/2-4 kHz (v13 +7/-8); vowel resonances 2.73 semitones off (v12 2.93); recogniser "nanamuːnii", no "l".
     Held (morning11_held): mmm 66 / 26 / 7 / 1.0 %, centre 438 Hz, H1-H2 14.2 dB (his 64 / 27 / 8 / 1.0, 498 Hz, 3.4).
   - **morning11.wav** (his | current | v13b | v14) and **morning11_held.wav**: made, predictions sealed, sent.
+- **10:12** Probes on v14 (none adopted):
+  - "ũ" re-fitted for the x0.35 soft palate: in the phrase 6.8 -> 7.7. "ar": no move. Kept v14's.
+  - **Real folds** (render_folds.py, now with `TUBES`, `NOSE`, `VELA`): v14's mouth with the calibrated self-
+    oscillating folds voices all through the phrase, but it is 10-20 dB too bright everywhere (vowels 2-4 kHz -20
+    vs his -33; first n 1-2 kHz -53 vs his -73): the folds' source falls off far less steeply than his buzz. A
+    diagnostic, as on 12-08.
+  - **The first n's first 20-30 ms are wrong in the phrase** but its held shape at those instants is right: at
+    0.06-0.08 s ours has 1-2 kHz 14 dB over his and his ~2.3 kHz peak 20 dB under (from 0.09 s on it matches).
+    Not the shape (held at 0.055-0.11 s: identical), not the damping (tube losses x2: same onset). Part of it is
+    his recovered voice's cycle-to-cycle variation (each cycle averaged with 15 neighbours instead of 3: the
+    onset's 1-2 kHz excess 4-5 dB less; you approved 3, so not changed). Open.
+  - **Tube losses x2** (the cap): vowel resonances 2.73 -> 2.36 semitones off his (the "ũ"'s F2 1892 -> 1394 Hz, his
+    1319), mean tone error the same (6.2), second n worse (7.5 -> 8.2). A candidate for open problem 10 (our
+    resonances too sharp); not adopted on its own.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

@@ -2,7 +2,9 @@
 triangular glottis, bun-sized, calibrated in roadmap step 2: models/vtl_folds2_his.json) driven by lung pressure,
 instead of his recovered buzz pushed in as a fixed airflow. Pitch follows his clip; lung pressure on 0.03-1.00 s.
 SHAPES=bun (our fitted mouth) | vtl (VocalTractLab's human articulation shrunk by K). PHYS=neutral|fixN.
-Env: OUT, K, PRX (x the calibrated lung pressure).
+Env: OUT, K, PRX (x the calibrated lung pressure); for VTL Prince also TUBES, NOSE (a fitted nose json: profile,
+length, lining, nostril, recesses, soft palate), VELA (nasalised vowels), as render_footing.py. No voice-path dip
+(SRCNOTCH): the folds make the airflow.
 Run from the repo root: OUT=folds_vtl SHAPES=vtl BUNSIZE=0.8 python scripts/footing/render_folds.py"""
 import os, sys, json
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -25,6 +27,25 @@ else:
     VM.PHYS.update(loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={})
 M.BUNSIZE[0] = size
 
+if os.environ.get("NOSE"):   # a fitted nose, as render_footing.py
+    from scipy.fft import idct
+    NZ = json.load(open(os.environ["NOSE"])); xn = np.array(NZ["x"]); _hn0 = BV.his_nose
+
+    def _his_nose_fit(size_, nlen_):
+        L_, a_ = _hn0(size_, nlen_); a_ = a_.copy()
+        a_[4:] = a_[4:] * np.exp(np.clip(idct(np.r_[xn[:4], np.zeros(11)], norm="ortho"), np.log(0.25), np.log(4)))
+        return L_, a_
+    BV.his_nose = _his_nose_fit
+    nlen_f, nloss_f, nost_f = np.exp(xn[4:7])
+    z = np.array(z, float).copy(); z[6] = nlen_f
+    sins = [tuple(q) for q in NZ["sinuses"]] if NZ.get("sinuses") else \
+        ([(q[0], q[1], q[2] * float(np.exp(xn[7]))) for q in VM.PHYS["sinuses"]] if VM.PHYS.get("sinuses") else None)
+    VM.PHYS.update(nose_loss=nloss_f, nostril=nost_f, sinuses=sins)
+    VM.PHYS["tissue"].pop("nose", None) if isinstance(VM.PHYS.get("tissue"), dict) else None
+    print("nose from", os.environ["NOSE"], "length", round(nlen_f, 2), "lining x", round(nloss_f, 2), "nostril x", round(nost_f, 2))
+ISTHMUS = float(json.load(open(os.environ["NOSE"])).get("isthmus") or 1.0) if os.environ.get("NOSE") else 1.0
+VELA = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("VELA", "").split(",") if w]
+
 FD = json.load(open("models/vtl_folds2_his.json")); FO = FD["folds"]
 spk = BF.make_speaker(FD["static"], "out/footing/folds.speaker"); V.use_speaker(spk)
 X, SRX = sf.read("reference/source/prince_reference.wav"); X = X.mean(1)
@@ -34,7 +55,7 @@ rc = lambda u: 0.5 - 0.5 * np.cos(np.pi * np.clip(u, 0, 1))
 VON, VOFF = 0.03, 1.00
 
 if SHAPES == "vtl":
-    D = np.load("out/footing/p1_tubes.npz"); DT = 110 / 44100; NV = len(D["len"])
+    D = np.load(os.environ.get("TUBES", "out/footing/p1_tubes.npz")); DT = 110 / 44100; NV = len(D["len"])
 
 
 def frame_at(tau, poses, hop, Z, sr, s0):
@@ -42,8 +63,14 @@ def frame_at(tau, poses, hop, Z, sr, s0):
         q = float(np.clip(tau / DT, 0, NV - 1)); i = int(q); f = q - i; j = min(i + 1, NV - 1)
         lin = lambda key: (1 - f) * D[key][i] + f * D[key][j]
         a = np.maximum(lin("area") * K * K, 1e-4)
-        return dict(lengths=lin("len") * K, areas=a, artic=D["art"][i].astype(np.int32), incisor=float(lin("inc")) * K,
-                    velum=float(lin("vel")) * K * K, ts3=float(lin("tts"))), a
+        fr = dict(lengths=lin("len") * K, areas=a, artic=D["art"][i].astype(np.int32), incisor=float(lin("inc")) * K,
+                  velum=float(lin("vel")) * K * K, ts3=float(lin("tts")))
+        for (v0, v1, va) in VELA:   # nasalised vowels, as render_footing.py
+            ramp = float(np.clip(1 - max(v0 - tau, tau - v1, 0) / 0.025, 0, 1))
+            fr["velum"] = max(fr["velum"], va * ramp * K * K)
+        if ISTHMUS != 1.0:   # the soft palate's drop, as render_footing.py
+            fr["areas"] = a = a.copy(); a[16:20] *= np.exp(np.log(ISTHMUS) * np.clip(fr["velum"] / 0.33, 0, 1))
+        return fr, a
     q = np.clip((tau - s0) * sr / hop, 0, len(poses) - 1); i = int(np.floor(q)); f = q - i; j = min(i + 1, len(poses) - 1)
     pz = (1 - f) * poses[i] + f * poses[j]
     a, L, frac, port = M.area_of(Z, pz)
