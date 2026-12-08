@@ -32,3 +32,17 @@ improvement in the morning."
   - VTL Prince, step 1: VocalTractLab's vowels refitted to his at size K = 0.6, inside its own parameter ranges.
     Fitted "a" 1086/2117/3759 (his 1080/2118/3724); "u" 377/1328/4082; "i" 359/3365/4289. The score uses "6_low"
     for the ɐ˞; refitting that now.
+- 06:50 UTC: diagnostics and capacity tests.
+  - splice1.wav built (scripts/footing/splice.py): our murmurs and his swapped, with sealed predictions. It is
+    diagnostic only and asks whether the L is in the murmur or in the vowel's edges.
+  - VTL Prince v2: VocalTractLab's vowels refitted to his at his size (including its "6_low"). In context its vowels
+    miss by 3.0 semitones (bun 2.19, unfitted VocalTractLab 3.95). The "u" and the "ar" are pulled up by the
+    tongue tip getting ready for the n (VocalTractLab starts the tip ~90 ms before the closure).
+  - Capacity, bun (frequency-domain model, anatomy only): it can make the "a" (better than the fitted shape) and the
+    second n, but not the first or last n (+17-20 dB too bright). A longer, lossier nose lets it make his m with the
+    lips. Open problem 24.
+  - Capacity, engine (VTL Prince's mouth held at each nasal): every murmur has 16-23 dB too much 4-8 kHz, and it
+    comes through the nose. Open problem 23. This is consistent across every version so far, so it is a
+    candidate for the L: his murmurs are silent up there and the vowel switches the highs on at the release. Ours
+    keep them on throughout. Now fitting a nose profile (rabbit turbinates: narrow, lossy passages) to his four
+    murmurs.

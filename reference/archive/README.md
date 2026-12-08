@@ -676,3 +676,22 @@ What each answer means:
 Also tried (not in the file): VocalTractLab's self-oscillating bun folds driven by lung pressure instead of his buzz
 (scripts/footing/render_folds.py). With our shapes the folds stop in the "a"; with the human shapes the first n gets
 brighter (+24 dB), not darker. The fixed-airflow buzz is not why the murmur is bright.
+
+## splice1.wav (2026-12-08, night: is it the murmur or the vowel's edges? Diagnostic only, BUILD_RULES §0 rules 3 and 5)
+Only the nasal murmurs are swapped between his clip and our current mouth (nan2's "now"): his labels n .05-.155,
+n .30-.375, m .52-.61, n .73-.79. Both clips are first set to his loudness, and every segment keeps its own level.
+Crossfades are 6 ms. Phrase 1 up to the end of the "ee" (scripts/footing/splice.py). None of these is his voice;
+they only ask where the L lives.
+1. his clip
+2. his clip with OUR murmurs
+3. ours with HIS murmurs
+4. ours with his murmurs plus his first 40 ms of the vowel after each release
+5. his clip with our murmurs plus our first 40 ms after each release
+**My predictions, sealed before Da Boss listens:** 2: L. 3: N. 4: N. 5: L. Low confidence (about 55 %): the measures say
+our murmur is 11-21 dB too bright, but VocalTractLab's human n is brighter still.
+What each answer means:
+- 2 L and 3 N: the murmur is the L. Work goes on the murmur (the closed mouth behind the tongue, the nose, the lips).
+- 2 N and 3 L: the murmur is fine; the L is in the vowel around it. Then 4 and 5 say whether it is the first 40 ms
+  (the release) or the vowel itself.
+- 2 and 3 both L: the L needs both, or the cut is too crude. Then 4/5 decide.
+- 4 N but 3 L: the release (the first 40 ms of the vowel) carries the N.
