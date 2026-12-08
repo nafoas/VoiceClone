@@ -43,6 +43,19 @@ if os.environ.get("NOSE"):   # a fitted nose (scripts/footing/engine_nose2.py): 
 
 ISTHMUS = float(json.load(open(os.environ["NOSE"])).get("isthmus") or 1.0) if os.environ.get("NOSE") else 1.0
 ISTHMUS = float(os.environ.get("ISTHMUS", ISTHMUS))
+WIDE = float(os.environ.get("WIDE", json.load(open(os.environ["START_FROM"])).get("wide", 1.0)))
+if WIDE != 1.0:   # probe (rule 9): every cross-section of the bun anatomy x WIDE (engine_bun.py WIDE=)
+    _tube0 = M.tube
+    M.tube = lambda p9, neck, lar: (lambda r: (r[0] * WIDE,) + tuple(r[1:]))(_tube0(p9, neck, lar))
+    print("bun anatomy cross-sections x", WIDE)
+if SHAPES == "bun" and ISTHMUS != 1.0:   # the soft palate's drop for the bun mouth's frames too
+    _frame0 = BV.frame
+
+    def _frame_isth(*a_, **k_):
+        fr_ = _frame0(*a_, **k_); ar_ = fr_["areas"].copy()
+        ar_[16:20] *= np.exp(np.log(ISTHMUS) * np.clip(fr_["velum"] / 0.33, 0, 1)); fr_["areas"] = ar_
+        return fr_
+    BV.frame = _frame_isth
 if SHAPES == "vtl":
     D = np.load(os.environ.get("TUBES", "out/footing/p1_tubes.npz")); DT = 110 / 44100; NV = len(D["len"])
     AMIN = float(os.environ.get("AMIN", 1e-4))
