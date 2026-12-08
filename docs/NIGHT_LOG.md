@@ -543,39 +543,29 @@ November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been
 by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouched; everything new is a labelled
 candidate.
 
-**To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-0. **morning18.wav**: his | current | v18c | **v18e** (v18c with a closer "ã" and the "ũ" voiced from the middle of
-   his "ee" rather than its phrase-final end). Mean tone error **4.5 dB** (current mouth 7.7), the lowest yet; the m's
-   release is firmer again. If you listen to only one file, this one.
-0+. **morning18_nose.wav**: his | v18e at nose 1.9 cm | 1.6 cm | 1.3 cm (the baseline's own). The m's hum and the
-   last n's colour want the shorter nose; the first two n's the longer. Which is most him? (open problem 36)
-0a. **morning17.wav**: his | current | v18b | **v18c** (v18b with a closer "ee" and the r voiced like the m). 4.7 dB.
-0b. **morning16.wav**: his | current | v18 | **v18b** (v18 with the m voiced by his "ã"'s recorded cycles instead of
-   the "ar"'s, which are darker and fewer). Mean tone error 5.1 dB, the lowest yet; the m's colour lands on his.
-0c. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
-   wide search; timing, velum and vowels unchanged). Small differences; does any n move toward N?
-0d. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
-   his formant tracks: the first n lets go faster, the second n closes more gently). Same colours as v16.
-1. **morning13.wav**: his clip | the current mouth | VTL Prince v15 | **v16** (v15's mouth; only which of his
-   recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
-   Mean tone error 5.8 dB (current 7.7), vowel resonances the closest yet. If you listen to only one file, this one:
-   does any of the n's still say L, and does the "u" in "-mu-" sound more like his?
-1a. **morning13_nose.wav**: his | v16 | v16 with the baseline nose's length (open problem 36): which is more him,
-   the hum in the m and last n (piece 3) or the first "Na-" (piece 2)?
-1b. **morning12.wav**: his | current | v14 | v15 (v15 = v14 with every closure and release on his timing).
-1c. **morning11.wav**: his | current | v13b | v14 (v14: the soft palate x0.35 and the m re-fitted for it).
-2. **morning9.wav**: his | current | v11 | v12. v11 has better tones below 4 kHz in the "ee"; v12 keeps his top
-   octave there (v11 lost 8-12 dB: the "through a wall" you heard on 12-03). Which "ee" sounds more like him?
-2a. **splice3.wav**: the murmurs alone swapped between his clip and v18d (the newest; splice2 did it with v12).
-   Piece 2 (his clip with v18d's murmurs): N or L? That says whether the L is still in our murmurs.
-3. **splice2.wav**: the murmurs alone swapped between his clip and v12 (as splice1 did with the current mouth).
-   Piece 2 (his clip with v12's murmurs): N or L? That says whether the L is still in the murmurs.
-4. **morning11_held.wav**: his n, n, m, n alone, then v14 humming a held mmm and nnn (Hummy Bnuy H1).
-5. The steps, if you want them: **morning4** (v6) -> **morning5** (v8: the first-n nose) -> **morning6** (v9: all
-   four nasals) -> **morning7** (v10: the velum's timing, "ee", "ar") -> **morning8** (v11: "ũ") -> **morning10**
-   (v13: the m and "ũ" with the head counted) -> morning11.
-6. Older: **morning3**, **morning2** (the bun mouth widened x3), **morning1** + held files; diagnostics **splice1**
-   and **footing1**.
+**In one line:** VTL Prince (VocalTractLab's mouth shrunk to his size, his buzz, his nose) went from the current
+mouth's 7.7 dB mean tone error to **4.5 dB** (v18e), with every n a sealed tongue-tip closure on his timing and no "l"
+heard by the recogniser. Whether your ear still hears L is the one thing that matters now.
+
+**Start here (about 5 minutes; every file's predictions are sealed in reference/archive/README.md):**
+1. **morning18.wav**: his | current | v18c | **v18e**: the best so far. Does any n or the m say N/M now?
+2. **morning18_nose.wav**: his | v18e with the nose at 1.9 cm (now) | 1.6 cm | 1.3 cm (the baseline's own). The m's
+   hum and the last n's colour want the shorter nose, the first two n's the longer. Which is most him? (problem 36)
+3. **splice3.wav** (diagnostic): 1 his clip | 2 his clip with v18d's murmurs | 3 v18d with his murmurs | 4-5 the same
+   plus 40 ms after each release. Piece 2, N or L? That says whether the L is still in our murmurs.
+
+**The night's steps, newest first** (each file's piece 3 is the one before's piece 4):
+- **morning17.wav**: v18b | **v18c** (a closer "ee"; the r voiced like the m). 4.7 dB.
+- **morning16.wav**: v18 | **v18b** (the m voiced by his "ã"'s cycles, not the darker, fewer "ar" ones). 5.1 dB.
+- **morning15.wav**: v17 | **v18** (three n's re-shaped by a wide search). 5.6 dB.
+- **morning14.wav**: v16 | **v17** (the movements into and out of the n's retimed to his). 5.8 dB.
+- **morning13.wav**: v15 | **v16** (his recorded voice cycles: spoiled edges out, the rest in step with his clip). 5.8 dB.
+- **morning12.wav** (v15: every closure on his timing), **morning11.wav** (v14), **morning9.wav** (v11 vs v12: which
+  "ee"; v12 keeps his top octave), then morning10, 8, 7, 6, 5, 4 (v13 back to v6).
+
+**Older or diagnostic:** morning13_nose (the nose question with v16), splice2 (as splice3 with v12),
+morning11_held (Hummy Bnuy H1: a held mmm/nnn from v14; v18c's held numbers are in the log at 11:34), morning1-3,
+splice1, footing1 (the ladder; your verdict on it is still pending).
 
 **What I did:**
 - Wrote the 9 stagnation rules (BUILD_RULES §0), the open-problems register (now 31 entries) and this log.
