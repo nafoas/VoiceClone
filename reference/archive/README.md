@@ -1364,3 +1364,15 @@ Anatomy audit: no change (a VocalTractLab shape inside its ranges; a voice-bank 
 - Piece 4 vs piece 3: the "-nis" ending ("ee") a little less shrill, closer to his; the "-rmu-" a little smoother.
   ~50 % you hear it.
 - The n's: still L (~70 %).
+
+## splice3.wav (2026-12-08 morning: splice1/splice2 again, with VTL Prince v18d; diagnostic only)
+The same five pieces as splice1, with v18d (v18c + the wide-search "ã"; out/footing/p18d.npy: mean tone error 4.6 dB)
+as "ours": `OUTWAV=reference/archive/splice3.wav python scripts/footing/splice.py out/footing/p18d.npy`.
+1. his clip | 2. his clip with v18d's murmurs | 3. v18d with his murmurs | 4. v18d with his murmurs + his 40 ms after
+each release | 5. his clip with v18d's murmurs + v18d's 40 ms after each release.
+Why: since splice2 (v12) the murmurs moved a lot (re-shaped n's, his cycles in step, the m's voice) and the movements
+into and out of them were retimed to his. If v18d still says L, this says where: in the murmurs (2 L), or in the
+vowels around them (2 N and 3 L), or in the 40 ms after each release (4 N, 5 L).
+**Sealed predictions (~45 %):** 2: N (the murmurs are now within a few dB of his everywhere but the second n's 2nd
+tone). 3: closer to N than v18d alone. 4: N. 5: N, maybe a softer first n. If 2 is L, the murmurs still carry it and
+the tone/band measures are missing what your ear hears in them: the next thing to find.

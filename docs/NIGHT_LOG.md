@@ -532,6 +532,8 @@ candidate.
 1c. **morning11.wav**: his | current | v13b | v14 (v14: the soft palate x0.35 and the m re-fitted for it).
 2. **morning9.wav**: his | current | v11 | v12. v11 has better tones below 4 kHz in the "ee"; v12 keeps his top
    octave there (v11 lost 8-12 dB: the "through a wall" you heard on 12-03). Which "ee" sounds more like him?
+2a. **splice3.wav**: the murmurs alone swapped between his clip and v18d (the newest; splice2 did it with v12).
+   Piece 2 (his clip with v18d's murmurs): N or L? That says whether the L is still in our murmurs.
 3. **splice2.wav**: the murmurs alone swapped between his clip and v12 (as splice1 did with the current mouth).
    Piece 2 (his clip with v12's murmurs): N or L? That says whether the L is still in the murmurs.
 4. **morning11_held.wav**: his n, n, m, n alone, then v14 humming a held mmm and nnn (Hummy Bnuy H1).
