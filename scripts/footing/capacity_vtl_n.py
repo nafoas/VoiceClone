@@ -7,7 +7,7 @@ voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1s
 weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
 Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3),
 NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ.
-Vowels too (LABS a, ar, u, i): no closure, the velum held open as the renders' VELA. BW "1.5,2,4,2" (0 for 4-8 kHz
+Vowels too (LABS a, ar, u, i, r): no closure, the velum held open as the renders' VELA. BW "1.5,2,4,2" (0 for 4-8 kHz
 if the voice-path dip matters: the held voice has none).
 Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
 import os, sys, json
@@ -20,7 +20,7 @@ from vocaltractlab_cython.VocalTractLabApi import _initialize, _close
 _close(); _initialize(os.environ.get("SPEAKER", "models/candidates/prince_vtl_r.speaker"))
 INFO = v.get_param_info("tract"); NAMES = [p["name"] for p in INFO]
 LO = np.array([p["min"] for p in INFO]); HI = np.array([p["max"] for p in INFO]); RNG = HI - LO
-FREE = [i for i, n in enumerate(NAMES) if n not in ("VS", "VO")]
+FREE = [i for i, n in enumerate(NAMES) if n not in ["VS", "VO"] + [q for q in os.environ.get("FIX", "").split(",") if q]]   # FIX="TTX,TTY": also held
 LAM = float(os.environ.get("LAM", 0.3))
 XN = np.array(json.load(open(os.environ.get("NOSEJ", "models/candidates/night_nose_fit3.json")))["x"])
 PROF[0] = XN[:4]; _nl, _nloss, _nost = np.exp(XN[4:7]); ZN = np.array(z, float).copy(); ZN[6] = _nl
@@ -29,7 +29,9 @@ ISF = float(np.exp(XN[-1]))
 SND = {"n1": (0.05, 0.12), "n2": (0.30, 0.34), "m": (0.52, 0.57), "n3": (0.73, 0.76)}   # his label start, VTL Prince's mid-murmur time
 # vowels too (no closure): his label start, mid time, his window for the bands, the velum held at least (VELA, as v5-v9)
 VOW = {"a": (0.155, 0.23, (0.18, 0.28), 0.15), "ar": (0.375, 0.42, (0.39, 0.45), 0.15), "u": (0.61, 0.67, (0.63, 0.71), 0.4),
-       "i": (0.79, 0.88, (0.82, 0.96), 0.0)}
+       "i": (0.79, 0.88, (0.82, 0.96), 0.0), "r": (0.47, 0.495, (0.475, 0.515), 0.0)}
+for _q in [w for w in os.environ.get("VOWVEL", "").split(",") if w]:   # e.g. "u=0.2": another velum for a vowel
+    _k, _v = _q.split("="); VOW[_k] = VOW[_k][:3] + (float(_v),)
 for _k, (_t0, _tm, _w, _va) in VOW.items():
     SND[_k] = (_t0, _tm); HISBANDS[_t0] = bands_of(X, [q for q in M.T if round(q["t"][0], 3) == _t0][0]["f0"], SRX, *_w)
 

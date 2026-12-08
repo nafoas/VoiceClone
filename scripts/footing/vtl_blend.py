@@ -2,7 +2,7 @@
 model ignores shapes it doesn't know, e.g. vtl_r.py's "r"). Raised-cosine in over RAMP s, held, out over RAMP s;
 velum (VO, VS) untouched; the lips never open wider than the score has them (LD = min), so the m still closes on time.
 Env: TUBES (in), SHAPE ("r") or PJSON + KEY (a fitted shape's params), SPEAKER (holding it), WIN ("0.46:0.505"), RAMP (0.02), OUT (npz),
-LDMIN (1: lips never wider than the score's; 0 for a vowel's fitted lips).
+LDMIN (1: lips never wider than the score's; 0 for a vowel's fitted lips), W (1.0: how far toward the shape).
 Run from the repo root: python scripts/footing/vtl_blend.py"""
 import os
 import numpy as np
@@ -19,7 +19,7 @@ else:
     tgt = v.get_shape(os.environ.get("SHAPE", "r"), "tract")
 w0, w1 = (float(q) for q in os.environ.get("WIN", "0.46:0.505").split(":")); RAMP = float(os.environ.get("RAMP", 0.02))
 DT = 110 / 44100; T = D["tract"].copy(); t = np.arange(len(T)) * DT
-w = np.clip(np.minimum((t - (w0 - RAMP)) / RAMP, ((w1 + RAMP) - t) / RAMP), 0, 1); w = 0.5 - 0.5 * np.cos(np.pi * w)
+w = np.clip(np.minimum((t - (w0 - RAMP)) / RAMP, ((w1 + RAMP) - t) / RAMP), 0, 1); w = float(os.environ.get("W", 1.0)) * (0.5 - 0.5 * np.cos(np.pi * w))
 keep = [NAMES.index("VO"), NAMES.index("VS")]; LD = NAMES.index("LD")
 for i in np.flatnonzero(w > 0):
     s = T[i] + w[i] * (tgt - T[i]); s[keep] = T[i][keep]

@@ -2,6 +2,7 @@
 his breath in and out: scripts/build/hum_test.py's held()), with the mouth held in VTL Prince's m / first-n shape
 (out/footing/p1_prince3_tubes.npz at mid-closure, shrunk x0.6), through his engine (checkpoint 8's tissue).
 NOSE=<fitted nose json> adds the night's rabbit nose and soft palate. Same numbers as hum_test.py.
+TUBES= (VTL Prince's tubes), SRCNOTCH= (as render_footing.py).
 Run from the repo root: [NOSE=...] BUNSIZE=0.8 python scripts/footing/hum_vtl.py OUT.wav [label]"""
 import os, sys, json
 OUT = sys.argv[1]; LABEL = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -31,6 +32,7 @@ if os.environ.get("NOSE"):
 R.Z[:] = z; M.body(R.Z)
 K = 0.6; D = np.load(os.environ.get("TUBES", "out/footing/p1_prince3_tubes.npz")); DT = 110 / 44100
 HOLD_AT = {"n": 0.12, "m": 0.57}
+SRCNOTCH = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("SRCNOTCH", "").split(",") if w]
 CUR = ["n"]
 
 
@@ -41,7 +43,12 @@ def through_vtl_held(src48, mins, poses, hop, Z, sr):
               velum=float(D["vel"][i]) * K * K, ts3=float(D["tts"][i]))
     if ISTHMUS != 1.0:
         a = a.copy(); a[16:20] *= np.exp(np.log(ISTHMUS) * np.clip(fr["velum"] / 0.33, 0, 1)); fr["areas"] = a
-    u44 = resample_poly(VM.airflow(src48, mins), 147, 160); nfr = len(u44) // V.STEP + 2
+    u44 = resample_poly(VM.airflow(src48, mins), 147, 160)
+    for f0_, q_, g_ in SRCNOTCH:   # the voice-path dip, as render_footing.py SRCNOTCH= (open problem 28)
+        from scipy.signal import lfilter
+        A_ = 10 ** (g_ / 40); w_ = 2 * np.pi * f0_ / V.SR; al = np.sin(w_) / (2 * q_)
+        u44 = lfilter([1 + al * A_, -2 * np.cos(w_), 1 - al * A_], [1 + al / A_, -2 * np.cos(w_), 1 - al / A_], u44)
+    nfr = len(u44) // V.STEP + 2
     y44 = V.synth_flow([fr] * nfr, np.r_[u44, np.zeros((nfr - 1) * V.STEP - len(u44))], [VM.walls_of(fr["areas"])] * nfr, None)
     y = BV.head_baffle_filter(resample_poly(y44, 160, 147), sr, float(Z[1]))
     n = len(src48); return np.r_[y, np.zeros(max(0, n - len(y)))][:n]

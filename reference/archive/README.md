@@ -971,3 +971,21 @@ opening, moved in time only.
 - Piece 4 vs piece 3: the "ee" at the end clearer and closer to his (it was v9's worst vowel); the first n's release
   a touch crisper. The rest alike.
 - If the n's still read as L in both, it isn't the end of the murmur either (v10 changes it, v9 doesn't).
+
+## morning7_held.wav (2026-12-09 morning: Hummy Bnuy H1 test for VTL Prince v10)
+As morning1_held.wav: his clip's "n" (0.05), "n" (0.30), "m" (0.52), "n" (0.73), each alone; then VTL Prince v10
+(morning7's piece 4: the first-n nose, the fitted m, the voice-path dip) humming a held "mmm" and "nnn", about a second
+each, on his own buzz with his breath in and out, the mouth held in v10's m and first-n shapes. Made by
+`TUBES=out/footing/p1_v11u.npz NOSE=models/candidates/night_nose_n1.json SRCNOTCH=6500:3:-22,12800:3:-12 BUNSIZE=0.8 python scripts/footing/hum_vtl.py reference/archive/morning7_held.wav`
+(v10's tubes plus a later "ũ" fit that doesn't touch the held shapes). Share of loudness as the ear hears it:
+| | hum < 500 Hz | 0.5-1.5 kHz | 1.5-4 kHz | bright > 4 kHz | centre | H1-H2 |
+|---|---|---|---|---|---|---|
+| his m | 64 % | 27 % | 8 % | 1.0 % | 498 Hz | 3.4 dB |
+| his first n / last n | 53 / 52 % | 28 / 36 % | 16 / 9 % | 3.2 / 3.4 % | 551 / 526 Hz | 16.6 / 15.7 dB |
+| VTL Prince v4 mmm / nnn (morning1_held) | 60 / 49 % | 29 / 37 % | 7 / 9 % | 3.7 / 5.4 % | 511 / 597 Hz | |
+| **VTL Prince v10 mmm / nnn** | **62 / 52 %** | **28 / 31 %** | **9 / 15 %** | **0.9 / 1.7 %** | **476 / 542 Hz** | 12.9 / 20.9 dB |
+Every band within 3 points of his; the one thing off is H1-H2 in the mmm (12.9 dB vs his 3.4: his m's 2nd tone is
+much stronger than ours).
+
+**Sealed prediction (~45 %):** the held mmm sounds like his m, a soft round hum; the nnn like his first n. If they
+sound right held but the phrase still says "La La", the L is in the moves between sounds, not in the sounds.

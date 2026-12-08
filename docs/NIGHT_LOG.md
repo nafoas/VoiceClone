@@ -205,6 +205,16 @@ improvement in the morning."
   - **v10** = v9 + that velum timing + the fitted "ar" and "ee": mean tone error in context **6.1 dB** (v9 6.8,
     current 7.7), "ee" 9.2 -> 2.9, "ar" 8.1 -> 6.8, second n 7.9 -> 8.8. Recogniser "nanamuːnii", no l.
   - **morning7.wav**: his | current | v9 | v10. Predictions sealed.
+- **08:59** His ɹ: the capacity test finds a shape that matches it held (13.5 -> 5.6 dB; in context 12.2 -> 5.6,
+  better than the current mouth's 6.2), but the recogniser hears every such shape as **"l"** (0.83-0.93), even with
+  the tongue tip held where it was, and even 30 % of the way there (0.61). His "ɹ" resonances (408/1817/4448 Hz, the
+  third high) are an l's pattern, not an r's (an r's third resonance is low); in his clip it is short enough to
+  melt into the vowel (the recogniser hears "nanʌmuni", no consonant there). Left as v10's smooth transition.
+  - The "ũ" fitted with a looser pull (LAM 0.1, 4 starts): 5.9 -> 4.9 held, 7.7 -> 6.7 in context, no l; the m's
+    release jump -2 -> -5 (his -21); vowel resonances 2.82 -> 2.36 st. v11 = v10 + this "ũ" (not in a file yet).
+  - No clicks in any version (>4 kHz bursts: none; his clip one).
+  - **morning7_held.wav**: the Hummy Bnuy H1 test for v10: held mmm 62/28/9/0.9 % (his m 64/27/8/1.0), nnn
+    52/31/15/1.7 % (his first n 53/28/16/3.2). Every band within 3 points of his.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -216,6 +226,8 @@ candidate.
    first time). If you listen to only one file, this one.
    Then **morning7.wav**: his | current | v9 | **v10** (v9 with his "ee" and "ar" mouths fitted, and the velum
    closing at each release instead of 20-30 ms before it; the best numbers of the night: 6.1 dB mean).
+   And **morning7_held.wav**: v10 humming a held mmm and nnn after his (Hummy Bnuy H1): within 3 points of his in
+   every band.
 2. **morning4.wav**: his clip | the current mouth | VTL Prince v6 (the best until 08:27).
 3. **morning5.wav**: his | v6 | **v8** (v6 with a nose fitted to his first n, and the m re-shaped for it). Is the
    first n less of an L in v8? Does the second n turn into a "d"?
