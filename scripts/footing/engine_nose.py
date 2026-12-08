@@ -31,11 +31,30 @@ def frame_at(t):
                 velum=float(D["vel"][i]) * K * K, ts3=float(D["tts"][i]))
 
 
+# HEAD=1: the held sound as the phrase render makes it (render_footing.py): the voice-path dip (SRCNOTCH="Hz:Q:dB,...")
+# on the airflow, then 48 kHz through his head (BV.head_baffle_filter: it lifts 2-4 kHz 3-5 dB re a 220 Hz 1st tone,
+# which the held sounds lacked until 12-09 09:35)
+HEAD = os.environ.get("HEAD", "0") == "1"
+SRCNOTCH = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("SRCNOTCH", "").split(",") if w] if HEAD else []
+
+
 def flow_for(f0, dur=0.3, sr=V.SR):
     tones = min(M.HISB, key=lambda b: abs(np.log(b[0] / f0)))[1]
     tt = np.arange(int(dur * sr)) / sr; k = np.arange(1, len(tones) + 1)
     w = np.real(np.sum(tones[:, None] * np.exp(1j * 2 * np.pi * f0 * k[:, None] * tt[None, :]), 0))
-    w = w - w.min(); return w * (ph["flow_peak"] / w.max())
+    w = w - w.min(); w = w * (ph["flow_peak"] / w.max())
+    for f0_, q_, g_ in SRCNOTCH:
+        from scipy.signal import lfilter
+        A_ = 10 ** (g_ / 40); w_ = 2 * np.pi * f0_ / sr; al = np.sin(w_) / (2 * q_)
+        w = lfilter([1 + al * A_, -2 * np.cos(w_), 1 - al * A_], [1 + al / A_, -2 * np.cos(w_), 1 - al / A_], w)
+    return w
+
+
+def heard(y):
+    """(y, sr) as the render hears it: with HEAD=1, resampled to 48 kHz through his head; else as is."""
+    if not HEAD:
+        return y, V.SR
+    return BV.head_baffle_filter(resample_poly(y, 160, 147), 48000, float(z[1])), 48000
 
 
 def tones_of(y, f0, sr=V.SR, a=0.12, b=0.28):
@@ -53,8 +72,8 @@ def held(t, nose):
     VM.PHYS.update(nose_loss=nloss, nostril=nost, sinuses=[(s[0], s[1], s[2] * svol) for s in SINUS0] or None)
     VM._setup(Z)
     fr = frame_at(MID[round(t["t"][0], 2)]); u = flow_for(t["f0"]); nfr = len(u) // V.STEP + 2
-    y = V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None)
-    return tones_of(y, t["f0"])
+    y, sr_ = heard(V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None))
+    return tones_of(y, t["f0"], sr_)
 
 
 def err(lv, t, lo=150, hi=4000):

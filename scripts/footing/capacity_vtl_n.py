@@ -7,7 +7,7 @@ voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1s
 weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
 Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3),
 NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ, FIX, VOWVEL,
-RELF2/RELW/RELT (also ask the n to release into his F2: see f2_released), TW (weights on the lowest tones).
+RELF2/RELW/RELT (also ask the n to release into his F2: see f2_released), TW (weights on the lowest tones), HEAD=1 + SRCNOTCH (held as the render: voice-path dip, his head), BANDS5=1 (+ 8-12 kHz band).
 Vowels too (LABS a, ar, u, i, r): no closure, the velum held open as the renders' VELA. BW "1.5,2,4,2" (0 for 4-8 kHz
 if the voice-path dip matters: the held voice has none).
 Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
@@ -49,8 +49,8 @@ def frame_of(s, vel, closure):
 def held_of(s, t, vel, closure):
     fr, gap = frame_of(s, vel, closure)
     u = flow_for(t["f0"]); nfr = len(u) // V.STEP + 2
-    y = V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None)
-    return tones_of(y, t["f0"]), bands_of(y, t["f0"], V.SR, 0.12, 0.28), gap
+    y, sr_ = heard(V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None))
+    return tones_of(y, t["f0"], sr_), bands_of(y, t["f0"], sr_, 0.12, 0.28), gap
 
 
 TIP = [NAMES.index(n) for n in ("TTX", "TTY", "TS1", "TS2", "TS3")]

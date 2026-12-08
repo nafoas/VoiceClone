@@ -1025,3 +1025,36 @@ the voice-path dip are new: all need your OK before anything is adopted.
   "La-La-Li-llies". The "-munis" most of all (the "u" is his "u", the last n has his jump into the "ee").
 - Most likely to still lean L: the first n (phrase-initial, its release F2 ~350 Hz above his for 30 ms) and the
   "ar" (a smooth glide here; his has an l-like dip we left out on purpose, open problem 30).
+
+## morning9.wav (2026-12-09 morning: **the headline file**, v11 vs v12; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v11 (morning8 piece 3) |
+4. **VTL Prince v12**.
+
+Found at 09:35: every held test tonight (the nose fits and the capacity tests) left out two things the phrase render
+does: his head (render_footing.py's head filter lifts 2-4 kHz 3-5 dB relative to a 220 Hz first tone) and the
+voice-path dip. So the held fits aimed a few dB dark in the mid-highs, and they never looked above 4 kHz for the
+vowels at all: the fitted "ee" in v10/v11 lost 12 dB of its top octave in the phrase (8-12 kHz -54.6 dB re its
+lows; his -37.6, v9 -42.6), the "ar" 8 and the "ũ" 6. That is the "through a wall" you heard on 12-03.
+The held tests now take `HEAD=1` (the same head and dip as the render) and `BANDS5=1` (his 8-12 kHz too). Re-fitted:
+- the "ee": held 7.5 -> 6.5 dB with its top octave kept; in the phrase 4-8 / 8-12 kHz -26.6 / -37.7 dB (his -23.0 /
+  -37.6; v11 -29.1 / -54.6);
+- the "ar": 6.8 -> 5.2 held; in the phrase -26.5 / -34.8 (his -28.6 / -34.8; v11 -34.7 / -41.0);
+- the "ũ": no shape does better without losing its top octave, so v12 keeps VocalTractLab's own (as v9);
+- the first-n nose: re-fitted with the head, 4.8 -> 4.6 dB only, with a lining (x0.11) outside the caps: kept as is.
+
+v12 = v9 + the velum closing at each release (as v10) + these "ar" and "ee". Made by:
+`SPEAKER=models/candidates/prince_vtl_r.speaker LDMIN=0 RAMP=0.02 TUBES=out/footing/p1_v9h0.015.npz PJSON=models/candidates/capacity_vtl_ar_head.json KEY=ar WIN=0.40:0.45 OUT=out/footing/p1_v12_1.npz python scripts/footing/vtl_blend.py`,
+`... TUBES=out/footing/p1_v12_1.npz PJSON=models/candidates/capacity_vtl_i_head.json KEY=i WIN=0.82:0.95 OUT=out/footing/p1_prince_v12_tubes.npz ...`, then
+the v9 render (morning6) with `TUBES=out/footing/p1_prince_v12_tubes.npz OUT=p12`.
+
+Numbers (advisory), current / v11 / v12: mean tone error 7.7 / 6.0 / 6.6 dB (v12's "ee" 7.0 vs v11's 2.9: v11
+matched the tones below 4 kHz by giving up the top); band balance 8-12 kHz 3.0 / 1.3 / **2.0 %** (his 2.3), 4-8 kHz
+8.0 / 5.9 / 6.3 % (his 5.3), 2-4 kHz 12.6 / 13.8 / 12.3 % (his 14.9). Recogniser v12 "nanamuːnii", no "l".
+
+Anatomy audit: as morning8.
+
+**Sealed predictions (~40 %):**
+- Piece 4 vs piece 3: the "-nis" ending brighter and clearer, closer to his "ee"; v11's "ee" a little muffled,
+  as if further away. The "Nannar-" alike in both.
+- If you prefer v11's "ee", the tones below 4 kHz matter more to your ear than the top octave there, and I'll weigh
+  them that way.

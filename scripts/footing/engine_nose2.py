@@ -14,7 +14,7 @@ from scipy.fft import idct
 
 X = sf.read("reference/source/prince_reference.wav")[0].mean(1); SRX = 48000
 WIN = {0.05: (0.07, 0.14), 0.30: (0.31, 0.365), 0.52: (0.535, 0.60), 0.73: (0.745, 0.785)}
-BANDS = ((500, 1000), (1000, 2000), (2000, 4000), (4000, 8000))
+BANDS = ((500, 1000), (1000, 2000), (2000, 4000), (4000, 8000)) + (((8000, 12000),) if os.environ.get("BANDS5") == "1" else ())   # BANDS5=1: + his top octave
 BW = np.array([float(q) for q in os.environ.get("BW", "2,2,2,2").split(",")])
 NEXT = os.environ.get("NEXT", "0") == "1"   # also free: lateral recess neck area, olfactory volume
 
@@ -64,8 +64,8 @@ def held2(t, x):
     VM._setup(Z)
     fr = isthmus(frame_at(MID[round(t["t"][0], 2)]), float(np.exp(x[-1])) if ISTH else 1.0)
     u = flow_for(t["f0"]); nfr = len(u) // V.STEP + 2
-    y = V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None)
-    return tones_of(y, t["f0"]), bands_of(y, t["f0"], V.SR, 0.12, 0.28)
+    y, sr_ = heard(V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None))
+    return tones_of(y, t["f0"], sr_), bands_of(y, t["f0"], sr_, 0.12, 0.28)
 
 
 def resid(x):

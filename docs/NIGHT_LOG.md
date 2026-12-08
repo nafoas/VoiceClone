@@ -231,6 +231,17 @@ improvement in the morning."
   some sounds and too weak in others at the same pitch. An m fitted with the 2nd tone weighted (`TW=1,4,4`) raises
   it (held -9.8 -> -5.5 dB; held mmm H1-H2 12.9 -> 9.2, his 3.4), but the m in context gets worse (4.0 -> 4.9): not
   adopted (fitting around, rule 9). Logged.
+- **09:40** **The held tests had no head.** Every held test tonight (nose fits, capacity tests) skipped the head
+  filter and the voice-path dip that the phrase render applies. The head lifts 2-4 kHz 3-5 dB relative to a 220 Hz
+  first tone, so the fits aimed a few dB dark in the mid-highs (that's part of why the m and first n came out +5..+7
+  at 1-4 kHz in the phrase but ~+1 held). And the vowel fits never looked above 4 kHz: v11's "ee" lost 12 dB of its
+  top octave (8-12 kHz -54.6 dB re its lows; his -37.6), the "ar" 8, the "ũ" 6: Da Boss's "through a wall" of 12-03.
+  Now `HEAD=1` (engine_nose.py: the same head and dip as the render) and `BANDS5=1` (+ 8-12 kHz).
+  - Re-fitted with them: "ee" and "ar" keep his top octave (in the phrase: "ee" -26.6 / -37.7 dB at 4-8 / 8-12 kHz,
+    his -23.0 / -37.6; "ar" -26.5 / -34.8, his -28.6 / -34.8). The "ũ" can't do better without losing its top: v12
+    keeps VocalTractLab's. The first-n nose re-fitted: 4.8 -> 4.6 only, lining x0.11 (outside the cap): kept as is.
+  - **v12** = v9 + the velum closing at each release + these "ar" and "ee": mean tone error 6.6 dB (v11 6.0,
+    current 7.7), 8-12 kHz share 2.0 % (his 2.3, v11 1.3). **morning9.wav**: his | current | v11 | v12.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -238,8 +249,9 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-1. **morning8.wav**: his clip | the current mouth | **VTL Prince v11**, the night's best. If you listen to only one
-   file, this one.
+1. **morning9.wav**: his clip | the current mouth | VTL Prince v11 | **v12**. If you listen to only one file, this
+   one. v11 has the best tone numbers; v12 keeps his top octave in the "ee" and "ar" (v11 lost 8-12 dB there,
+   the "through a wall" you heard on 12-03). Which "ee" sounds more like him tells me which to trust.
 2. **morning7_held.wav**: his n, n, m, n alone, then v10/v11 humming a held mmm and nnn (Hummy Bnuy H1).
 3. The steps that got there, if you want them: **morning4** (v6) -> **morning5** (v8: the first-n nose) ->
    **morning6** (v9: all four nasals) -> **morning7** (v10: the velum's timing, "ee" and "ar").
@@ -269,6 +281,8 @@ candidate.
   one model for the first time**. That's v9 (morning6): mean tone error 6.8 dB (current 7.7), every n heard as n.
 - Found that every n of ours ended in a stop: VocalTractLab shut the velum 20-30 ms before each release (moved to
   close at the release in v10), and fitted his "ee" and "ar" mouths with the new nose: v10 (morning7), 6.1 dB.
+- Found that tonight's held tests had no head (the render's head filter lifts 2-4 kHz 3-5 dB) and the vowel fits
+  never looked above 4 kHz, so v10/v11's "ee" lost 12 dB of its top octave. Re-fitted with both: v12 (morning9).
 - Fitted his "ũ" too: v11 (morning8), 6.0 dB. The current mouth's last n runs straight into the "ee" with no jump
   at the release (-2 dB; his -28), as an l does; v11's has his jump (-26).
 - Left out on purpose: his "ɹ" matched (its resonances are an l's; every matching shape is heard as "l"); a joint
