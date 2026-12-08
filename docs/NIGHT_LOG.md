@@ -389,9 +389,22 @@ candidate.
 - Left out on purpose: his "ɹ" matched (its resonances are an l's; every matching shape is heard as "l"); a joint
   nose re-fit (no gain, outside the caps); the first n shaped to release into his F2 (worse in context).
 
-**Still wrong, by the numbers (v11):** F2 after the first n's release starts ~350 Hz above his and takes ~30 ms
-to settle (his is flat); the "ɹ" is 12.2 dB off (left smooth on purpose, open problem 30); the second n's release
-jump is -22 dB (his -7); the m's 2nd tone is ~7 dB weak (the held mmm is less round than his: open problem 31).
+**Where v14 stands, by the numbers (advisory; your ear decides):**
+
+| | current mouth | v14 | his |
+|---|---|---|---|
+| mean tone error in the phrase | 7.7 dB | 6.2 dB | 0 |
+| murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 54 % | 55 / 40 / 64 / 49 % |
+| murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 5.2 % | 3.1 / 2.3 / 1.0 / 3.4 % |
+| murmur re the vowel after it, 0.5-4 kHz | -12 / -24 / -16 / +1 dB | -14 / -11 / -27 / -7 dB (v13b) | -12 / -15 / -23 / -7 dB |
+| release rise 1-2 / 2-4 kHz, last n | +4 / +7 dB | +7 / +29 dB | +0 / +26 dB |
+| held mmm: hum / bright / H1-H2 | (morning1_held) | 66 % / 1.0 % / 14.2 dB | 64 % / 1.0 % / 3.4 dB |
+
+**Still wrong in v14:** the second n (7.5 dB; his is bright with a strong ~2.15 kHz peak, ours can't be without
+leaking into an l-like approximant); the "ɹ" 12.6 dB off (left smooth on purpose, open problem 30); F2 after the first
+n's release starts ~370 Hz high and settles in ~50 ms (his flat); the m's and the held mmm's 2nd tone weak (H1-H2
+14 dB, his 3.4: open problem 31); the "ũ" still 4-6 dB dull at 2-4 kHz with too strong a 2nd tone (problem 33); the
+first n's first 20-30 ms lack his ~2.3 kHz peak.
 
 **Decisions that are yours (RULE ZERO, rule 9, §5):**
 - VTL Prince isn't a bun mouth; it's a shrunk human 3D mouth (a departure from your bun mouth). If it gets closer to
