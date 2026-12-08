@@ -255,6 +255,23 @@ improvement in the morning."
     of the renders' 0.4): held 4-8 kHz -9.9 -> -3.4 dB, in the phrase tone error 7.7 -> 7.0, 4-8 kHz +5 dB, the m's
     release jump -2 -> -6 dB (his -21). Still 6 dB dark at 4-8 kHz and its 2nd tone 9-10 dB too strong (held
     -1.8 vs his -9.3): probing whether any shape can make that.
+- **09:40** Results:
+  - First n's mouth fitted with the head: worse (tones 4.8 -> 5.5, 1-2 kHz +6.6 -> +8.4; it drops the jaw). Its
+    1-2 kHz excess is not the mouth's shape. Held tone by tone, ours has one narrow dip at 1.4 kHz where his has a
+    wide valley from 0.8 to 2 kHz (his 3rd tone 11 dB under ours, his 1.9 kHz 12 dB under), and a deep dip at
+    3-3.9 kHz that he lacks. Left as is (open problem 24).
+  - "ũ" with its 2nd tone weighted (`TW=1,4,2`, a probe: can any shape make it?): held 5.7 -> 5.3 dB, 2nd tone
+    -1.8 -> -4.8 (his -9.3), 4-8 kHz -9.9 -> -1.5. In the phrase 7.4 (the plain re-fit 7.0) and its 1-2 kHz 10 dB
+    too dark. Not used: the plain re-fit is better in the phrase.
+  - The m re-fitted with the head, in the phrase: 4.0 -> **3.4** dB, bands -1/+5/+7/-3 -> -3/+3/+4/-1 vs his, the
+    release jump -2 -> -8 (his -21), the 1-2 kHz rise +10 (his +10). Held it looked like no gain (3.7 -> 3.7):
+    the phrase is the judge of a fit, not the held number.
+  - **v13 (candidate)** = v12 + the "ũ" re-fitted with the head and the velum at 0.2 + the m re-fitted with the
+    head: mean tone error 6.4 dB (v12 6.6, current 7.7); recogniser "nanamuːnii", no "l"; band balance as v12.
+    Commands in reference/archive/README.md when it goes into a file.
+  - Second n held tone by tone: ours has its 2nd and 4th tones 8 and 14 dB too strong and his broad 1.9-2.6 kHz
+    peak only narrowly (2.4-2.6 kHz 10-12 dB weak). Sealed fits don't move; a fit from random starts with a gap
+    allowed is running.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
