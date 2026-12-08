@@ -33,7 +33,7 @@ def frame_at(t):
 
 # HEAD=1: the held sound as the phrase render makes it (render_footing.py): the voice-path dip (SRCNOTCH="Hz:Q:dB,...")
 # on the airflow, then 48 kHz through his head (BV.head_baffle_filter: it lifts 2-4 kHz 3-5 dB re a 220 Hz 1st tone,
-# which the held sounds lacked until 12-09 09:24)
+# which the held sounds lacked until 12-08 09:24 UTC)
 HEAD = os.environ.get("HEAD", "0") == "1"
 SRCNOTCH = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("SRCNOTCH", "").split(",") if w] if HEAD else []
 

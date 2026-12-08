@@ -1,4 +1,4 @@
-# scripts/footing: the footing ladder and the night of 2026-12-08 → 12-09
+# scripts/footing: the footing ladder and the night of 2026-12-08 (UTC)
 
 All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (scratch, git-ignored); listening files go to
 `reference/archive/` (see its README for each file's pieces, numbers and sealed predictions).

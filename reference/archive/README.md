@@ -696,7 +696,7 @@ What each answer means:
 - 2 and 3 both L: the L needs both, or the cut is too crude. Then 4/5 decide.
 - 4 N but 3 L: the release (the first 40 ms of the vowel) carries the N.
 
-## splice2.wav (2026-12-09 morning: splice1 again, with VTL Prince v12 in place of the current mouth; diagnostic only)
+## splice2.wav (2026-12-08 morning: splice1 again, with VTL Prince v12 in place of the current mouth; diagnostic only)
 The same five pieces as splice1, with v12 (morning9 piece 4, out/footing/p12.npy) as "ours":
 `OUTWAV=reference/archive/splice2.wav python scripts/footing/splice.py out/footing/p12.npy`.
 1. his clip | 2. his clip with v12's murmurs | 3. v12 with his murmurs | 4. v12 with his murmurs + his 40 ms after
@@ -707,7 +707,7 @@ in the vowels around them (2 N, 3 L). If you heard splice1, compare its piece 2 
 are still the L, and the measures that call v12's murmurs close (+0..+7 dB vs his, current +13) are not hearing
 what you hear.
 
-## morning1.wav (2026-12-09 morning, after the night's work; candidates, none adopted)
+## morning1.wav (2026-12-08 morning, after the night's work; candidates, none adopted)
 Phrase 1 up to the end of the "ee", each piece at his loudness, nothing else done (scripts/footing/morning.py):
 1. his clip
 2. our current mouth (nan2's "now": the hum5 baseline + the n's own shape)
@@ -748,7 +748,7 @@ hum4 because they took 10-25 dB off his m and n at 3-7 kHz. hum2/hum3 were heard
 wall" (mostly from the vowel shapes then, but the recesses were part of it). The fit now asks for them back,
 together with a less lossy lining. So if 4's nasals sound darker or "behind a wall", that's where it comes from.
 
-## morning1_held.wav (2026-12-09 morning: Hummy Bnuy H1 test for VTL Prince v4)
+## morning1_held.wav (2026-12-08 morning: Hummy Bnuy H1 test for VTL Prince v4)
 His clip's "n" (0.05), "n" (0.30), "m" (0.52), "n" (0.73), each alone; then VTL Prince v4 (morning1's piece 4: rabbit
 nose + soft palate) humming a held "mmm" and "nnn", about a second each. It uses his own buzz, moving with his
 phrase-1 pitch, with his breath in and out (hum_test.py's held()), and the mouth held in its m / first-n shape.
@@ -763,7 +763,7 @@ scripts/footing/hum_vtl.py. Share of loudness as the ear hears it:
 **My prediction, sealed:** v4's held hum sounds like a hum, closer to his "m" than hum5's. The nnn is a little
 too bright.
 
-## morning2.wav (2026-12-09 morning: the bun mouth widened, a bun-based candidate; none adopted)
+## morning2.wav (2026-12-08 morning: the bun mouth widened, a bun-based candidate; none adopted)
 Pieces (each RMS-matched, 0.6 s gaps): 1. his clip | 2. **the bun mouth widened x3, no bends, rabbit nose + soft
 palate** (bun_w3) | 3. VTL Prince v4 (morning1's piece 4, again for comparison).
 
@@ -803,7 +803,7 @@ Vowel resonances: bun_w3 2.40 st mean error (v4 2.08, the best so far). Loudness
 - If piece 2's m is still heard as L: the murmur bands are not what makes the L (open problem 9/23 weakened), and the
   next suspect is timing (the transitions), not the spectrum.
 
-## morning3.wav (2026-12-09 morning: the night's best line, VTL Prince v5; candidates, none adopted)
+## morning3.wav (2026-12-08 morning: the night's best line, VTL Prince v5; candidates, none adopted)
 Pieces (each RMS-matched, 0.6 s gaps): 1. his clip | 2. **our current mouth** (bun_fixN, the baseline he has heard:
 "La La Lillies") | 3. **VTL Prince v5** | 4. **v5 + his second n not fully sealed** (a 0.08 cm² gap).
 
@@ -840,7 +840,7 @@ current mouth's, which he hears as L, so it isn't a judge here.
 - If pieces 3 and 4 still sound "La La Lillies" like piece 2: neither the murmur colour nor the top end is the L;
   the next suspects are the timing and the movement into and out of each n (open problems 12, 17, 18).
 
-## morning4.wav (2026-12-09 morning: the headline file, VTL Prince v6; candidate, not adopted)
+## morning4.wav (2026-12-08 morning: the headline file, VTL Prince v6; candidate, not adopted)
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth (the baseline: "La La Lillies") | 3. **VTL
 Prince v6**.
 
@@ -873,7 +873,7 @@ voice-path dip beyond ±15 %/new, need his OK; velum and tip timing within range
   not "i"; no l before the last n). The first n may still lean L. If it's still "La La Lillies", the L is in
   something none of the numbers see: tell me where it is worst and I'll splice that spot alone.
 
-## morning5.wav (2026-12-09 morning: VTL Prince v8 vs v6; candidate, not adopted)
+## morning5.wav (2026-12-08 morning: VTL Prince v8 vs v6; candidate, not adopted)
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. **VTL Prince v6** (morning4 piece 3) | 3. **VTL Prince v8**.
 
 v8 = v6 with two changes (nothing else differs; an A/B of the nose):
@@ -908,7 +908,7 @@ VocalTractLab's shrunk x0.6 (RULE ZERO, as morning3-4).
 - If the first n is no better by ear, the L isn't in the murmur's colour at 1-2 kHz (the one thing v8 moves), and
   the next suspect is the release (F2 still starts ~600 Hz above his).
 
-## morning6.wav (2026-12-09 morning: **the new headline file**, VTL Prince v9; candidate, not adopted)
+## morning6.wav (2026-12-08 morning: **the new headline file**, VTL Prince v9; candidate, not adopted)
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth (the baseline: "La La Lillies") | 3. VTL
 Prince v6 (morning4's headline) | 4. **VTL Prince v9**.
 
@@ -945,7 +945,7 @@ x3.66 over the x2 cap; the soft palate's narrowing x0.19 is new): both need your
   few dB held, 4-8 dB in context) but in the transitions: the next suspects are F2 at the first n's release (still
   ~500 Hz above his for ~40 ms) and the timing of the tip's release.
 
-## morning7.wav (2026-12-09 morning: VTL Prince v10; candidate, not adopted)
+## morning7.wav (2026-12-08 morning: VTL Prince v10; candidate, not adopted)
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v9 (morning6 piece 4) |
 4. **VTL Prince v10**.
 
@@ -983,7 +983,7 @@ opening, moved in time only.
   a touch crisper. The rest alike.
 - If the n's still read as L in both, it isn't the end of the murmur either (v10 changes it, v9 doesn't).
 
-## morning7_held.wav (2026-12-09 morning: Hummy Bnuy H1 test for VTL Prince v10)
+## morning7_held.wav (2026-12-08 morning: Hummy Bnuy H1 test for VTL Prince v10)
 As morning1_held.wav: his clip's "n" (0.05), "n" (0.30), "m" (0.52), "n" (0.73), each alone; then VTL Prince v10
 (morning7's piece 4: the first-n nose, the fitted m, the voice-path dip) humming a held "mmm" and "nnn", about a second
 each, on his own buzz with his breath in and out, the mouth held in v10's m and first-n shapes. Made by
@@ -1001,7 +1001,7 @@ much stronger than ours).
 **Sealed prediction (~45 %):** the held mmm sounds like his m, a soft round hum; the nnn like his first n. If they
 sound right held but the phrase still says "La La", the L is in the moves between sounds, not in the sounds.
 
-## morning8.wav (2026-12-09 morning: **the headline file**, the night's best, VTL Prince v11; candidate, not adopted)
+## morning8.wav (2026-12-08 morning: **the headline file**, the night's best, VTL Prince v11; candidate, not adopted)
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth (the baseline: "La La Lillies") | 3. **VTL
 Prince v11**.
 
@@ -1037,7 +1037,7 @@ the voice-path dip are new: all need your OK before anything is adopted.
 - Most likely to still lean L: the first n (phrase-initial, its release F2 ~350 Hz above his for 30 ms) and the
   "ar" (a smooth glide here; his has an l-like dip we left out on purpose, open problem 30).
 
-## morning9.wav (2026-12-09 morning: **the headline file**, v11 vs v12; candidates, not adopted)
+## morning9.wav (2026-12-08 morning: **the headline file**, v11 vs v12; candidates, not adopted)
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v11 (morning8 piece 3) |
 4. **VTL Prince v12**.
 
@@ -1070,7 +1070,7 @@ Anatomy audit: as morning8.
 - If you prefer v11's "ee", the tones below 4 kHz matter more to your ear than the top octave there, and I'll weigh
   them that way.
 
-## morning10.wav (2026-12-09 morning: v12 vs v13, the "-mu-" only; candidates, not adopted)
+## morning10.wav (2026-12-08 morning: v12 vs v13, the "-mu-" only; candidates, not adopted)
 Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v12 (morning9 piece 4) |
 4. **VTL Prince v13**.
 

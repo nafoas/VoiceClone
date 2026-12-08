@@ -17,7 +17,7 @@ The target is unchanged: Hummy Bnuy, his N and M heard as N and M. The method ch
    his engine → our mouth). His ear finds the rung where the N breaks.
 2. Capacity tests (held n, m, "a") for each candidate structure, before any fitting.
 3. Rebuild from the rung that works, inside his anatomy, one change per rung, each heard.
-Overnight work 12-08 → 12-09: docs/NIGHT_LOG.md.
+Overnight work 12-08 (UTC): docs/NIGHT_LOG.md.
 
 ## THE PLAN NOW (Da Boss, 2026-12-02)
 

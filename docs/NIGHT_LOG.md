@@ -1,4 +1,4 @@
-# Night log, 2026-12-08 → 12-09 (continuous work while Da Boss sleeps)
+# Night log, 2026-12-08 (times UTC; continuous work while Da Boss sleeps)
 
 Da Boss (night of 12-08): "Do whatever you want in the intervening hours. Make any judgment calls you want, commit all
 this to the rules, do everything you wanted, and then keep going even when done ... I hope to hear a noticeable
