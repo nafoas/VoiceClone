@@ -412,6 +412,12 @@ improvement in the morning."
   - **v17** = v16 + the three retimings: transition errors F1/F2/F3 124/211/410 -> 87/133/303 Hz (first n),
     F1 198 -> 143 (second n), F2 375 -> 253 (last n); held colours unchanged (5.8 dB); no "l" heard.
     **morning14.wav** (his | current | v16 | v17): made, predictions sealed.
+- **10:54** **His "ar" is r-coloured** (F3 3206 Hz; ours 4594). Capacity (rule 1, VocalTractLab's own transfer
+  function, his size): yes, a bunched tongue with rounded lips and a lowered jaw gives F1/F2/F3 781/2010/3329
+  (0.7 st off his). In the engine (nose, open velum for his nasal "ar") that shape's F1 falls to 589 (his 826)
+  and the "ar"'s tones go 4.9 -> 6.1 dB; three-quarters of the way: F3 3920, tones 5.0, but F1 -60..-100 Hz and
+  F2 no longer falls. Held fits with a new F3 term (`capacity_vtl_n.py F3T=3206`, `PJSTART=`) stay in their start
+  basins (from v17: F3 4172; from the r shape: F3 3499, tones 5.7). Not a candidate yet: open problem 37.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
