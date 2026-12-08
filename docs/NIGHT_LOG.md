@@ -283,6 +283,23 @@ improvement in the morning."
   - Re-fitting the second n from VocalTractLab's own n with the lips held open: VocalTractLab's sealed n there is
     13.0 dB off (every band 13-18 dB dark); the fit opens a 0.057 cm² leak (5.7 dB, but 4-8 kHz +15). Not used.
     Fits allowing only a small leak (0.01, 0.025 cm²) from v13b are running.
+    Result: no move (7.0 dB, sealed). A 0.09 cm² leak gets the tones (5.6) but +11 dB at 4-8 kHz: a nasal
+    approximant, i.e. an l-like sound. Rejected. The second n stays v13b's.
+- **10:00** **The Hummy Bnuy numbers** (ROADMAP's H table; new `humshare.py`: loudness share under 500 Hz / over
+  4 kHz / loudness centre, per murmur in the phrase):
+
+  | | first n | second n | m | last n |
+  |---|---|---|---|---|
+  | his | 55 % / 3.1 % / 944 Hz | 40 / 2.3 / 1157 | 64 / 1.0 / 733 | 49 / 3.4 / 919 |
+  | current mouth | 49 / 4.8 / 1029 | 51 / 10.5 / 1409 | 53 / 4.8 / 930 | 38 / 13.9 / 1595 |
+  | v13b | 61 / 0.6 / 632 | 49 / 0.0 / 795 | 63 / 0.9 / 713 | 54 / 4.8 / 849 |
+
+  The current mouth's murmurs leak 2-6x his bright part (the roadmap's "turbulent, muffled L"); v13b's are at or
+  under his everywhere but the last n (4.8 vs 3.4 %), and its m is his (63 vs 64 % hum, centre 713 vs 733 Hz). The
+  first two n's are now a little darker than his (centres 632/795 vs 944/1157 Hz; his bright part may be partly his
+  recording's noise floor, which sits there). Also: each murmur's level re the vowel after it (0.5-4 kHz) his -12 /
+  -15 / -23 / -7 dB, v13b -14 / -11 / -27 / -7, current -12 / -24 / -16 / +1 (the current last n is as bright as
+  the "ee" after it, as an l is).
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
