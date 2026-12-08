@@ -282,10 +282,14 @@ candidate.
 1. **morning9.wav**: his clip | the current mouth | VTL Prince v11 | **v12**. If you listen to only one file, this
    one. v11 has the best tone numbers; v12 keeps his top octave in the "ee" and "ar" (v11 lost 8-12 dB there,
    the "through a wall" you heard on 12-03). Which "ee" sounds more like him tells me which to trust.
-2. **morning7_held.wav**: his n, n, m, n alone, then v10/v11 humming a held mmm and nnn (Hummy Bnuy H1).
-3. The steps that got there, if you want them: **morning4** (v6) -> **morning5** (v8: the first-n nose) ->
+2. **morning10.wav**: his clip | current | v12 | **v13**. v13 changes only the "-mu-" (m and "u" re-fitted with his
+   head included): is the "mu" clearer?
+3. **splice2.wav**: the murmurs alone swapped between his clip and v12 (as splice1 did with the current mouth).
+   Piece 2 (his clip with v12's murmurs): N or L? That says whether the L is still in the murmurs.
+4. **morning7_held.wav**: his n, n, m, n alone, then v10/v11 humming a held mmm and nnn (Hummy Bnuy H1).
+5. The steps that got there, if you want them: **morning4** (v6) -> **morning5** (v8: the first-n nose) ->
    **morning6** (v9: all four nasals) -> **morning7** (v10: the velum's timing, "ee" and "ar").
-4. Older: **morning3**, **morning2** (the bun mouth widened x3), **morning1** + **morning1_held**; diagnostics
+6. Older: **morning3**, **morning2** (the bun mouth widened x3), **morning1** + **morning1_held**; diagnostics
    **splice1** and **footing1**.
 
 **What I did:**
@@ -313,6 +317,10 @@ candidate.
   close at the release in v10), and fitted his "ee" and "ar" mouths with the new nose: v10 (morning7), 6.1 dB.
 - Found that tonight's held tests had no head (the render's head filter lifts 2-4 kHz 3-5 dB) and the vowel fits
   never looked above 4 kHz, so v10/v11's "ee" lost 12 dB of its top octave. Re-fitted with both: v12 (morning9).
+- Re-fitted the m and the "ũ" with the head (the "ũ" was 6-12 dB too dark at 2-8 kHz, with the velum half as open):
+  v13 (morning10), 6.4 dB; the m's release now has his 1-2 kHz rise.
+- New measure, `rise.py`: how abruptly each n/m releases (an n's spectrum jumps, an l's glides). v12/v13 are close
+  to his at the n's; the current mouth's m and last n barely jump.
 - Fitted his "ũ" too: v11 (morning8), 6.0 dB. The current mouth's last n runs straight into the "ee" with no jump
   at the release (-2 dB; his -28), as an l does; v11's has his jump (-26).
 - Left out on purpose: his "ɹ" matched (its resonances are an l's; every matching shape is heard as "l"); a joint
