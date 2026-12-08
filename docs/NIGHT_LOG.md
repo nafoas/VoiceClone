@@ -88,3 +88,34 @@ improvement in the morning."
     are inside them.
   - Still open: the first n and the m are 10-12 dB over his at 1-2 kHz, and the second n is 14-16 dB too dark below
     4 kHz. His second n is bright, with a strong ~2.15 kHz peak.
+
+## Morning report (draft; updated as the night goes on)
+**Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
+November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
+by your ear yet (rule 8).
+
+**To listen to, in this order:**
+1. **morning1.wav** (phrase 1). Pieces: his clip | our current mouth | VTL Prince v3 | VTL Prince v4 (+ rabbit nose
+   and soft palate) | the current mouth with only that nose.
+2. **morning1_held.wav**: his n, n, m, n alone, then v4 humming a held mmm and nnn.
+3. **footing1.wav** (from last night, if not yet heard) and **splice1.wav**, a diagnostic: his clip and ours with
+   only the murmurs swapped.
+Every file's predictions are sealed in reference/archive/README.md.
+
+**What I did:**
+- Wrote the 9 stagnation rules (BUILD_RULES §0), the open-problems register and this log.
+- Capacity tests: the bun mouth (no bends) can't make his n, in the quick model or the engine. Its tube is 0.3-0.8
+  cm² wide, against 1.9-2.7 cm² for a human mouth shrunk to his size, and the old fitter's huge throats were it
+  reaching for that.
+- Built "VTL Prince": VocalTractLab's human tongue, jaw and lips shrunk to his size, vowels fitted to his inside its
+  own ranges, tongue tip on his timing, in his engine with his buzz, nose and head.
+- Found that every murmur we've made has 16-23 dB too much 4-8 kHz, coming through the nose.
+- Found a mechanism for his murmur shape: a rabbit's long soft palate narrowing the way into the mouth as the velum
+  opens. Fitted, together with a rabbit nose, to his four murmurs.
+
+**Decisions that are yours (RULE ZERO, rule 9, §5):**
+- VTL Prince isn't a bun mouth; it's a shrunk human 3D mouth. If it's what makes his N, do we build on it, or bring
+  its proportions into his bun mouth? The bun's tube would get ~3x wider: a departure, logged for the ability it
+  serves.
+- The rabbit nose (shape and recesses beyond ±15 %) and the soft palate's narrowing: adopt or not. Its recesses are
+  close to hum2's, which you heard as "through a window".
