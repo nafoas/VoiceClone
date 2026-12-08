@@ -242,6 +242,19 @@ improvement in the morning."
     keeps VocalTractLab's. The first-n nose re-fitted: 4.8 -> 4.6 only, lining x0.11 (outside the cap): kept as is.
   - **v12** = v9 + the velum closing at each release + these "ar" and "ee": mean tone error 6.6 dB (v11 6.0,
     current 7.7), 8-12 kHz share 2.0 % (his 2.3, v11 1.3). **morning9.wav**: his | current | v11 | v12.
+- **09:33** The nasals re-checked with the head (`HEAD=1`, nose B, v12's tubes):
+  - The held first n now agrees with the phrase (1-2 kHz +6.6, 2-4 kHz -8.6 dB vs his; in the phrase +7 / -8),
+    so the held test is now a fair stand-in. Its mouth is being fitted with the head.
+  - Second n: 7.2 -> 7.1 dB, nothing moves. Its mouth is already the best a sealed VocalTractLab shape can do.
+  - m: 3.7 -> 3.7 dB (2-4 kHz +4.9 -> +1.8 but its weak 2nd tone weaker still, -9.6 -> -12.5): no gain, not used.
+  - New measure `rise.py` (release abruptness: an n's spectrum jumps at the release, an l's glides). His 1-2 / 2-4 kHz
+    rise: n1 +41/+17, n2 +18/+14, m +10/+14, n3 +0/+26. v12: +35/+27, +15/+29, +13/**-3**, +6/+30 (current
+    mouth +23/+30, +23/+35, +3/+9, +4/+7). v12's one big miss is the m: no 2-4 kHz rise into the "ũ".
+  - That is the "ũ": in the phrase it is 6-12 dB too dark at 2-8 kHz and 6-8 dB too strong at 0.5-1 kHz (his "ũ" is
+    as bright at 4-8 kHz as his "ã"). Re-fitted with the head, top octave and the velum half as open (0.2 instead
+    of the renders' 0.4): held 4-8 kHz -9.9 -> -3.4 dB, in the phrase tone error 7.7 -> 7.0, 4-8 kHz +5 dB, the m's
+    release jump -2 -> -6 dB (his -21). Still 6 dB dark at 4-8 kHz and its 2nd tone 9-10 dB too strong (held
+    -1.8 vs his -9.3): probing whether any shape can make that.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
