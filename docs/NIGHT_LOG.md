@@ -567,6 +567,14 @@ improvement in the morning."
     m-like one), ee **4.8**; mean 4.6. Vowel resonances off his 1.89 st (v18e 2.32). The review's L-band measure
     (0.7-1.7 kHz over his, re each murmur's hum): +2 / +2 / +1 / +1 dB (current mouth +13 / -9 / +8 / +13).
     Recogniser: his "nanʌmunis", v19e "nanamuːni": everything but the final "s" (his ɕ; no render has one).
+- **19:35** Tried and left out: the "ũ" re-searched as the phrase voices it (velum 0.2, not 0.4; the phrase's own
+  airflow via `FLOWSEG`, not the pool's average): held it shows the phrase's fault (H2 -1.4 re H1, his -9.3), and the
+  best shape reaches 6.1 dB with H2 still -2.7 (open problem 38 holds with the phrase's voice). The second n voiced
+  by the "ã"'s cycles alone (it switches to the darker "ar" cycles at 0.335 s): 6.3 -> 6.8-7.0 dB, left as is. Looked
+  at v19e's first half by eye: the releases are in his range (rise.py), the murmurs' lines above 3 kHz at his level
+  but with no noise between harmonics (60-70 dB under the 1st tone). **day1.wav** (his | current | v19e),
+  **day1_nose.wav** (v19e at 1.9 / 1.6 cm), **day1_fixes.wav** (v18e | v19e): made, predictions sealed. Stopping
+  point: what is left needs your ear (the nose's length, the hum's 2nd tone, VTL Prince itself).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
@@ -578,7 +586,11 @@ candidate.
 mouth's 7.7 dB mean tone error to **4.5 dB** (v18e), with every n a sealed tongue-tip closure on his timing and no "l"
 heard by the recogniser. Whether your ear still hears L is the one thing that matters now.
 
-**Start here (about 5 minutes; every file's predictions are sealed in reference/archive/README.md):**
+**Start here (day, 12-08): day1.wav** (his | current mouth | **VTL Prince v19e**): v18e with the faults found today
+removed (the last n was an m with a pop, a double release in the first n, two clicks). Then day1_nose.wav (the
+nose's length, your call) and day1_fixes.wav (v18e | v19e). The files below are the night's steps, superseded.
+
+**Start here (night; about 5 minutes; every file's predictions are sealed in reference/archive/README.md):**
 1. **morning18.wav**: his | current | v18c | **v18e**: the best so far. Does any n or the m say N/M now?
 2. **morning18_nose.wav**: his | v18e with the nose at 1.9 cm (now) | 1.6 cm | 1.3 cm (the baseline's own). The m's
    hum and the last n's colour want the shorter nose, the first two n's the longer. Which is most him? (problem 36)
