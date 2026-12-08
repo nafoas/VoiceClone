@@ -23,7 +23,7 @@ XN = np.array(json.load(open("models/candidates/night_nose_fit3.json"))["x"])
 PROF[0] = XN[:4]; _nl, _nloss, _nost = np.exp(XN[4:7]); ZN = np.array(z, float).copy(); ZN[6] = _nl
 VM.PHYS.update(nose_loss=_nloss, nostril=_nost, sinuses=sinuses_of(XN)); VM._setup(ZN)
 ISF = float(np.exp(XN[-1]))
-SND = {"n1": (0.05, 0.12), "m": (0.52, 0.57), "n3": (0.73, 0.76)}   # his label start, VTL Prince's mid-murmur time
+SND = {"n1": (0.05, 0.12), "n2": (0.30, 0.34), "m": (0.52, 0.57), "n3": (0.73, 0.76)}   # his label start, VTL Prince's mid-murmur time
 
 
 def frame_of(s, vel, closure):

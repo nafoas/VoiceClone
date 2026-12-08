@@ -4,3 +4,4 @@ __pycache__/
 out/
 analysis/physics/ee_decomp_r[hm].npz
 engine/build/
+analysis/physics/ee_decomp_ctx*.npz
