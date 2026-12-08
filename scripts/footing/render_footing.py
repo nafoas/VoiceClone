@@ -43,6 +43,7 @@ if os.environ.get("NOSE"):   # a fitted nose (scripts/footing/engine_nose2.py): 
 
 ISTHMUS = float(json.load(open(os.environ["NOSE"])).get("isthmus") or 1.0) if os.environ.get("NOSE") else 1.0
 ISTHMUS = float(os.environ.get("ISTHMUS", ISTHMUS))
+LEAKS = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("LEAKS", "").split(",") if w]   # "t0:t1:cm2,..." (his time)
 WIDE = float(os.environ.get("WIDE", json.load(open(os.environ["START_FROM"])).get("wide", 1.0)))
 if WIDE != 1.0:   # probe (rule 9): every cross-section of the bun anatomy x WIDE (engine_bun.py WIDE=)
     _tube0 = M.tube
@@ -73,6 +74,9 @@ if SHAPES == "vtl":
             a = np.maximum(lin("area") * K * K, AMIN)
             fr = dict(lengths=lin("len") * K, areas=a, artic=D["art"][i].astype(np.int32), incisor=float(lin("inc")) * K,
                       velum=float(lin("vel")) * K * K, ts3=float(lin("tts")))
+            for (l0, l1, la) in LEAKS:   # an n whose tongue tip doesn't quite seal (a quick n between vowels): its narrowest gap
+                if l0 <= s0 + tt <= l1:
+                    a = np.maximum(a, la); fr["areas"] = a
             if ISTHMUS != 1.0:   # his long soft palate drops onto the tongue as the velum opens (engine_nose2.py's isthmus)
                 fr["areas"] = a = a.copy(); a[16:20] *= np.exp(np.log(ISTHMUS) * np.clip(fr["velum"] / 0.33, 0, 1))
             frames.append(fr); walls.append(VM.walls_of(a))

@@ -89,6 +89,18 @@ improvement in the morning."
   - Still open: the first n and the m are 10-12 dB over his at 1-2 kHz, and the second n is 14-16 dB too dark below
     4 kHz. His second n is bright, with a strong ~2.15 kHz peak.
 
+- 07:25 UTC:
+  - morning1_held.wav: VTL Prince v4's held hum is the closest to his so far. mmm 60 % hum / 3.7 % bright / centre
+    511 Hz (his m 64 / 1.0 / 498); nnn 49 / 5.4 / 597 (his n's 45-53 / 1.9-3.4 / 526-682). v3 without the nose was
+    13-16 % bright.
+  - Overall balance (share of loudness, phrase-1 voiced sounds), 4-8 kHz: his 5.3 %, current 8.0 %, v3 13.9 %,
+    v4 9.9 %. VTL Prince's vowels are brighter up there than his (open problem 6).
+  - The bun with the rabbit nose and soft palate (engine_bun.py): the m becomes possible (17.8 -> 5.6 dB at its own
+    width, 2.8 at x2, 3.7 at x3). The n stays out of reach (13.3 / 11.9 / 11.6 dB); its tongue sits at its limits.
+    The full x3 bun is fitting now.
+  - His second n behaves like a tip that doesn't fully seal: a 0.04 cm² gap brings the held n from 12.2 to 5.6 dB. In
+    context its 0.5-4 kHz comes right, but 4-8 kHz goes +20-25 dB over his (the gap lets the mouth's highs out), the
+    very thing suspected of the L. Kept as a probe (prince_v5_*), not in the listening files. Open problem 27.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
