@@ -7,6 +7,9 @@ import numpy as np, cma
 lab = os.environ.get("LAB", "n1"); t0, tm = SND[lab]; t = [q for q in M.T if round(q["t"][0], 3) == t0][0]
 closure = "lips" if lab == "m" else ("tip" if lab.startswith("n") else "none")   # a vowel (a, ar, u, i, r): no closure
 i = int(round(tm / DT)); s0 = D["tract"][i].copy(); vel = float(D["vel"][i]) * K * K
+if os.environ.get("THROAT_FROM"):   # probe: the tongue root and hyoid (the throat) taken from another sound's shape
+    _th = [NAMES.index(n) for n in ("TRX", "TRY", "HX", "HY")]; _o = SND[os.environ["THROAT_FROM"]][1]
+    s0[_th] = D["tract"][int(round(_o / DT))][_th]; print("throat from", os.environ["THROAT_FROM"], np.round(s0[_th], 2).tolist())
 if lab in VOW:   # a vowel: the velum held at least its VELA value (as the render)
     vel = max(vel, VOW[lab][3] * K * K)
 GM = float(os.environ.get("GAPMAX", 0.002))

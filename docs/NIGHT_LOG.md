@@ -512,6 +512,13 @@ improvement in the morning."
   shrank with v18b's brighter murmur, but its bands are his to +-5 dB: the "ũ" after it is 7-10 dB too dark at
   2-8 kHz, so there is too little to jump to. The "ũ" is the next thing: running the wide search with its 0.5-1 kHz
   excess and 4-8 kHz deficit weighted harder (`BW=4,2,4,4`, two step sizes).
+- **11:44** The "ũ", capacity (rule 1): with its 0.5-1 kHz excess and 4-8 kHz deficit weighted x2 (`BW=4,2,4,4`, two
+  step sizes, two seeds each), the best held "ũ" is 5.4-5.7 dB with bands re H1 [+4..+6, -5..-12, -2..-3, -3..-6]
+  (0.5-1 / 1-2 / 2-4 / 4-8 kHz minus his): lowering the 0.5-1 kHz excess always costs 1-2 kHz. Less lip rounding
+  (a rabbit can't round like a human): worse every way (5.6 -> 6.4-14.5). VocalTractLab's mouth with our nose can't
+  make his "ũ" (open problem 38). Held, its 2-4 kHz is near his (-2.7); only in the phrase is it ~7 dB dark, so
+  something in context differs (not yet found). Running: the second n with the m's throat held (and the m with
+  the second n's), the rest re-searched: does one shared throat serve both?
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
