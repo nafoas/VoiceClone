@@ -7,7 +7,8 @@ his voiced loudness (RMS over 0.05-0.99 s); each segment keeps its own level; 6 
     3 ours with HIS murmurs                  -> N if the murmur is enough to make an N
     4 ours with his murmurs + his 40 ms after each release (the onset of the vowel)
     5 his clip with our murmurs + our 40 ms after each release
-Writes reference/archive/splice1.wav. Run from the repo root: python scripts/footing/splice.py [ours.npy]"""
+Writes reference/archive/splice1.wav (or OUTWAV=...). Run from the repo root: python scripts/footing/splice.py [ours.npy]"""
+import os
 import sys, numpy as np, soundfile as sf
 
 SR = 48000; A, B = 0.03, 1.00
@@ -40,5 +41,5 @@ for y in P:
     seg = y[int(A * SR): int(B * SR)].copy(); seg[: len(fade)] *= fade; seg[-len(fade):] *= fade[::-1]
     out += [seg, np.zeros(int(0.6 * SR))]
 y = np.concatenate(out); y *= 0.7 / np.abs(y).max()
-sf.write("reference/archive/splice1.wav", y, SR, subtype="PCM_24")
-print("wrote reference/archive/splice1.wav", round(len(y) / SR, 2), "s")
+OW = os.environ.get("OUTWAV", "reference/archive/splice1.wav"); sf.write(OW, y, SR, subtype="PCM_24")
+print("wrote", OW, round(len(y) / SR, 2), "s")

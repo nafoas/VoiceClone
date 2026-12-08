@@ -696,6 +696,17 @@ What each answer means:
 - 2 and 3 both L: the L needs both, or the cut is too crude. Then 4/5 decide.
 - 4 N but 3 L: the release (the first 40 ms of the vowel) carries the N.
 
+## splice2.wav (2026-12-09 morning: splice1 again, with VTL Prince v12 in place of the current mouth; diagnostic only)
+The same five pieces as splice1, with v12 (morning9 piece 4, out/footing/p12.npy) as "ours":
+`OUTWAV=reference/archive/splice2.wav python scripts/footing/splice.py out/footing/p12.npy`.
+1. his clip | 2. his clip with v12's murmurs | 3. v12 with his murmurs | 4. v12 with his murmurs + his 40 ms after
+each release | 5. his clip with v12's murmurs + v12's 40 ms after each release.
+Why: if v12 still sounds like "La La Lillies", this says whether the L is still in the murmurs (2 L) or now lives
+in the vowels around them (2 N, 3 L). If you heard splice1, compare its piece 2 with this piece 2.
+**Sealed predictions (~50 %):** 2: N, a slightly muffled first n. 3: N. 4: N. 5: N. If 2 is still L, the murmurs
+are still the L, and the measures that call v12's murmurs close (+0..+7 dB vs his, current +13) are not hearing
+what you hear.
+
 ## morning1.wav (2026-12-09 morning, after the night's work; candidates, none adopted)
 Phrase 1 up to the end of the "ee", each piece at his loudness, nothing else done (scripts/footing/morning.py):
 1. his clip
