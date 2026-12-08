@@ -227,6 +227,10 @@ improvement in the morning."
   - **morning8.wav**: his | current | **v11** (v10 + the fitted "ũ"): the night's best in one file, the new
     headline. Current -> v11: mean tone error 7.7 -> 6.0 dB, murmur excess +13/-9/+8/+13 -> +4/+1/+4/+2, the last
     n's release jump -2 -> -26 dB (his -28: the current mouth's last n runs straight into the "ee", as an l does).
+- **09:22** Open problem 31 (the m's weak 2nd tone): it isn't his buzz. In context v11's 2nd tone is too strong in
+  some sounds and too weak in others at the same pitch. An m fitted with the 2nd tone weighted (`TW=1,4,4`) raises
+  it (held -9.8 -> -5.5 dB; held mmm H1-H2 12.9 -> 9.2, his 3.4), but the m in context gets worse (4.0 -> 4.9): not
+  adopted (fitting around, rule 9). Logged.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

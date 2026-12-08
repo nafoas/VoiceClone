@@ -7,7 +7,7 @@ voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1s
 weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
 Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3),
 NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ, FIX, VOWVEL,
-RELF2/RELW/RELT (also ask the n to release into his F2: see f2_released).
+RELF2/RELW/RELT (also ask the n to release into his F2: see f2_released), TW (weights on the lowest tones).
 Vowels too (LABS a, ar, u, i, r): no closure, the velum held open as the renders' VELA. BW "1.5,2,4,2" (0 for 4-8 kHz
 if the voice-path dip matters: the held voice has none).
 Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
@@ -66,6 +66,7 @@ def f2_released(s, sv):
     return float(f[sel][pk][1] / K) if len(pk) > 1 else 0.0
 
 
+TW = np.array([float(q) for q in os.environ["TW"].split(",")]) if os.environ.get("TW") else None
 RELF2 = float(os.environ.get("RELF2", 0)); RELW = float(os.environ.get("RELW", 3.0)); RELT = float(os.environ.get("RELT", 0.20))
 # RELF2: his F2 just after this n's release (Hz); the shape is also asked to release into it (RELW per 100 Hz; the
 # vowel's tip and velum taken from the tubes at RELT s)
@@ -82,11 +83,13 @@ if __name__ == "__main__":
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE])
             lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
             rel = [RELW * (f2_released(s, sv) - RELF2) / 100] if RELF2 else []
+            if TW is not None:   # extra weight on the lowest tones (TW="1,4,4": tone 1, 2, 3; the hum's roundness)
+                e = e.copy(); e[: len(TW)] *= TW[: len(e)]
             return np.r_[e, BW * (bd - HISBANDS[t0]), 300 * max(gap - float(os.environ.get("GAPMAX", 0.002)), 0), np.sqrt(LAM * 100) * (s[FREE] - s0[FREE]) / RNG[FREE], rel]
 
         def show(x, tag):
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE]); lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
-            r = float(np.sqrt(np.mean(e ** 2)))
+            r = float(np.sqrt(np.mean(e ** 2))); print(f"   first tones re the 1st, ours {np.round(lv[:4], 1).tolist()} his {np.round(t['level'][:4], 1).tolist()}")
             print(f"{lab} {tag}: tones rms {r:5.1f} dB | bands minus his {np.round(bd - HISBANDS[t0], 1).tolist()} | gap {gap:.4f} cm2"
                   + (f" | F2 released {f2_released(s, sv):.0f} Hz (his {RELF2:.0f})" if RELF2 else ""), flush=True)
             return r, s
