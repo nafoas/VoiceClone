@@ -105,6 +105,27 @@ improvement in the morning."
   engine) rendered in context as bun_w3. Its m is the closest murmur to his we've made (bands +1 +6 +1 +4 dB, release
   jump -26 vs his -21); its first n is the worst (1-2 kHz +14, 4-8 kHz +9); the last n's jump is half of his. Vowels
   2.40 st (v4 2.08). 4-8 kHz share 10.0 % (his 5.3). Put in **morning2.wav** next to v4, predictions sealed.
+- **07:40** Smaller probes on VTL Prince v4 (numbers advisory; none heard):
+  - New tool `scripts/footing/tones_ctx.py`: each voiced sound's tones in context vs his targets. Mean error: current
+    7.7 dB, current + nose 8.1, v4 8.0, bun_w3 8.1. Weak spots: everyone's second n (12-13), v4's ɹ (13.8), bun_w3's
+    ũ (13.6).
+  - **His ã and hummy u are nasalised** (PRINCE_IDENTITY), but VocalTractLab's vowels shut the velum. Holding it a
+    little open (render_footing `VELA=`; ã and ɐ˞ 0.15, ũ 0.4) brings ã 5.0 -> 4.2, ũ 6.3 -> 5.4, ɐ˞ 8.9 -> 8.2 dB;
+    the murmurs don't change. Kept as prince_vn4 (v4 + nasalised vowels).
+  - Tube losses x1.5 / x2 (inside the cap): the 4-8 kHz brightness drops only 1 dB. Not the cause.
+  - Soft palate sealing the mouth off (a rabbit at rest; held, fitted nose): his m a little closer (4.8 -> 3.4 dB),
+    the first n worse (6.7 -> 12-13). Not pursued.
+  - The phoneme recogniser hears every n of our CURRENT mouth as n (0.93-0.98), and Da Boss hears L. It can't see
+    what he hears; not used to judge the L (rule 6).
+- **07:45 Finding: every voiced sound of his has a deep notch at 5.5-7.5 kHz** (20-25 dB under its neighbours; a
+  second one near 12-13 kHz in his ã). His fricative, his t bursts and the silence don't have it, so it isn't the
+  recording: it's on the voice's path. None of our renders has it: our vowels are 14-22 dB too strong there. That is
+  most of our "4-8 kHz share" excess (ours 10 %, his 5.3 %) and probably the extra hiss of open problem 6. His
+  recovered buzz is flat up there (its tones were recovered only to ~5 kHz; above that its brightness comes from the
+  sharp corner where the flow is cut at zero), so the "his fossae are already in his buzz" note (models/his_spaces.json)
+  holds only below ~5 kHz. Candidates: the piriform fossae beside his larynx (rabbits have them: their food channels),
+  or his folds' real closing shape. First fossa probes (VocalTractLab's human fossa shrunk x0.6: 1.8 cm, 0.43 cm³) put
+  a notch near 6.5 kHz but narrower than his; a size scan is running. Open problem 28.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

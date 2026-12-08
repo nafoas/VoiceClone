@@ -24,6 +24,11 @@ if PHYSM == "fixN":
 else:
     VM.PHYS.update(flow_peak=ph["flow_peak"], loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={})
 M.BUNSIZE[0] = size
+if os.environ.get("FOSSA"):   # probe: piriform fossae beside his larynx, "length_cm:volume_cm3" (a side branch's zero)
+    VM.PHYS["fossa"] = tuple(float(q) for q in os.environ["FOSSA"].split(":"))
+    print("fossa", VM.PHYS["fossa"])
+if os.environ.get("LOSSQ"):   # the tube's wall losses x LOSSQ of checkpoint 8's (rule 2 caps: x0.5-x2)
+    VM.PHYS["loss_q"] = float(os.environ["LOSSQ"])
 if os.environ.get("NOSE"):   # a fitted nose (scripts/footing/engine_nose2.py): passage profile, length, lining, nostril, recesses
     from scipy.fft import idct
     NZ = json.load(open(os.environ["NOSE"])); xn = np.array(NZ["x"]); _hn0 = BV.his_nose
@@ -44,6 +49,9 @@ if os.environ.get("NOSE"):   # a fitted nose (scripts/footing/engine_nose2.py): 
 ISTHMUS = float(json.load(open(os.environ["NOSE"])).get("isthmus") or 1.0) if os.environ.get("NOSE") else 1.0
 ISTHMUS = float(os.environ.get("ISTHMUS", ISTHMUS))
 LEAKS = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("LEAKS", "").split(",") if w]   # "t0:t1:cm2,..." (his time)
+# VELA="t0:t1:v,...": a nasalised vowel (his ã and hummy u are nasalised; VocalTractLab's vowels shut the velum): the
+# velum opening is held at least v (VocalTractLab's units, before x K^2) over t0-t1 of his time, ramped over 25 ms
+VELA = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("VELA", "").split(",") if w]
 WIDE = float(os.environ.get("WIDE", json.load(open(os.environ["START_FROM"])).get("wide", 1.0)))
 if WIDE != 1.0:   # probe (rule 9): every cross-section of the bun anatomy x WIDE (engine_bun.py WIDE=)
     _tube0 = M.tube
@@ -74,6 +82,9 @@ if SHAPES == "vtl":
             a = np.maximum(lin("area") * K * K, AMIN)
             fr = dict(lengths=lin("len") * K, areas=a, artic=D["art"][i].astype(np.int32), incisor=float(lin("inc")) * K,
                       velum=float(lin("vel")) * K * K, ts3=float(lin("tts")))
+            for (v0, v1, va) in VELA:
+                ramp = float(np.clip(1 - max(v0 - (s0 + tt), (s0 + tt) - v1, 0) / 0.025, 0, 1))
+                fr["velum"] = max(fr["velum"], va * ramp * K * K)
             for (l0, l1, la) in LEAKS:   # an n whose tongue tip doesn't quite seal (a quick n between vowels): its narrowest gap
                 if l0 <= s0 + tt <= l1:
                     a = np.maximum(a, la); fr["areas"] = a
