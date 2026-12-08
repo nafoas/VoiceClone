@@ -168,7 +168,7 @@ improvement in the morning."
   With the new nose, the m's mouth re-fitted (whole VocalTractLab mouth, capacity_vtl_n.py `NOSEJ=`): 7.4 -> 3.2
   dB; the last n stays 4.2. So one nose plus each sound's own mouth reaches his first n, m and last n (4.4, 3.2,
   4.2 held). The second n doesn't (with v6's nose, sealed or not: 9.8 at best with a 0.15 cm² gap, still 14 dB dark at
-  2-4 kHz; with the new nose: running).
+  2-4 kHz; with the new nose: 6.8 sealed, see 08:27).
   - Re-tried the tongue-tip-only first n with the new nose (its soft palate might have shut off the cavity behind
     the tip): no. F2 after the release becomes his (half the body held: 2.23 kHz flat, his 2.24), but the murmur gets
     +13 to +22 dB, and a narrower soft palate makes it worse (the cavity behind the tip rings through it).
@@ -176,6 +176,15 @@ improvement in the morning."
     m 5.4 -> 4.0, last n 4.6 -> 4.1, second n 14.2 -> 15.0; F2 after the first n 3.22 -> 2.84 kHz. Recogniser
     "nadamuːnii": the darker second n is heard as a d.
   - **morning5.wav**: his | v6 | v8 (an A/B of the nose). Predictions sealed in reference/archive/README.md.
+- **08:27** **All four of his nasals reachable by one model.** With the first-n nose, a sealed VocalTractLab mouth
+  makes his second n too (capacity: 13.8 -> 6.8 dB; with v6's nose nothing got under 9.8, even unsealed): the
+  tongue body back with its blade and sides up (already heading for the r-coloured "ar"), the jaw a bit more open,
+  the tip sealed. A nose alone with the mouth sealed off (soft palate x0.001) doesn't make it (13.3): it's the mouth.
+  Held: first n 4.4, second n 6.8, m 3.2, last n 4.2 dB.
+  - **v9** = v8 + that second-n shape. In context: second n 15.0 -> 7.9 dB (bands -15/-20/-26 -> -1/+0/-8 re his),
+    mean tone error 7.6 -> **6.8** (current 7.7, v6 7.9): the best of any version. Recogniser "nanamuːnii", every n
+    an n, no l. Tip-only second n (body at the next vowel) tried first: 13.8 -> 11.3 held, much less.
+  - **morning6.wav**: his | current | v6 | **v9**, the new headline. Predictions sealed.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -183,15 +192,16 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-1. **morning4.wav**: his clip | the current mouth | **VTL Prince v6**, the night's best. If you listen to only one
-   file, this one.
-2. **morning5.wav**: his | v6 | **v8** (v6 with a nose fitted to his first n, and the m re-shaped for it). Is the
+1. **morning6.wav**: his clip | the current mouth | VTL Prince v6 | **v9**, the night's best (all four of his
+   nasals matched for the first time). If you listen to only one file, this one.
+2. **morning4.wav**: his clip | the current mouth | VTL Prince v6 (the best until 08:27).
+3. **morning5.wav**: his | v6 | **v8** (v6 with a nose fitted to his first n, and the m re-shaped for it). Is the
    first n less of an L in v8? Does the second n turn into a "d"?
-3. **morning3.wav**: his | current | v5 | v5 with his second n not fully sealed.
-4. **morning2.wav**: his | the bun mouth itself, widened x3 with no bends | v4.
-5. **morning1.wav** (his | current | VTL Prince v3 | v4 | current + the rabbit nose) and **morning1_held.wav** (his
+4. **morning3.wav**: his | current | v5 | v5 with his second n not fully sealed.
+5. **morning2.wav**: his | the bun mouth itself, widened x3 with no bends | v4.
+6. **morning1.wav** (his | current | VTL Prince v3 | v4 | current + the rabbit nose) and **morning1_held.wav** (his
    n, n, m, n, then v4 humming mmm and nnn).
-6. Diagnostics, if you have time: **splice1.wav** (his clip and ours with only the murmurs swapped) and
+7. Diagnostics, if you have time: **splice1.wav** (his clip and ours with only the murmurs swapped) and
    **footing1.wav** (last night's ladder).
 
 **What I did:**
@@ -212,10 +222,13 @@ candidate.
   20 tongue positions for the first n (none fixes its 1-2 kHz).
 
 - Found that one nose can't make all four of his murmurs: a nose fitted to his first n alone makes it (and the m,
-  with its mouth re-shaped; the last n too), which v6's couldn't. That's v8 (morning5).
+  with its mouth re-shaped; the last n too), which v6's couldn't. That's v8 (morning5). With that nose, a sealed
+  mouth shape makes his second n too (the tongue already heading for the "ar"): **all four of his nasals matched by
+  one model for the first time**. That's v9 (morning6): mean tone error 6.8 dB (current 7.7), every n heard as n.
 
-**Still wrong, by the numbers:** in v6 the first n and the m are 10-12 dB over his at 1-2 kHz (v8: +7 and +5); the second n is 14-19 dB
-too dark (his is bright); F2 after the first n starts at 3.2 kHz and falls (his sits flat at 2.24).
+**Still wrong, by the numbers (v9):** F2 after the first n's release starts ~500 Hz above his and takes ~40 ms
+to settle (his is flat); the ɹ (12.2 dB; VocalTractLab has no shape for it) and the "ee" (9.2) are worse than the
+current mouth's (6.2, 6.9); the second n's release jump is -17 dB (his -7).
 
 **Decisions that are yours (RULE ZERO, rule 9, §5):**
 - VTL Prince isn't a bun mouth; it's a shrunk human 3D mouth (a departure from your bun mouth). If it gets closer to

@@ -896,3 +896,40 @@ VocalTractLab's shrunk x0.6 (RULE ZERO, as morning3-4).
   touch rounder. The second n may sound like a "d" ("Nadar-munis"): it is darker still and the recogniser hears a d.
 - If the first n is no better by ear, the L isn't in the murmur's colour at 1-2 kHz (the one thing v8 moves), and
   the next suspect is the release (F2 still starts ~600 Hz above his).
+
+## morning6.wav (2026-12-09 morning: **the new headline file**, VTL Prince v9; candidate, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth (the baseline: "La La Lillies") | 3. VTL
+Prince v6 (morning4's headline) | 4. **VTL Prince v9**.
+
+v9 = v8 (morning5 piece 3) + his second n's own mouth shape. With v8's nose (fitted to his first n), the capacity
+test finds a sealed VocalTractLab mouth that makes his held second n: 13.8 -> 6.8 dB, bands within +0.4/+2.5/-3.6/
+-6.4 dB of his (with v6's nose no shape got under 9.8, even unsealed). The shape: the jaw a little more open (-14 %
+of its range), the tongue body back (-27 %) with its blade up (+25 %) and its sides raised (+40 %): the tongue
+already on its way to the r-coloured "ar" that follows, the tip still sealed at the ridge. So **all four of his
+nasals are now reachable by one physical model** (held: first n 4.4, second n 6.8, m 3.2, last n 4.2 dB), the first
+time in any version. Blended over his second n (closes 0.302, opens 0.382; his 0.30-0.375).
+
+Made by (after morning5's two commands):
+`TUBES=out/footing/p1_prince_v8m_tubes.npz PJSON=models/candidates/capacity_vtl_n2_noseB.json KEY=n2 WIN=0.31:0.365 RAMP=0.02 SPEAKER=models/candidates/prince_vtl_r.speaker OUT=out/footing/p1_prince_v9_tubes.npz python scripts/footing/vtl_blend.py`, then
+`TUBES=out/footing/p1_prince_v9_tubes.npz SHAPES=vtl PHYS=neutral BUNSIZE=0.8 NOSE=models/candidates/night_nose_n1.json SRCNOTCH=6500:3:-22,12800:3:-12 VELA=0.155:0.30:0.15,0.375:0.47:0.15,0.61:0.73:0.4 OUT=p9 python scripts/footing/render_footing.py`.
+
+Numbers (advisory). Tone error in context, current / v6 / v9: first n 8.6 / 6.8 / **4.6**, "ã" 4.7 / 4.2 / 3.4,
+second n 13.3 / 14.2 / **7.9**, "ar" 9.7 / 8.0 / 8.1, ɹ 6.2 / 12.9 / 12.2, m 5.3 / 5.4 / 4.0, "ũ" 6.5 / 6.1 / 7.7,
+last n 8.3 / 4.6 / 4.1, "ee" 6.9 / 9.2 / 9.2; **mean 7.7 / 7.9 / 6.8** (the best of any version). Murmur excess over
+his (measure.py), v6 -> v9: first n +8.2 -> +4.0, second n -11.5 -> +0.8, m +5.3 -> +3.7, last n +7.8 -> +1.9. The
+second n's bands re its 1st tone minus his: -14/-14/-19/+1 -> -1/+0/-8/-10. F2 after the first n's release 3.22 ->
+2.77 kHz (his 2.24). Band balance 34.0 26.0 19.2 13.4 5.4 2.0 % (his 33.0 25.4 19.1 14.9 5.3 2.3). Recogniser:
+"nanamuːnii", every n heard as n, no "l" anywhere (advisory: it hears the current mouth's n's as n too).
+Still worse than the current mouth: the ɹ (VocalTractLab has no shape for it; the fitted one was heard as "l") and
+the "ee" (9.2 vs 6.9).
+
+Anatomy audit: the mouth is VocalTractLab's human mouth shrunk x0.6 (RULE ZERO: not your bun mouth), every shape
+inside VocalTractLab's own ranges, tongue tip sealed in every n and the lips in the m. The nose as morning5 (recesses
+x3.66 over the x2 cap; the soft palate's narrowing x0.19 is new): both need your OK. Voice-path dip as morning3.
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: the "Nannar-" closer to his: both n's more like n's; the second one no longer swallowed (v6's
+  was 14 dB too dark; v9's is his brightness). "-munis" as in v6.
+- If piece 4 still says "La La Lillies", the L is not in any murmur's spectrum (all four now match his within a
+  few dB held, 4-8 dB in context) but in the transitions: the next suspects are F2 at the first n's release (still
+  ~500 Hz above his for ~40 ms) and the timing of the tip's release.
