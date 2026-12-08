@@ -736,3 +736,18 @@ olfactory space (0.5 cmÂ³) are close to hum2's "trial 1" sizes (0.85 and 0.5 cmÂ
 hum4 because they took 10-25 dB off his m and n at 3-7 kHz. hum2/hum3 were heard as "through a window" / "through a
 wall" (mostly from the vowel shapes then, but the recesses were part of it). The fit now asks for them back,
 together with a less lossy lining. So if 4's nasals sound darker or "behind a wall", that's where it comes from.
+
+## morning1_held.wav (2026-12-09 morning: Hummy Bnuy H1 test for VTL Prince v4)
+His clip's "n" (0.05), "n" (0.30), "m" (0.52), "n" (0.73), each alone; then VTL Prince v4 (morning1's piece 4: rabbit
+nose + soft palate) humming a held "mmm" and "nnn", about a second each. It uses his own buzz, moving with his
+phrase-1 pitch, with his breath in and out (hum_test.py's held()), and the mouth held in its m / first-n shape.
+scripts/footing/hum_vtl.py. Share of loudness as the ear hears it:
+| | hum < 500 Hz | 0.5-1.5 kHz | 1.5-4 kHz | bright > 4 kHz | centre |
+|---|---|---|---|---|---|
+| his m | 64 % | 27 % | 8 % | 1.0 % | 498 Hz |
+| his n's | 45-53 % | 28-36 % | 9-23 % | 1.9-3.4 % | 526-682 Hz |
+| VTL Prince v3 mmm / nnn (no new nose) | 52 / 44 % | 19 / 30 % | 15 / 10 % | 13.1 / 15.7 % | 679 / 748 Hz |
+| **VTL Prince v4 mmm / nnn** | **60 / 49 %** | **29 / 37 %** | **7 / 9 %** | **3.7 / 5.4 %** | **511 / 597 Hz** |
+| hum5_held (the baseline's own held hum, 12-04) | 57 / 42 % | | | 3.8 / 3.9 % | 524 / 689 Hz |
+**My prediction, sealed:** v4's held hum sounds like a hum, closer to his "m" than hum5's. The nnn is a little
+too bright.
