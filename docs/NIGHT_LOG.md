@@ -321,7 +321,7 @@ improvement in the morning."
     1-2/2-4 kHz (v13 +7/-8); vowel resonances 2.73 semitones off (v12 2.93); recogniser "nanamuːnii", no "l".
     Held (morning11_held): mmm 66 / 26 / 7 / 1.0 %, centre 438 Hz, H1-H2 14.2 dB (his 64 / 27 / 8 / 1.0, 498 Hz, 3.4).
   - **morning11.wav** (his | current | v13b | v14) and **morning11_held.wav**: made, predictions sealed, sent.
-- **10:12** Probes on v14 (none adopted):
+- **10:06** Probes on v14 (none adopted):
   - "ũ" re-fitted for the x0.35 soft palate: in the phrase 6.8 -> 7.7. "ar": no move. Kept v14's.
   - **Real folds** (render_folds.py, now with `TUBES`, `NOSE`, `VELA`): v14's mouth with the calibrated self-
     oscillating folds voices all through the phrase, but it is 10-20 dB too bright everywhere (vowels 2-4 kHz -20
