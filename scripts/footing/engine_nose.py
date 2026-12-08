@@ -39,6 +39,10 @@ SRCNOTCH = [tuple(float(q) for q in w.split(":")) for w in os.environ.get("SRCNO
 
 
 def flow_for(f0, dur=0.3, sr=V.SR):
+    if os.environ.get("FLOWSEG"):   # 12-08: the phrase's own airflow ("dump.npy:t0", render_footing.py DUMPFLOW; already
+        _p, _t0 = os.environ["FLOWSEG"].split(":")   # notched): the held sound voiced as the phrase voices it, not by
+        _f = np.load(_p); _i = int(round((float(_t0) - _f[0]) * sr))   # the pool's average tones
+        return _f[1:][_i: _i + int(dur * sr)].copy()
     tones = min(M.HISB, key=lambda b: abs(np.log(b[0] / f0)))[1]
     tt = np.arange(int(dur * sr)) / sr; k = np.arange(1, len(tones) + 1)
     w = np.real(np.sum(tones[:, None] * np.exp(1j * 2 * np.pi * f0 * k[:, None] * tt[None, :]), 0))

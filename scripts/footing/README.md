@@ -105,3 +105,6 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
   is unchanged).
 - `render_footing.py FLOWAC=1` (diagnostic only: the airflow's steady part removed) and `DUMPFLOW=path` (save the
   airflow the engine is fed).
+- `engine_nose.py FLOWSEG="dump.npy:t0"` (so every held test, `capacity_vtl_n.py` / `nas_cma.py`): voice the held
+  sound with the phrase's own airflow from t0 (a `render_footing.py DUMPFLOW` file) instead of the pool's average
+  tones. With `VOWVEL=u=0.2` the held "ũ" then shows the phrase's fault (H2 -1.4 re H1, his -9.3).
