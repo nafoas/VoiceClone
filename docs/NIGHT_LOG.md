@@ -272,6 +272,17 @@ improvement in the morning."
   - Second n held tone by tone: ours has its 2nd and 4th tones 8 and 14 dB too strong and his broad 1.9-2.6 kHz
     peak only narrowly (2.4-2.6 kHz 10-12 dB weak). Sealed fits don't move; a fit from random starts with a gap
     allowed is running.
+- **09:41** **morning10.wav** (his | current | v12 | v13: the "-mu-" A/B) and **splice2.wav** (splice1's murmur swaps
+  with v12: is the L still in the murmurs?) made, predictions sealed, sent.
+- **09:50** **VTL Prince's second n had the lips shut as well as the tongue** since v9 (open problem 32): its fitted
+  mouth closed them. With the tongue sealed it makes no difference to the murmur (held 7.2 dB with them shut or
+  open), so the fit never cared. Opened (the fitted shape with VocalTractLab's own lip opening for that n,
+  models/candidates/capacity_vtl_n2_lipsopen.json, blended over v13 with `LDMIN=0`): **v13b**, identical numbers
+  (6.4 dB; only the release's steepest 2-4 kHz rise 39 -> 33 dB/10 ms, his 15). Kept: a real n, same sound.
+  Not re-sent (morning10's v13 measures the same).
+  - Re-fitting the second n from VocalTractLab's own n with the lips held open: VocalTractLab's sealed n there is
+    13.0 dB off (every band 13-18 dB dark); the fit opens a 0.057 cm² leak (5.7 dB, but 4-8 kHz +15). Not used.
+    Fits allowing only a small leak (0.01, 0.025 cm²) from v13b are running.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
