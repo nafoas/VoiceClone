@@ -1,12 +1,14 @@
 """Run from the repo root, e.g. HEAD=1 SRCNOTCH=6500:3:-22,12800:3:-12 BW=1.5,2,4,2 TUBES=out/footing/p1_prince_v17_tubes.npz BUNSIZE=0.8 BANK_TRIM_MS=20 LAB=n1 NOSEJ=models/candidates/night_nose_n1_isth035.json OUTJ=out.json python scripts/footing/nas_cma.py
-Capacity (rule 1), wide: a held nasal (LAB n1/m/n3) in the engine, CMA-ES over the 17 tract parameters within
+Capacity (rule 1), wide: a held nasal (LAB n1/n2/m/n3) or vowel (a/ar/u/i/r: no closure) in the engine, CMA-ES over the 17 tract parameters within
 VocalTractLab's ranges, closure kept (penalty above GAPMAX), cost = tones rms + bands (as capacity_vtl_n)."""
 import os, sys, json
 exec(open("scripts/footing/capacity_vtl_n.py").read().rsplit('if __name__ == "__main__":', 1)[0])
 import numpy as np, cma
 lab = os.environ.get("LAB", "n1"); t0, tm = SND[lab]; t = [q for q in M.T if round(q["t"][0], 3) == t0][0]
-closure = "lips" if lab == "m" else "tip"
+closure = "lips" if lab == "m" else ("tip" if lab.startswith("n") else "none")   # a vowel (a, ar, u, i, r): no closure
 i = int(round(tm / DT)); s0 = D["tract"][i].copy(); vel = float(D["vel"][i]) * K * K
+if lab in VOW:   # a vowel: the velum held at least its VELA value (as the render)
+    vel = max(vel, VOW[lab][3] * K * K)
 GM = float(os.environ.get("GAPMAX", 0.002))
 def cost(xn, verbose=False):
     s = s0.copy(); s[FREE] = LO[FREE] + np.clip(xn, 0, 1) * RNG[FREE]
