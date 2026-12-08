@@ -1365,6 +1365,37 @@ Anatomy audit: no change (a VocalTractLab shape inside its ranges; a voice-bank 
   ~50 % you hear it.
 - The n's: still L (~70 %).
 
+
+## morning18.wav (2026-12-08 morning: v18c vs v18e, the "ã" and the "ũ"'s voice; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v18c (morning17 piece 4) |
+4. **VTL Prince v18e**.
+
+Why: two more steps of v18's kinds.
+- **The "ã"** (v18d): the wide search's "ã" shape (held 4.3 -> 3.8 dB), blended in over 0.19-0.25 s.
+- **The "ũ"'s voice** (v18e): the "ũ" has no recovered voice of its own and borrows his "ee"'s cycles (same pitch).
+  The clock lock (v16) mirrored its long gap into the far end of the "ee" stretch, so it played the phrase's last
+  cycles (recorded 0.90-0.96 s, where a voice tails off). Now it plays the "ee"'s middle (from 0.86 s on). Held
+  tests always used the pool's average and put the "ũ"'s 2-4 kHz near his; in the phrase it was ~7 dB dark.
+  `BANK_FORCE=0.62:0.73:0.82:0.86` (new optional 4th field: the recorded time t0 maps to). Tried from 0.83 too (5.2).
+Made by: `SPEAKER=models/candidates/prince_vtl_r.speaker LDMIN=0 RAMP=0.015 TUBES=out/footing/p1_prince_v18c_tubes.npz
+PJSON=models/candidates/capacity_vtl_a_cma_v18.json KEY=a WIN=0.19:0.25 OUT=out/footing/p1_prince_v18d_tubes.npz python
+scripts/footing/vtl_blend.py`, rendered as v18c but `TUBES=out/footing/p1_prince_v18d_tubes.npz
+BANK_FORCE=0.44:0.62:0.175,0.62:0.73:0.82:0.86` (-> out/footing/p18e.npy), then
+`python scripts/footing/morning.py reference/archive/morning18.wav out/footing/bun_fixN.npy out/footing/p18c.npy out/footing/p18e.npy`.
+
+Numbers (advisory), v18c -> v18e: tone error "ã" 3.5 -> **2.8**, "ũ" 5.5 -> **5.1**, the rest unchanged, mean 4.7 -> **4.5**
+dB; the "ũ"'s 4-8 kHz now his (-56..-63 dB, his -53..-61; v18c -60..-74); the m's release jump (2-8 kHz, murmur -
+vowel) -8 -> **-16** dB (his -21; it had shrunk because the "ũ" after it was too dark); first n's release F1 / F2 / F3
+rms 87 / 133 / 306 -> 79 / 126 / 295 Hz; into the last n F2 / F3 rms 278 / 664 -> 233 / 576; recogniser "nanamuːni",
+no "l". Still wrong in the "ũ": F1 483 Hz (his 372), 0.5-1 kHz 7-12 dB too strong (open problem 38).
+
+Anatomy audit: no change (a VocalTractLab shape inside its ranges; which of his own cycles play).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: "-mu-" a little clearer, the m a little more separate from the "u" (a firmer release); "Na-"
+  a touch more open. ~50 % you hear it.
+- The n's: still L to your ear (~65 %); if one moves toward N, the m.
+
 ## splice3.wav (2026-12-08 morning: splice1/splice2 again, with VTL Prince v18d; diagnostic only)
 The same five pieces as splice1, with v18d (v18c + the wide-search "ã"; out/footing/p18d.npy: mean tone error 4.6 dB)
 as "ours": `OUTWAV=reference/archive/splice3.wav python scripts/footing/splice.py out/footing/p18d.npy`.

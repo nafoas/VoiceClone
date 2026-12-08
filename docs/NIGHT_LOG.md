@@ -519,6 +519,18 @@ improvement in the morning."
   make his "ũ" (open problem 38). Held, its 2-4 kHz is near his (-2.7); only in the phrase is it ~7 dB dark, so
   something in context differs (not yet found). Running: the second n with the m's throat held (and the m with
   the second n's), the rest re-searched: does one shared throat serve both?
+- **11:48** **v18e** and the shared throat.
+  - One throat for the second n and the m (each re-searched with the other's tongue root and hyoid fixed): second n
+    6.6 dB held (its own 7.1) but H2 still +0.8 re H1 (his -5.5) and 2-8 kHz 4-10 dB dark; m 4.4 (own 3.9), H2 -9.8.
+    Neither 2nd tone is reachable by any VocalTractLab shape with our nose (open problem 38 closed as a capacity
+    result: a model question, for Da Boss).
+  - Why the "ũ" is darker in the phrase than held: the held tests voice it with the pool's average; in the phrase
+    the clock lock mirrored its long gap into the far end of the "ee" stretch, the phrase's last cycles (recorded
+    0.90-0.96 s, where his voice tails off). `BANK_FORCE` takes an optional 4th field (the recorded time t0 maps to).
+    Voiced from the "ee"'s middle (0.86 s on): "ũ" 5.5 -> **5.1**, its 4-8 kHz now his, the m's release jump -8 ->
+    **-16** dB (his -21), into the last n F2 / F3 rms 278 / 664 -> 233 / 576 Hz.
+  - **v18e** = v18d + that: mean tone error **4.5** dB. **morning18.wav** (his | current | v18c | v18e): made,
+    predictions sealed.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
@@ -527,13 +539,15 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-0. **morning17.wav**: his | current | v18b | **v18c** (v18b with a closer "ee" and the r voiced like the m). Mean tone
-   error **4.7 dB** (current mouth 7.7), the lowest yet. If you listen to only one file, this one.
-0a. **morning16.wav**: his | current | v18 | **v18b** (v18 with the m voiced by his "ã"'s recorded cycles instead of
+0. **morning18.wav**: his | current | v18c | **v18e** (v18c with a closer "ã" and the "ũ" voiced from the middle of
+   his "ee" rather than its phrase-final end). Mean tone error **4.5 dB** (current mouth 7.7), the lowest yet; the m's
+   release is firmer again. If you listen to only one file, this one.
+0a. **morning17.wav**: his | current | v18b | **v18c** (v18b with a closer "ee" and the r voiced like the m). 4.7 dB.
+0b. **morning16.wav**: his | current | v18 | **v18b** (v18 with the m voiced by his "ã"'s recorded cycles instead of
    the "ar"'s, which are darker and fewer). Mean tone error 5.1 dB, the lowest yet; the m's colour lands on his.
-0b. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
+0c. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
    wide search; timing, velum and vowels unchanged). Small differences; does any n move toward N?
-0c. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
+0d. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
    his formant tracks: the first n lets go faster, the second n closes more gently). Same colours as v16.
 1. **morning13.wav**: his clip | the current mouth | VTL Prince v15 | **v16** (v15's mouth; only which of his
    recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
@@ -605,6 +619,8 @@ candidate.
 - **Re-shaped three n's with a wide search** (v18, morning15): every one of VocalTractLab's 17 tongue/jaw/lip
   parameters searched at once inside its ranges (the old fits only moved locally). First n 4.5 -> 3.9 dB, second
   6.9 -> 6.1, last 4.1 -> 3.4; nothing else moved. The m's re-shape was better held, worse in the phrase: left out.
+- **A closer "ã", and the "ũ" voiced from the middle of his "ee"** (v18d/e, morning18): mean 4.5 dB; the m's release
+  jump back to -16 dB (his -21).
 - **A closer "ee" and the r voiced like the m** (v18c, morning17): mean 4.7 dB; the "ee" 6.3 -> 5.0.
 - **Voiced the m with his "ã"'s cycles** (v18b, morning16): the m has no recovered voice of its own and was
   borrowing the "ar"'s, which are darker and fewer. m 5.5 -> 4.1 dB, mean 5.1, the m's colour on his.
@@ -615,7 +631,9 @@ candidate.
 
 **Where v15 / v16 / v17 / v18 stand, by the numbers (advisory; your ear decides):** (v18b = v18 with the m voiced by
 the "ã"'s cycles: mean **5.1 dB**, m **4.1**, the m's start 10.8 -> 7.7, m hum share / centre 60 % / 742 Hz, his 64 / 733.
-v18c = v18b + a closer "ee" + the r voiced like the m: mean **4.7 dB**, "ee" 5.0, r 5.5)
+v18c = v18b + a closer "ee" + the r voiced like the m: mean **4.7 dB**, "ee" 5.0, r 5.5.
+v18e = v18c + a closer "ã" + the "ũ" voiced from the "ee"'s middle: mean **4.5 dB** (n 3.9, ã 2.8, n 6.1, ar 4.8, r 5.5,
+m 4.1, ũ 5.1, n 3.4, ee 5.0))
 
 | | current mouth | v15 | v16 | v17 | v18 | his |
 |---|---|---|---|---|---|---|
@@ -652,7 +670,8 @@ into the second and last n are abrupt where his darken over ~20 ms; (v16) the la
   it. With the best mouth for each, nose B' is closer for the three n's and the short nose for the m. Which matters
   more to your ear? (open problem 36; morning13_nose)
 - The voice-bank change in v16 (his cycles in step with his clip, the spoiled edges left out): adopt or not. And
-  v18b's: the m voiced by the "ã"'s cycles rather than the nearest-in-time "ar"'s.
+  v18b/c/e's: for sounds with no recovered voice of their own, which of his cycles stand in (the m and r: the "ã"'s
+  rather than the nearest-in-time "ar"'s; the "ũ": the middle of the "ee" rather than its phrase-final end).
 - The rabbit nose (beyond ±15 %), the soft palate's narrowing, and the 5.5-7.5 kHz dip on the voice's path (a new
   element, standing in for the piriform fossae beside his larynx): adopt or not. The nose's recesses are close to
   hum2's, which you heard as "through a window".
