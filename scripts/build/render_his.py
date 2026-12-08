@@ -58,17 +58,27 @@ def mouth_ir(pose9, sealed):
     return _ir[key]
 
 
+BANK_SKIP = [q for q in os.environ.get("BANK_SKIP", "").split(",") if q]   # candidate: leave these sounds' cycles out
+
+
 def bank():
+    """BANK_TRIM_MS (mouth_inverse.his_cycles_kept): each sound's edge cycles, which carry his moving mouth, left out.
+    BANK_SKIP (e.g. "ɹ"): leave a sound out by name. Both unset: as before (the baseline)."""
     d = np.load(ROOT / "models/his_voice.npz"); B = []
     for f0, ii in M.bank_pools(d):          # his cycles pooled by pitch, in the clip's order
+        ii = [i for i in ii if str(d["labs"][i]) not in BANK_SKIP] or ii
         cyc = []
         for i in ii:
-            c = M.his_cycles(d, i)   # his cycles, recovery error averaged away (Da Boss approved)
+            c = M.his_cycles_kept(d, i)   # his cycles, recovery error averaged away (Da Boss approved); BANK_TRIM_MS
+            if not c:
+                continue
             # loudness is the breath's job: each cycle's slow level drift (from where it was recorded,
             # ~9 cycles) is taken out; its fast cycle-to-cycle flicker (his shimmer) stays
             lv = np.log(np.array([np.ptp(q) for q in c]))
             slow = np.convolve(np.pad(lv, 4, mode="edge"), np.ones(9) / 9, mode="valid")
             cyc += [q / np.exp(sl) for q, sl in zip(c, slow)]
+        if not cyc:
+            continue
         B.append(dict(f0=f0, cyc=cyc, order=list(range(len(cyc))) + list(range(len(cyc) - 2, 0, -1)), k=0))
     return B
 

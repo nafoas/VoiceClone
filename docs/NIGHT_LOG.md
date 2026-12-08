@@ -354,6 +354,25 @@ improvement in the morning."
     (probably the "ɹ"'s voice pool, still used there); our closures into the second and last n are abrupt where his
     darken over ~20 ms.
   - **morning12.wav** (his | current | v14 | v15): made, predictions sealed.
+- **10:24** **The m's dark start is his recovered voice, not the mouth.** From 0.505 to 0.60 s v15's mouth and
+  velum don't move at all, yet its 1-2 kHz rises 15 dB. The render plays the 215 Hz pool's cycles forward then
+  back, so the m's first 30 ms get the first cycles of his "ar" (1-2 kHz 39-47 dB under the 1st tone) and its end
+  gets mid-"ã" ones (28-30 dB under). (The "ɹ" and m share that pool, so it was never "the ɹ's pool".)
+  - Why those cycles are dark: `his_voice.py` recovered each sound with ONE stand-in mouth over the whole sound,
+    so in each sound's first and last ~20 ms, where his mouth is still leaving or entering a nasal, the difference
+    is left in the cycle. Every sound shows it (ã's first 5 cycles -39..-36 vs its middle -28; "ar"'s first 5
+    -47..-39 vs -35). His 37 ms "ɹ" is all edge (and mostly his m).
+  - New option `BANK_TRIM_MS` (`mouth_inverse.his_cycles_kept`, used by the render's bank and the held fits'
+    voice): cycles within that many ms of either edge of a recovered sound are left out; a sound with nothing
+    left is dropped. Unset = as before.
+  - v15 with 15 / 20 / 25 ms: the m's first 30 ms at 1-2 kHz -66..-72 -> -56..-60 dB (his -52..-54), and steady
+    through the murmur as his is; "ar" H2 -10 -> -3 (his -5); mean tone error 6.0 -> 5.4 / 5.6 / 5.8 ("ar" 7.2 ->
+    6.4, "ɹ" 10.5 -> 6.5, "ũ" 6.8 -> 4.8) but the first n 3.9 -> 4.6 and the m 3.4 -> 5.4 (its H2 -9 -> -14, his
+    -3). With the voice right, the m's weak H2 shows as the m's mouth (fitted on the old voice average). Second
+    n's 2-4 kHz release rise +25 -> +15 (his +14); last n darker (centre 606 -> 531 Hz, his 919).
+  - Caveat: dropping cycles changes which cycles land on every sound (the pool is played as a loop), so per-sound
+    differences are partly that lottery.
+  - Running: the m, first n and last n re-fitted (held, with his head) on the trimmed voice.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

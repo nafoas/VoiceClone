@@ -164,11 +164,26 @@ def his_cycles(d, i, L=1024):
     return [C[max(0, j - h): j + h + 1].mean(0) for j in range(len(C))]
 
 
+BANK_TRIM_MS = float(os.environ.get("BANK_TRIM_MS", "0"))   # candidate (night 12-08): see his_cycles_kept
+
+
+def his_cycles_kept(d, i):
+    """his_cycles, less those within BANK_TRIM_MS of either edge of the sound (unset: all of them, as before).
+    his_voice.py recovered each sound with ONE stand-in mouth over the whole sound, so in its first and last ~20 ms,
+    where his mouth is still leaving (or entering) a nasal, the difference is left in the cycles (10-15 dB darker at
+    1-2 kHz than the sound's middle ones). A sound with nothing left is dropped (his 37 ms "ɹ", mostly his m)."""
+    c = his_cycles(d, i)
+    if BANK_TRIM_MS <= 0:
+        return c
+    ln = d[f"len_{i}"]; c0 = np.cumsum(np.r_[0, ln[:-1]]) / 48000; c1 = c0 + ln / 48000; e = BANK_TRIM_MS / 1000
+    return [q for q, a, b in zip(c, c0, c1) if a >= e and b <= c1[-1] - e]
+
+
 def bank_pools(d, tol=0.05):
     """His recovered sounds grouped by pitch: sounds within 5% of each other's pitch are one
     pool (at one pitch his voice box makes one sound; what differs between them is each vowel's
     mouth left over from the recovery, which pooling averages out). POOL=0: one per sound."""
-    idx = [i for i, cl in enumerate(d["clean"]) if cl]
+    idx = [i for i, cl in enumerate(d["clean"]) if cl and (BANK_TRIM_MS <= 0 or his_cycles_kept(d, i))]
     if os.environ.get("POOL", "1") != "1":
         return [(float(d["f0"][i]), [i]) for i in idx]
     pools = []
@@ -194,7 +209,7 @@ def his_voice_tones(path=ROOT / "models/his_voice.npz", nh=NH, only=None):
     for i, cl in enumerate(d["clean"]):
         if not cl or (only is not None and i not in np.atleast_1d(only)):
             continue
-        for c in his_cycles(d, i):
+        for c in his_cycles_kept(d, i):
             C = np.fft.rfft(c)[1: nh + 1]
             k = np.arange(1, nh + 1); acc.append(C / np.abs(C[0]) * np.exp(-1j * k * np.angle(C[0])))
     acc = np.array(acc)
