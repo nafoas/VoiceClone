@@ -2,7 +2,7 @@
 with the mouth's shapes either ours (SHAPES=bun: the current fitted mouth) or VocalTractLab's own human articulation
 of the same phonemes on his timing, shrunk to his size (SHAPES=vtl: lengths x K, areas x K^2).
 PHYS=fixN: the search's tissue/loss settings (as now); PHYS=neutral: checkpoint 8's (all x1).
-Env: OUT name, K (0.6), TUBES (npz of VTL tube states). Run from the repo root: OUT=vtl_neutral SHAPES=vtl PHYS=neutral BUNSIZE=0.8 python scripts/footing/render_footing.py
+Env: OUT name, K (0.6), TUBES (npz of VTL tube states), NOSE (a fitted nose json, engine_nose2.py). Run from the repo root: OUT=vtl_neutral SHAPES=vtl PHYS=neutral BUNSIZE=0.8 python scripts/footing/render_footing.py
 (needs out/footing/p1_tubes.npz from scripts/footing/vtl_human.py)."""
 import os, sys, json
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -24,6 +24,21 @@ if PHYSM == "fixN":
 else:
     VM.PHYS.update(flow_peak=ph["flow_peak"], loss_q=1.0, nose_loss=1.0, nostril=1.0, tissue={})
 M.BUNSIZE[0] = size
+if os.environ.get("NOSE"):   # a fitted nose (scripts/footing/engine_nose2.py): passage profile, length, lining, nostril, recesses
+    from scipy.fft import idct
+    NZ = json.load(open(os.environ["NOSE"])); xn = np.array(NZ["x"]); _hn0 = BV.his_nose
+
+    def _his_nose_fit(size_, nlen_):
+        L_, a_ = _hn0(size_, nlen_); a_ = a_.copy()
+        a_[4:] = a_[4:] * np.exp(np.clip(idct(np.r_[xn[:4], np.zeros(11)], norm="ortho"), np.log(0.25), np.log(4)))
+        return L_, a_
+    BV.his_nose = _his_nose_fit
+    nlen_f, nloss_f, nost_f, svol_f = np.exp(xn[4:])
+    z = np.array(z, float).copy(); z[6] = nlen_f
+    VM.PHYS.update(nose_loss=nloss_f, nostril=nost_f,
+                   sinuses=[(q[0], q[1], q[2] * svol_f) for q in VM.PHYS["sinuses"]] if VM.PHYS.get("sinuses") else None)
+    VM.PHYS["tissue"].pop("nose", None) if isinstance(VM.PHYS.get("tissue"), dict) else None
+    print("nose from", os.environ["NOSE"], "length", round(nlen_f, 2), "lining x", round(nloss_f, 2), "nostril x", round(nost_f, 2))
 
 if SHAPES == "vtl":
     D = np.load(os.environ.get("TUBES", "out/footing/p1_tubes.npz")); DT = 110 / 44100; NV = len(D["len"])

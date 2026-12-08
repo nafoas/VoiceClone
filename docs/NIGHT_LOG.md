@@ -46,3 +46,17 @@ improvement in the morning."
     candidate for the L: his murmurs are silent up there and the vowel switches the highs on at the release. Ours
     keep them on throughout. Now fitting a nose profile (rabbit turbinates: narrow, lossy passages) to his four
     murmurs.
+- 07:00 UTC:
+  - VTL Prince v3 (scripts/footing/vtl_prince.py): the tongue tip starts later and moves faster (its time constant
+    is 8 ms, against VocalTractLab's 12), with closures still on his labels (0.06/0.30/0.73, releases
+    0.157/0.377/0.796). His "u" now lands on his: F2 1326 against his 1319 (it was 2058). Vowels in context miss by
+    2.39 semitones on average (bun now 2.19).
+  - How much the 2-8 kHz rises at each release (re the vowel 60 ms later): his first n -15 dB, second -8, last -30.
+    Ours (now): -27, -27, -1. VTL Prince v3: -12, -18, +2. So our LAST n has no high-frequency jump at all: its
+    murmur is as bright as the "ee" up there. Our first two n's have a bigger jump than his. The high-frequency
+    murmur story only covers the last n ("-nis" heard as "-lis"). Candidate only (rule 5).
+  - The bun's anatomy alone (capacity_bun.py on all his vowels) beats the current fitted shapes in the
+    frequency-domain model for the "a", "ar", "r" and "u" (e.g. "r" 2.0 dB against 9.5). The "ee"s want rounded lips
+    again (open problem 15). Built as bun_anat_mouth.json, but its poses don't carry over into the engine (vowels miss
+    by 2.93 semitones there; the n's are brighter, +21 dB). So I'm refitting the poses in the engine itself
+    (engine_bun.py, held sounds, ~0.3 s per try).
