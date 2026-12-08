@@ -506,6 +506,12 @@ improvement in the morning."
   - After the m's release his 0.5-1 kHz is 7-13 dB weaker than ours and his 2-4 kHz 7-10 dB stronger: the same
     high-F1 "ũ". (His formant track there jumps to ~780 Hz, and his weak F2 is lost by the tracker; the band levels
     are the more reliable comparison.)
+- **11:39** splice3.wav made (v18d's murmurs swapped with his; diagnostic, predictions sealed). `edges.py` on v18d:
+  every murmur's bands re its 1st tone within +-5 dB of his (the second n's 4-8 kHz -8); release jumps (2-8 kHz,
+  murmur - vowel) first n -23 (his -16), second n -15 (-7), m **-8** (-21; v17 -17), last n -31 (-28). The m's jump
+  shrank with v18b's brighter murmur, but its bands are his to +-5 dB: the "ũ" after it is 7-10 dB too dark at
+  2-8 kHz, so there is too little to jump to. The "ũ" is the next thing: running the wide search with its 0.5-1 kHz
+  excess and 4-8 kHz deficit weighted harder (`BW=4,2,4,4`, two step sizes).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
