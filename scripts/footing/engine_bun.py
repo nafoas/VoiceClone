@@ -13,9 +13,15 @@ _src = _src.replace('sys.path.insert(0, "scripts/footing")', 'sys.path.insert(0,
 exec(_src)   # engine_nose2's set-up: A, VM, M, BV, V, z (= the bun_anat mouth), flow_for, tones_of, bands_of, X, ...
 from scipy.optimize import least_squares
 ART = VM.ART
+WIDE = float(os.environ.get("WIDE", 1.0))   # probe (rule 9): every cross-section of the bun anatomy x WIDE
+if WIDE != 1.0:
+    _tube0 = M.tube
+    M.tube = lambda p9, neck, lar: (lambda r: (r[0] * WIDE,) + tuple(r[1:]))(_tube0(p9, neck, lar))
+ISF = 1.0
 if os.environ.get("NOSE"):
     NZ = json.load(open(os.environ["NOSE"])); xn = np.array(NZ["x"]); PROF[0] = xn[:4]
     nlen_f, nloss_f, nost_f = np.exp(xn[4:7]); z = np.array(z, float); z[6] = nlen_f
+    ISF = float(NZ.get("isthmus") or 1.0)
     VM.PHYS.update(nose_loss=nloss_f, nostril=nost_f, sinuses=[tuple(q) for q in NZ["sinuses"]] if NZ.get("sinuses") else
                    [(s[0], s[1], s[2] * float(np.exp(xn[7]))) for s in SINUS0] or None)
 else:
@@ -36,7 +42,7 @@ def held_pose(p9, t):
     a, L, frac, port = M.area_of(z, np.r_[p9, np.zeros(3)])
     if p9[5] < 0.04:
         a = M.seal(a, "m")
-    fr = BV.frame(a, L, frac, ART, L - 0.48, port)
+    fr = isthmus(BV.frame(a, L, frac, ART, L - 0.48, port), ISF)
     u = flow_for(t["f0"]); nfr = len(u) // V.STEP + 2
     y = V.synth_flow([fr] * nfr, np.r_[u, np.zeros((nfr - 1) * V.STEP - len(u))], [VM.walls_of(fr["areas"])] * nfr, None)
     return tones_of(y, t["f0"]), bands_of(y, t["f0"], V.SR, 0.12, 0.28)
@@ -61,5 +67,6 @@ for s in LABS:
         poses["iː"] = r.x.tolist(); zz[M.PO["iː"]] = r.x
 src["z"] = zz.tolist(); src["poses"] = poses
 src["_about"] = "Bun rebuild (night 12-08): no bends; poses fitted in the engine (scripts/footing/engine_bun.py). Candidate, not his baseline."
+src["wide"] = WIDE
 json.dump(src, open(os.environ.get("OUTJ", "out/footing/bun_eng_mouth.json"), "w"), indent=1)
 print("wrote", os.environ.get("OUTJ", "out/footing/bun_eng_mouth.json"))

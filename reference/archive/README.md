@@ -731,3 +731,8 @@ What each answer means:
 - 4 N, 5 L: the nose alone isn't enough; the mouth's shape matters too. With 3 N as well, VocalTractLab's shapes
   carry the N.
 - 4 L: neither the murmur's highs nor the mouth's shape is the L. Back to splice1.wav, which asks where the L lives.
+History check (rule 7), written after sealing and changing no prediction: 4's side recesses (0.75 cm³ each) and
+olfactory space (0.5 cm³) are close to hum2's "trial 1" sizes (0.85 and 0.5 cm³). Those were cut to a quarter in
+hum4 because they took 10-25 dB off his m and n at 3-7 kHz. hum2/hum3 were heard as "through a window" / "through a
+wall" (mostly from the vowel shapes then, but the recesses were part of it). The fit now asks for them back,
+together with a less lossy lining. So if 4's nasals sound darker or "behind a wall", that's where it comes from.
