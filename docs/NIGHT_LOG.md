@@ -105,7 +105,7 @@ improvement in the morning."
   engine) rendered in context as bun_w3. Its m is the closest murmur to his we've made (bands +1 +6 +1 +4 dB, release
   jump -26 vs his -21); its first n is the worst (1-2 kHz +14, 4-8 kHz +9); the last n's jump is half of his. Vowels
   2.40 st (v4 2.08). 4-8 kHz share 10.0 % (his 5.3). Put in **morning2.wav** next to v4, predictions sealed.
-- **07:40** Smaller probes on VTL Prince v4 (numbers advisory; none heard):
+- **07:38** Smaller probes on VTL Prince v4 (numbers advisory; none heard):
   - New tool `scripts/footing/tones_ctx.py`: each voiced sound's tones in context vs his targets. Mean error: current
     7.7 dB, current + nose 8.1, v4 8.0, bun_w3 8.1. Weak spots: everyone's second n (12-13), v4's ɹ (13.8), bun_w3's
     ũ (13.6).
@@ -117,7 +117,7 @@ improvement in the morning."
     the first n worse (6.7 -> 12-13). Not pursued.
   - The phoneme recogniser hears every n of our CURRENT mouth as n (0.93-0.98), and Da Boss hears L. It can't see
     what he hears; not used to judge the L (rule 6).
-- **07:45 Finding: every voiced sound of his has a deep notch at 5.5-7.5 kHz** (20-25 dB under its neighbours; a
+- **07:41 Finding: every voiced sound of his has a deep notch at 5.5-7.5 kHz** (20-25 dB under its neighbours; a
   second one near 12-13 kHz in his ã). His fricative, his t bursts and the silence don't have it, so it isn't the
   recording: it's on the voice's path. None of our renders has it: our vowels are 14-22 dB too strong there. That is
   most of our "4-8 kHz share" excess (ours 10 %, his 5.3 %) and probably the extra hiss of open problem 6. His
@@ -126,7 +126,7 @@ improvement in the morning."
   holds only below ~5 kHz. Candidates: the piriform fossae beside his larynx (rabbits have them: their food channels),
   or his folds' real closing shape. First fossa probes (VocalTractLab's human fossa shrunk x0.6: 1.8 cm, 0.43 cm³) put
   a notch near 6.5 kHz but narrower than his; a size scan is running. Open problem 28.
-- **08:10** The fossa size scan (12 sizes): one fossa takes the vowels' 3.5-9.5 kHz error only from 13.5 to 11.2
+- **07:46** The fossa size scan (12 sizes): one fossa takes the vowels' 3.5-9.5 kHz error only from 13.5 to 11.2
   dB (2.0 cm, 0.43 cm³); his notch is broader and deeper than one engine fossa makes. A fixed dip on the voice's
   path (6.5 kHz -22 dB, 12.8 kHz -12 dB; render_footing `SRCNOTCH=`, standing in for lossy fossae) brings it to 8.4,
   and the whole phrase's band balance to his (4-8 kHz 4.8 % vs his 5.3; v4 9.9). With the old nose, the murmurs'
@@ -136,7 +136,7 @@ improvement in the morning."
     identical with the engine's noise off).
   - **morning3.wav**: his | current | VTL Prince v5 (v4 + nasalised vowels + the notch) | v5 + the gap. Predictions
     sealed in reference/archive/README.md.
-- **08:55** More probes on VTL Prince (numbers advisory, none heard):
+- **08:00** More probes on VTL Prince (numbers advisory, none heard):
   - **His ɹ**: VocalTractLab has no shape for it; fitted one to his ɹ's resonances (vtl_r.py) and blended it in
     (vtl_blend.py; its gesture model ignores unknown shapes). Tone error 12.0 -> 6.8 dB, vowel resonances 1.79 st
     (best yet), but the recogniser hears it as "l" (0.94-0.97). Kept out of the main line.
@@ -152,6 +152,16 @@ improvement in the morning."
     slowly with the mouth open. A faster tip (time constant 5 ms) removes it: v6 is heard "nanamuːnii", no l at all
     (his "nanʌmuni"). The unsealed second n becomes "l" (0.49) with the faster tip, so it's out too.
   - **morning4.wav**: his | current | **v6** (the headline file).
+- **08:12** Capacity test with VocalTractLab's whole mouth free (17 parameters, inside its ranges, closure kept;
+  `scripts/footing/capacity_vtl_n.py`, held murmur in the engine with the night's nose). Best error, start -> best:
+  - m: 4.7 -> **3.0 dB** (bands within 1 dB of his): the tongue body and jaw higher, a smaller space behind the lips.
+    In context (blended over his m, `vtl_blend.py PJSON=`): 5.4 -> 4.0 dB, no "l" heard. Candidate v7.
+  - last n: 3.9 -> 3.7 dB (already close).
+  - **first n: 7.4 -> 7.1, nothing moved**; its 1-2 kHz stays +10.5 dB. No VocalTractLab mouth fixes it with this
+    nose: the cause is the nose or the voice, not the mouth's shape.
+  - **second n: 14.4 -> 11.3**, still 9-14 dB too dark below 4 kHz with the mouth sealed: consistent with his
+    second n not fully sealing (open problem 27).
+  - Next: a nose fitted to the first n alone (running), to see whether one nose can't serve all four murmurs.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

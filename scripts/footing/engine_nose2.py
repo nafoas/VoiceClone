@@ -94,7 +94,8 @@ if __name__ == "__main__":
     hi = np.r_[np.full(4, 2.5), np.log([2.5 * z[6], 40.0, 8.0, 40.0]), np.full(NX - 8, np.log(40.0)), [0.0] * len(XI)]
     starts = [x0]
     if os.environ.get("FROM"):
-        xf = np.array(json.load(open(os.environ["FROM"]))["x"]); starts.append(np.r_[xf, np.zeros(NX - len(xf)), XI])
+        xf = np.array(json.load(open(os.environ["FROM"]))["x"])
+        starts.append(xf if len(xf) == NX + len(XI) else np.r_[xf, np.zeros(NX - len(xf)), XI])   # a fit with its isthmus, or one without
     starts.append(np.r_[np.zeros(4), np.log([z[6], 1.0, 1.0, 5.0]), np.zeros(NX - 8), XI])
     best = None
     if os.environ.get("ONLY"):   # run one start only (several processes in parallel)

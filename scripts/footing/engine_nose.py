@@ -20,6 +20,8 @@ VM.PHYS.update(flow_peak=ph["flow_peak"], loss_q=1.0, nose_loss=1.0, nostril=1.0
 K = 0.6; D = np.load(os.environ.get("TUBES", "out/footing/p1_prince_tubes.npz")); DT = 110 / 44100
 MID = {0.05: 0.12, 0.30: 0.34, 0.52: 0.57, 0.73: 0.76}   # his label start -> mid-murmur time of VTL Prince's closure
 TS = [t for t in M.T if t["lab"] in ("n", "m")]
+if os.environ.get("TSSEL"):   # only these murmurs (his label starts, e.g. "0.05,0.30")
+    TS = [t for t in TS if any(abs(t["t"][0] - float(q)) < 0.006 for q in os.environ["TSSEL"].split(","))]
 SINUS0 = [list(s) for s in VM.PHYS["sinuses"]] if VM.PHYS.get("sinuses") else []
 
 
