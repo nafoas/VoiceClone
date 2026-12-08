@@ -117,5 +117,7 @@ if SHAPES == "vtl":
 
 R.PHRASES = [build_catalogue.PHRASES[0]]
 y = VC.render(z, A._W["st"]["tp"], cons=False)
+if os.environ.get("BANK_LOG"):   # debug: which of his recorded cycles played when (render_his.BANK_LOG)
+    np.save(os.environ["BANK_LOG"], np.array(R.BANK_LOG[1:]))
 np.save(f"out/footing/{OUT}.npy", y); sf.write(f"out/footing/{OUT}.wav", y / np.abs(y).max() * 0.5, 48000)
 print("done", OUT, len(y) / 48000)

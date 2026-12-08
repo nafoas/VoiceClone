@@ -172,11 +172,15 @@ def his_cycles_kept(d, i):
     his_voice.py recovered each sound with ONE stand-in mouth over the whole sound, so in its first and last ~20 ms,
     where his mouth is still leaving (or entering) a nasal, the difference is left in the cycles (10-15 dB darker at
     1-2 kHz than the sound's middle ones). A sound with nothing left is dropped (his 37 ms "ɹ", mostly his m)."""
+    return his_cycles_kept_at(d, i)[0]
+
+
+def his_cycles_kept_at(d, i):
+    """(his_cycles_kept, the clip time each kept cycle starts at)."""
     c = his_cycles(d, i)
-    if BANK_TRIM_MS <= 0:
-        return c
-    ln = d[f"len_{i}"]; c0 = np.cumsum(np.r_[0, ln[:-1]]) / 48000; c1 = c0 + ln / 48000; e = BANK_TRIM_MS / 1000
-    return [q for q, a, b in zip(c, c0, c1) if a >= e and b <= c1[-1] - e]
+    ln = d[f"len_{i}"]; c0 = np.cumsum(np.r_[0, ln[:-1]]) / 48000; c1 = c0 + ln / 48000; e = max(BANK_TRIM_MS, 0) / 1000
+    keep = [j for j in range(len(c)) if c0[j] >= e and c1[j] <= c1[-1] - e]
+    return [c[j] for j in keep], [float(d["t"][i]) + float(c0[j]) for j in keep]
 
 
 def bank_pools(d, tol=0.05):

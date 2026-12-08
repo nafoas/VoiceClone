@@ -373,6 +373,26 @@ improvement in the morning."
   - Caveat: dropping cycles changes which cycles land on every sound (the pool is played as a loop), so per-sound
     differences are partly that lottery.
   - Running: the m, first n and last n re-fitted (held, with his head) on the trimmed voice.
+- **10:37** **His voice locked to the clip's clock; v16.**
+  - Re-fits on the trimmed voice: the m 3.9 -> 3.6 dB with nothing moved, its H2 still -11.6 (his -3.1); last n
+    4.2 -> 4.2. No VocalTractLab mouth gives the m his H2.
+  - **What sets the nasals' H2** (held, one thing at a time): only the nose's length. At x0.7 of nose B's (= the
+    baseline's own 1.3 cm; nose B is 1.9) every nasal's H2 matches his (m -5.0 vs -3.1, first n -16.9 vs -16.6,
+    last n -17.4 vs -15.8), but the 1-2 kHz excess of the first n and the m comes back (+4 -> +13 dB). Velum,
+    soft palate, lining, nostril: under 1 dB. So nose B's length bought the first n's dark 1-2 kHz with every
+    murmur's H2. A decision for Da Boss (open problem 36).
+  - The noise sources play no part in the 2-8 kHz sweep into the last n (identical with them off): it is the mouth's
+    resonance as the tip comes up behind rounded lips.
+  - New option `BANK_LOCK=1` (render_his.py): each instant plays his kept cycle recorded nearest it; in a gap the time
+    is mirrored into the nearest clean stretch (cycles keep varying); jumps blend over 4 cycles. A first try that only
+    started each sound at its moment (then played on) ran out of "ã" and into "ar" mid-vowel; dropped. Checked with a
+    new debug log (`BANK_LOG=file.npy`: which recorded cycle plays when).
+  - **v16** = v15's mouth + `BANK_TRIM_MS=20 BANK_LOCK=1`: mean tone error 5.8 (second n 7.5 -> 6.9, "ar" 7.2 ->
+    4.9, "ee" 7.0 -> 6.3; m 3.4 -> 5.5); vowel resonances 2.78 -> **2.30** st ("ũ" F2 1892 -> 1307 Hz, his 1319);
+    2-4 kHz share 12.0 -> 13.0 % (his 14.9); the m gets a 2-4 kHz release rise (+11, his +14, v15 +0); last n darker
+    (bright 1.7 -> 0.7 %, his 3.4). The m's first 20 ms are still ~5 dB darker than the rest of it (the shape held
+    at any instant from 0.505 s gives identical tones, pitch 214-221 Hz: something dynamic in the render; open).
+  - **morning13.wav** (his | current | v15 | v16): made, predictions sealed.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -380,9 +400,11 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-1. **morning12.wav**: his clip | the current mouth | VTL Prince v14 | **v15** (the night's best by the numbers:
-   mean tone error 6.0 dB, current 7.7; v15 = v14 with every closure and release on his timing). If you listen to
-   only one file, this one: does any of the n's still say L?
+1. **morning13.wav**: his clip | the current mouth | VTL Prince v15 | **v16** (v15's mouth; only which of his
+   recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
+   Mean tone error 5.8 dB (current 7.7), vowel resonances the closest yet. If you listen to only one file, this one:
+   does any of the n's still say L, and does the "u" in "-mu-" sound more like his?
+1a. **morning12.wav**: his | current | v14 | v15 (v15 = v14 with every closure and release on his timing).
 1b. **morning11.wav**: his | current | v13b | v14 (v14: the soft palate x0.35 and the m re-fitted for it).
 2. **morning9.wav**: his | current | v11 | v12. v11 has better tones below 4 kHz in the "ee"; v12 keeps his top
    octave there (v11 lost 8-12 dB: the "through a wall" you heard on 12-03). Which "ee" sounds more like him?
@@ -429,28 +451,39 @@ candidate.
 - Left out on purpose: his "ɹ" matched (its resonances are an l's; every matching shape is heard as "l"); a joint
   nose re-fit (no gain, outside the caps); the first n shaped to release into his F2 (worse in context).
 
-**Where v15 stands, by the numbers (advisory; your ear decides):**
+**Where v15 / v16 stand, by the numbers (advisory; your ear decides):**
 
-| | current mouth | v15 | his |
-|---|---|---|---|
-| mean tone error in the phrase | 7.7 dB | 6.0 dB | 0 |
-| murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 56 % | 55 / 40 / 64 / 49 % |
-| murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 1.7 % | 3.1 / 2.3 / 1.0 / 3.4 % |
-| release instants vs his at 1-2 kHz (n, n, m, n) | -3 / 0 / -12 / -17 ms | +3 / +5 / +5 / +5 ms | 0 |
+| | current mouth | v15 | v16 | his |
+|---|---|---|---|---|
+| mean tone error in the phrase | 7.7 dB | 6.0 dB | 5.8 dB | 0 |
+| vowel resonances off his (F1-F3) | | 2.78 st | 2.30 st | 0 |
+| murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 56 % | 56 / 45 / 68 / 57 % | 55 / 40 / 64 / 49 % |
+| murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 1.7 % | 1.5 / 0.0 / 1.1 / 0.7 % | 3.1 / 2.3 / 1.0 / 3.4 % |
+| release instants vs his at 1-2 kHz (n, n, m, n) | -3 / 0 / -12 / -17 ms | +3 / +5 / +5 / +5 ms | same mouth as v15 | 0 |
 | murmur re the vowel after it, 0.5-4 kHz | -12 / -24 / -16 / +1 dB | -14 / -11 / -27 / -7 dB (v13b) | -12 / -15 / -23 / -7 dB |
 | release rise 1-2 / 2-4 kHz, last n (steepest 2-4 kHz in 10 ms) | +4 / +7 dB (10) | +11 / +30 dB (25) | +0 / +26 dB (28) |
 | held mmm: hum / bright / H1-H2 | (morning1_held) | 66 % / 1.0 % / 14.2 dB | 64 % / 1.0 % / 3.4 dB |
 
-**Still wrong in v15:** the second n (7.5 dB; his is bright with a strong ~2.15 kHz peak, ours can't be without
+**Found in the night's last stretch:** the voice we play is his recovered buzz, and each recovered sound's first and
+last ~20 ms carry his mouth moving into or out of a nasal (10-15 dB dark at 1-2 kHz). Played as a loop, those cycles
+landed wherever the loop happened to be (v15's m started on them). v16 leaves them out and plays his cycles in step
+with his clip. And: every nasal's 2nd tone is weak because nose B is 1.46x the baseline nose's length; the baseline
+length gives all of them his 2nd tone but brings back the first n's 1-2 kHz excess (your call: open problem 36).
+
+**Still wrong in v15 (v16 differences in brackets):** the second n (7.5 dB; his is bright with a strong ~2.15 kHz peak, ours can't be without
 leaking into an l-like approximant); the "ɹ" 10.5 dB off (his is mostly the m already: open problem 30); F2 after the first
 n's release starts ~370 Hz high and settles in ~50 ms (his flat); the m's and the held mmm's 2nd tone weak (H1-H2
 14 dB, his 3.4: open problem 31); the "ũ" still 4-6 dB dull at 2-4 kHz with too strong a 2nd tone (problem 33); the
-first n's first 20-30 ms lack his ~2.3 kHz peak; the m's first 30 ms are dark; our closures into the second and last n
-are abrupt where his darken over ~20 ms.
+first n's first 20-30 ms lack his ~2.3 kHz peak; the m's first 30 ms are dark (v16: 15-20 dB -> ~5 dB); our closures
+into the second and last n are abrupt where his darken over ~20 ms; (v16) the last n darker than v15.
 
 **Decisions that are yours (RULE ZERO, rule 9, §5):**
 - VTL Prince isn't a bun mouth; it's a shrunk human 3D mouth (a departure from your bun mouth). If it gets closer to
   his N, do we build on it, or bring its proportions into his bun mouth (its tube ~3x wider)?
+- The nose's length: nose B (1.9 cm, x1.46 the baseline's 1.3) darkens the first n at 1-2 kHz but weakens every
+  murmur's 2nd tone (the hum's 2nd harmonic); the baseline length gives his 2nd tone back and the 1-2 kHz excess with
+  it. Which matters more to your ear? (open problem 36)
+- The voice-bank change in v16 (his cycles in step with his clip, the spoiled edges left out): adopt or not.
 - The rabbit nose (beyond ±15 %), the soft palate's narrowing, and the 5.5-7.5 kHz dip on the voice's path (a new
   element, standing in for the piriform fossae beside his larynx): adopt or not. The nose's recesses are close to
   hum2's, which you heard as "through a window".

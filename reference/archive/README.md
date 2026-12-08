@@ -1185,3 +1185,37 @@ Anatomy audit: as morning11 (no shape changes; timing only).
 - Piece 4 vs piece 3: "-armu-" shorter in the vowel and longer in the hum (the m comes in earlier, as his does); the
   "-ni" ending cleaner, with no little "uh" between the "u" and the "n". The first "Nannar" identical.
 - If the "-ar-" now sounds clipped or swallowed, his "r" needs more than 15 ms of its own and the m came too early.
+
+## morning13.wav (2026-12-08 morning: v15 vs v16, his voice's cycles only; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v15 (morning12 piece 4) |
+4. **VTL Prince v16**.
+
+v16 = v15's mouth exactly (no shape or timing changes); only WHICH of his recovered voice cycles play when:
+- **His voice's edge cycles are left out** (`BANK_TRIM_MS=20`). `his_voice.py` recovered each of his sounds with one
+  stand-in mouth over the whole sound, so each sound's first and last ~20 ms, where his mouth is still leaving or
+  entering a nasal, carry that difference: those cycles are 10-15 dB darker at 1-2 kHz than the sound's middle ones
+  (every sound shows it). His 37 ms "ɹ" is all edge (and mostly his m), so it drops out.
+- **His voice locked to the clip's clock** (`BANK_LOCK=1`). Before, each pitch pool was played as a loop (forward,
+  then back), so which of his cycles landed on a sound was an accident of order: v15's m started on the first,
+  darkest cycles of his "ar" (its first 30 ms 15-20 dB dark at 1-2 kHz with the mouth already still). Now each
+  instant plays his cycle recorded nearest that instant ("ã" plays its own cycles in step); in a nasal or trimmed
+  edge the time is mirrored back into the nearest clean stretch, so the cycles still vary as his do; jumps blend
+  over 4 cycles.
+Made by: the v15 render with `BANK_TRIM_MS=20 BANK_LOCK=1` (`TUBES=out/footing/p1_prince_v15_tubes.npz OUT=p16`,
+`NOSE=models/candidates/night_nose_n1_isth035.json`, the rest as v14), then
+`python scripts/footing/morning.py reference/archive/morning13.wav out/footing/bun_fixN.npy out/footing/p15.npy out/footing/p16.npy`.
+
+Numbers (advisory), current / v15 / v16: mean tone error 7.7 / 6.0 / **5.8** dB (second n 7.5 -> 6.9, "ar" 7.2 ->
+4.9, "ee" 7.0 -> 6.3; m 3.4 -> 5.5, "ɹ" 10.5 -> 10.8); vowel resonances 2.78 -> **2.30** semitones off his (the "ũ"'s
+F2 1892 -> 1307 Hz, his 1319; "ar"'s F1 665 -> 764, his 826); band balance 2-4 kHz 12.0 -> 13.0 % (his 14.9); the
+m now has a 2-4 kHz release rise (+11 dB, his +14; v15 +0); the last n darker (bright share 1.7 -> 0.7 %, his 3.4);
+recogniser "nanamuːni", no "l".
+
+Anatomy audit: as morning12 (no shape changes). The voice is still his recovered buzz (cycles left out, none made).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: the "u" in "-mu-" rounder and darker, more "oo" than "o"; "-ar" a little more open; the whole
+  phrase a shade brighter and clearer at the top, nearer his; the m's hum steady from its start.
+- The n's and the m: **still heard as L** (~75 %). This changes his voice under every sound, not the nasals' cue.
+- Risk: the last n duller (darker than v15); a slight roughness where the voice jumps between stretches of his
+  clip (in the second n, at the m).

@@ -66,3 +66,14 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
   shape. `vtl_blend.py PARAMS=LD,LP`: blend only some motor parameters (a vowel's lip rounding carried through the
   next consonant). `vtl_velum.py LEAD=0`: the velum fully open by each closure.
 - `render_folds.py` takes `TUBES`, `NOSE`, `VELA` (VTL Prince with real folds).
+
+### His voice's cycles (render_his.py / mouth_inverse.py options, night of 2026-12-08)
+- `BANK_TRIM_MS=20`: leave out each recovered sound's cycles within 20 ms of either edge (`mouth_inverse.his_cycles_kept`;
+  used by the render's bank and by the held fits' voice). `his_voice.py` recovered each sound with one stand-in mouth,
+  so those edge cycles carry his mouth moving into or out of a nasal (10-15 dB dark at 1-2 kHz). Unset: all cycles.
+- `BANK_LOCK=1`: each instant plays the pool's kept cycle recorded nearest that instant of his clip; in a gap (a nasal,
+  a trimmed edge) the time is mirrored into the nearest clean stretch; jumps blend over `XF` cycles. Unset: each pool
+  is played as a loop (forward, then back) from wherever it is.
+- `BANK_SKIP=ɹ`: leave a recovered sound out by name.
+- `BANK_LOG=file.npy` (render_footing.py): save (time, pool pitch, recorded time) for every cycle played.
+

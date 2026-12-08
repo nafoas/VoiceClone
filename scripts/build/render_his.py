@@ -59,6 +59,21 @@ def mouth_ir(pose9, sealed):
 
 
 BANK_SKIP = [q for q in os.environ.get("BANK_SKIP", "").split(",") if q]   # candidate: leave these sounds' cycles out
+# candidate (night 12-08): his voice locked to the clip's clock. At each instant the pool's (kept) cycle recorded nearest
+# that instant plays; in a gap (a nasal, a trimmed edge) the time is mirrored back into the nearest recorded stretch, so
+# the cycles keep varying as his do. Jumps (another stretch or pool) blend over XF cycles. Unset: the pool is played as
+# a loop (forward, then back) from wherever it is, so which of his cycles lands on a sound is an accident of order.
+BANK_LOCK = os.environ.get("BANK_LOCK", "0") == "1"
+
+
+def lock_pick(pool, t, st=None):
+    """(cycle index, stretch) for instant t: the nearest stretch (or st), t folded into it, the cycle recorded nearest."""
+    if st is None:
+        st = min(range(len(pool["st"])), key=lambda q: max(pool["st"][q][0] - t, t - pool["st"][q][1], 0.0))
+    a, b, idx = pool["st"][st]; L = b - a
+    x = (t - a) % (2 * L) if L > 0 else 0.0; tau = a + (x if x <= L else 2 * L - x)
+    return idx[int(np.argmin(np.abs(pool["t"][idx] - tau)))], st
+BANK_LOG = [None] if os.environ.get("BANK_LOG") else []   # debug: (time, pool, recorded time) per cycle -> BANK_LOG file
 
 
 def bank():
@@ -67,11 +82,12 @@ def bank():
     d = np.load(ROOT / "models/his_voice.npz"); B = []
     for f0, ii in M.bank_pools(d):          # his cycles pooled by pitch, in the clip's order
         ii = [i for i in ii if str(d["labs"][i]) not in BANK_SKIP] or ii
-        cyc = []
+        cyc, tms, sts = [], [], []
         for i in ii:
-            c = M.his_cycles_kept(d, i)   # his cycles, recovery error averaged away (Da Boss approved); BANK_TRIM_MS
+            c, ct = M.his_cycles_kept_at(d, i)   # his cycles, recovery error averaged away (Da Boss approved); BANK_TRIM_MS
             if not c:
                 continue
+            sts.append((ct[0], ct[-1], np.arange(len(tms), len(tms) + len(ct)))); tms += ct
             # loudness is the breath's job: each cycle's slow level drift (from where it was recorded,
             # ~9 cycles) is taken out; its fast cycle-to-cycle flicker (his shimmer) stays
             lv = np.log(np.array([np.ptp(q) for q in c]))
@@ -79,7 +95,7 @@ def bank():
             cyc += [q / np.exp(sl) for q, sl in zip(c, slow)]
         if not cyc:
             continue
-        B.append(dict(f0=f0, cyc=cyc, order=list(range(len(cyc))) + list(range(len(cyc) - 2, 0, -1)), k=0))
+        B.append(dict(f0=f0, cyc=cyc, order=list(range(len(cyc))) + list(range(len(cyc) - 2, 0, -1)), k=0, t=np.array(tms), st=sts))
     return B
 
 
@@ -330,16 +346,29 @@ def render_phrase(ph, x, tt, ff0, BK, breath=None):
         bad = ~(np.isfinite(f0) & (f0 > 100) & (f0 < 900)); f0[bad] = np.array([vs[j]["f0"] for j in who])[bad]
         ph = np.cumsum(f0 / SR); k = np.floor(ph).astype(int)
         cut = np.r_[0, np.flatnonzero(np.diff(k)) + 1, len(k)]
-        prev, xf = None, 0
+        prev, xf, cur_st = None, 0, None
         nxt = lambda q: (q["cyc"][q["order"][q["k"] % len(q["order"])]], q.__setitem__("k", q["k"] + 1))[0]
         for c0, c1 in zip(cut[:-1], cut[1:]):
             t = tn[c0]; v = vs[who[c0]]; src = v["src"]
-            if prev is not None and src is not prev and xf == 0:
-                xf, old_src = XF, prev            # the voice changes pool: blend over a few cycles, no jump
-            cyc = nxt(src)
-            if xf > 0:
-                u = 1 - xf / (XF + 1); cyc = (1 - u) * nxt(old_src) + u * cyc; xf -= 1
-            prev = src
+            if BANK_LOCK:   # his cycle recorded nearest this instant (see lock_pick)
+                j, st = lock_pick(src, t)
+                if prev is not None and (src is not prev or st != cur_st) and xf == 0:
+                    xf, old_lk = XF, (prev, cur_st)
+                if BANK_LOG:
+                    BANK_LOG.append((float(t), float(src["f0"]), float(src["t"][j])))
+                cyc = src["cyc"][j]
+                if xf > 0:
+                    u = 1 - xf / (XF + 1); cyc = (1 - u) * old_lk[0]["cyc"][lock_pick(old_lk[0], t, old_lk[1])[0]] + u * cyc; xf -= 1
+                prev, cur_st = src, st
+            else:
+                if prev is not None and src is not prev and xf == 0:
+                    xf, old_src = XF, prev            # the voice changes pool: blend over a few cycles, no jump
+                if BANK_LOG:   # which of his cycles plays when (clip time it was recorded at)
+                    BANK_LOG.append((float(t), float(src["f0"]), float(src["t"][src["order"][src["k"] % len(src["order"])]])))
+                cyc = nxt(src)
+                if xf > 0:
+                    u = 1 - xf / (XF + 1); cyc = (1 - u) * nxt(old_src) + u * cyc; xf -= 1
+                prev = src
             g = 10 ** (np.interp(t, breath[0], breath[1]) / 20) if breath is not None else 1.0
             g *= min(1.0, 0.5 - 0.5 * np.cos(np.pi * min(1.0, (t - a) / RAMP)), 0.5 - 0.5 * np.cos(np.pi * min(1.0, max(0.0, b - t) / RAMP_OFF)))
             if M.GEST and CONS:   # the mouth's outlet and the cords are two openings in series: as the mouth's gap
