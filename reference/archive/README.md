@@ -695,3 +695,39 @@ What each answer means:
   (the release) or the vowel itself.
 - 2 and 3 both L: the L needs both, or the cut is too crude. Then 4/5 decide.
 - 4 N but 3 L: the release (the first 40 ms of the vowel) carries the N.
+
+## morning1.wav (2026-12-09 morning, after the night's work; candidates, none adopted)
+Phrase 1 up to the end of the "ee", each piece at his loudness, nothing else done (scripts/footing/morning.py):
+1. his clip
+2. our current mouth (nan2's "now": the hum5 baseline + the n's own shape)
+3. **VTL Prince v3**: VocalTractLab's human tongue, jaw and lips, shrunk to his size (x0.6). Its vowels are refitted to
+   his inside VocalTractLab's own ranges (no free bends). Its tongue tip moves later and faster, with closures on his
+   timing. It runs in his engine, with his buzz as airflow, his nose and his head. RULE ZERO: this is not a bun mouth,
+   it's a shrunk human 3D mouth. It's a ladder rung (BUILD_RULES §0 rule 3), and it only becomes his voice if you
+   say so.
+4. **VTL Prince v4**: 3 with a rabbit nose and a long soft palate (one setting each, shared by every sound, fitted
+   to his four nasal murmurs):
+   - the nasal passage 7.1 cm (was 6.0), narrow in the middle (x0.56) and wider at the nostrils (x2);
+   - the two side recesses 0.75 cm³ each (was 0.21) behind narrower openings (x0.57), the olfactory space 0.5 cm³;
+   - the lining x0.62 and the nostrils x1.07 (inside the rule-2 limits);
+   - the soft palate narrowing the way into the mouth behind it to x0.35 as the velum opens.
+   The nose shape and the recesses go beyond ±15 %, which is your call (BUILD_RULES §5).
+5. our current mouth (2) with only that nose (4's nose; the soft palate isn't applied to the bun mouth). This
+   isolates the nose.
+
+What the numbers say (scripts/footing/edges.py, vowels.py): each murmur's 4-8 kHz over his goes from +23-27 dB
+(3) to +2-5 (4). The 2-8 kHz jump at each release (his: first n -16, second -7, m -21, last n -28) goes from
+-13/-16/+6/+2 (3) to -29/-35/-10/-18 (4). The vowels in context miss his by 2.08 semitones in 4 (2: 2.19). In 5, the
+nose makes our "ar" worse (3.14).
+**My predictions, sealed before Da Boss listens** (rule 6; confidence low, about 40 %):
+- 2: L, as always.
+- 3: the first two n's are less L than 2. The "-munis" stays "-lis" (its m and last n keep their highs on into the
+  vowel).
+- 4: N for all three n's and the m: the most N of the file, the last "nis" most of all.
+- 5: still L in the first two n's (their 1-2 kHz is still 16 dB over his); the last n a little less L than 2.
+What each answer means:
+- 4 N, 3 L: the nasal murmur's highs (the nose and the soft palate) are what made the L. They go into his own mouth
+  next (BUILD_RULES §0 rules 3 and 9).
+- 4 N, 5 L: the nose alone isn't enough; the mouth's shape matters too. With 3 N as well, VocalTractLab's shapes
+  carry the N.
+- 4 L: neither the murmur's highs nor the mouth's shape is the L. Back to splice1.wav, which asks where the L lives.

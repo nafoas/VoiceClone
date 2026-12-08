@@ -78,3 +78,13 @@ improvement in the morning."
     7.6 -> 6.8 dB, second 13.2 -> 10.2, m 8.4 -> 7.2). In context the first n's 2-4 kHz goes from 13 dB under his to
     2 over, and the second n's from 25 under to 12 under. Now fitting it jointly with the nose (one setting, in step
     with the velum's opening), 3 starts in parallel.
+- 07:20 UTC: **morning1.wav built** (reference/archive/README.md has the pieces and sealed predictions).
+  - VTL Prince v4 = v3 + the fitted rabbit nose and soft palate (out/footing/nose_fit3_2.json, copied to
+    models/candidates/night_nose_fit3.json).
+  - Each murmur's 4-8 kHz excess drops from +23-27 dB to +2-5. The last n's jump into the "ee" is -18 dB (his -28,
+    v3 +2), the m's -10 (his -21, v3 +6). Vowels 2.08 semitones, the best so far.
+  - Joint fit (3 starts in parallel): start 0 fits better (held n's 5.8/9.3/5.4/4.4 dB) but its lining x0.12 and
+    nostril x0.10 break the rule-2 limits. I used start 2 (6.7/12.2/4.8/4.1), whose lining x0.62 and nostril x1.07
+    are inside them.
+  - Still open: the first n and the m are 10-12 dB over his at 1-2 kHz, and the second n is 14-16 dB too dark below
+    4 kHz. His second n is bright, with a strong ~2.15 kHz peak.
