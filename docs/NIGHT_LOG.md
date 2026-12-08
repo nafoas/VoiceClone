@@ -417,7 +417,7 @@ candidate.
 | mean tone error in the phrase | 7.7 dB | 6.0 dB | 0 |
 | murmurs' hum share < 500 Hz (n, n, m, n) | 49 / 51 / 53 / 38 % | 60 / 48 / 63 / 56 % | 55 / 40 / 64 / 49 % |
 | murmurs' bright share > 4 kHz | 4.8 / 10.5 / 4.8 / 13.9 % | 0.7 / 0.0 / 0.7 / 1.7 % | 3.1 / 2.3 / 1.0 / 3.4 % |
-| release instants vs his (n, n, m, n) | -5 / 0 / -12 / -15 ms | within 5 ms | 0 |
+| release instants vs his at 1-2 kHz (n, n, m, n) | -3 / 0 / -12 / -17 ms | +3 / +5 / +5 / +5 ms | 0 |
 | murmur re the vowel after it, 0.5-4 kHz | -12 / -24 / -16 / +1 dB | -14 / -11 / -27 / -7 dB (v13b) | -12 / -15 / -23 / -7 dB |
 | release rise 1-2 / 2-4 kHz, last n (steepest 2-4 kHz in 10 ms) | +4 / +7 dB (10) | +11 / +30 dB (25) | +0 / +26 dB (28) |
 | held mmm: hum / bright / H1-H2 | (morning1_held) | 66 % / 1.0 % / 14.2 dB | 64 % / 1.0 % / 3.4 dB |
