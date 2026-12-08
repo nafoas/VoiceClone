@@ -1113,3 +1113,41 @@ its centre lower (447 vs 498 Hz). The nnn is v10's (same first n).
 
 **Sealed prediction (~40 %):** the mmm a soft closed hum, a little purer and hollower than his m (his has a
 strong 2nd tone, which makes his rounder and buzzier).
+
+## morning11.wav (2026-12-08 morning: v13 vs v14; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v13b (morning10's v13 with
+the second n's lips open; measures the same) | 4. **VTL Prince v14**.
+
+v14 = v13b with the soft palate's narrowing behind the velum at x0.35 instead of nose B's x0.19 (fit3's value; held
+tests with the head counted want it for the first and second n), and the m's mouth re-fitted for it. Nothing else
+changes; the nose's other values are nose B's. Made by:
+models/candidates/night_nose_n1_isth035.json (nose B with `isthmus` 0.35), then
+`HEAD=1 SRCNOTCH=6500:3:-22,12800:3:-12 BW=1.5,2,4,2 STARTS=2 NOSEJ=models/candidates/night_nose_n1_isth035.json TUBES=out/footing/p1_prince_v13b_tubes.npz LABS=m OUTJ=out/footing/cap_m_head_i035.json BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py`
+(saved as models/candidates/capacity_vtl_m_head_i035.json),
+`SPEAKER=models/candidates/prince_vtl_r.speaker RAMP=0.02 TUBES=out/footing/p1_prince_v13b_tubes.npz PJSON=models/candidates/capacity_vtl_m_head_i035.json KEY=m WIN=0.53:0.60 OUT=out/footing/p1_prince_v14_tubes.npz python scripts/footing/vtl_blend.py`,
+then the v13 render with `NOSE=models/candidates/night_nose_n1_isth035.json TUBES=out/footing/p1_prince_v14_tubes.npz OUT=p14`.
+(v13b's tubes: morning10's v13 tubes with `PJSON=models/candidates/capacity_vtl_n2_lipsopen.json KEY=n2 WIN=0.31:0.365 LDMIN=0`.)
+
+Numbers (advisory), current / v13 / v14: mean tone error 7.7 / 6.4 / **6.2** dB (first n 4.6 -> 3.9, second n 8.8 ->
+7.5, "ũ" 7.0 -> 6.8, ɹ 12.2 -> 12.6, m 3.4 -> 3.4); murmur bands re his at 1-2 / 2-4 kHz: first n +7/-8 -> +3/-4,
+second n +0/-10 -> +0/-6; release jumps (2-8 kHz) -28 / -18 / -8 / -24 (his -16 / -7 / -21 / -28); vowel resonances
+2.73 semitones off (v12 2.93); band balance 2-4 kHz 13.0 % (v13 12.3, his 14.9). Recogniser "nanamuːnii", no "l".
+
+Anatomy audit: as morning8, except the soft palate narrows the way into the mouth to x0.35 at most (nose B: x0.19;
+fit3, v4-v6: x0.35). It is a new element (open problem 25), not in the caps table; it moves toward no narrowing.
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: the first "Nan-" a little clearer and less muffled, the second n a little brighter; the rest
+  alike. A small step, not a different sound.
+- If you hear no difference, the 3-4 dB changes in the murmurs' 1-4 kHz are under what your ear uses for N vs L.
+
+## morning11_held.wav (2026-12-08 morning: Hummy Bnuy H1 test for VTL Prince v14)
+As morning10_held.wav, with v14's nose (soft palate x0.35) and m. Made by
+`TUBES=out/footing/p1_prince_v14_tubes.npz NOSE=models/candidates/night_nose_n1_isth035.json SRCNOTCH=6500:3:-22,12800:3:-12 BUNSIZE=0.8 python scripts/footing/hum_vtl.py reference/archive/morning11_held.wav`.
+| | hum < 500 Hz | 0.5-1.5 kHz | 1.5-4 kHz | bright > 4 kHz | centre | H1-H2 |
+|---|---|---|---|---|---|---|
+| his m | 64 % | 27 % | 8 % | 1.0 % | 498 Hz | 3.4 dB |
+| his first n / last n | 53 / 52 % | 28 / 36 % | 16 / 9 % | 3.2 / 3.4 % | 551 / 526 Hz | 16.6 / 15.7 dB |
+| VTL Prince v13b mmm / nnn (morning10_held) | 65 / 52 % | 27 / 31 % | 7 / 15 % | 1.0 / 1.7 % | 447 / 542 Hz | 15.4 / 20.9 dB |
+| **VTL Prince v14 mmm / nnn** | **66 / 53 %** | **26 / 33 %** | **7 / 12 %** | **1.0 / 2.0 %** | **438 / 531 Hz** | 14.2 / 21.1 dB |
+**Sealed prediction (~40 %):** as morning10_held; the nnn a touch rounder. Both still a little purer than his.
