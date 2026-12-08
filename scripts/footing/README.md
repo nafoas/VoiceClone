@@ -38,3 +38,16 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
    (the start, `night_nose_fit1.json`, came from a plain `engine_nose2.py` run; the result is in `models/candidates/night_nose_fit3.json`).
 6. v4 = step 4 with `NOSE=models/candidates/night_nose_fit3.json OUT=prince_v4`.
 7. `morning.py OUT.wav a.npy b.npy ...`: a listening file. `hum_vtl.py OUT.wav`: the held-hum test (Hummy Bnuy H1).
+
+## Night of 12-08/09, later additions
+- `tones_ctx.py a.npy ...`: each voiced sound's tones in context vs his targets (as mouth_inverse built them).
+- `render_footing.py` options: `VELA="t0:t1:v,..."` (velum held at least v over his time: nasalised vowels),
+  `LOSSQ=` (tube losses x, caps x0.5-x2), `FOSSA="cm:cm3"` (piriform fossa in the engine), `SRCNOTCH="Hz:Q:dB,..."`
+  (a fixed dip on the voice's path only: open problem 28), `LEAKS="t0:t1:cm2"` (a tip that doesn't quite seal).
+- `vtl_r.py`: a VocalTractLab shape fitted to his ɹ (added to the speaker as "r"); `vtl_blend.py`: blend the motor
+  parameters toward a shape over a window (VocalTractLab's gesture model ignores unknown shapes).
+- `vtl_tip.py`: only the tongue tip makes each n (body and jaw held at the next vowel). A probe; rejected.
+- `vtl_prince.py` now takes `GES=` (the input score) and `TC=` down to 0.005 (VocalTractLab's minimum).
+- `capacity_vtl_n.py`: can any VocalTractLab shape (inside its ranges, closure kept) make each of his nasals in the
+  engine with the night's nose?
+- VTL Prince v6 (morning4 piece 3): see reference/archive/README.md "morning4.wav" for the two commands.
