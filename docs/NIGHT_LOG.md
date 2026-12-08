@@ -285,7 +285,7 @@ improvement in the morning."
     Fits allowing only a small leak (0.01, 0.025 cm²) from v13b are running.
     Result: no move (7.0 dB, sealed). A 0.09 cm² leak gets the tones (5.6) but +11 dB at 4-8 kHz: a nasal
     approximant, i.e. an l-like sound. Rejected. The second n stays v13b's.
-- **10:00** **The Hummy Bnuy numbers** (ROADMAP's H table; new `humshare.py`: loudness share under 500 Hz / over
+- **09:52** **The Hummy Bnuy numbers** (ROADMAP's H table; new `humshare.py`: loudness share under 500 Hz / over
   4 kHz / loudness centre, per murmur in the phrase):
 
   | | first n | second n | m | last n |
