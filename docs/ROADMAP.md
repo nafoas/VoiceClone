@@ -17,7 +17,8 @@ The target is unchanged: Hummy Bnuy, his N and M heard as N and M. The method ch
    his engine → our mouth). His ear finds the rung where the N breaks.
 2. Capacity tests (held n, m, "a") for each candidate structure, before any fitting.
 3. Rebuild from the rung that works, inside his anatomy, one change per rung, each heard.
-Overnight work 12-08 (UTC): docs/NIGHT_LOG.md.
+Overnight work 12-08 (UTC): docs/NIGHT_LOG.md (its "Morning report" first). Best candidate by the numbers: VTL Prince
+v18e (reference/archive/morning18.wav; mean tone error 4.5 dB, current mouth 7.7); unheard, nothing adopted.
 
 ## THE PLAN NOW (Da Boss, 2026-12-02)
 
