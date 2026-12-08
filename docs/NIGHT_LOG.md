@@ -459,7 +459,7 @@ improvement in the morning."
   5.5 -> **4.1** dB, its start 10.8 -> **7.7**, mean 5.6 -> **5.1**; hum share / centre 68 % / 646 Hz -> **60 / 742** (his
   64 / 733). The same for the second n: worse (6.1 -> 6.7 / 7.0); for the "ũ": no change. **v18b** = v18 + the m's
   voice from the "ã". **morning16.wav** (his | current | v18 | v18b): made, predictions sealed.
-- **11:24** The nose's length again, in the phrase, with v18b's mouths (fitted for nose B'): mean tone error 1.9 cm
+- **11:23** The nose's length again, in the phrase, with v18b's mouths (fitted for nose B'): mean tone error 1.9 cm
   (B') **5.1** / 1.6 cm 5.2 / 1.3 cm 5.6 dB. Shorter helps the m (4.1 -> 3.9 at 1.6) and the last n's colour (centre
   684 -> 741 -> 836 Hz, his 919; bright 1.4 -> 2.3 -> 2.9 %, his 3.4) but costs the first two n's (3.9 -> 4.5 -> 5.2;
   6.1 -> 6.6 -> 7.4). Nose B' stays (open problem 36 unchanged). Now: the wide search on the "ee" (F2 3664 Hz in
