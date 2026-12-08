@@ -418,6 +418,22 @@ improvement in the morning."
   and the "ar"'s tones go 4.9 -> 6.1 dB; three-quarters of the way: F3 3920, tones 5.0, but F1 -60..-100 Hz and
   F2 no longer falls. Held fits with a new F3 term (`capacity_vtl_n.py F3T=3206`, `PJSTART=`) stay in their start
   basins (from v17: F3 4172; from the r shape: F3 3499, tones 5.7). Not a candidate yet: open problem 37.
+- **11:02** Two capacity searches back, one timing probe:
+  - His "ar" (CMA over VocalTractLab's whole range, held in the engine, F1 826 / F3 3206 Hz targets): from v17,
+    tones 5.4 dB with F1/F2/F3 780/2019/3833; from the r shape, 5.5 dB with 800/1984/3685. No shape found that
+    gives his F1 and his r-coloured F3 together inside the nose-coupled "ar". Open problem 37 stays open; the "ar"'s
+    tones (4.9 in context) don't need it.
+  - The velum already open 18 ms before each closure (`vtl_velum.py LEAD=0.018`): the vowels before the second and
+    last n go 5-15 dB too dark at 0.5-4 kHz (his aren't nasalised that early); held colours unchanged (5.8).
+    Rejected.
+  - The m, measured every 5 ms: his lips close at ~0.488 s (so his "r" label, 0.47-0.52, is mostly m murmur; the
+    "r"'s 10.8 dB is the m's start). Through the whole m ours is 8 dB too dark at 0.5-1 kHz (-42..-45 against
+    -34..-37) and 10-15 dB too dark at 1-4 kHz over its first 40 ms. With the baseline nose's length (v16n) the
+    0.5-1 kHz gap halves (-38).
+  - First n with the baseline nose's length (CMA, two seeds): held 7.2 -> 4.4 dB, 1-2 kHz +13 -> +5. With nose B'
+    the same search: 4.2 -> 3.8 dB, 1-2 kHz -0.3. So the short nose costs the first n ~0.6 dB at best. Now running
+    the m (and then the second and last n) with both noses: which nose gives all four murmurs more (open problem 36).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
