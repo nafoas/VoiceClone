@@ -481,6 +481,20 @@ improvement in the morning."
   formants are too weak (source or bandwidths). Left open. Running: the wide search on the "ã" and "ar" (v18c).
   This is plan step H2(f) too ("his buzz cycles used in the n's"): the m's borrowed cycles were the biggest single
   m error tonight (v18b).
+- **11:34** The held hum and the 2nd tone (plan H1/H2), and **v18d**.
+  - Held mmm / nnn from v18c (`hum_vtl.py`, the m on the "ã"'s cycles): hum / mid / upper / bright 66 / 26 / 7 / 0.9 %
+    (his m 64 / 27 / 8 / 1.0), centre 446 Hz (his 498); H1-H2 14.3 dB (his 3.4). nnn H1-H2 24.1 (his 15.7-16.6).
+  - Where the held m's lowest resonance is (impulse through the held m): 312 Hz with nose B' (354 with the short nose),
+    a dip at 678 (822). His 2nd tone (440 Hz) wants it higher.
+  - A smaller closed mouth (a rabbit's tongue fills his) barely moves it: the mouth behind the lips x0.15 -> H2 -10.1
+    -> -7.4. Rejected. The throat does: narrowed x0.35 (sections 4-15) H2 -2.6 (his -3.1) but 1-4 kHz +7..+13 dB
+    too bright. The second n wants the opposite (its VocalTractLab throat is 0.11-0.6 cm², the m's 0.9-2.0): our two
+    murmurs' throats differ far more than his seem to. Open problem 38 updated; an anatomy question for later.
+  - Wide search on the "ã" (held 4.3 -> 3.8) and "ar" (5.6 -> 5.3). In the phrase the "ã" 3.5 -> **2.8** (F1 / F3
+    1224 / 3482 -> 1194 / 3585, his 1080 / 3724; first n's release F1 / F2 / F3 rms 87 / 133 / 306 -> 79 / 126 / 295;
+    into the second n F3 237 -> 219); the "ar" 4.8 -> 5.8 (left out).
+  - **v18d** = v18c + that "ã": mean tone error **4.6** dB. No listening file yet (one small step); the next file
+    will carry it.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
