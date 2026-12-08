@@ -464,6 +464,17 @@ improvement in the morning."
   684 -> 741 -> 836 Hz, his 919; bright 1.4 -> 2.3 -> 2.9 %, his 3.4) but costs the first two n's (3.9 -> 4.5 -> 5.2;
   6.1 -> 6.6 -> 7.4). Nose B' stays (open problem 36 unchanged). Now: the wide search on the "ee" (F2 3664 Hz in
   context, his 3342; held 6.1 dB) and the "ũ" (2nd tone 9 dB too strong; held 5.6 dB).
+- **11:28** **v18c**: the "ee" and the r's voice.
+  - The "ũ"'s too-strong 2nd tone (held +0.3 dB re H1, his -9.3): the wide search can't fix it (5.6 -> 5.5 dB). With
+    the velum shut its 2nd tone is his (-10.2) but its upper bands go 8-12 dB dark; any opening (x0.25 of the
+    render's) brings H2 back to -1.5. So our nose coupling makes a strong pole near 500 Hz in the "ũ" as in the
+    second n (open problem 38).
+  - The "ee" (wide search, `nas_cma.py` now does vowels): held 6.1 -> 4.7 dB; in the phrase 6.3 -> **5.0**, F1 / F2
+    413 / 3664 -> 332 / 3591 (his 362 / 3342); into it from the last n F1 / F2 rms 68 / 397 -> 56 / 314 Hz.
+  - The voice: all of the "ar" voiced by the "ã"'s cycles makes the "ar" worse (4.9 -> 7.1) and the r better
+    (7.7 -> 5.5); switching at the "ar"'s end (0.44 s) gets both (4.8, 5.5).
+  - **v18c** = v18 + the "ee" + the "ã"'s cycles from 0.44 s: mean tone error **4.7** dB (n 3.9, ã 3.5, n 6.1, ar
+    4.8, r 5.5, m 4.1, ũ 5.5, n 3.4, ee 5.0). **morning17.wav** (his | current | v18b | v18c): made, predictions sealed.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
@@ -472,11 +483,13 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-0. **morning16.wav**: his | current | v18 | **v18b** (v18 with the m voiced by his "ã"'s recorded cycles instead of
+0. **morning17.wav**: his | current | v18b | **v18c** (v18b with a closer "ee" and the r voiced like the m). Mean tone
+   error **4.7 dB** (current mouth 7.7), the lowest yet. If you listen to only one file, this one.
+0a. **morning16.wav**: his | current | v18 | **v18b** (v18 with the m voiced by his "ã"'s recorded cycles instead of
    the "ar"'s, which are darker and fewer). Mean tone error 5.1 dB, the lowest yet; the m's colour lands on his.
-0a. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
+0b. **morning15.wav**: his | current | v17 | **v18** (v17 with the first, second and last n's mouths re-shaped by a
    wide search; timing, velum and vowels unchanged). Small differences; does any n move toward N?
-0b. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
+0c. **morning14.wav**: his | current | v16 | **v17** (v16 with the movements into and out of the n's retimed to
    his formant tracks: the first n lets go faster, the second n closes more gently). Same colours as v16.
 1. **morning13.wav**: his clip | the current mouth | VTL Prince v15 | **v16** (v15's mouth; only which of his
    recovered voice cycles play when: the ones spoiled by the recovery left out, the rest in step with his clip).
@@ -546,6 +559,7 @@ candidate.
 - **Re-shaped three n's with a wide search** (v18, morning15): every one of VocalTractLab's 17 tongue/jaw/lip
   parameters searched at once inside its ranges (the old fits only moved locally). First n 4.5 -> 3.9 dB, second
   6.9 -> 6.1, last 4.1 -> 3.4; nothing else moved. The m's re-shape was better held, worse in the phrase: left out.
+- **A closer "ee" and the r voiced like the m** (v18c, morning17): mean 4.7 dB; the "ee" 6.3 -> 5.0.
 - **Voiced the m with his "ã"'s cycles** (v18b, morning16): the m has no recovered voice of its own and was
   borrowing the "ar"'s, which are darker and fewer. m 5.5 -> 4.1 dB, mean 5.1, the m's colour on his.
 - **Tested the nose's length fairly** (open problem 36): the best mouth each nose allows, for every nasal. Nose B'
@@ -554,7 +568,8 @@ candidate.
   2nd tone (widening the throat behind it fixes the 2nd tone and darkens everything else). Open problem 38.
 
 **Where v15 / v16 / v17 / v18 stand, by the numbers (advisory; your ear decides):** (v18b = v18 with the m voiced by
-the "ã"'s cycles: mean **5.1 dB**, m **4.1**, the m's start 10.8 -> 7.7, m hum share / centre 60 % / 742 Hz, his 64 / 733)
+the "ã"'s cycles: mean **5.1 dB**, m **4.1**, the m's start 10.8 -> 7.7, m hum share / centre 60 % / 742 Hz, his 64 / 733.
+v18c = v18b + a closer "ee" + the r voiced like the m: mean **4.7 dB**, "ee" 5.0, r 5.5)
 
 | | current mouth | v15 | v16 | v17 | v18 | his |
 |---|---|---|---|---|---|---|

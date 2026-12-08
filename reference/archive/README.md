@@ -1336,3 +1336,31 @@ Anatomy audit: no change (a voice-bank choice: which of his own recorded cycles 
 - Piece 4 vs piece 3: the "m" in "-mu-" a little more open and present, less muffled; the "-rmu-" join smoother.
   ~50 % you hear it.
 - The m: still not quite his to your ear (its hum's 2nd tone is still weak), and the n's still L (~70 %).
+
+## morning17.wav (2026-12-08 morning: v18b vs v18c, the "ee" and the r's voice; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v18b (morning16 piece 4) |
+4. **VTL Prince v18c**.
+
+Why: two more of the same kinds of step as v18 and v18b.
+- **The "ee"**: the wide search (`nas_cma.py LAB=i`, now able to do vowels) finds an "ee" shape closer to his held
+  (tones 6.1 -> 4.7 dB: tongue tip higher, jaw a little more closed, lips a little more spread and protruded).
+  Blended in over 0.83-0.95 s.
+- **The r's voice**: v18b switched to his "ã"'s cycles at the m (0.48 s). Switching earlier, at the end of the "ar"
+  (0.44 s), keeps the "ar"'s own cycles for the "ar" itself (voicing all of the "ar" with the "ã"'s makes it 4.9 ->
+  7.1 dB worse) and voices the r and the m with the "ã"'s. Tried 0.44 and 0.455 (same within 0.1 dB).
+Made by: `SPEAKER=models/candidates/prince_vtl_r.speaker RAMP=0.02 LDMIN=0 TUBES=out/footing/p1_prince_v18_tubes.npz
+PJSON=models/candidates/capacity_vtl_i_cma_v18.json KEY=i WIN=0.83:0.95 OUT=out/footing/p1_prince_v18c_tubes.npz python
+scripts/footing/vtl_blend.py`, rendered as v18b but `BANK_FORCE=0.44:0.62:0.175`, then
+`python scripts/footing/morning.py reference/archive/morning17.wav out/footing/bun_fixN.npy out/footing/p18b.npy out/footing/p18c.npy`.
+
+Numbers (advisory), v18b -> v18c: tone error "ee" 6.3 -> **5.0**, his "ɹ" (the r into the m) 7.7 -> **5.5**, "ar" 4.9
+-> 4.8, the rest unchanged, mean 5.1 -> **4.7** dB; the "ee" F1 / F2 413 / 3664 -> 332 / 3591 Hz (his 362 / 3342); out
+of the last n into the "ee" F1 / F2 rms 68 / 397 -> 56 / 314 Hz; vowel mean 2.30 -> 2.42 st, all of it the "ɹ" window,
+which is his m murmur where a formant tracker means little (F3 3092 -> 2840); recogniser "nanamuːni", no "l".
+
+Anatomy audit: no change (a VocalTractLab shape inside its ranges; a voice-bank choice among his own cycles).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: the "-nis" ending ("ee") a little less shrill, closer to his; the "-rmu-" a little smoother.
+  ~50 % you hear it.
+- The n's: still L (~70 %).
