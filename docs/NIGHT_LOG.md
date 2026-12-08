@@ -540,6 +540,33 @@ improvement in the morning."
   mouth per nasal, `nas_cma.py`, two seeds): held capacity sums 1.9 / 1.6 / 1.3 cm = **28.1 / 31.0 / 34.5** (first n
   6.1 / 8.1 / 8.3, second n 12.0 / 13.0 / 16.7, m 5.0 / **4.1** / 4.5, last n 4.9 / 5.9 / 5.0). 1.6 cm wins only the m.
   Nose B' (1.9 cm) stays the numbers' choice; the call is yours (morning18_nose.wav, open problem 36).
+- **19:25** **Day: v18e had faults no number showed; v19e removes them.** Found by looking (a spectrogram of the
+  whole phrase, his | current | v19a) and then measured:
+  - **The last n was an m.** The wide search found the "tip" closure by section number; when the lips close, their
+    sections slide into that range, so a lip closure passed. Every wide-search last n (all three noses) was closed by
+    the lips with the tongue 0.10 cm2 open, and the nose-B' m was sealed by the tongue behind the lips (an n).
+    `capacity_vtl_n.py` now uses VocalTractLab's articulator labels, and the other articulator must stay open. Re-run:
+    last n with a real tongue seal, cost 5.64 (tones 4.3 dB; the m-like one 4.91); a real m 5.37. The nose-length
+    sums, corrected: 1.9 / 1.6 / 1.3 cm = **29.1 / 32.7 / 38.1** (same verdict: B' overall, 1.6 cm only the m).
+  - **A pop before "-nee"** (v18-v18e): those lips opened 13 ms before the tongue let go; the air behind them burst
+    (2-8 kHz +25 dB at 0.788 s). Gone with a tongue-sealed last n.
+  - **Flaps inside the first n** (v18-v19b): blending between two sealed tongue shapes passes through unsealed ones;
+    the first n leaked at 0.052 and 0.147 s (8 ms before its real release: a double release on "Na"), the new last n
+    at 0.788 s. `vtl_blend.py` keeps a seal the input has (the tip pressed up while the body moves); `seal_check.py`
+    reports any reopening. All four closures now continuous.
+  - **A click into the "ee"** (since v16): the velum slammed shut 20 ms after the last n's release (+27 dB at 1.5-3
+    kHz, 0.823 s). Not the closing speed alone (eased on the same timing: still 19.5 dB): the nose was still ringing.
+    Closed over 45 ms (`vel_ease.py`): gone; "ee" 5.0 -> 4.8 dB.
+  - **A click at the voice's end** (1.035 s, also the current mouth): the last cycle of his buzz was cut mid-cycle.
+    `CYCLE_END=1`: the folds finish the cycle. Gone. (`stripes.py` counts clicks: v19e has none above his clip's size
+    outside a closure or release.)
+  - The second n's lips (also shut by its wide-search shape) now follow the score (its tongue seals: no change to
+    its murmur). A real-lip m (the corrected search) blended from 0.515 s: m 4.1 -> **3.7** dB, its 1-2 kHz excess
+    +5 -> -2 dB, release jump -16 -> -18 (his -21); from 0.50 it cost his "r" (5.5 -> 6.3), from 0.515 nothing.
+  - **v19e**: tones n 3.9, ã 2.8, n 6.3, ar 4.8, r 5.5, m **3.7**, ũ 5.1, n 4.0 (real tongue now; v18e's 3.4 was the
+    m-like one), ee **4.8**; mean 4.6. Vowel resonances off his 1.89 st (v18e 2.32). The review's L-band measure
+    (0.7-1.7 kHz over his, re each murmur's hum): +2 / +2 / +1 / +1 dB (current mouth +13 / -9 / +8 / +13).
+    Recogniser: his "nanʌmunis", v19e "nanamuːni": everything but the final "s" (his ɕ; no render has one).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
