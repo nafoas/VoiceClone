@@ -48,6 +48,64 @@ Where older sections below are stricter about anatomy (e.g. the ±15% natural
 > variation as a hard limit), this priority order wins: ±15% is now a
 > preference with a cost, not a wall.
 
+## 0. Against stagnation (adopted 2026-12-08)
+
+Da Boss, after a month of "La La Lillies": *"what can we use to modify the rules to prevent stagnation like this from
+happening again?"* These rules come from the failures in docs/L_REVIEW.md. Each one would have stopped a wasted round,
+and they **override anything older below**. Adopted on his word ("Make any judgment calls you want, commit all this
+to the rules"). The limits marked *(my call)* are my judgment and are his to change.
+
+1. **Prove it can before fitting it (capacity test).** Before any fit or search on a sound, I set the mouth by hand,
+   within his anatomy, and show it can make that sound held (a held n, m, "a"...). It is compared with his spectrum,
+   and then he judges it by ear. If it can't, the problem is structural: fix the structure (rule 9). Never fit around
+   it. *(Would have caught the n that misses his by 20 dB, in November.)*
+2. **Fits stay inside his anatomy, and how far they move is shown.** After every fit or search I print a table:
+   - each sound's area function against what its own tongue, jaw and lips make;
+   - every tissue, loss and side-space setting against its starting value.
+
+   Hard limits without his OK *(my call)*:
+   - per-sound bends within ×0.67-×1.5 of the articulatory area, section by section;
+   - no throat wider than the articulators can make, +15 %;
+   - tissue, loss and nose multipliers within ×0.5-×2 of checkpoint 8's.
+
+   Anything beyond these limits goes to him in plain words ("his throat is now 7 times a bun's") before it is used.
+   *(Would have caught the 3.2 cm² throat, the tongue-sealed m and the rounded "ee"s.)*
+3. **When stuck, start from something that works (the ladder).** Build a ladder from a known-good starting point
+   toward him, one change per rung:
+   - known-good starting points: his clip spliced, VocalTractLab's own human synthesizer, a textbook model;
+   - his ear finds the rung where it breaks, and that rung is the problem.
+
+   **Diagnostic rungs may break any rule** (outside his anatomy, splices, other sources), if they are labelled as
+   tests and never become his voice. What a rung teaches must then be brought back into his own mouth under these
+   rules, or put to Da Boss as a rule change.
+4. **Stagnation stop.**
+   - If two rounds in a row don't change his verdict on the target (e.g., still "La La Lillies"), stop fixing.
+   - The next step must be a structural review or a ladder (rule 3), not another fix.
+   - At most 3 fix rounds per problem *(my call)*.
+   *(Would have triggered by 12-04.)*
+5. **No cause without an isolating test.** Nothing is called "the cause" until he has heard an A/B where only that
+   one thing changed. Before that it is a "candidate", and reports say so.
+6. **Numbers describe; his ear decides.**
+   - Scorecards, the hardness scale, the phoneme recogniser and the 50 % rule are advisory only. They can't refuse a
+     change he prefers, and they can't adopt one he hasn't heard.
+   - A measure fitted to his verdicts may be cited only after it has correctly predicted at least 3 new verdicts it
+     was not fitted on, with the predictions sealed beforehand *(my call)*. Even then it is advisory.
+   - Every listening file carries my predictions, sealed before he listens, and they are never adjusted after.
+7. **Open-problems register.** `docs/OPEN_PROBLEMS.md` lists every diagnosed fault with its date. A fault stays open
+   until a fix he has heard closes it. The register is checked before building on any model or baseline. *(Would
+   have caught the tongue-sealed m: found 11-20, then carried into the VocalTractLab mouth.)*
+8. **His verdict leads every report.** Every report opens with his last verdict on the target and whether it moved.
+   "Progress" means his ear moved. Better numbers are not progress.
+9. **Fix the model before fitting around it.** When a capacity test shows the modelled anatomy or physics can't do
+   something, I propose the model fix (anatomy range, a missing mechanism, different physics) with the evidence,
+   and he decides. A fitter must not compensate for it.
+
+Retired or softened by these (2026-12-08):
+- the per-sound smooth shape bends (§6) are capped by rule 2;
+- the throat-width control is limited by rule 2;
+- the hardness scale, scorecard 2 and the 50 % protection rule are advisory (rule 6);
+- checklist step 6 is descriptive (rule 6).
+
 My own rulebook. **Read it before making any change to how Prince sounds**, and
 check every proposed change against it. When a change is not clearly
 acceptable, ask Da Boss first. Da Boss's ear is the final judge; this guide
@@ -233,7 +291,7 @@ higher-pitched (eddies scale with the gap): trial BREATH_HP=11000 (a hiss rising
 set ONCE against his clip's tone clarity per region (scripts/build/tone_clarity.py). Now the default for his voice.
 Listening: reference/archive/hum5_*.
 
-### Scorecard 2: a score that hears what Da Boss hears (2026-12-04; Da Boss: "Sounds great")
+### Scorecard 2: a score that hears what Da Boss hears (2026-12-04; Da Boss: "Sounds great") — ADVISORY 2026-12-08 (§0 rule 6)
 The old score (loudness pattern + the phoneme recogniser) did not hear what his ear did: hum5's breath fix moved it
 12.92 -> 12.87, the recogniser moved up to 0.84 per sound from changes no one can hear, and it had pulled his vowels
 away from his resonances. Now, per voiced sound, each scaled so checkpoint 8's mean is 1, summed: the loudness pattern
@@ -277,7 +335,8 @@ sqrt(3 cm2 / its area). No new setting. Fast capacity tests (everything free): h
 ee's 4.51 -> 4.28; all 12 steady sounds 5.33 -> 5.00 dB tone error; ee upper tones
 (4.5-7 kHz) no longer starved; head radius returns to a small bun's 2.6 cm.
 
-### Three anatomical controls per sound (biology he has; Da Boss: "rooted in biology")
+### Three anatomical controls per sound (biology he has; Da Boss: "rooted in biology") — throat width LIMITED 2026-12-08
+(§0 rule 2: no throat wider than the articulators can make, +15 %.)
 A test let each sound bend its tube shape freely; the bends it chose fell into three places,
 each a real muscle system. They are now controls of his mouth, set per sound like the jaw and
 tongue, moving smoothly between sounds, with a small cost for using them:
@@ -293,7 +352,9 @@ narrows the oropharyngeal isthmus; English /r/ uses throat, palate and lip const
 Also: the "i" ending "munis" (unstressed) now has its own position, separate from the stressed
 "ee" of "peet teet tee": it wants a much lower first resonance (his hum), they do not.
 
-### Per-sound smooth shape terms (Da Boss approved: "Both")
+### Per-sound smooth shape terms (Da Boss approved: "Both") — CAPPED 2026-12-08 (§0 rule 2)
+**What happened:** they grew to ×0.06-×10.8 of the articulatory area, with the n's throat 7 times the anatomy
+(docs/L_REVIEW.md). They now stay within ×0.67-×1.5 of what the articulators make, or need his OK.
 On top of the bun controls and the three anatomical controls, each sound may bend its tube with
 6 slow smooth terms (log-area DCT along the tube), stored once per sound and gliding between
 sounds like every other control. Not post-processing: it is the shape of his mouth for that
@@ -379,6 +440,11 @@ warping for new sounds; the intents prosody planner (v10–v16); ElevenLabs,
 Kokoro and Seed-VC as sources; breath to brighten his tone (1b: airy, shrill); random cycle-to-cycle jitter (rough); hand-added pitch scoops, falling tails and random drift ('phlegmatic', 'dying'); random variation layered on a crude renderer ('stuttery', 'computery'); for his "ee" tones: a nose side branch, cheek pockets, and tissue damping (tested, no help).
 
 ## 7. Before every change: checklist
+0. **The stagnation rules (§0) come first.**
+   - Is the open-problems register checked?
+   - Has the structure passed its capacity test for this sound?
+   - Is this a fourth fix round on one problem, or a third round with no change in his verdict? Then stop and
+     build a ladder.
 1. **Which property of him does it serve?** Name it (PRINCE_IDENTITY.md /
    PRINCE_PHYSICS.md).
 2. **What is the physical mechanism?** If none, it's a fudge: stop.
@@ -386,7 +452,7 @@ Kokoro and Seed-VC as sources; breath to brighten his tone (1b: airy, shrill); r
    Beyond range = ask.
 4. **Is it the most parsimonious option?** Could an existing setting explain it?
 5. **Does it borrow anything from the clip or gold into the output?** If yes: no.
-6. **Measure it:** gold scores (LSD, timbre shape, flux/p95, hum H2/H3/H4), then
+6. **Measure it (descriptive only, §0 rule 6), and print the anatomy table (§0 rule 2):** gold scores (LSD, timbre shape, flux/p95, hum H2/H3/H4), then
    `scripts/check_voice.py` (his ranges and negative space), then
    `scripts/check_phoneme.py` (identity, class, transitions).
 7. **Run the held-out test** where relevant: fit without one instance (e.g. the
@@ -415,6 +481,9 @@ remove it. 1c removed breath and roughness entirely and became "just a tone".
 Offer a ladder of amounts and let his ear pick (that's how step 3 was found).
 
 ## 10. Process
+- **His last verdict first** in every report (§0 rule 8).
+- **Sealed predictions** in every listening file (§0 rule 6).
+- **Faults go into docs/OPEN_PROBLEMS.md** the day they are found (§0 rule 7).
 - Measure, don't assume. Report honestly: what failed, what's open, what was
   skipped.
 - Keep `out/` as scratch; copy anything with a verdict to `reference/archive/`

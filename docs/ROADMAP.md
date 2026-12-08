@@ -10,6 +10,15 @@ post-processing or per-utterance fitting; one bun; fix causes; log, archive, com
 
 ---
 
+## THE METHOD NOW (2026-12-08, after docs/L_REVIEW.md)
+The target is unchanged: Hummy Bnuy, his N and M heard as N and M. The method changes, under the stagnation rules
+(BUILD_RULES §0) and docs/OPEN_PROBLEMS.md:
+1. A ladder from something that works (footing1.wav: VocalTractLab's own human synthesizer → his pitch → shrunk into
+   his engine → our mouth). His ear finds the rung where the N breaks.
+2. Capacity tests (held n, m, "a") for each candidate structure, before any fitting.
+3. Rebuild from the rung that works, inside his anatomy, one change per rung, each heard.
+Overnight work 12-08 → 12-09: docs/NIGHT_LOG.md.
+
 ## THE PLAN NOW (Da Boss, 2026-12-02)
 
 ### PRINCE'S PRIORITY #1: HUMMY BNUY (blocking: nothing else moves on until he hums)
