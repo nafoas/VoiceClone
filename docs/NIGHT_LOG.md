@@ -300,6 +300,16 @@ improvement in the morning."
   recording's noise floor, which sits there). Also: each murmur's level re the vowel after it (0.5-4 kHz) his -12 /
   -15 / -23 / -7 dB, v13b -14 / -11 / -27 / -7, current -12 / -24 / -16 / +1 (the current last n is as bright as
   the "ee" after it, as an l is).
+- **09:58** morning10_held.wav (Hummy Bnuy H1 for v13b): the held mmm's loudness bands are his to a point (65 / 27 /
+  7 / 1.0 %, his 64 / 27 / 8 / 1.0), but its 2nd tone weaker still (H1-H2 15.4 dB, his 3.4).
+  - Is the m's weak 2nd tone the soft palate's narrowing (the closed mouth behind it a resonator)? No: held m's 2nd
+    tone -12.4..-13.2 dB at every narrowing from x0.19 to x1. Hypothesis dropped.
+  - But with the head counted, the n's want the soft palate less narrow: x0.35 (fit3's value) instead of nose B's
+    x0.19 gives held first n 4.8 -> 4.0 dB (1-2 kHz +6.7 -> +3.0, 2-4 kHz -8.6 -> -4.0), second n 7.2 -> 6.9 (2-4 kHz
+    -7.1 -> -1.1); the last n the same; the m worse (3.7 -> 5.7: its mouth was fitted at x0.19). In the phrase (v13b's
+    mouths, nose B with x0.35, models/candidates/night_nose_n1_isth035.json): first n 4.6 -> **3.9**, second n 8.8
+    -> **7.5**, "ũ" 7.0 -> 6.8, m 3.4 -> 4.9, ɹ 12.2 -> 12.6; first n bands +7/-8 -> +3/-4 at 1-2/2-4 kHz. The m's
+    mouth is being re-fitted for it, and m fits with its 2nd tone weighted (head counted) are running.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
