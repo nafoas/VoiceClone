@@ -1069,3 +1069,31 @@ Anatomy audit: as morning8.
   as if further away. The "Nannar-" alike in both.
 - If you prefer v11's "ee", the tones below 4 kHz matter more to your ear than the top octave there, and I'll weigh
   them that way.
+
+## morning10.wav (2026-12-09 morning: v12 vs v13, the "-mu-" only; candidates, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth | 3. VTL Prince v12 (morning9 piece 4) |
+4. **VTL Prince v13**.
+
+v13 = v12 with the m and the "ũ" re-fitted in held tests that now include his head (`HEAD=1`); everything else is
+v12's. The "ũ" was 6-12 dB too dark at 2-8 kHz (his "ũ" is as bright up there as his "ã") and its velum the renders'
+0.4; re-fitted with the velum half as open (0.2) and his top octave counted. So piece 3 vs piece 4 is an A/B of the
+"-mu-" alone (m and ũ together). Made by:
+`HEAD=1 BANDS5=1 SRCNOTCH=6500:3:-22,12800:3:-12 BW=1.5,2,4,2,2 LAM=0.1 VOWVEL=u=0.2 NOSEJ=models/candidates/night_nose_n1.json TUBES=out/footing/p1_prince_v12_tubes.npz LABS=u OUTJ=out/footing/cap_u_head_v0.2.json BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py`
+(saved as models/candidates/capacity_vtl_u_head_v02.json) and the same with `LABS=m BW=1.5,2,4,2`, no `BANDS5`,
+`VOWVEL`, `LAM` (saved as models/candidates/capacity_vtl_m_head.json); then
+`SPEAKER=models/candidates/prince_vtl_r.speaker LDMIN=0 RAMP=0.02 TUBES=out/footing/p1_prince_v12_tubes.npz PJSON=models/candidates/capacity_vtl_u_head_v02.json KEY=u WIN=0.635:0.70 OUT=out/footing/p1_v13u2.npz python scripts/footing/vtl_blend.py`,
+`SPEAKER=models/candidates/prince_vtl_r.speaker RAMP=0.02 TUBES=out/footing/p1_v13u2.npz PJSON=models/candidates/capacity_vtl_m_head.json KEY=m WIN=0.53:0.60 OUT=out/footing/p1_prince_v13_tubes.npz python scripts/footing/vtl_blend.py`,
+then the v9 render (morning6) with `VELA=0.155:0.30:0.15,0.375:0.47:0.15,0.61:0.73:0.2 TUBES=out/footing/p1_prince_v13_tubes.npz OUT=p13`.
+
+Numbers (advisory), current / v12 / v13: mean tone error 7.7 / 6.6 / **6.4** dB (m 4.0 -> 3.4, "ũ" 7.7 -> 7.0); m
+bands re his (0.5-1/1-2/2-4/4-8 kHz) v12 -1/+5/+7/-3, v13 -3/+3/+4/-1; the m's release jump (2-8 kHz) current -2 /
+v12 -2 / v13 -8 dB (his -21); release rise at 1-2 kHz (rise.py) v13 +10 (his +10), 2-4 kHz still +0 (his +14).
+Recogniser v13 "nanamuːnii", no "l". Band balance as v12.
+
+Anatomy audit: as morning8 (the nose, soft palate and voice-path dip unchanged; the m and "ũ" are VocalTractLab
+shapes inside its own ranges; the "ũ"'s velum narrower than v12's).
+
+**Sealed predictions (~35 %):**
+- Piece 4 vs piece 3: the "mu" clearer, the m a little more like a closed hum and the "u" opening out of it rather
+  than smearing on from it. The "Nannar-" and "-nis" identical (they are).
+- Still not his "u": ours stays a little duller (2-4 kHz 3-6 dB under his).
