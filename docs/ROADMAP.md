@@ -256,6 +256,14 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
     checkpoint 8 vs the hum5 baseline, which I built from two answers two weeks apart, never side by side:
     ab_ck8.wav asks his ear directly (blind, predictions sealed in reference/archive/README.md). Nothing is
     dropped from the ledger without his word.
+    **Da Boss on ab_ck8 (2026-12-08):** "They both just sound like La La Lillies. I can't decide which is worse,
+    with them both in front of me. They're both just bad. I think we need to stop for a bit, since we keep applying
+    band aids instead of actually addressing potential structural problems."
+    **PAUSED here (2026-12-08).** Every version he has heard since November (version 1, checkpoint 8, rebuild 1,
+    the hum5 baseline, hum6, the "nan" rounds) comes out "La La Lillies": the L is not in any one sound's shape,
+    so no more per-sound fixes and no more scale terms. Next, when he says go: a review of the structure (how the
+    mouth moves, the tract's losses, the buzz, the scale itself), written for his OK before anything is built.
+    The scale still disagrees with nan2 (hardness_ear_check.py exits 1): it judges nothing until then.
 - **H5. Done when** Da Boss hears a hum: his "m" and "n"s as M and N (not a muffled L), and a held "mmm" that
   sounds like a little bun humming. Supporting numbers: the hum's share, the bright share and the centre as his;
   the recogniser hearing "m"/"n" (a check, not the judge).

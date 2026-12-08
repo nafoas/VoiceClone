@@ -36,7 +36,8 @@
    "better": "baseline_2026-12-04",
    "date": "2026-12-04",
    "file": "hum5_phrase.wav (vs morning_compare.wav)",
-   "said": "hum5, do the m and n sound like M and N now: 'Almost I do' (checkpoint 8: 'Lannlillies'); across files"
+   "said": "hum5, do the m and n sound like M and N now: 'Almost I do' (checkpoint 8: 'Lannlillies'); across files",
+   "note": "2026-12-08, side by side (ab_ck8.wav, blind): he could not tell them apart, both 'La La Lillies'. This verdict was built from two answers two weeks apart; it stands until he decides what to do with it."
   },
   {
    "worse": "hum6_fixA",
@@ -83,5 +84,13 @@
    "span": [0.045, 0.375]
   }
  ],
- "_pending": "hum7 'especially in the third one': asked Da Boss whether that is piece 3 (+ n) or the third model piece (+ n + m); its ordering against the other two goes in once he says."
+ "_pending": "hum7 'especially in the third one': asked Da Boss whether that is piece 3 (+ n) or the third model piece (+ n + m); its ordering against the other two goes in once he says.",
+ "ties": [
+  {
+   "pieces": ["ck8", "baseline_2026-12-04"],
+   "date": "2026-12-08",
+   "file": "ab_ck8.wav (pieces 2 and 4, blind)",
+   "said": "They both just sound like La La Lillies. I can't decide which is worse, with them both in front of me. They're both just bad."
+  }
+ ]
 }

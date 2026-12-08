@@ -646,3 +646,8 @@ recogniser: m 0.27, last n 0.48 against 0.05 / 0.04).
   checkpoint 8 that his ear hears as L (its "La") is seen neither by the recogniser nor by brightness; that is
   looked for next, before anything is judged.
 Answer key (blind for him; written down here before he listens): piece 2 = checkpoint 8, piece 4 = hum5 baseline.
+**Da Boss on ab_ck8 (2026-12-08):** "They both just sound like La La Lillies. I can't decide which is worse, with them
+both in front of me. They're both just bad. I think we need to stop for a bit, since we keep applying band aids
+instead of actually addressing potential structural problems."
+Side by side, neither prediction held: he hears no difference, and both as L. Recorded in the ledger as a tie (the
+old checkpoint 8 verdict carries a note; it stays until he decides). Work paused (docs/ROADMAP.md, H5c).
