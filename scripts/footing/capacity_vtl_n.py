@@ -7,6 +7,8 @@ voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1s
 weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
 Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3),
 NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ.
+Vowels too (LABS a, ar, u, i): no closure, the velum held open as the renders' VELA. BW "1.5,2,4,2" (0 for 4-8 kHz
+if the voice-path dip matters: the held voice has none).
 Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
 import os, sys, json
 os.environ["ISTH"] = "1"; os.environ.setdefault("TUBES", "out/footing/p1_prince_tc5_tubes.npz")
@@ -25,12 +27,17 @@ PROF[0] = XN[:4]; _nl, _nloss, _nost = np.exp(XN[4:7]); ZN = np.array(z, float).
 VM.PHYS.update(nose_loss=_nloss, nostril=_nost, sinuses=sinuses_of(XN)); VM._setup(ZN)
 ISF = float(np.exp(XN[-1]))
 SND = {"n1": (0.05, 0.12), "n2": (0.30, 0.34), "m": (0.52, 0.57), "n3": (0.73, 0.76)}   # his label start, VTL Prince's mid-murmur time
+# vowels too (no closure): his label start, mid time, his window for the bands, the velum held at least (VELA, as v5-v9)
+VOW = {"a": (0.155, 0.23, (0.18, 0.28), 0.15), "ar": (0.375, 0.42, (0.39, 0.45), 0.15), "u": (0.61, 0.67, (0.63, 0.71), 0.4),
+       "i": (0.79, 0.88, (0.82, 0.96), 0.0)}
+for _k, (_t0, _tm, _w, _va) in VOW.items():
+    SND[_k] = (_t0, _tm); HISBANDS[_t0] = bands_of(X, [q for q in M.T if round(q["t"][0], 3) == _t0][0]["f0"], SRX, *_w)
 
 
 def frame_of(s, vel, closure):
     ts = v.tract_state_to_tube_state(v.tract_state_to_limited_tract_state(s))
     L = np.array(ts["tube_length"]); a = np.array(ts["tube_area"]); art = np.array(ts["tube_articulator"])
-    gap = a[38:].min() if closure == "lips" else a[24:38].min()   # the lips, or the tip at the ridge
+    gap = a[38:].min() if closure == "lips" else (a[24:38].min() if closure == "tip" else 0.0)   # the lips, the tip at the ridge, or none (a vowel)
     fr = dict(lengths=L * K, areas=np.maximum(a * K * K, 1e-4), artic=art.astype(np.int32), incisor=float(ts["incisor_position"]) * K,
               velum=vel, ts3=float(ts["tongue_tip_side_elevation"]))
     return isthmus(fr, ISF), gap
@@ -47,8 +54,8 @@ if __name__ == "__main__":
     from scipy.optimize import least_squares
     out = {}
     for lab in os.environ.get("LABS", "n1,m,n3").split(","):
-        t0, tm = SND[lab]; t = [q for q in TS if round(q["t"][0], 2) == t0][0]; closure = "lips" if lab == "m" else "tip"
-        i = int(round(tm / DT)); s0 = D["tract"][i].copy(); vel = float(D["vel"][i]) * K * K
+        t0, tm = SND[lab]; t = [q for q in M.T if round(q["t"][0], 3) == t0][0]; closure = "lips" if lab == "m" else ("none" if lab in VOW else "tip")
+        i = int(round(tm / DT)); s0 = D["tract"][i].copy(); vel = max(float(D["vel"][i]), VOW[lab][3] if lab in VOW else 0) * K * K
 
         def resid(x):
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE])
@@ -60,7 +67,7 @@ if __name__ == "__main__":
             r = float(np.sqrt(np.mean(e ** 2)))
             print(f"{lab} {tag}: tones rms {r:5.1f} dB | bands minus his {np.round(bd - HISBANDS[t0], 1).tolist()} | gap {gap:.4f} cm2", flush=True)
             return r, s
-        r0, _ = show(s0[FREE], "VTL Prince v6")
+        r0, _ = show(s0[FREE], "start (TUBES)")
         best = None
         for st in range(int(os.environ.get("STARTS", 2))):
             x0 = s0[FREE] + (0 if st == 0 else np.random.default_rng(st).normal(0, 0.1, len(FREE)) * RNG[FREE])

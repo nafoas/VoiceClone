@@ -185,6 +185,16 @@ improvement in the morning."
     mean tone error 7.6 -> **6.8** (current 7.7, v6 7.9): the best of any version. Recogniser "nanamuːnii", every n
     an n, no l. Tip-only second n (body at the next vowel) tried first: 13.8 -> 11.3 held, much less.
   - **morning6.wav**: his | current | v6 | **v9**, the new headline. Predictions sealed.
+- **08:40** **Every n of ours ended in a stop.** VocalTractLab's velic gestures (its human phoneme-to-gesture
+  timing) shut the velum 20-30 ms before the tongue tip or lips let go: first n shut at 0.14, released 0.157;
+  second n 0.36 / 0.382; the m and the last n half shut at the release. So our n's ended with nose and mouth both
+  closed (the 2-4 kHz falls to -71 dB over the n's last 30 ms; his stays at -43..-49 right to the release).
+  VTL Prince moved the tongue tip to his labels last night but never the velum. `vtl_velum.py` holds the velum's
+  motor parameters at the murmur's widest until each release, then back over 25 ms. On v9 ("v9v"): first n's release
+  jump -38 -> -25 dB (his -16), its last 30 ms 2-4 kHz -71 -> -55..-62; tone error unchanged except the second n 7.9
+  -> 8.8 (its fitted shape assumed the old velum; re-fitting). Kept as a candidate; not yet in a listening file.
+  - Vowels: `capacity_vtl_n.py` now fits vowels too (a, ar, u, i: no closure, the velum held as the renders'
+    VELA); running for all four with the new nose.
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

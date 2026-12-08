@@ -54,3 +54,7 @@ All are run from the repo root, in the `.venv`. Outputs go to `out/footing/` (sc
 - `nose_swap.py`: isolating A/B between two fitted noses (one part of nose B into nose A at a time).
 - `capacity_vtl_n.py NOSEJ=...`: the capacity test with another nose; `vtl_tip.py NSEL=0`: tip-only for chosen n's.
 - VTL Prince v8 (morning5 piece 3): see reference/archive/README.md "morning5.wav".
+- `vtl_velum.py`: hold the velum open until each nasal's release (VocalTractLab's velic timing shut it 20-30 ms early).
+- `vtl_prince.py VELEND=`: end the score's velic gestures at given times (VocalTractLab's response to it is uneven;
+  `vtl_velum.py` is the reliable way).
+- `capacity_vtl_n.py LABS=a,ar,u,i`: the capacity test for his vowels (no closure; velum held as the renders' VELA).
