@@ -215,6 +215,18 @@ improvement in the morning."
   - No clicks in any version (>4 kHz bursts: none; his clip one).
   - **morning7_held.wav**: the Hummy Bnuy H1 test for v10: held mmm 62/28/9/0.9 % (his m 64/27/8/1.0), nnn
     52/31/15/1.7 % (his first n 53/28/16/3.2). Every band within 3 points of his.
+- **09:05** Joint nose re-fit (all four murmurs, with v11's fitted mouths, from the first-n nose): held 4.4 / 6.5 /
+  3.7 / 3.7 dB vs 4.4 / 6.8 / 3.2 / 4.2: no real gain, and its lining (x0.14) and nostril (x4.4) go outside the caps.
+  Rejected; the first-n nose stays. (Open problem 31, the m's weak 2nd tone: not fixed by it, 3.7 dB.)
+  - The capacity test can now also ask an n to release into his F2 (`RELF2=`: VocalTractLab's own transfer function
+    of the shape with the tip and velum at the vowel's; it reads 2647 Hz for v11's first n, the audio 2603-2639).
+    Weight 3: 2647 -> 2512 Hz at no murmur cost (4.8 -> 4.7 dB; the jaw a bit more open). Trying harder.
+- **09:13** First n asked to release into his F2 (`RELF2=2270`): held, weight 10 gets 2647 -> 2324 Hz for 5.3 dB
+  (jaw higher, tongue body back, blade up); in context the release moves 5-8 ms late and the murmur gets brighter
+  (+3.9 -> +7-8), F2 at 0.165 unchanged (2621). Rejected: the release F2 is in the dynamics, not the n's shape.
+  - **morning8.wav**: his | current | **v11** (v10 + the fitted "ũ"): the night's best in one file, the new
+    headline. Current -> v11: mean tone error 7.7 -> 6.0 dB, murmur excess +13/-9/+8/+13 -> +4/+1/+4/+2, the last
+    n's release jump -2 -> -26 dB (his -28: the current mouth's last n runs straight into the "ee", as an l does).
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
@@ -222,24 +234,16 @@ by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouch
 candidate.
 
 **To listen to, in this order** (every file's predictions are sealed in reference/archive/README.md):
-1. **morning6.wav**: his clip | the current mouth | VTL Prince v6 | **v9** (all four of his nasals matched for the
-   first time). If you listen to only one file, this one.
-   Then **morning7.wav**: his | current | v9 | **v10** (v9 with his "ee" and "ar" mouths fitted, and the velum
-   closing at each release instead of 20-30 ms before it; the best numbers of the night: 6.1 dB mean).
-   And **morning7_held.wav**: v10 humming a held mmm and nnn after his (Hummy Bnuy H1): within 3 points of his in
-   every band.
-2. **morning4.wav**: his clip | the current mouth | VTL Prince v6 (the best until 08:27).
-3. **morning5.wav**: his | v6 | **v8** (v6 with a nose fitted to his first n, and the m re-shaped for it). Is the
-   first n less of an L in v8? Does the second n turn into a "d"?
-4. **morning3.wav**: his | current | v5 | v5 with his second n not fully sealed.
-5. **morning2.wav**: his | the bun mouth itself, widened x3 with no bends | v4.
-6. **morning1.wav** (his | current | VTL Prince v3 | v4 | current + the rabbit nose) and **morning1_held.wav** (his
-   n, n, m, n, then v4 humming mmm and nnn).
-7. Diagnostics, if you have time: **splice1.wav** (his clip and ours with only the murmurs swapped) and
-   **footing1.wav** (last night's ladder).
+1. **morning8.wav**: his clip | the current mouth | **VTL Prince v11**, the night's best. If you listen to only one
+   file, this one.
+2. **morning7_held.wav**: his n, n, m, n alone, then v10/v11 humming a held mmm and nnn (Hummy Bnuy H1).
+3. The steps that got there, if you want them: **morning4** (v6) -> **morning5** (v8: the first-n nose) ->
+   **morning6** (v9: all four nasals) -> **morning7** (v10: the velum's timing, "ee" and "ar").
+4. Older: **morning3**, **morning2** (the bun mouth widened x3), **morning1** + **morning1_held**; diagnostics
+   **splice1** and **footing1**.
 
 **What I did:**
-- Wrote the 9 stagnation rules (BUILD_RULES §0), the open-problems register (now 28 entries) and this log.
+- Wrote the 9 stagnation rules (BUILD_RULES §0), the open-problems register (now 31 entries) and this log.
 - Capacity tests: the bun mouth with no bends can't make his n. Its tube is ~3x narrower than a mouth his size needs
   (0.3-0.8 cm² vs 1.9-2.7); widened x3 it can make his m (morning2) but still not his n.
 - Built "VTL Prince": VocalTractLab's human 3D tongue, jaw and lips shrunk to his size, its vowels fitted to his
@@ -261,10 +265,14 @@ candidate.
   one model for the first time**. That's v9 (morning6): mean tone error 6.8 dB (current 7.7), every n heard as n.
 - Found that every n of ours ended in a stop: VocalTractLab shut the velum 20-30 ms before each release (moved to
   close at the release in v10), and fitted his "ee" and "ar" mouths with the new nose: v10 (morning7), 6.1 dB.
+- Fitted his "ũ" too: v11 (morning8), 6.0 dB. The current mouth's last n runs straight into the "ee" with no jump
+  at the release (-2 dB; his -28), as an l does; v11's has his jump (-26).
+- Left out on purpose: his "ɹ" matched (its resonances are an l's; every matching shape is heard as "l"); a joint
+  nose re-fit (no gain, outside the caps); the first n shaped to release into his F2 (worse in context).
 
-**Still wrong, by the numbers (v9):** F2 after the first n's release starts ~500 Hz above his and takes ~40 ms
-to settle (his is flat); the ɹ (12.2 dB; VocalTractLab has no shape for it) and the "ee" (9.2) are worse than the
-current mouth's (6.2, 6.9); the second n's release jump is -17 dB (his -7).
+**Still wrong, by the numbers (v11):** F2 after the first n's release starts ~350 Hz above his and takes ~30 ms
+to settle (his is flat); the "ɹ" is 12.2 dB off (left smooth on purpose, open problem 30); the second n's release
+jump is -22 dB (his -7); the m's 2nd tone is ~7 dB weak (the held mmm is less round than his: open problem 31).
 
 **Decisions that are yours (RULE ZERO, rule 9, §5):**
 - VTL Prince isn't a bun mouth; it's a shrunk human 3D mouth (a departure from your bun mouth). If it gets closer to

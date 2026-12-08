@@ -6,7 +6,8 @@ narrowest front section must stay shut: a penalty), the lips shut for the m. Hel
 voice pool; matched: his tones re the 1st (150 Hz-4 kHz) and his bands re the 1st tone (0.5-1/1-2/2-4/4-8 kHz,
 weight 2), as engine_nose2.py. Prints the best error per sound and writes out/footing/capacity_vtl_n.json.
 Env: TUBES (VTL Prince's tubes; default the v6 ones), LABS ("n1,m,n3"), NFEV, LAM (pull toward the start, 0.3),
-NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ.
+NOSEJ (the nose json; default fit3), GAPMAX (cm2 the closure may open; default 0.002), STARTS, OUTJ, FIX, VOWVEL,
+RELF2/RELW/RELT (also ask the n to release into his F2: see f2_released).
 Vowels too (LABS a, ar, u, i, r): no closure, the velum held open as the renders' VELA. BW "1.5,2,4,2" (0 for 4-8 kHz
 if the voice-path dip matters: the held voice has none).
 Run from the repo root: BUNSIZE=0.8 python scripts/footing/capacity_vtl_n.py"""
@@ -52,22 +53,42 @@ def held_of(s, t, vel, closure):
     return tones_of(y, t["f0"]), bands_of(y, t["f0"], V.SR, 0.12, 0.28), gap
 
 
+TIP = [NAMES.index(n) for n in ("TTX", "TTY", "TS1", "TS2", "TS3")]
+
+
+def f2_released(s, sv):
+    """F2 at his size (Hz) of the shape s with the tongue tip (and its sides) and velum where the vowel sv has them: the
+    first instant after the n's release (VocalTractLab's own transfer function, / K)."""
+    from scipy.signal import find_peaks
+    r = s.copy(); r[TIP] = sv[TIP]; r[[NAMES.index("VO"), NAMES.index("VS")]] = sv[[NAMES.index("VO"), NAMES.index("VS")]]
+    m = np.asarray(v.tract_state_to_transfer_function(v.tract_state_to_limited_tract_state(r))["magnitude_spectrum"]); f = np.arange(len(m)) * 44100 / len(m)
+    sel = f < 4000 * K; pk, _ = find_peaks(20 * np.log10(m[sel] + 1e-12), prominence=3)
+    return float(f[sel][pk][1] / K) if len(pk) > 1 else 0.0
+
+
+RELF2 = float(os.environ.get("RELF2", 0)); RELW = float(os.environ.get("RELW", 3.0)); RELT = float(os.environ.get("RELT", 0.20))
+# RELF2: his F2 just after this n's release (Hz); the shape is also asked to release into it (RELW per 100 Hz; the
+# vowel's tip and velum taken from the tubes at RELT s)
+
 if __name__ == "__main__":
     from scipy.optimize import least_squares
     out = {}
     for lab in os.environ.get("LABS", "n1,m,n3").split(","):
         t0, tm = SND[lab]; t = [q for q in M.T if round(q["t"][0], 3) == t0][0]; closure = "lips" if lab == "m" else ("none" if lab in VOW else "tip")
         i = int(round(tm / DT)); s0 = D["tract"][i].copy(); vel = max(float(D["vel"][i]), VOW[lab][3] if lab in VOW else 0) * K * K
+        sv = D["tract"][int(round(RELT / DT))].copy()
 
         def resid(x):
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE])
             lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
-            return np.r_[e, BW * (bd - HISBANDS[t0]), 300 * max(gap - float(os.environ.get("GAPMAX", 0.002)), 0), np.sqrt(LAM * 100) * (s[FREE] - s0[FREE]) / RNG[FREE]]
+            rel = [RELW * (f2_released(s, sv) - RELF2) / 100] if RELF2 else []
+            return np.r_[e, BW * (bd - HISBANDS[t0]), 300 * max(gap - float(os.environ.get("GAPMAX", 0.002)), 0), np.sqrt(LAM * 100) * (s[FREE] - s0[FREE]) / RNG[FREE], rel]
 
         def show(x, tag):
             s = s0.copy(); s[FREE] = np.clip(x, LO[FREE], HI[FREE]); lv, bd, gap = held_of(s, t, vel, closure); e, k = err(lv, t)
             r = float(np.sqrt(np.mean(e ** 2)))
-            print(f"{lab} {tag}: tones rms {r:5.1f} dB | bands minus his {np.round(bd - HISBANDS[t0], 1).tolist()} | gap {gap:.4f} cm2", flush=True)
+            print(f"{lab} {tag}: tones rms {r:5.1f} dB | bands minus his {np.round(bd - HISBANDS[t0], 1).tolist()} | gap {gap:.4f} cm2"
+                  + (f" | F2 released {f2_released(s, sv):.0f} Hz (his {RELF2:.0f})" if RELF2 else ""), flush=True)
             return r, s
         r0, _ = show(s0[FREE], "start (TUBES)")
         best = None

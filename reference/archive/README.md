@@ -989,3 +989,39 @@ much stronger than ours).
 
 **Sealed prediction (~45 %):** the held mmm sounds like his m, a soft round hum; the nnn like his first n. If they
 sound right held but the phrase still says "La La", the L is in the moves between sounds, not in the sounds.
+
+## morning8.wav (2026-12-09 morning: **the headline file**, the night's best, VTL Prince v11; candidate, not adopted)
+Pieces (RMS-matched, 0.6 s gaps): 1. his clip | 2. our current mouth (the baseline: "La La Lillies") | 3. **VTL
+Prince v11**.
+
+v11 = v10 (morning7 piece 4) + his "ũ" mouth fitted with the night's nose (`capacity_vtl_n.py LABS=u LAM=0.1
+STARTS=4`: held 5.9 -> 4.9 dB; the tongue tip a little forward and up, the body back: `models/candidates/capacity_vtl_u.json`),
+blended over 0.615-0.72 s. So, from the current mouth to v11, in one place:
+- the mouth: VocalTractLab's human tongue, jaw and lips shrunk x0.6, every shape inside its own ranges; his vowels
+  fitted to his (night 3); each of his four nasals and his "ar", "ũ", "ee" with its own fitted shape (nights 7-9); the
+  tongue tip fast (5 ms) and the velum closing at each release, not 20-30 ms before;
+- the nose: a rabbit nose with recesses and a long soft palate narrowing the way into the mouth, fitted to his first n;
+- the voice: his own buzz, with a fixed 6.5 kHz / 12.8 kHz dip on its path (his 5.5-7.5 kHz notch).
+Made by: `SPEAKER=models/candidates/prince_vtl_r.speaker LDMIN=0 RAMP=0.02 TUBES=out/footing/p1_prince_v10_tubes.npz PJSON=models/candidates/capacity_vtl_u.json KEY=u WIN=0.635:0.70 OUT=out/footing/p1_v11u.npz python scripts/footing/vtl_blend.py`,
+then the v9 render (morning6) with `TUBES=out/footing/p1_v11u.npz OUT=p11`.
+
+Numbers (advisory), current -> v11:
+- tone error in context (mean of 9 voiced sounds): 7.7 -> **6.0 dB** (first n 8.6 -> 4.6, second n 13.3 -> 8.8,
+  m 5.3 -> 4.0, last n 8.3 -> 4.1, "ee" 6.9 -> 2.9; worse: ɹ 6.2 -> 12.2, "ũ" 6.5 -> 6.7);
+- murmur excess over his at 0.7-1.7 kHz: first n +13.3 -> +3.9, second n -9.4 -> +1.1, m +7.8 -> +3.6, last n
+  +13.1 -> +1.9 dB;
+- the jump at each release (2-8 kHz, murmur - vowel; his -16 / -7 / -21 / -28): current -27 / -28 / -12 / **-2**,
+  v11 -25 / -22 / -5 / -26. The current mouth's last n has no jump at all into the "ee" (the murmur runs straight on
+  into the vowel, as an l does); v11's matches his;
+- band balance 33.5 25.6 19.9 13.8 5.9 1.3 % (his 33.0 25.4 19.1 14.9 5.3 2.3; current 31.7 24.4 20.2 12.6 8.0 3.0);
+- recogniser: current "nanarmumnini", v11 "nanamuːnii" (his "nanʌmuni"); no "l" in either (it can't hear your L).
+
+Anatomy audit: the mouth is not your bun mouth (RULE ZERO: a shrunk human 3D mouth, ~3x wider than the bun anatomy's
+tube; open problem 26); the nose's recesses (x3.66) are over the x2 cap and the soft palate's narrowing (x0.19) and
+the voice-path dip are new: all need your OK before anything is adopted.
+
+**Sealed predictions (~35 %):**
+- Piece 3 heard as "Nannar-munis", or at least with n's that are n's and not L's: "Na-nar-mu-nis" rather than
+  "La-La-Li-llies". The "-munis" most of all (the "u" is his "u", the last n has his jump into the "ee").
+- Most likely to still lean L: the first n (phrase-initial, its release F2 ~350 Hz above his for 30 ms) and the
+  "ar" (a smooth glide here; his has an l-like dip we left out on purpose, open problem 30).
