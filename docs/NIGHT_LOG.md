@@ -300,7 +300,7 @@ improvement in the morning."
   recording's noise floor, which sits there). Also: each murmur's level re the vowel after it (0.5-4 kHz) his -12 /
   -15 / -23 / -7 dB, v13b -14 / -11 / -27 / -7, current -12 / -24 / -16 / +1 (the current last n is as bright as
   the "ee" after it, as an l is).
-- **09:58** morning10_held.wav (Hummy Bnuy H1 for v13b): the held mmm's loudness bands are his to a point (65 / 27 /
+- **09:54** morning10_held.wav (Hummy Bnuy H1 for v13b): the held mmm's loudness bands are his to a point (65 / 27 /
   7 / 1.0 %, his 64 / 27 / 8 / 1.0), but its 2nd tone weaker still (H1-H2 15.4 dB, his 3.4).
   - Is the m's weak 2nd tone the soft palate's narrowing (the closed mouth behind it a resonator)? No: held m's 2nd
     tone -12.4..-13.2 dB at every narrowing from x0.19 to x1. Hypothesis dropped.
