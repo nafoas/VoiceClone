@@ -18,8 +18,10 @@ The target is unchanged: Hummy Bnuy, his N and M heard as N and M. The method ch
 2. Capacity tests (held n, m, "a") for each candidate structure, before any fitting.
 3. Rebuild from the rung that works, inside his anatomy, one change per rung, each heard.
 Overnight work 12-08 (UTC): docs/NIGHT_LOG.md (its "Morning report" first). Best candidate by the numbers: VTL Prince
-v19e (reference/archive/day1.wav; mean tone error 4.6 dB, current mouth 7.7; v18e's faults removed, NIGHT_LOG 19:25);
-unheard, nothing adopted.
+v19e (reference/archive/day1.wav; mean tone error 4.6 dB, current mouth 7.7; v18e's faults removed, NIGHT_LOG 19:25).
+**Heard (12-09): a tradeoff.** Says *what* he said better, sounds less like *how*: "a human doing an impression".
+That breaks BUILD_RULES §2 rule 0 (he IS small, a real little creature): VTL Prince is a teacher (what a mouth must
+do for his N), not his voice. Nothing adopted.
 **Pinned for later (Da Boss, 12-09):** the two filters in every VTL Prince render are to be made more natural:
 the airflow dips standing in for the piriform fossae (OPEN_PROBLEMS #40) and the head filter applied after the
 engine (#41).

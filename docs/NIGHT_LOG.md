@@ -583,6 +583,13 @@ improvement in the morning."
   PRINCE_IDENTITY's hum: his first and last n hum deep (3rd tone 47 / 45 dB under the 1st: his "F1 on the pitch"
   hum); v19e 32 / 33 (the current mouth 34 / 30); his m's 2nd tone -3, v19e -12. VocalTractLab's mouth is a human's
   in proportion, shrunk evenly: the gestures that make the words clear, a person's resonance pattern. Nothing adopted.
+- **12-09 19:17** **Da Boss's principle, now written down (BUILD_RULES §2 rule 0, VOICE_SPEC principle 0 and
+  "Must never sound like"):** "he explicitly isn't an anthropomorphic rabbit creature who simply sounds small. He
+  just... IS small ... an actual little creature speaking, not someone doing a small child voice." His words from
+  11-13 ("if it *actually* tried to produce sounds") and 11-20 ("non human, yet still natural") added beside it.
+  Consequence: v19e's "human doing an impression" is that rule broken, not a tradeoff to tune; a shrunk human mouth
+  is a person's resonance made small. VTL Prince stays as a teacher (what a mouth must do for his N: real seals, an
+  independent tip, timing), not a candidate for his voice.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since

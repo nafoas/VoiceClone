@@ -7,6 +7,10 @@ little instrument. Intermediate/learning stages are out of scope for now.
 
 ## Guiding principles
 
+0. **He IS small.** Not an anthropomorphic rabbit who sounds small, and not
+   someone doing a small voice: an actual little creature speaking with his own
+   body. The clip is "kinda weird" because of that (Da Boss, 12-09; BUILD_RULES
+   §2 rule 0).
 1. **He is not a magical, gifted or genius rabbit.** He has the biology of any
    other rabbit. He is extremely curious and dedicated and tries his best.
 2. **His mind is uncapped.** Nothing in the voice limits what he can learn,
@@ -125,6 +129,8 @@ Narration is never spoken.
 ## Must never sound like
 
 - A human child, or a pitched-up adult (chipmunk effect)
+- A person doing a small voice: an impression of a small child or animal (a human mouth's
+  resonance made small; Da Boss on VTL Prince, 12-09)
 - A cartoon or creature voice (squeaky, growly, gravelly)
 - A performer: sing-song, eager-to-please, "aww"-bait
 - Hissy: no sharp S anywhere

@@ -128,6 +128,19 @@ exists so I bring him changes that have a chance of being right.
 
 ## 2. Principles (Da Boss's own words where possible)
 
+0. **He IS small: an actual little creature speaking, not someone doing a small
+   voice.** Da Boss (12-09): "he explicitly isn't an anthropomorphic rabbit
+   creature who simply sounds small. He just... IS small. The reason the voice
+   in the clip is kinda weird is because it is meant to be an actual little
+   creature speaking, not someone doing a small child voice." And from the
+   start (11-13): "what you'd imagine a little bnuy like this would sound if it
+   *actually* tried to produce sounds"; (11-20) "a very specific, non human, yet
+   still natural quality. It sounds like a little bnuy, not a human of a
+   particular age." **Test:** does this sound like a little creature's own body
+   making the sound, or like a person (any age) making a small voice? A shrunk
+   human mouth (VTL Prince) is by construction a person's resonance made small:
+   it can teach what a mouth must *do* (seals, gestures, timing), never be his
+   voice.
 1. **Him first, rooted in biology.** Start from his abilities (what the gold
    shows he does) and ask *how bun biology makes that possible*. Never the
    other way around ("what can a normal rabbit do?"). Biology and his abilities
