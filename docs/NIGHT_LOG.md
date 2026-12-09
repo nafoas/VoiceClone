@@ -624,6 +624,21 @@ improvement in the morning."
   does his tongue tip reach a complete seal in the time his N gives it?
 - Next: step 2 (rabbit equivalents).
 
+### 2026-12-09 20:42 UTC: Method step 2, first pass (`docs/BUN_EQUIVALENTS.md`)
+- Every part VTL uses for N and M has a bun equivalent (class A or B); none needs a new organ. Bun-native seals:
+  the tongue front in the narrow diastema channel (6 mm), and lagomorph lip folds that meet *behind* the incisors
+  (ADW). A rabbit's nose route is its default (obligate nose-breather; his lower larynx lets him close it).
+- What is missing is in his model (class M): (1) **its lips cannot close** (smallest area 0.005-0.012 cm²: a 0.2 mm
+  gap built into the profile; step 1: a 0.02 cm² leak at his size is most of an L; probably why the old fitter sealed
+  his m with the tongue); no tongue sides; (2) its nose is a smooth tube with a third of a real bun's air and a ninth
+  of its surface (rabbit turbinates: 4.5 kg, 5.85 cm³, 113 cm², Corley 2009); (3) walls fitted heavier and stiffer
+  than a human's; (4) no sinuses (a rabbit has two, ~0.4-0.5 cm³ at his size); (5) soft palate opening ≤ 0.29 cm²
+  and closing speed untested.
+- Rabbit vocal folds 4.1 mm (excised, 315-858 Hz, 707 Pa); the project's bun folds are 3.8 mm at 904 Pa. His 265 Hz
+  is below the excised range. Folds of his own vs his recovered buzz: Da Boss's decision.
+- One rule-9 candidate, only if step 3 shows the need: roomier cheeks (the mouth behind the seal).
+- Corrected a wrong citation in BUN_MOUTH.md (PMC7711434 is a skull-shape paper).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

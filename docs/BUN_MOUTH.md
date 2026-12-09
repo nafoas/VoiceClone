@@ -69,7 +69,7 @@ normal small larynx movement covers only part of that).
 
 Sources: Morphometry of the rabbit upper digestive tract (PMC12249223), tongue
 length 52.4 ± 1.8 mm in 2.9 kg rabbits; rabbit soft palate and epiglottis
-(PMC7711434); rabbit oral cavity is elongated and narrow rostrally (comparative
+(corrected 12-09: the PMC7711434 once cited here is a skull-shape paper; the epiglottis locked behind the soft palate and obligate nose breathing are from Varga 2014, Textbook of Rabbit Medicine ch. 11, PMC7150336; see docs/BUN_EQUIVALENTS.md); rabbit oral cavity is elongated and narrow rostrally (comparative
 study, agmv.ro); MediRabbit, anatomy of the rabbit tongue (lingual torus).
 
 ## Size (superseded: he is his real size; see above)

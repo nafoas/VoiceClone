@@ -11,7 +11,9 @@ post-processing or per-utterance fitting; one bun; fix causes; log, archive, com
 ---
 
 ## THE METHOD NOW (Da Boss, 2026-12-09): take VocalTractLab's mouth fully apart, then give the bun all it needs
-Proposed by Da Boss; written here as he gave it (NIGHT_LOG 12-09 19:25, 19:26). Step 1 started 12-09.
+Proposed by Da Boss; written here as he gave it (NIGHT_LOG 12-09 19:25, 19:26). Step 1 done 12-09
+(`docs/VTL_DECONSTRUCTED.md`); step 2 first pass done 12-09 (`docs/BUN_EQUIVALENTS.md`: every part has a bun
+equivalent; what is missing is in his model, not his biology; one decision for Da Boss: his folds).
 The target is unchanged: Hummy Bnuy, his N and M heard as N and M. "No more L."
 Da Boss: *"we take the VTL mouth, in its' entirety, then we entirely deconstruct it. Like, I am talking to an
 unreasonable degree. We figure out each individual part, each surface, each cavity, each texture, every single aspect
