@@ -601,6 +601,13 @@ improvement in the morning."
 - **12-09 19:26** Da Boss on step 4: the key is not post-processing (his mouth moved onto VTL's after the fact); it
   means he has "the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily." ROADMAP
   step 4 rewritten as a capability check. Starting step 1 (taking VocalTractLab apart).
+- **12-09 19:38** **Method step 1 done for N and M: docs/VTL_DECONSTRUCTED.md.** Read from the source (the 3D mouth
+  code is stock; our build only adds `[bun]` options) and measured (`scripts/takeapart/vtl_parts.py`,
+  `vtl_timing.py`). Findings: VTL has no N shape (its N = its D closure + velum); N vs L is one control, the tongue
+  tip's side height (level = sealed, lowered = 0.25 cm² side channel); the murmur's 1-2 kHz darkness comes from the
+  sinuses (28 dB) and the sealed mouth branch (9-11 dB); the hum's cliff after the 2nd harmonic from the nose's
+  narrowings (~10 dB) and, at Prince's size, from the walls (human tissue H3 −14, rigid −34; his −45..−52); the
+  velum opens 30 ms before the seal and closes 25 ms after. A table of every human-sized constant (§12e).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since

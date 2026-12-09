@@ -8,10 +8,24 @@ moves, how the buzz works."* (ROADMAP, "THE METHOD NOW".)
 Birkholz, GPL). Speaker (anatomy) file: `JD3.speaker` (an adult man). Every statement below cites the file and
 function it comes from; "measured" marks what we ran ourselves rather than read.
 
-**Status:** in progress (started 12-09 19:30 UTC).
+**Status:** step 1 complete for N and M (12-09). Sections 0 and 13 are the short version.
 
 ## 0. How a sound is made, end to end (the pipeline)
-(to be written once each part is read)
+1. **Gestures** (§3b): "a n a" becomes gestures on 8 tiers (vowel, lips, tongue tip, tongue body, velum, glottal
+   shape, pitch, lung pressure). Each consonant owns its articulator; the rest is blended.
+2. **Movement** (§3b): each of the 19 controls glides to its target (5th-order, τ = 12 ms), sampled every 2.5 ms.
+3. **3D shape** (§2): the controls place a fixed skull (palate, upper teeth, throat's back wall), a rotating jaw
+   with its teeth, lips riding half on the jaw, a two-circle tongue with liftable sides, a morphing velum, a
+   larynx on the hyoid, an epiglottis. Mirror-symmetric.
+4. **Tube** (§4): the 3D shape is cut at right angles to its centre line; each cut's open area (one channel only)
+   and perimeter; 40 sections, each the narrowest cut inside it, labelled with who formed it.
+5. **Side parts** (§5): a fixed 11.4 cm nose from one human's measurements with four sinus bottles; piriform
+   fossae; a 23 cm windpipe. The velum's opening is a number (2 cm² × VO) that sets the nose's entrance.
+6. **Buzz** (§10): the geometric glottis: two fold edges swinging as skewed sines with a lag, amplitude from the
+   pressure across them, plus a chink leak. (Our VTL Prince: his recovered buzz as airflow instead.)
+7. **Air** (§6-8): every section is air mass + air springiness + friction + yielding wall; kinetic losses at
+   narrowings; noise where jets hit obstacles; solved every sample (44.1 kHz).
+8. **Out** (§9): lips + nostrils (pistons in an infinite wall) + the neck's skin.
 
 ## 1. The anatomy file: what the mouth is built from (`JD3.speaker`, `VocalTract::readAnatomyXml`)
 
@@ -140,6 +154,25 @@ log area at the three most changed sections (−10 ≈ closed). Neutral resonanc
 There is **no control for**: the cheeks, the hard palate, the teeth, the nose, the sinuses, the walls' tissue, the
 pharynx's back wall (fixed), anything sideways other than the tongue's side heights (the mouth is always
 symmetric).
+## 3b. How VTL moves: gestures and timing (`GesturalScore.cpp`)
+- Speech is written as **gestures on 8 tiers**: vowel, lip, tongue tip, tongue body, velum, glottal shape, F0,
+  lung pressure. Each gesture has a target, a duration and a time constant τ.
+- **Who controls what** (`calcTractParamTargets`): the vowel gesture sets all 19 controls. When consonant gestures
+  are active, every control becomes the average of their (vowel-dependent) shapes, but **each consonant has full
+  control of its own articulator**: a lip consonant owns LP and LD; a tongue-tip consonant owns TTX, TTY and
+  **TS3** (the tip's side height: the N/L switch); a tongue-body consonant owns TCX, TCY, TS2. The velum tier then
+  overwrites VO alone.
+- **Coarticulation**: each consonant is stored three times (next to a, i, u); the one used is blended by where the
+  current vowel sits in a 2D vowel space (`getContextDependentConsonant`). So an N before "a" and before "i" differ
+  in the tongue body, not in the tip.
+- **Movement**: every control approaches its target through a **5th-order critically damped system** with time
+  constant τ (default **12 ms**; lung pressure 5 ms; pitch 30 ms), continuous in position, speed, acceleration
+  and the next two derivatives (`calcParamCurve`). Movements are smooth S-curves that never overshoot; a new target
+  starts from wherever the last one left off. Each control also has a speed factor per direction (JD3: all 1.0).
+  Curves are sampled every 2.5 ms (400 Hz) and handed to the airflow simulation, which interpolates in between.
+- A 12 ms τ means a closure or release covers most of its distance in about 40-60 ms, but the last millimetre (the
+  seal itself) is crossed quickly: area falls steeply near contact because the tongue lies against the roof.
+
 ## 4. From 3D shape to tube: the centre line, the cuts, the areas, who forms each section
 
 (`calcCenterLine`, `getCrossProfiles`, `getCrossSection`, `calcCrossSections`, `crossSectionsToTubeSections`)
@@ -180,6 +213,14 @@ symmetric).
 
 So: **the nose is not built from anatomy at all**. It is one measured human's nasal area table, stretched to the
 speaker's length, with four sinus "bottles" on the side. Only its entrance responds to the velum.
+### 5b. What our engine build adds (marked `[bun]` in `engine/VocalTractLabBackend`; off unless set)
+The 3D mouth code (`VocalTract.cpp`) is untouched. In `Tube.cpp`, `TdsModel.cpp`, `Synthesizer.cpp` we added:
+side anatomy settable per speaker (windpipe, nose areas and length, sinus scale, fossae: VTL otherwise always
+carries the human ones whatever the speaker file says); wall tissue settable per section; up to 4 side pockets
+(neck + cavity) off any mouth section; the friction slit half-width settable (VTL: 0.6 cm, human); Sondhi &
+Schroeter wall losses (friction and heat, ~√f); nostril damping; sound radiated by the yielding walls; an output
+band limit; and **`addFlow`: the tube driven by a given airflow (his recovered buzz) instead of VTL's folds**.
+
 ## 6. How the air moves: the time-domain simulation (`TdsModel.cpp`)
 
 (stock `TdsModel.cpp`; constants: air density 1.14e-3 g/cm³, sound speed 350 m/s, viscosity 1.86e-4, 44.1 kHz)
@@ -344,7 +385,83 @@ JD3 man, his own folds ("modal", 120 Hz), velum port 1 cm², 0.5 s held, measure
 5. The velum only needs to be open (about 1 cm² in a man); wider changes little.
 6. The folds keep buzzing because the nose lets the air out; seal the nose too and everything stops.
 
-Not tested yet: the nose's *shape* (VTL's fixed table vs a plain tube of the same volume), the closure's length
-and position, the release (how fast the tip leaves the ridge), and the same knock-outs in a mouth of Prince's
-size.
+### 12c. The nose's shape, and the same parts at Prince's size (part D)
+Same held sounds; "x0.6" = the whole man shrunk evenly to Prince's scale (lengths ×0.6, areas ×0.36, side
+anatomy too), pitch raised ×1/0.6 (200 Hz) so the harmonics fall on the same resonances.
+
+| Held sound | H2 | H3 | H4 | 0.5-1k | 1-2k | 2-4k | 4-8k | What it shows |
+|---|---|---|---|---|---|---|---|---|
+| N stock | +3.4 | −9.8 | −23.4 | −26.6 | −40.9 | −21.3 | −48.3 | |
+| N, nose a plain tube of the same volume | +4.1 | **−0.2** | **−12.2** | −24.4 | −39.8 | −17.2 | −44.4 | **the nose's internal narrowings make the cliff after the 2nd harmonic (10-11 dB)** |
+| N, nose without its narrow nostril end | +4.9 | −7.1 | −19.4 | | | | | the nostril narrowing: 3 dB of it |
+| M stock / plain-tube nose | +3.1 / +2.9 | −9.4 / **+0.4** | −22.4 / −12.1 | | | | | the same for M |
+| **N ×0.6 stock** | +2.6 | −13.7 | −20.0 | −15.7 | −24.8 | −29.4 | −23.9 | |
+| N ×0.6, walls rigid | +8.0 | **−34.4** | −11.4 | −17.8 | −25.6 | −29.8 | −28.3 | **at his size the human-tissue walls fill in the hum's cliff by 21 dB** |
+| N ×0.6, no sinuses | +1.6 | −4.3 | −18.4 | −7.4 | −16.0 | −17.0 | −20.7 | sinuses still darken everything above the hum (8-12 dB) |
+| N ×0.6, no oral side branch | +2.1 | −11.0 | −24.0 | −13.3 | −17.4 | −21.7 | −18.0 | the sealed mouth still absorbs (7 dB at 1-2k) |
+| N ×0.6, no skin radiation | +2.2 | −14.6 | −20.9 | | | | | negligible |
+| M ×0.6 stock / walls rigid | +1.5 / +7.5 | −14.1 / **−29.7** | −20.2 / −13.1 | | | | | as N |
+
+**For Prince this is the most important table in the document.** His measured hum (PRINCE_IDENTITY.md): the 3rd
+harmonic 32-52 dB below the 1st (deepest on n1/n3: 45-47). A shrunk human N gives 14. The things in VTL that set
+that number are (1) **the walls' tissue** (human tissue at his size: −14; rigid: −34), (2) **the nose's internal
+shape** (its narrowings: ~10 dB), (3) the sinuses. Not the mouth's shape. So the hum is made by the nose and the
+walls; the N/L distinction is made by the mouth (12b).
+
+### 12d. VTL's own timing for N, M, D, L (`scripts/takeapart/vtl_timing.py`; its planner, "a_a", 90 ms consonant)
+| | Seal | Velum open (> 0.05 cm²) | Seal area after the release: 2.5 / 5 / 10 / 20 / 40 ms (cm²) |
+|---|---|---|---|
+| N | 0.352-0.442 s (90 ms) | **0.322-0.466 s: opens 30 ms before the seal, closes 25 ms after the release**, peak 0.95 cm² | 0.19 / 0.31 / 0.57 / 1.16 / 2.32 |
+| M | 0.352-0.439 s (87 ms) | the same | 0.13 / 0.29 / 0.48 / 0.83 / 1.33 (lips open more slowly after the first 5 ms) |
+| D | 0.352-0.422 s (70 ms) | shut | 0.04 / 0.19 / 0.44 / 1.03 / 2.21 |
+| L | never sealed | shut | (side channel ≥ 0.25 cm² throughout) |
+
+So in VTL the vowels on both sides of an N are nasalised for 25-30 ms; the seal itself opens about 0.2 cm² in
+the first 2.5 ms (in a man; ×0.36 in Prince's size: ~0.07 cm²).
+
+Not tested yet: the closure's length and position (how far back the seal sits, how long), the release's speed
+heard (rather than measured as area), and VTL's self-oscillating folds at his size.
+## 12e. Every human-sized constant in VTL (what would be wrong in a little creature unless replaced)
+| Constant | Value | Where | Effect |
+|---|---|---|---|
+| Friction slit half-width | 0.6 cm | `TdsModel::prepareTimeStep` | below 1.1 cm² every section is a 1.2 cm wide slit (our build: settable) |
+| Noise area thresholds | 0.15 / 0.5 / 1.0 cm² | `calcNoiseSources` | when hiss starts, fades, dies |
+| Incisor minimum area | 0.15 cm² within −5/+3 mm of the incisors | `calcCrossSections` | no seal possible near the incisors |
+| Bracing minimum areas | 0.15 cm² (fricative), 0.25 cm² (lateral) | `tongueSideParamToMinArea_cm2` | the L's side channel, the s's slit |
+| Tongue side lift | 1.0 cm at TS = 0.3 | `tongueSideParamToElevation_cm` | how far the sides can rise or fall |
+| Open/closed thresholds in the cut | 1 mm open, 0.1 mm closed | `getCrossProfiles` | what counts as a channel |
+| Profile width | 5.5 cm, 96 samples | `VocalTract` | the widest mouth it can cut |
+| Wall tissue | 2.4 g/cm², 5000, 100000 (cgs) | `Tube` | the hum's low resonance and damping (12c: decisive at his size) |
+| Nose | Dang & Honda subject 1, 11.4 cm, 0.76-4.24 cm² | `Tube::initNasalCavity` | the hum's cliff (12c) |
+| Sinuses | 11.3, 6.8, 33.0, 6.2 cm³ | same | the murmur's darkness (12b) |
+| Windpipe | 23 cm, 2.5-4 cm² | `initSubglottalCavity` | subglottal resonances |
+| Radiation | piston in an infinite wall | `calcMatrix` | how sound leaves the lips and nostrils (a big head) |
+| Folds | 1.6 cm long, 0.45 cm thick, 120 Hz rest, 0.1 cm swing at 8000 dPa | speaker file, `GeometricGlottis` | the buzz |
+| Lip geometry | 1 cm protrusion per 4.5 cm palate, lip depth 0.3-1.0 cm | `initJaws`, `getImportantLipPoints` | the M's seal |
+| Movement time constant | 12 ms | `GesturalScore` | how fast everything moves |
+
 ## 13. Summary table: every part, its job, its job in N and M
+
+| Part | What it is in VTL | Its job in N and M (measured, §12) |
+|---|---|---|
+| **Tongue tip** (own 0.2 cm circle, TTX/TTY) | moves independently of the body | makes the N's seal at the alveolar ridge, 2 cm behind the lips in a man |
+| **Tongue sides** (TS3 at the tip) | lift/lower 1 cm, "bracing" | **the N/L switch**: level = sealed (N), lowered = side channel (L, 14-18 dB more 0.5-2 kHz) |
+| **Tongue lies on the roof** (clipping) | the tongue cannot pass the palate | a seal is contact over 0.5-0.9 cm, not a point |
+| **Lips** (LD < 0, half on the jaw) | one number closes them | the M's seal |
+| **Velum** (VO, VS) | shape morph + a port area number | must be open (~1 cm² in a man is enough); opens 30 ms before the seal, closes 25 ms after |
+| **Mouth behind the seal** | whatever the tongue leaves | a closed side branch that absorbs 0.5-2 kHz; its length separates N (shorter) from M (longer) |
+| **Nose's internal shape** | one human's table | the cliff after the 2nd harmonic (~10 dB) |
+| **Sinuses** | 4 Helmholtz bottles, 57 cm³ | the murmur's darkness at 1-2 kHz (28 dB in a man, 9 dB at his size) |
+| **Walls** (tissue mass, damping, stiffness) | one human value everywhere | damp the hum's low resonance; **at his size they decide the cliff (−14 vs −34 dB H3)** |
+| Neck skin radiation | the voice through the throat | small |
+| Piriform fossae | dead-end side tube by the larynx | only above 2 kHz |
+| Kinetic losses, noise, friction slit | jet physics | nothing in a held nasal; the release's burst |
+| **Folds** | kinematic edges, pressure-driven amplitude | keep buzzing because the nose vents the air; seal the nose and they stop |
+| **Timing** (τ 12 ms, 5th order) | smooth S-curves | release opens ~0.2 cm² in 2.5 ms (man) |
+
+**In one sentence:** VTL makes an N by sealing the tongue's tip *and sides* against the roof and teeth so nothing
+leaves the mouth, opening the velum ~30 ms early, and letting the nose (its narrowings and sinuses) and the
+yielding walls shape a dark hum, with the sealed mouth behind the tongue as an absorbing side branch; an L is the
+same tip with the sides lowered. **What step 2 has to find in a rabbit** is each of those jobs: a tongue tip that
+seals on its own, tongue sides that seal against his teeth and gums, a velum that opens, a sealed mouth branch,
+his nose's narrowings and recesses, and walls of the right stiffness for his size.

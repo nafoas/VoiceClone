@@ -81,18 +81,18 @@ def part_b():
 F0 = 120.0; DUR = 0.5
 
 
-def held(shape_params, velum_cm2, glot, mods=None, areas_fn=None):
+def held(shape_params, velum_cm2, glot, mods=None, areas_fn=None, K=1.0, f0=None):
     t = tube(shape_params)
-    fr = dict(lengths=t["tube_length"], areas=t["tube_area"].copy(), artic=t["tube_articulator"].astype(np.int32),
+    fr = dict(lengths=t["tube_length"] * K, areas=t["tube_area"].copy() * K * K, artic=t["tube_articulator"].astype(np.int32),
               incisor=float(t["incisor_position"]), velum=velum_cm2, ts3=float(t["tongue_tip_side_elevation"]))
     if areas_fn:
         fr["areas"] = areas_fn(fr["areas"])
     n = int(DUR * 44100 / V.STEP) + 2
-    g = np.tile(glot, (n, 1)); g[:, 0] = F0
+    g = np.tile(glot, (n, 1)); g[:, 0] = f0 or F0
     return V.synth([fr] * n, g)
 
 
-def measure(y, sr=44100):
+def measure(y, sr=44100, F0=F0):
     y = y[int(0.2 * sr):]; w = np.hanning(len(y)); S = np.abs(np.fft.rfft(y * w)); f = np.fft.rfftfreq(len(y), 1 / sr)
     H = [20 * np.log10(S[(f > F0 * h - 15) & (f < F0 * h + 15)].max() + 1e-12) for h in range(1, 34)]
     H = np.array(H); env = H - H[0]
@@ -148,6 +148,39 @@ def part_c():
     return res
 
 
+NOSE_L = [0.6] * 19
+NOSE_A = [1.63, 2.07, 2.72, 3.59, 4.24, 3.26, 3.04, 3.04, 2.72, 2.5, 2.39, 2.39, 1.85, 0.76, 1.41, 1.74, 1.30, 1.74, 0.76]
+
+
+def part_d():
+    """The nose's shape, and the same knock-outs in a mouth of Prince's size (everything x0.6, pitch x1/0.6)."""
+    glot = V.glottis_shape("modal"); res = {}
+    sN = shape("tt-alveolar-closure(a)"); sM = shape("ll-labial-closure(a)")
+    def side(K=1.0, nose_a=NOSE_A, sinus=1.0):
+        V.set_side_anatomy(23.0 * K, 2.5 * K * K, [x * K for x in NOSE_L], [x * K * K for x in nose_a], sinus * K, 2.5 * K, 1.5 * K ** 3)
+    def run(tag, s, K=1.0, vel=1.0, setup=None, areas_fn=None, nose_a=NOSE_A):
+        stock(); side(K, nose_a)
+        if setup:
+            setup()
+        y = held(s, vel * K * K, glot, areas_fn=areas_fn, K=K, f0=F0 / K); stock()
+        res[tag] = measure(y, F0=F0 / K); print(tag.ljust(40), res[tag], flush=True)
+    flat = [float(np.mean(NOSE_A))] * 19
+    open_end = NOSE_A[:-1] + [1.74]
+    for snd, s in (("N", sN), ("M", sM)):
+        t = tube(s); k = int(np.argmin(t["tube_area"][16:]) + 16)
+        def nooral(a, k=k):
+            a = a.copy(); a[17:k] = 1e-4; return a
+        run(f"{snd}: stock (via side anatomy)", s)
+        run(f"{snd}: nose a plain tube (same volume)", s, nose_a=flat)
+        run(f"{snd}: nose without its narrow nostril", s, nose_a=open_end)
+        run(f"{snd} x0.6: stock", s, K=0.6)
+        run(f"{snd} x0.6: walls rigid", s, K=0.6, setup=lambda: V.set_options(walls=False))
+        run(f"{snd} x0.6: no sinuses", s, K=0.6, setup=lambda: V.set_sinuses([]))
+        run(f"{snd} x0.6: no oral side branch", s, K=0.6, areas_fn=nooral)
+        run(f"{snd} x0.6: no skin radiation", s, K=0.6, setup=lambda: V.set_options(skin=False))
+    return res
+
+
 if __name__ == "__main__":
     out = {"speaker": str(JD3)}
     if "A" in os.environ.get("PARTS", "ABC"):
@@ -162,4 +195,7 @@ if __name__ == "__main__":
             print(k.ljust(26), {q: r[q] for q in ("minA", "min_at_cm_from_lips", "seal_len_cm", "articulator", "ts3_elev", "oral_cavity_behind_seal_cm3", "front_cavity_cm3", "tract_len")})
     if "C" in os.environ.get("PARTS", "ABC"):
         out["C"] = part_c()
-    json.dump(out, open(OUT / "vtl_parts.json", "w"), indent=1, default=float)
+    if "D" in os.environ.get("PARTS", "ABC"):
+        out["D"] = part_d()
+    fn = OUT / ("vtl_parts.json" if os.environ.get("PARTS", "ABC") == "ABC" else f"vtl_parts_{os.environ['PARTS']}.json")
+    json.dump(out, open(fn, "w"), indent=1, default=float)
