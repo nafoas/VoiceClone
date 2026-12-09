@@ -8,7 +8,7 @@ moves, how the buzz works."* (ROADMAP, "THE METHOD NOW".)
 Birkholz, GPL). Speaker (anatomy) file: `JD3.speaker` (an adult man). Every statement below cites the file and
 function it comes from; "measured" marks what we ran ourselves rather than read.
 
-**Status:** step 1 complete for N and M (12-09). Sections 0 and 13 are the short version.
+**Status:** step 1 complete for N and M (12-09; folds, seal place and length, closing and release speed added the same evening). Sections 0 and 13 are the short version.
 
 ## 0. How a sound is made, end to end (the pipeline)
 1. **Gestures** (§3b): "a n a" becomes gestures on 8 tiers (vowel, lips, tongue tip, tongue body, velum, glottal
@@ -306,6 +306,58 @@ self-oscillating and unused by default.
 
 **In VTL Prince we did not use any of this**: `vtlSynthesisAddTubeFlow` (our addition) injects his recovered
 buzz as a flow into the glottis section instead.
+### 10b. The two folds that really vibrate (`TwoMassModel.cpp`, `TriangularGlottis.cpp`; part F)
+
+Both are **bodies with mass**, not moving drawings. Each fold is two masses stacked (lower and upper), each on a
+spring to its rest place and a damper, joined to each other by a coupling spring:
+
+| | Two-mass (Ishizaka & Flanagan) | Triangular (Birkholz) |
+|---|---|---|
+| Masses (lower / upper) | 0.125 / 0.025 g | 0.12 / 0.03 g |
+| Thickness (lower / upper), length | 0.25 / 0.05 cm, 1.3 cm | 0.24 / 0.06 cm, 1.3 cm |
+| Springs (lower / upper), coupling | 80000 / 8000, 25000 dyn/cm | the same |
+| Spring stiffening (cubic term) | η 100 | 100 |
+| Damping ratio (lower / upper) | 0.1 / 0.6; **+1 while touching** | the same |
+| Contact springs while touching | 240000 / 24000 dyn/cm | the same |
+| How pitch is set | Q = 1 + (F0 − 158)/100: masses ÷ Q, springs × Q, **coupling × Q²** | Q = 1 + (F0 − 129)/125.5: masses ÷ Q, springs × Q, **coupling constant** (so it can reach 600 Hz) |
+| Glottis shape | two parallel slits | a **triangle**: the front end fixed, the back end at the rest gaps XB/XT; when partly touching, the fraction closed (α) sets the contact; inlet 0.05 cm / outlet 0.01 cm for the air's pressure recovery |
+| Extras | a back gap (EAA), DF | a back gap at the arytenoids (AA), aspiration noise (AS) |
+
+**How they vibrate:** the air pressure on each mass's face (× length × thickness) pushes the folds apart; which
+pressure each face feels depends on which slit is the narrower (Bernoulli: the narrowest slit sets the flow). The
+springs pull them back; the upper mass follows the lower with a lag, so the air pushes harder while opening than
+while closing, and that difference feeds the vibration. When they touch, the contact springs and extra damping
+are tissue squashing. **F0 is not imposed**: it sets the folds' tension and mass (Q), and the pitch comes out of
+the physics, the air and the tube together.
+
+**Measured** (our engine, JD3's tube, each model selected in a copy of JD3, its own "modal" setting, held 0.5 s;
+the pitch is the one the sound actually has):
+
+| Model | commanded | man: "a" | man: N | man: D (sealed, velum shut) | ×0.6 tube: "a" | ×0.6 tube: N |
+|---|---|---|---|---|---|---|
+| Geometric (kinematic) | 120 / 200 / 400 Hz | exact | exact | **silent** | exact | exact |
+| Two-mass | 120 | 106 | 105 | **silent** | | |
+| | 200 | 212 | 202 | silent | 196 | 199 |
+| | 400 | 490 | **stops** (−116 dB) | silent | 464 | 519 |
+| Triangular | 120 | 120 | 118 | **silent** | | |
+| | 200 | 201 | 196 | silent | 187 | 193 |
+| | 400 | 405 | 401 | silent | 362 | 394 |
+
+What this shows:
+1. **A sealed mouth with the velum shut stops every model** (−115 dB and below: silence, once the air behind the
+   seal is at lung pressure). The buzz needs the air to leave somewhere; in an N the open nose is that outlet.
+   This is one more job of the velum: it keeps the buzz alive.
+2. **The vibrating folds feel the mouth.** The same folds give a different pitch and different harmonics in a
+   different shape (two-mass at 200 Hz: "a" 212, N 202; 2nd harmonic in the N −20.4 dB, where the geometric
+   glottis gives −10.0). This is the voice and the mouth acting on each other (source-tract interaction).
+3. **The two-mass model can't follow pitch** (25% sharp at 400 Hz) and stops in a man's N at 400 Hz: not for
+   him. **The triangular one follows** within 2% in a man, and within 3-10% in a ×0.6 tube at 200-400 Hz (his
+   median pitch is 265 Hz).
+4. **The project has already made these bun-sized** (ROADMAP Step 2, 11-23..25): the triangular glottis scaled
+   for a bun (lengths × s, masses × s³, springs × s) vibrates in his tube (`models/vtl_folds2_buzz2.json`, J 4.31).
+   It was not adopted; his recovered buzz was kept. Whether he speaks with folds of his own or his recovered
+   buzz is Da Boss's decision; step 2 brings it to him.
+
 ## 11. VTL's own "make it small" feature (`AnatomyParams.cpp`)
 
 VTL can turn its adult man into anyone from 1 year old upwards, male or female (`calcFromAge`, `setFor`). It is
@@ -419,9 +471,7 @@ walls; the N/L distinction is made by the mouth (12b).
 So in VTL the vowels on both sides of an N are nasalised for 25-30 ms; the seal itself opens about 0.2 cm² in
 the first 2.5 ms (in a man; ×0.36 in Prince's size: ~0.07 cm²).
 
-Not tested yet: the closure's length and position (how far back the seal sits, how long), the release's speed
-heard (rather than measured as area), and VTL's self-oscillating folds at his size.
-## 12e. Every human-sized constant in VTL (what would be wrong in a little creature unless replaced)
+### 12e. Every human-sized constant in VTL (what would be wrong in a little creature unless replaced)
 | Constant | Value | Where | Effect |
 |---|---|---|---|
 | Friction slit half-width | 0.6 cm | `TdsModel::prepareTimeStep` | below 1.1 cm² every section is a 1.2 cm wide slit (our build: settable) |
@@ -440,6 +490,54 @@ heard (rather than measured as area), and VTL's self-oscillating folds at his si
 | Lip geometry | 1 cm protrusion per 4.5 cm palate, lip depth 0.3-1.0 cm | `initJaws`, `getImportantLipPoints` | the M's seal |
 | Movement time constant | 12 ms | `GesturalScore` | how fast everything moves |
 
+### 12f. Where the seal sits and how long it is (part E; held N, stock man)
+| Change from VTL's N | Narrowest (cm²) | Seal from the lips, long (cm) | Mouth behind (cm³) | 0.5-1 kHz | 1-2 kHz | First dips (Hz) |
+|---|---|---|---|---|---|---|
+| VTL's N | 0.0001 | 2.07, 0.86 | 28.7 | −26.5 | −40.0 | 600, 840, 1320 |
+| tip 0.5 cm forward | 0.0001 | 1.77, 0.84 | 29.8 | −26.8 | −40.6 | the same |
+| tip pressed 0.5 cm up | 0.0001 | 2.39, 0.89 | 27.7 | −26.1 | −39.5 | 600, 840, 1320 |
+| blade raised 1 cm (longer seal) | 0.0001 | 2.45, 0.91 | 23.1 | −24.4 | −37.3 | 840, 1320, 1680 |
+| body lowered 1 cm | 0.0001 | 2.05, 0.86 | 32.9 | −27.6 | −40.8 | 600, 840, 1320 |
+| body raised 0.5 cm | 0.0001 | 2.10, 0.87 | 22.6 | −25.1 | −39.3 | 840, 1320, 1680 |
+| **tip 0.5 cm back** | **0.054** | (not sealed) | 28.4 | **−17.6** | **−26.6** | 480, 1200, 1560 |
+| **tip 1.0 cm back** | **0.88** | (not sealed) | 28.2 | −6.7 | −14.9 | 480, 840, 1200 |
+| **tip's sides lowered** (TS3 −0.2) | **0.19** | (not sealed) | 30.4 | −16.6 | −25.4 | 480, 960, 1200 |
+| tip's sides lowered (TS3 −0.5) | 0.25 | (not sealed) | 31.4 | −14.1 | −22.9 | 480, 960, 1200 |
+
+**While the seal is complete, where it sits and how long it is barely matter** (≤ 2.4 dB in any band); they
+move the dips a little, through the size of the mouth left behind (a smaller mouth behind: higher dips).
+**A leak changes everything**: 0.05 cm² left open (tip 5 mm too far back) is already 9-13 dB toward an L, and
+the side channel (sides lowered) is the L itself. In his size a 0.05 cm² leak would be ~0.02 cm². So an N is
+"completely sealed or not", not "sealed here or there".
+
+### 12g. How fast it closes and opens (`scripts/takeapart/vtl_release.py`; its planner, a-N-a / a-M-a)
+**Where speed comes from in VTL** (`GesturalScore::calcTractParamTargets`): while a consonant gesture is on,
+all 19 controls move with that consonant's time constant τ (the mean, if several); once it ends, with the
+vowel's τ. So **the closing speed is the consonant's τ and the release speed is the next vowel's τ**. Both are
+limited to 5-40 ms. A speaker file can make each control faster one way than the other (velocity factors;
+JD3: all 1). The 5th-order movement reaches half-way in about 4.7 τ and 90% in about 8 τ (τ 12 ms: 56 and 96 ms).
+
+**Closing too slowly never seals.** With the consonant's τ at 24 ms (its gesture is 130 ms long) the tongue tip
+only gets to 0.22 cm²; at 40 ms, 0.93 cm². **VTL's N then comes out as an approximant, an L-like sound**, with the
+velum open; the M likewise (0.34 / 1.16 cm²). At 6 ms it seals for 130 ms; at 12 ms (VTL's own), 90 ms.
+
+**The release** (vowel's τ changed alone):
+| Release τ | Seal area 5 / 10 / 20 / 40 ms after (cm²) | 1-2 kHz back to −10 / −3 dB of the vowel | Click (2-8 kHz at release, vs the vowel) |
+|---|---|---|---|
+| N, 6 ms | 0.53 / 1.11 / 2.28 / 2.18 | 4 / 9 ms | +4.2 dB |
+| N, 12 ms (VTL's own) | 0.31 / 0.57 / 1.16 / 2.32 | 7 / 19 ms | +1.7 dB |
+| N, 24 ms | 0.15 / 0.26 / 0.53 / 1.11 | 27 / 39 ms | none (−4.7) |
+| M, 6 / 12 / 24 ms | 0.54 / 0.29 / 0.24 at 5 ms | 9 / 19 / 34 ms to −3 dB | +3.1 / +4.0 / none |
+(40 ms: the vowel itself is not reached in the window; not reported.)
+
+**The vowel comes back over about 1.6 τ**, and only a fast release (τ ≤ 12 ms) has a small click. A slower
+release is a gliding, click-less join. For Prince, whose transitions are slow and gliding (PRINCE_IDENTITY
+trait 6), this is the important part: **a slow release is fine and gives his glide; a slow closing is not, because
+it never seals.** That is a test for step 3: does his tongue tip actually reach a complete seal in the time his
+N gives it? (An idea to test, not a cause: BUILD_RULES §0.)
+
+Everything in step 1's list has now been measured for N and M.
+
 ## 13. Summary table: every part, its job, its job in N and M
 
 | Part | What it is in VTL | Its job in N and M (measured, §12) |
@@ -456,8 +554,9 @@ heard (rather than measured as area), and VTL's self-oscillating folds at his si
 | Neck skin radiation | the voice through the throat | small |
 | Piriform fossae | dead-end side tube by the larynx | only above 2 kHz |
 | Kinetic losses, noise, friction slit | jet physics | nothing in a held nasal; the release's burst |
-| **Folds** | kinematic edges, pressure-driven amplitude | keep buzzing because the nose vents the air; seal the nose and they stop |
-| **Timing** (τ 12 ms, 5th order) | smooth S-curves | release opens ~0.2 cm² in 2.5 ms (man) |
+| **Folds** | kinematic edges, pressure-driven amplitude (default); or two self-vibrating models (§10b) | keep buzzing because the nose vents the air; seal the nose and every model stops; the triangular one follows pitch and has already been made bun-sized |
+| **Seal place and length** (§12f) | where the tip and blade touch | barely matter while complete; a 0.05 cm² leak is 9-13 dB toward L |
+| **Timing** (τ 12 ms, 5th order) | smooth S-curves; closing = consonant's τ, release = vowel's τ | a closing too slow never seals (an L); a slow release only glides (no click) |
 
 **In one sentence:** VTL makes an N by sealing the tongue's tip *and sides* against the roof and teeth so nothing
 leaves the mouth, opening the velum ~30 ms early, and letting the nose (its narrowings and sinuses) and the

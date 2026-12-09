@@ -609,6 +609,21 @@ improvement in the morning."
   narrowings (~10 dB) and, at Prince's size, from the walls (human tissue H3 −14, rigid −34; his −45..−52); the
   velum opens 30 ms before the seal and closes 25 ms after. A table of every human-sized constant (§12e).
 
+### 2026-12-09 20:35 UTC: step 1's remaining parts measured (folds, seal place and length, speed)
+- **Folds** (§10b): VTL's two self-vibrating models read from source (two masses per fold on springs; the air
+  pushes them apart, the lag between the masses feeds the vibration; pitch comes out of the physics). Measured:
+  a sealed mouth with the velum shut silences every model (the nose is the buzz's outlet in an N); the vibrating
+  folds change pitch and harmonics with the mouth's shape; the two-mass model can't follow pitch (25% sharp at
+  400 Hz, stops in a man's N); the triangular one follows within 2% (man) and 3-10% (×0.6 tube). The project's
+  bun-sized triangular folds (ROADMAP Step 2) already vibrate in his tube; whether to use them is Da Boss's call.
+- **Seal place and length** (§12f): while complete they barely matter (≤ 2.4 dB); a 0.05 cm² leak is 9-13 dB
+  toward an L. An N is "sealed or not".
+- **Speed** (§12g): in VTL the closing speed is the consonant's τ, the release the next vowel's τ (5-40 ms). A
+  closing τ of 24 ms never seals in a 130 ms N: VTL's own N turns into an L-like approximant. A slow release only
+  glides (the vowel back over ~1.6 τ; click only at τ ≤ 12 ms). An idea for step 3's capacity test (not a cause):
+  does his tongue tip reach a complete seal in the time his N gives it?
+- Next: step 2 (rabbit equivalents).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
