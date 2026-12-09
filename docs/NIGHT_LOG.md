@@ -593,6 +593,11 @@ improvement in the morning."
 - **12-09 19:19** Da Boss: "that's exactly why the clip is hard to replicate. It is literally just who he is. He
   isn't anything else but himself. It isn't a human doing an impression. It's why this is so important." Added to
   rule 0.
+- **12-09 19:25** **Da Boss's new method** (ROADMAP "THE METHOD NOW", his words in full): take VocalTractLab's
+  mouth apart completely (every surface, cavity, texture, the airflow, the buzz), write it up, give the bun mouth
+  the rabbit equivalent of every part it needs to make real N and M, then key VTL's movements to the bun's so the
+  same gestures drive his mouth in the same physics. New rule (BUILD_RULES §2 rule 9): structure must not
+  compromise function; any change starts from a bun. Restatement sent; starting on his go.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since

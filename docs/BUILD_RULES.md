@@ -166,6 +166,12 @@ exists so I bring him changes that have a chance of being right.
    dis/dat/da, "I's" = [aɪʑ], soft S [ɕ], "Bnuy!!" = [bnuːi], he only
    simplifies, stressed key vowels keep their identity, CAPS = excited, not
    screaming).
+9. **Structure must not compromise function** (Da Boss, 12-09). If his bun
+   biology cannot make a real N or M, change it: always starting from a bun,
+   so it is "a Bnuy still making it, just a Bnuy whose mouth happens to have X
+   characteristic." Parsimony (rule 2) then means as few changes as the
+   function needs, never fewer. Each change still goes in the ledger (§6) with
+   its why, and is heard before it is adopted.
 
 ## 3. ACCEPTABLE changes
 

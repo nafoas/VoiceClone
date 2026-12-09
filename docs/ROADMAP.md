@@ -10,7 +10,33 @@ post-processing or per-utterance fitting; one bun; fix causes; log, archive, com
 
 ---
 
-## THE METHOD NOW (2026-12-08, after docs/L_REVIEW.md)
+## THE METHOD NOW (Da Boss, 2026-12-09): take VocalTractLab's mouth fully apart, then give the bun all it needs
+Proposed by Da Boss; written here as he gave it, awaiting his "go" on the restatement (NIGHT_LOG 12-09 19:25).
+The target is unchanged: Hummy Bnuy, his N and M heard as N and M. "No more L."
+Da Boss: *"we take the VTL mouth, in its' entirety, then we entirely deconstruct it. Like, I am talking to an
+unreasonable degree. We figure out each individual part, each surface, each cavity, each texture, every single aspect
+of it ... assume nothing, just fully break it down, even look into how the air moves, how the buzz works, etc. Then,
+we write a full systematic breakdown of how that VTL mouth works ... and then we bring back the Bun Mouth, and ... make
+sure he has all the necessary biology to actually be able to do the exact same things as the VTL mouth, except
+crucially he is Bun ... we find the rabbit equivalents of all of those same things, and we reconstruct the Bun mouth
+to be able to make actual N and M sounds ... structure must not compromise function. If we must make changes to Bun
+Biology to make him be able to make N and M sounds, we do it- but it always is from the starting point of a Bun, so
+it is a Bnuy still making it, just a Bnuy whose mouth happens to have X characteristic. Not a human doing an
+impression. Then, we also figure out an objective, systematic way to directly translate VTL movements to Bun Mouth
+Movements ... key each piece as being the same, so that whatever the VTL mouth does, he can make that sound in the
+same way with the same physics, except it is a Bun mouth."*
+1. **Deconstruct VocalTractLab completely** (its source is in `engine/VocalTractLabBackend`; read it, assume
+   nothing, and test each part by switching it off): every surface, cavity, wall texture, the 3D-to-tube step, the
+   airflow, the noise, the voice (folds). Each part: what it is, what it does to the sound, what it does for N and M.
+   Deliverable: `docs/VTL_DECONSTRUCTED.md`.
+2. **The rabbit equivalent of every part** (rabbit anatomy literature): has it as is / has it at another size or
+   shape / lacks the function (then the smallest change from a bun, with its why, in the ledger).
+3. **Rebuild the bun mouth** with every part N and M need; capacity tests (held n, m) before any fitting.
+4. **The translation key**: each VTL control keyed to a bun part by what it does (which surface seals where, what
+   opens), so any VTL movement drives his mouth to the same seal, opening and timing, in the same physics.
+Rule 0 still judges every step: a bun whose mouth happens to have X, never a human doing an impression.
+
+## THE METHOD BEFORE (2026-12-08, after docs/L_REVIEW.md; superseded 12-09)
 The target is unchanged: Hummy Bnuy, his N and M heard as N and M. The method changes, under the stagnation rules
 (BUILD_RULES §0) and docs/OPEN_PROBLEMS.md:
 1. A ladder from something that works (footing1.wav: VocalTractLab's own human synthesizer → his pitch → shrunk into
