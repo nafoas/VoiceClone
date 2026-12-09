@@ -1,0 +1,219 @@
+# VocalTractLab's mouth, taken apart (Method step 1)
+
+Da Boss (12-09): *"we take the VTL mouth, in its' entirety, then we entirely deconstruct it ... each individual part,
+each surface, each cavity, each texture, every single aspect of it ... assume nothing ... even look into how the air
+moves, how the buzz works."* (ROADMAP, "THE METHOD NOW".)
+
+**Source read:** our build, `engine/VocalTractLabBackend/src/VocalTractLabBackend/` (VocalTractLab 2.x by Peter
+Birkholz, GPL). Speaker (anatomy) file: `JD3.speaker` (an adult man). Every statement below cites the file and
+function it comes from; "measured" marks what we ran ourselves rather than read.
+
+**Status:** in progress (started 12-09 19:30 UTC).
+
+## 0. How a sound is made, end to end (the pipeline)
+(to be written once each part is read)
+
+## 1. The anatomy file: what the mouth is built from (`JD3.speaker`, `VocalTract::readAnatomyXml`)
+
+**Coordinates** (all of `VocalTract.cpp`): x = forward (towards the lips), y = up, z = sideways; z = 0 is the
+midline. Only the **left half** is built; every surface is mirrored to make the right half (the `*_TWOSIDE`
+surfaces). So the mouth is exactly symmetric, always. Units cm, cm², degrees. The midline is what the tube is
+cut along (section 4).
+
+The anatomy file fixes everything that does **not** move while speaking. JD3 (an adult man) has:
+
+| Part | Numbers in JD3 | What they mean |
+|---|---|---|
+| Hard palate | 9 "ribs" p0..p8 along the upper tooth row, from the back molars (x 0.2, 2.3 cm from midline) to the front incisors (x 4.7, on the midline); vault height 1.3 / 1.15 / 1.43 / **1.6** / 1.4 / 0.7 / 0.15 / 0 / 0 cm; side steepness 39.5-60.8° | the roof of the mouth: a dome 4.5 cm long and 4.6 cm wide at the back, highest (1.6 cm above the tooth line) 2.8 cm behind... i.e. at p3, falling to the teeth at the front (the alveolar ridge is where the height drops from 0.7 to 0 between p5 and p7) |
+| Upper teeth | per rib: height 0.5 (molars) to 0.8 cm (incisors); thickness 1.05 cm (molars) to 0.65-0.85 cm (incisors) | a row of boxes standing on the tooth line, with 0.15 cm grooves between neighbours (`GROOVE_DEPTH`) |
+| Jaw (mandible) | 9 ribs on the lower tooth row (x 0.2..4.55); floor depth 1.5 cm at the back, 0 at the incisors; pivot ("fulcrum") at (-6.5, 2.0), i.e. 6.5 cm behind the back teeth and 2 cm above the tooth line; rest position 1.2 cm below the upper teeth; tooth roots 0.8 cm | the lower jaw is a rigid body that rotates about a point near the ear (the jaw joint) and slides forward/back |
+| Lower teeth | height 0.5-0.7 cm; thickness 1.05 (molars) to 0.9 cm (incisors) | as the upper |
+| Lips | width 1.3 cm | lip half-width at rest (the mouth corner lies on a path from the premolars to 1 cm in front of the incisors) |
+| Tongue | tip radius 0.2 cm; body radii 1.8 × 1.8 cm; root follows the hyoid automatically (TRX = 0.938·TCX − 5.11, TRY = 0.831·TCY − 3.03) | the tongue is built from two circles (a big body circle and a small tip circle) joined by a blade, and a root down to the hyoid (section 2) |
+| Velum (soft palate) | three midline outlines: low, mid, high (5 points each); uvula 0.7 wide, 0.9 high, 0.7 deep; nasal port at most 2.0 cm² | the soft palate's shape is a blend of three stored outlines; it is not built from muscles |
+| Pharynx | back wall pivot (-2.37, 1.21), tilted -98°; depth (side to side) 3.8 cm at the top, 3.4 cm lower; top of the back wall at y = -1.4 | the throat's back wall is a straight plate that rotates; its width sets the throat's cross-section |
+| Larynx | two midline outlines, "narrow" and "wide" (8 points each: front wall, ventricle step, back wall), depth 1.0 cm; epiglottis 0.5 wide × 1.6 high × 1.4 deep, at 100° | the voice box's upper tube (the vestibule above the folds); the hyoid (HX/HY) moves it and blends narrow↔wide |
+| Piriform fossae | length 2.5 cm, volume 1.5 cm³ | the two pockets beside the larynx; **not part of the 3D shape**: added later as one side tube (section 5) |
+| Windpipe | 23 cm | subglottal tube (section 5) |
+| Nose | 11.4 cm | the nasal cavity; **not part of the 3D shape**: a fixed tube of areas (section 5) |
+
+**Surfaces that are only for drawing or helper geometry** (`initSurfaceGrids`): the radiation surface, the two "fill"
+surfaces between the teeth rows (LEFT/RIGHT_COVER: the cheeks' inner side, flat), and the `*_ORIGINAL` copies
+(rest-state templates that are moved each frame).
+## 2. The 3D surfaces, one by one (`VocalTract::init*`, `calcSurfaces`, `calcLips`, `calcTongue`)
+
+### 2a. Hard palate and upper teeth (`initJaws`): fixed
+Each of the 9 ribs is a Bezier curve from the tooth line, rising at the rib's angle to the vault height, then
+flat to the midline. The upper teeth are 25 ribs (3 per gap between palate ribs): each tooth is a box (inner edge
+on the tooth line, outer edge `thickness` outwards along the arch normal, `height` down). Between teeth the
+height dips 0.15 cm: real interdental grooves. **The palate and upper teeth never move**: they are the skull.
+
+### 2b. Jaw and lower teeth (`initJaws`, then moved by JX/JA in `calcSurfaces`)
+Same construction mirrored downwards: the mouth floor goes 1.5 cm below the lower tooth line at the back, 0 at
+the incisors; the backmost ribs are slanted. The lower teeth are built at rest (`LOWER_TEETH_ORIGINAL`) and
+moved every frame as one rigid body with the jaw.
+
+### 2c. The lip-corner path (`initJaws`)
+The corner of the mouth may only slide along a fixed path: along the outer face of the upper teeth from the
+second premolar (rib 4) to the gap between the incisor and the canine (rib 6), then out to a point 1 cm in front
+of the incisors (scaled to palate length: 1 cm for a 4.5 cm palate). Two versions: wide (corner farther out
+sideways, z = −1.0 × palate depth/4.6) and narrow (z = −0.4 × ...). This is what lets the lips round or spread.
+
+### 2d. Larynx and epiglottis (`initLarynx`)
+The vestibule (the tube from the folds up to the epiglottis) is built from 5 ribs, each two quarter-ellipses
+(back half, front half) from the midline outline outwards to the larynx depth (1.0 cm), the top ribs widening to
+the pharynx depth (3.4 cm). Two complete versions exist, narrow and wide; the hyoid parameters blend them
+(section 3). The epiglottis is a curved leaf (4 ribs × 5 points): 0.5 cm wide, 1.6 cm high, 1.4 cm deep, cupped.
+### 2e. Velum (soft palate) and uvula (`initVelum`, `calcSurfaces`)
+Three complete velum surfaces are stored (low, mid, high; 6 ribs each, from where the velum meets the throat's
+back wall to the back edge of the hard palate). Every frame: `A = (1−s)·high + s·mid` with s = VS (velum
+*shape*), then `A = (1−t)·A + t·low` with t = VO clipped to 0..1 (velum *opening*). So a lowered velum is a
+**shape morph** that bulges into the mouth-pharynx tube; the back 1.2 cm of the hard palate is bent to meet it.
+The uvula is a fixed half-ellipsoid (0.7 × 0.9 × 0.7 cm) stuck on the velum's edge. **The opening into the nose is
+not computed from this shape**: it is simply `area = 2.0 cm² × VO` (zero for VO ≤ 0), placed at the centre-line
+position of the velum's tip (`calcCrossSections`). The geometry only changes the *oral* side.
+
+### 2f. Lips (`calcLips`, `getImportantLipPoints`)
+The lips are carried by the jaw at **half** its rotation and half its forward slide (angle 0.5·JA, 0.5·JX): the
+lower lip does not follow the jaw fully. The corner of the mouth moves along the lip-corner path (2c): LP
+(protrusion) sets how far along; LD (lip distance) blends the narrow and the wide path. The midline lip edges are
+placed at a closing height `yClose` halfway between the upper and lower gum edges, then ±LD/2 above and below.
+**LD < 0 means the lips press together** (the overlap is capped at 0.05 cm each); the edges are clamped between
+the upper and lower teeth. Protrusion also shortens the lips' front-to-back depth from 1.0 to 0.3 cm. A rule in
+the cutting (section 4): when both lips are cut and touch at the midline, the whole cross-section is closed.
+So in VTL **an M is one number**: LD below 0, with the lips riding on the jaw.
+
+### 2g. Tongue (`calcTongue`, `calcTongueRibs`, `tongueSideParam*`): the part an N depends on
+- **Midline outline** from four pieces: the root (a Bezier from the hyoid, its bend point TRX/TRY), the back (an
+  arc of the body ellipse, centre TCX/TCY, radii 1.8 × 1.8 cm), the blade (a Bezier whose bend point is
+  TBX/TBY), and the tip (an arc of a 0.2 cm circle, centre TTX/TTY). The tip is a separate circle that can be
+  placed independently of the body: **the tip moves on its own.**
+- **Root on autopilot**: with `automatic_calc=1`, TRX and TRY are set from the body position and the hyoid
+  (TRX = 0.938·distance − 5.11; TRY = 0.831·TCX − 3.03). Not controlled independently in practice.
+- **The tongue cannot pass through the palate**: every midline point that would go above the roof is moved back
+  onto it, along a direction that depends on where it is (forward, down, or towards a centre point at (0, −1.5)).
+  **A closure is the tongue lying on the roof**, flattened against it: contact, not overlap.
+- **Sides**: the tongue is 37 ribs across (33 moving, 4 fixed under the tip); each rib has a left and right side
+  height. Side heights at 5 points along the tongue: root 1.0 cm (fixed), TS1, TS2, TS3, and a copy of TS3 at the
+  tip (never above 0). TS 0 → 0.3 raises the sides 0 → 1.0 cm; beyond 0.3 the height stays and only a "bracing
+  force" grows. **Negative TS3 lowers the sides at the tip: only for laterals (L)**. The sides are smoothed
+  (factor 0.5) and checked so neighbouring ribs never cross.
+- **"Bracing" sets a minimum opening** (`tongueSideParamToMinArea_cm2`, applied in `calcCrossSections`):
+  TS above 0.2 keeps the channel open at least 0 → 0.15 cm² (needed for fricatives: a hiss needs a slit that
+  never fully closes); TS3 below −0.05 keeps a **side channel of up to 0.25 cm² at the tip region: the L**.
+  TS2 governs the back region (no side channel allowed there), TS3 the tip region (from 2 cm behind the tip's
+  front to the lower lip).
+- A bulge 0.5 cm high at the tongue root ("as for our model speaker JD") is added to the shape.
+
+**What separates N from L in VTL, read from the code:** the tip seals at the midline the same way for both. For
+an N the sides stay up (TS3 ≥ −0.05), so after the seal nothing is open across the whole cut; for an L, TS3 < 0
+lowers the sides and a side channel (≥ 0.25 cm² with bracing) carries the air past the seal. **An N needs a
+tongue whose sides can seal against the teeth and gums while its tip seals the midline.**
+
+### 2h. Epiglottis and the cheeks' inner side
+The epiglottis is re-aimed every frame so that it never cuts into the tongue root (angle at least 100°, at most
+45° beyond vertical). The "fill" surfaces between the tooth rows are flat side walls (the cheeks' inside).
+
+## 3. The 19 controls: what each one moves
+## 4. From 3D shape to tube: the centre line, the cuts, the areas, who forms each section
+
+(`calcCenterLine`, `getCrossProfiles`, `getCrossSection`, `calcCrossSections`, `crossSectionsToTubeSections`)
+1. **The centre line** ("mu-line"): from the glottis to the lips, a smooth line midway between the upper and
+   lower midline outlines, ending at a lip plane (the more posterior lip's front, after Lindblom 2007). 129
+   points.
+2. **Cuts**: at each centre-line point, a plane at right angles to the line slices all surfaces. Each slice gives
+   an upper and a lower profile across the width: 96 samples over 5.5 cm (0.57 mm each). The tongue is cut
+   separately and merged into the lower profile.
+3. **The one-channel rule**: starting at the midline and going outwards, the profile counts only from the first
+   place open by more than 1 mm, and only until it closes again (below 0.1 mm). "More than one closure within the
+   profile are not allowed." So a closed midline with open sides counts the side opening (an L); a closed midline
+   with closed sides is a full closure (N, D, T).
+4. **Area** = the sum of the gap over the width (both halves mirrored); **perimeter** = the length of both
+   profiles. Perimeter matters for the losses (section 7).
+5. **Who forms it**: the articulator label of a cut is the surface under the middle 0.5 cm: lower teeth, else
+   lower lip, else tongue, else "other". In front of the tongue tip, tongue cuts are relabelled "other" (the mouth
+   floor). The labels decide where hiss is made (section 8).
+6. **Minimum openings** (fixed in the code, whatever the shape): 0.15 cm² from 5 mm behind to 3 mm in front of
+   the upper incisors ("the gaps between the teeth"; needed for f/v and "th"), plus the bracing minima of 2g.
+   **No full closure is possible within 5 mm of the upper incisors.** An N's seal must lie farther back.
+7. **40 tube sections**: 16 equal ones from the glottis to the velum's tip (the pharynx), 24 from there to the
+   lips, longest at the back (mouth length/16) and shortest at the lips (mouth length/32). **Each section takes the
+   smallest area of the cuts inside it**, and that cut's articulator: a seal anywhere inside a section closes it.
+## 5. The tube system: mouth-pharynx, nose, sinuses, fossae, windpipe
+
+(stock `Tube.cpp`; our build's additions are listed at the end of this section)
+
+| Part | Sections | Shape | Where it joins | Notes |
+|---|---|---|---|---|
+| Windpipe (trachea) | 23 × 1 cm | first 4 cm², then 3 cm², ... | lungs → glottis | the lungs are a pressure source at its bottom |
+| Glottis | 2 (lower, upper) | set every step by the vocal-fold model; 0.3 cm long each | trachea → pharynx | section 10 |
+| Pharynx | 16 equal | from the 3D cut | glottis → velum tip | the piriform fossae join at pharynx section 3 |
+| Mouth | 24, finer towards the lips | from the 3D cut | velum tip → lips | radiates at the lips |
+| Nose | 19 × 0.6 cm = 11.4 cm | **fixed table** (Dang & Honda 1994, subject 1): 1.63, 2.07, 2.72, 3.59, **4.24**, 3.26, 3.04, 3.04, 2.72, 2.5, 2.39, 2.39, 1.85, **0.76**, 1.41, 1.74, 1.30, 1.74, **0.76** cm² | joins the junction at the velum tip; radiates at the nostrils | only its first 4 sections change: they run from the velum opening area to section 4's area along a square curve (`setVelumOpening`) |
+| Paranasal sinuses | 4 Helmholtz resonators: volumes 11.3, 6.8, **33.0**, 6.2 cm³; necks 0.3/0.3/0.45/1.0 cm long, 0.185/0.185/0.145/0.11 cm² | a neck and a ball of air | nose sections 8, 9, 11, 12 | their walls: no mass, resistance 6500 (heavier damping than the tract) |
+| Piriform fossae | 5 sections, 2.5-3 cm, 1.5-2 cm³ (both sides together), tapering to a closed end | a dead-end side tube | pharynx section 3 (just above the glottis) | can be switched off; a quarter-wave notch in the spectrum (~4-5 kHz in a man) |
+
+So: **the nose is not built from anatomy at all**. It is one measured human's nasal area table, stretched to the
+speaker's length, with four sinus "bottles" on the side. Only its entrance responds to the velum.
+## 6. How the air moves: the time-domain simulation (`TdsModel.cpp`)
+
+(stock `TdsModel.cpp`; constants: air density 1.14e-3 g/cm³, sound speed 350 m/s, viscosity 1.86e-4, 44.1 kHz)
+
+Every tube section is an electrical analogue, solved every sample (implicit, θ = 0.505; Cholesky solver):
+- **Mass of the air** (inertance) L = ρ·(length/2)/area for each half of the section.
+- **Springiness of the air** (compliance) C = volume/(ρc²).
+- **Friction with the walls** (viscous resistance) R = 2μ·length·(a²+b²)/(π a³ b³), for an ellipse with
+  half-axes a, b. **The ellipse's long half-axis is never below 0.6 cm** (`MIN_RADIUS_CM`, "corresponds to area
+  1.1 cm²"): below that the cross-section is treated as a slit 1.2 cm wide, which makes friction climb steeply
+  as a section closes, "roughly equivalent to that of a rectangular slit". **This is a human-sized constant**:
+  in a mouth shrunk to 0.6 every section is narrower than 1.1 cm², so every section is treated as a 1.2 cm wide
+  slit, wider than his whole mouth.
+- **Kinetic losses** ("turbulence losses", on): where air goes from narrow to wide, all of its jet's pressure is
+  lost; from wide to narrow, Bernoulli's law applies. Done only where a section feeds exactly one next section
+  (not at branches).
+- **Glottis entrance**: Bernoulli (k = 1) from the windpipe into the glottis and between the two glottis halves.
+- **Junction inertance** at area changes (`getJunctionInductance`).
+- **The junction at the velum** is a three-way branch: pharynx, mouth, nose.
+- **Transvelar coupling** (off by default): sound passing *through* the closed soft palate's tissue into the
+  nose, from filtered pressures under and above the velum.
+- Every 2.5 ms (`vtlSynthesisAddTube`) a new tube is handed in and the shapes are interpolated sample by
+  sample in between.
+## 7. The walls: texture, losses, yielding
+
+Every section's wall is a mass-spring-damper per unit area (stock): **mass 2.4 g/cm², resistance 5000, stiffness
+100000** (cgs), the same everywhere (tract, nose, fossae); sinuses: mass 0, resistance 6500. The wall's area is
+the side of a cylinder: `2√(πA) × length` (**a circle's perimeter, not the 3D geometry's perimeter**). The wall
+moves with the pressure (`softWalls`, on), takes in and gives back air ("wall current"). Its effect: it raises
+the lowest resonance when the tract is closed (the "closed-tract" resonance, ~180-200 Hz in a man: the hum of an
+N or M is partly the walls ringing with the air's mass) and damps the low resonances. The glottis sections have
+no soft walls. **No texture**: walls are smooth (friction comes only from the area and the slit rule above); the
+teeth's grooves exist in the 3D shape but only act through the incisor minimum area (section 4).
+## 8. Noise: where hiss is made
+
+(`calcNoiseSources`, `calcNoiseSample`) Noise is never "added"; it is made where the air jets through a narrow
+place, as a pair of dipole sources in the section downstream (at an obstacle), with strength
+`gain × |v| × v² × √area` (velocity cubed: Stevens) and a low-pass "colour" set by where it is:
+
+| Constriction | Gain | Colour (cutoff) | Notes |
+|---|---|---|---|
+| Glottis (aspiration, h) | 1e-6 × aspiration level (default −40 dB) | 10 kHz (flat) | always present just above the glottis |
+| Tongue at the teeth (s, sh, t, d) | fricative 1e-6 / plosive 0.8e-6, blended by how high the tongue tip's sides are | 5000 Hz / 1500 Hz | **no noise at all if the tip's sides are lowered (a lateral, L)** |
+| Tongue elsewhere (k, x) | 0.4e-6 | 800 Hz | a "wall source" |
+| Lower lip (f, p, b) | f 2e-6 / p,b 0.5e-6, blended by how close the teeth are | 8000 / 500 Hz | |
+
+Gain fades to 0 between 0.5 and 1.0 cm² (no noise in open vowels), and falls linearly below 0.15 cm² (no
+noise while closing: an "implosion"). Up to 4 constrictions at once. **Every threshold is in human cm²**.
+For an N or M: while sealed there is no flow, so no noise; at the release a short burst at 1500 Hz
+(tongue) or 500 Hz (lips).
+## 9. Sound leaving the body: radiation from lips and nostrils
+
+At the last mouth section and the last nose section, the air meets a **piston-in-a-wall** load (a resistor
+R = 128ρc/(9π²A) in parallel with a mass L = 8ρ/(3π√(πA)), A = the opening's area). The sound we hear is the
+sum of: lip flow + nostril flow + **skin flow** (`radiationFromSkin`, on): the pressure just above the glottis
+passed through a filter, "the outer larynx skin" vibrating (the "voice bar", what you hear through a closed
+mouth). A sealed mouth radiates only through the nostrils and the neck skin. **The head is an infinite wall**
+(the piston formula); nothing models a small head, cheeks, or fur.
+## 10. The buzz: the vocal-fold models
+## 11. VTL's own "make it small" feature (`AnatomyParams.cpp`)
+## 12. What an N and an M actually use (knock-out tests, measured)
+## 13. Summary table: every part, its job, its job in N and M
