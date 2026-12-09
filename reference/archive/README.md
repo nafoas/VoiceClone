@@ -1481,6 +1481,12 @@ too).
   the second n ("-nar").
 - Something in piece 3 sounds synthetic/"through a window" (the nose's recesses) (~40 %).
 
+**Da Boss's verdict (12-09): a tradeoff.** "This is good, but also more impersonal ... it is a better impression of
+HOW he said it, but due to us using a template human mouth, it sounds more like a human doing an impression of a
+small child/animal voice ... it sounds more like what he said, but it sounds less like the way he said it."
+Predictions: a clear step toward his clip, partly right (the words); "something synthetic" (40 %) right, but as a
+human quality, not the nose's window. Nothing adopted.
+
 ## day1_nose.wav (2026-12-08 day: the nose's length, with v19e; your call, open problem 36)
 Pieces: 1. his clip | 2. v19e (nose B', 1.9 cm) | 3. v19e with the nose 1.6 cm (everything else identical; the
 mouths were fitted with 1.9 cm). Numbers 1.9 / 1.6 cm: mean 4.6 / 4.7 dB; n 3.9 / 4.5, n 6.3 / 6.9, m 3.7 / **3.2**, r

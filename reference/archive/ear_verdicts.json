@@ -1,20 +1,62 @@
 {
  "_about": "Da Boss's ear on the hummy consonants of \"Nannarmunis\" (n, m, r): which piece he heard as more L / less distinct. The Consonant Hardness Scale must agree with every entry (scripts/listen/hardness_ear_check.py); if it disagrees with one, the scale is fixed before it judges anything again (Da Boss, 2026-12-04: 'If my ear keeps hearing it as worse, but the scale says it is better, then the scale is wrong'). Pieces are numbered as played in the file (1 = his clip). New verdicts are added here as they come. A verdict on a short cut (e.g. only \"nan\") lists the consonants he heard in \"only\" and what he heard of the phrase in \"span\" (seconds, inside the cut's 10 ms fades); a piece numbered 0 is a whole render kept in the archive.",
  "pieces": {
-  "version1": ["morning_compare.wav", 2],
-  "ck8": ["morning_compare.wav", 3],
-  "cons1": ["cons1_compare.wav", 3],
-  "rebuild1": ["rebuild1_compare.wav", 3],
-  "hum4_D": ["hum5_phrase.wav", 2],
-  "baseline_2026-12-04": ["hum5_phrase.wav", 3],
-  "hum6_fixA": ["hum6_phrase.wav", 3],
-  "hum6_fixA_fixB": ["hum6_phrase.wav", 4],
-  "hum7_baseline": ["hum7_phrase.wav", 2],
-  "hum7_n": ["hum7_phrase.wav", 3],
-  "hum7_n_m": ["hum7_phrase.wav", 4],
-  "hum7_n_m_u": ["hum7_phrase.wav", 5],
-  "nan2_now": ["nan2_render_now.wav", 0],
-  "nan2_coart": ["nan2_render_coart.wav", 0]
+  "version1": [
+   "morning_compare.wav",
+   2
+  ],
+  "ck8": [
+   "morning_compare.wav",
+   3
+  ],
+  "cons1": [
+   "cons1_compare.wav",
+   3
+  ],
+  "rebuild1": [
+   "rebuild1_compare.wav",
+   3
+  ],
+  "hum4_D": [
+   "hum5_phrase.wav",
+   2
+  ],
+  "baseline_2026-12-04": [
+   "hum5_phrase.wav",
+   3
+  ],
+  "hum6_fixA": [
+   "hum6_phrase.wav",
+   3
+  ],
+  "hum6_fixA_fixB": [
+   "hum6_phrase.wav",
+   4
+  ],
+  "hum7_baseline": [
+   "hum7_phrase.wav",
+   2
+  ],
+  "hum7_n": [
+   "hum7_phrase.wav",
+   3
+  ],
+  "hum7_n_m": [
+   "hum7_phrase.wav",
+   4
+  ],
+  "hum7_n_m_u": [
+   "hum7_phrase.wav",
+   5
+  ],
+  "nan2_now": [
+   "nan2_render_now.wav",
+   0
+  ],
+  "nan2_coart": [
+   "nan2_render_coart.wav",
+   0
+  ]
  },
  "verdicts": [
   {
@@ -79,18 +121,39 @@
    "better": "nan2_coart",
    "date": "2026-12-08",
    "file": "nan2.wav (pieces 2 and 4; whole renders kept: nan2_render_*.wav)",
-   "only": ["n@0.05", "n@0.30"],
+   "only": [
+    "n@0.05",
+    "n@0.30"
+   ],
    "said": "The fourth one is better but it still just sounds uncanny valley. A little L-like, but also more distinct and hummy.",
-   "span": [0.045, 0.375]
+   "span": [
+    0.045,
+    0.375
+   ]
   }
  ],
  "_pending": "hum7 'especially in the third one': asked Da Boss whether that is piece 3 (+ n) or the third model piece (+ n + m); its ordering against the other two goes in once he says.",
  "ties": [
   {
-   "pieces": ["ck8", "baseline_2026-12-04"],
+   "pieces": [
+    "ck8",
+    "baseline_2026-12-04"
+   ],
    "date": "2026-12-08",
    "file": "ab_ck8.wav (pieces 2 and 4, blind)",
    "said": "They both just sound like La La Lillies. I can't decide which is worse, with them both in front of me. They're both just bad."
+  },
+  {
+   "pieces": [
+    "baseline_trial_fixN",
+    "vtl_prince_v19e"
+   ],
+   "date": "2026-12-09",
+   "file": "day1.wav (pieces 2 and 3)",
+   "kind": "tradeoff",
+   "what_he_said": "v19e better",
+   "how_he_said_it": "baseline better",
+   "said": "I don't know how to describe it other than this is good, but also more impersonal. Like, it sounds more like the actual way the little Bnuy said it in the clip- like, it is a better impression of HOW he said it, but due to us using a template human mouth, it sounds more like a human doing an impression of a small child/animal voice. Like, it sounds more like what he said, but it sounds less like the way he said it. Does that make sense? I feel like it was a tradeoff, and I'm not sure the way I feel about it."
   }
  ]
 }

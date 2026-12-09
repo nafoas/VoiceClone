@@ -578,6 +578,11 @@ improvement in the morning."
 - **12-09 19:09** Da Boss pinned the two filters to come back to and make more natural: the airflow dips (the
   piriform fossae's stand-in, OPEN_PROBLEMS #40) and the head filter after the engine (#41). His take on the other
   questions (VTL Prince vs the bun, the nose's length, adopting v19e) is next.
+- **12-09 19:13** **Da Boss on day1.wav: a tradeoff.** v19e says *what* he said better, but sounds "more impersonal",
+  "a human doing an impression of a small child/animal voice": less like the *way* he said it. Measured against
+  PRINCE_IDENTITY's hum: his first and last n hum deep (3rd tone 47 / 45 dB under the 1st: his "F1 on the pitch"
+  hum); v19e 32 / 33 (the current mouth 34 / 30); his m's 2nd tone -3, v19e -12. VocalTractLab's mouth is a human's
+  in proportion, shrunk evenly: the gestures that make the words clear, a person's resonance pattern. Nothing adopted.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
