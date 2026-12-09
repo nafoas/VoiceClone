@@ -115,6 +115,31 @@ The epiglottis is re-aimed every frame so that it never cuts into the tongue roo
 45° beyond vertical). The "fill" surfaces between the tooth rows are flat side walls (the cheeks' inside).
 
 ## 3. The 19 controls: what each one moves
+
+Measured (`scripts/takeapart/vtl_parts.py`, part A; JD3, each control swept to its minimum and maximum from the
+neutral shape, others neutral). Positions are cm from the glottis along the 16.8 cm tube; "Δ" is the change in
+log area at the three most changed sections (−10 ≈ closed). Neutral resonances: 495 / 1184 / 2562 / 3219 Hz.
+
+| Control | Range | What it is | Where it acts | Biggest effect |
+|---|---|---|---|---|
+| HX hyoid forward/back | 0..1 (relative) | blends the narrow and wide larynx | 2.8-4.3 cm (larynx) | back: larynx tube narrows (Δ −0.8) |
+| HY hyoid up/down | −6..−3.5 cm | raises/lowers the whole larynx | 2.3-5.3 cm | low: longer tract, F1 495→398; high: shorter, F1 592 |
+| JX jaw forward | −0.5..0 cm | slides the jaw | lips/teeth (15.8-16.7) | small |
+| JA jaw angle | −7..0° | opens the jaw (rotation about the joint) | front of the mouth (15.6-16.4) | open: F2 1389; closed: F1 388 |
+| LP lip protrusion | −1..1 cm | rounds and pushes the lips out | lips (15-16.7) | protruded: F1/F2 down (420/1044) |
+| LD lip distance | −2..4 cm | the gap between the lips | lips | **< 0: the lips seal (an M/B/P)**; Δ −10 |
+| VS velum shape | 0..1 | blends the two closed velum outlines | 8.4-9.4 cm (velum) | narrows the oral pharynx under the velum |
+| VO velum opening | −0.1..1 | lowers the velum; **nose port = 2 cm² × VO** | 8.9-9.9 cm | fully lowered (with a neutral tongue) it touches the tongue: the *oral* passage shuts |
+| TCX/TCY tongue body | −3..4 / −3..1 cm | the 1.8 cm body circle's centre | 4.8-15 cm | the body can close anywhere from the pharynx to the hard palate |
+| TTX/TTY tongue tip | 1.5..5.5 / −3..2.5 cm | the 0.2 cm tip circle's centre | 12.4-15.6 cm | **TTY high: closure at the alveolar ridge (an N/D/T)** |
+| TBX/TBY tongue blade | −3..4 / −3..5 cm | the bend point of the blade between body and tip | 9.4-14 cm | raises/lowers the blade; can close the palate region |
+| TRX/TRY tongue root | | the root's bend point | | **no effect**: set automatically from the body and hyoid |
+| TS1, TS2 side elevation | 0..1 | raise the tongue's sides at the back/middle | 5.8-10.4 cm | mild (Δ −0.6); above 0.2: minimum opening for fricatives |
+| TS3 side elevation (tip) | −1..1 | raise or **lower** the sides at the tip | 11.2-14.4 cm | negative: side channels (L, ≥ 0.25 cm²); positive: sides braced (s) |
+
+There is **no control for**: the cheeks, the hard palate, the teeth, the nose, the sinuses, the walls' tissue, the
+pharynx's back wall (fixed), anything sideways other than the tongue's side heights (the mouth is always
+symmetric).
 ## 4. From 3D shape to tube: the centre line, the cuts, the areas, who forms each section
 
 (`calcCenterLine`, `getCrossProfiles`, `getCrossSection`, `calcCrossSections`, `crossSectionsToTubeSections`)
@@ -214,6 +239,112 @@ passed through a filter, "the outer larynx skin" vibrating (the "voice bar", wha
 mouth). A sealed mouth radiates only through the nostrils and the neck skin. **The head is an infinite wall**
 (the piston formula); nothing models a small head, cheeks, or fur.
 ## 10. The buzz: the vocal-fold models
+
+VTL ships three; JD3 selects the **geometric glottis** (`GeometricGlottis.cpp`, after Titze's 1989
+four-parameter model). The two others (two-mass model, after Ishizaka & Flanagan; triangular glottis) are
+self-oscillating and unused by default.
+
+**The geometric glottis is a moving shape, not a vibrating body.** Each frame:
+- **Length** = rest length × √(F0 / rest F0) (stretching raises pitch); **thickness** = rest thickness × rest
+  length / length. JD3: rest length 1.6 cm, thickness 0.45 cm, rest F0 120 Hz.
+- **Two edges**, lower and upper, each moving as a skewed sine at F0; the upper lags the lower by PL = 1.22 rad
+  (the fold opens from the bottom up and closes from the bottom up: the "convergent-divergent" wave). Pulse
+  skewness PS warps the phase (slow opening, fast closing).
+- **Amplitude** = 0.0011 × √(pressure across the folds) × (rest length / length) × RA: about 0.1 cm at 8000 dPa.
+  **It feels the mouth**: the pressure above the folds (low-passed) is subtracted, so a closure that builds
+  pressure in the mouth (a stop) weakens the buzz. A nasal leaves the nose open, so the buzz goes on.
+- **Shape along the fold**: from the front (fixed, x = 0) to the back (the vocal process, rest opening XB/XT)
+  each edge is `x(t) = rest·t + displacement·sin(πt)`: a bow. The area of each edge = the integral over the
+  length, both folds, **plus a chink**: a permanent gap between the arytenoids (CA = 0.05 cm², CL = 0.4 cm long):
+  the breathy leak.
+- Extras: double pulsing (DP, every second pulse smaller), flutter (FL, slow pitch wobble from three sines:
+  12.7, 7.1, 4.7 Hz), aspiration strength (AS, the noise at the glottis).
+- **The two edge areas become the two glottis tube sections**; the airflow itself is computed by the airflow
+  simulation, so the flow pulse is shaped by the throat and mouth (the air's mass skews it). The voice and the
+  mouth act on each other only through pressure and flow.
+
+**In VTL Prince we did not use any of this**: `vtlSynthesisAddTubeFlow` (our addition) injects his recovered
+buzz as a flow into the glottis section instead.
 ## 11. VTL's own "make it small" feature (`AnatomyParams.cpp`)
+
+VTL can turn its adult man into anyone from 1 year old upwards, male or female (`calcFromAge`, `setFor`). It is
+**13 human measurements** (lip width, mandible height, lower/upper molar heights, palate height, palate depth,
+hard-palate length, soft-palate length, pharynx length, larynx length, larynx width, vocal-fold length, the
+mouth-pharynx angle), each a growth curve over age from imaging studies, and then a **non-uniform** reshaping of
+the whole man to match: milk teeth replace molars (and molars are removed when the palate is too short), the
+pharynx shrinks more than the mouth (children have short throats), the velum, tongue circles, epiglottis, uvula,
+larynx and nasal port are scaled to the new parts, and the control ranges are rescaled.
+
+**This is exactly "a person made small", in code**: a human of another age, the same body plan with a child's
+proportions. Our VTL Prince was not even that: it was the adult man scaled evenly (×0.6), which keeps an adult's
+proportions in a tiny size. Neither is a little creature.
+
+**The translation key VTL already has** (`adaptArticulation`, `transformX`, `transformY`): to move a shape from
+one anatomy to another it does not copy numbers; it re-expresses each position **relative to landmarks**:
+- forward/back behind the hard palate scales with the **soft-palate** length; in front, with the **hard-palate**
+  length (so a tongue position "halfway along the hard palate" stays halfway along it);
+- up/down scales with the **pharynx length** at the back and with the **front height** (palate + molars +
+  mandible) at the front, blended by how far forward the point is;
+- angles (jaw), relative settings (hyoid X, lip protrusion, velum shape and opening) carry over unchanged; lip
+  distance scales with height; tongue side heights with the palate's width.
+
+This is the method's step 4 in miniature (positions keyed to anatomy, not to numbers). It only works between two
+humans. For Prince the landmarks themselves will differ (a diastema, a long narrow palate, incisors that do
+different work): step 2 must say what each landmark *is* in him.
 ## 12. What an N and an M actually use (knock-out tests, measured)
+
+### 12a. VTL's own N and M shapes (part B)
+VTL has **no N or M shape of its own**. In its gestural model an N is its alveolar closure (the same shape as D and
+T: `tt-alveolar-closure`) plus a velum gesture; an M is its labial closure (`ll-labial-closure`, as B and P) plus a
+velum gesture. One version per neighbouring vowel (a, i, u), blended during speech.
+
+| Shape (JD3 man) | Seal | Where | Seal length | Mouth cavity behind the seal | In front | Tongue-tip sides |
+|---|---|---|---|---|---|---|
+| alveolar closure (a) | tongue tip, 0.0001 cm² | 2.07 cm behind the lips | 0.86 cm | 28.7 cm³ | 2.2 cm³ | 0 (level) |
+| alveolar closure (i) | tongue | 1.49 cm | 0.56 cm | 11.3 cm³ | 1.2 cm³ | 0 |
+| alveolar closure (u) | tongue | 2.61 cm | 0.66 cm | 14.9 cm³ | 2.3 cm³ | 0 |
+| labial closure (a) | lower lip | 0.40 cm | 0.54 cm | 28.8 cm³ | 0 | +0.15 |
+| alveolar **lateral** (a): its L | tongue, but **0.25 cm² open** | 2.11 cm | none | 24.4 cm³ | 2.5 cm³ | **−1.0** (sides down) |
+
+So VTL's N and L put the tongue tip **in the same place**; the only difference is the sides: level (sealed against
+the teeth and gums) for N, lowered 1 cm for L, leaving 0.25 cm² of side channel.
+
+### 12b. Knock-outs on a held N and M (part C)
+JD3 man, his own folds ("modal", 120 Hz), velum port 1 cm², 0.5 s held, measured after 0.2 s. H2-H4 are the
+2nd-4th harmonics against the 1st (dB); bands are energy against the whole 50 Hz-8 kHz (dB).
+
+| Held sound | Level | H2 | H3 | H4 | 0.5-1k | 1-2k | 2-4k | 4-8k | What it shows |
+|---|---|---|---|---|---|---|---|---|---|
+| **N stock** | −32.7 | +3.4 | −9.8 | −23.3 | −26.5 | **−40.0** | −20.5 | −51.4 | nasal resonances 240, 960, 1440, 2160, 2760 Hz; dips 600, 840, 1320, 1800, 2400 |
+| N, velum shut (= held D) | −115 | | | | | | | | **silence**: with mouth and nose shut the air stops, so the folds stop |
+| N, velum 2 cm² | −32.6 | +3.4 | −10.4 | −25.5 | −24.3 | −36.8 | −17.6 | −48.1 | a wider port barely matters above 1 cm² |
+| N, walls rigid | **−26.7** | **+8.9** | **−19.6** | −18.7 | −27.8 | −34.6 | −25.9 | −57.3 | **the soft walls damp the hum's low resonance** (6 dB) |
+| N, no skin radiation | −33.0 | +6.4 | −7.4 | −21.2 | −26.3 | −39.5 | −20.2 | −51.1 | the neck's skin adds a little low sound |
+| N, no piriform fossae | −32.6 | +3.5 | −9.9 | −23.7 | −26.9 | −42.7 | −26.0 | −42.7 | only above 2 kHz (their notch near 4-5 kHz) |
+| N, no kinetic losses | −30.7 | +4.5 | −8.9 | −21.1 | −27.3 | −41.0 | −21.3 | −52.1 | small |
+| N, no noise | = stock | | | | | | | | a held nasal has no jet: no noise |
+| **N, no paranasal sinuses** | −33.4 | +1.8 | **−2.9** | −20.7 | **−20.5** | **−11.5** | −19.5 | −49.7 | **the sinuses are what keep the murmur dark at 1-2 kHz (28 dB)** |
+| **N, no oral side branch** | −33.2 | +3.3 | −7.3 | −24.6 | **−18.0** | **−29.0** | −19.8 | −45.1 | **the sealed mouth behind the tongue absorbs 0.5-2 kHz (9-11 dB)** |
+| N, friction slit 0.2 cm | = stock | | | | | | | | the human slit constant does not matter for a held nasal |
+| **M stock** | −33.1 | +3.0 | −9.3 | −22.3 | −26.4 | −37.3 | −17.6 | −43.4 | as the N below 1 kHz; dips at 1200, 1680 (its longer mouth branch) |
+| M, walls rigid | −26.4 | +9.9 | −20.5 | −22.6 | | | | | as N |
+| M, no sinuses | −34.1 | +0.5 | −1.7 | −19.6 | −19.1 | −26.0 | −16.7 | −42.1 | as N, 11 dB |
+| M, no oral side branch | −33.8 | +2.3 | −6.4 | −24.3 | −16.3 | −28.3 | −15.0 | −41.4 | as N |
+| **L, velum open** | −33.3 | +2.4 | −2.7 | −25.1 | **−12.3** | **−21.7** | −17.8 | −38.8 | sound also leaves through the mouth around the tongue |
+| L, velum shut | −37.1 | −2.3 | −3.0 | −17.7 | −16.4 | −19.5 | −23.1 | −35.0 | an oral L: 600, 1080, 1440 Hz |
+| a, velum shut | −30.9 | −3.2 | −4.1 | −7.9 | −3.0 | −6.8 | −18.6 | −38.8 | the vowel for comparison |
+
+**What makes VTL's N an N and not an L, measured:**
+1. **The sound leaves only through the nose.** Every bit of the oral path is shut, sides included. Any side channel
+   (the L) puts 14 dB more into 0.5-1 kHz and 18 dB more into 1-2 kHz.
+2. **The sealed mouth behind the seal is a side branch that absorbs** (0.5-2 kHz, 9-11 dB). Its length sets where
+   its absorptions fall: an N's mouth branch is shorter than an M's, so their dips differ (N 1800, M 1200 Hz).
+3. **The sinuses absorb the murmur's middle** (1-2 kHz by 28 dB in N, 11 dB in M). Without them, an N is bright.
+4. **The soft walls damp the hum's low resonance** (6 dB), shaping how "hummy" it is.
+5. The velum only needs to be open (about 1 cm² in a man); wider changes little.
+6. The folds keep buzzing because the nose lets the air out; seal the nose too and everything stops.
+
+Not tested yet: the nose's *shape* (VTL's fixed table vs a plain tube of the same volume), the closure's length
+and position, the release (how fast the tip leaves the ridge), and the same knock-outs in a mouth of Prince's
+size.
 ## 13. Summary table: every part, its job, its job in N and M

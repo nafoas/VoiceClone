@@ -1,0 +1,165 @@
+"""Method step 1 (ROADMAP "THE METHOD NOW"): take stock VocalTractLab apart by measurement.
+
+Part A  (controls): each of the 19 controls swept min -> max from JD3's neutral shape: where along the tube it
+        changes the area, and what it does to the first resonances (VTL's own transfer function).
+Part B  (N and M shapes): VTL's own closures (tt-alveolar-closure = its N/D/T, ll-labial-closure = its M/B/P,
+        tt-alveolar-lateral = its L): where the seal is, how long, which articulator, the side elevation, the
+        mouth cavity left behind the seal.
+Part C  (knock-outs): a held N and a held M, stock VTL (JD3 man, its own geometric glottis "modal", 120 Hz),
+        each physical part switched off or swapped in turn; what the murmur loses.
+Writes out/takeapart/vtl_parts.json and prints the tables. Run from the repo root (venv on)."""
+import json, os, sys
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "scripts/build"))
+import vocaltractlab_cython as v
+JD3 = Path(v.DEFAULT_SPEAKER_PATH) if hasattr(v, "DEFAULT_SPEAKER_PATH") else None
+os.environ["VTL_SPEAKER"] = str(JD3)
+import vtl_tube as V
+OUT = ROOT / "out/takeapart"; OUT.mkdir(parents=True, exist_ok=True)
+INFO = v.get_param_info("tract"); NAMES = [p["name"] for p in INFO]
+LO = np.array([p["min"] for p in INFO]); HI = np.array([p["max"] for p in INFO]); NEU = np.array([p["standard"] for p in INFO])
+
+
+def tube(s):
+    ts = v.tract_state_to_tube_state(v.tract_state_to_limited_tract_state(np.asarray(s, float)))
+    return {k: (np.array(x) if isinstance(x, (list, np.ndarray)) else x) for k, x in ts.items()}
+
+
+def formants(s, n=4):
+    tf = v.tract_state_to_transfer_function(np.asarray(s, float), n_spectrum_samples=4096)
+    mag = np.array(tf["magnitude_spectrum"]); f = np.arange(len(mag)) * 44100 / 4096
+    m = (f > 100) & (f < 5500); i = np.where(m)[0]
+    pk = [i[k] for k in range(1, len(i) - 1) if mag[i[k]] > mag[i[k - 1]] and mag[i[k]] > mag[i[k + 1]]]
+    return [round(float(f[k])) for k in pk[:n]]
+
+
+def part_a():
+    base = tube(NEU); fb = formants(NEU); pos = np.cumsum(base["tube_length"]) - base["tube_length"] / 2
+    rows = []
+    for i, nm in enumerate(NAMES):
+        r = {"name": nm, "desc": INFO[i]["description"], "range": [LO[i], HI[i]], "neutral": float(NEU[i])}
+        for tag, val in (("min", LO[i]), ("max", HI[i])):
+            s = NEU.copy(); s[i] = val; t = tube(s)
+            if len(t["tube_area"]) != len(base["tube_area"]):
+                continue
+            d = np.log(np.maximum(t["tube_area"], 1e-4) / np.maximum(base["tube_area"], 1e-4))
+            top = np.argsort(-np.abs(d))[:3]
+            r[tag] = {"sections": [int(k) for k in top], "pos_cm": [round(float(pos[k]), 1) for k in top],
+                      "dlog": [round(float(d[k]), 2) for k in top], "len_cm": round(float(t["tube_length"].sum()), 2),
+                      "minA": round(float(t["tube_area"][16:].min()), 3), "minA_at": int(16 + np.argmin(t["tube_area"][16:])),
+                      "F": formants(s), "velum": round(float(t["velum_opening"]), 2)}
+        rows.append(r)
+    return {"neutral_F": fb, "neutral_len_cm": round(float(base["tube_length"].sum()), 2), "rows": rows}
+
+
+def shape(name):
+    return np.array(v.get_shape(name, "tract"), float)
+
+
+def part_b():
+    res = {}
+    for nm in ["tt-alveolar-closure(a)", "tt-alveolar-closure(i)", "tt-alveolar-closure(u)", "ll-labial-closure(a)",
+               "ll-labial-closure(i)", "ll-labial-closure(u)", "tt-alveolar-lateral(a)", "a", "i", "u"]:
+        s = shape(nm); t = tube(s); A = t["tube_area"]; L = t["tube_length"]; art = t["tube_articulator"]
+        pos = np.cumsum(L) - L / 2; tot = float(L.sum())
+        k = int(np.argmin(A[16:]) + 16); seal = np.where(A[16:] <= 0.0011)[0] + 16
+        behind = float((A[16:k] * L[16:k]).sum())          # oral cavity from the velum to the seal, cm3
+        front = float((A[k + 1:] * L[k + 1:]).sum())
+        res[nm] = {"params": {n: round(float(x), 3) for n, x in zip(NAMES, s)}, "minA": round(float(A[k]), 4),
+                   "min_at_cm_from_glottis": round(float(pos[k]), 2), "min_at_cm_from_lips": round(tot - float(pos[k]), 2),
+                   "sealed_sections": [int(q) for q in seal], "seal_len_cm": round(float(L[seal].sum()), 2) if len(seal) else 0.0,
+                   "articulator": int(art[k]), "ts3_elev": round(float(t["tongue_tip_side_elevation"]), 3),
+                   "incisor_cm": round(float(t["incisor_position"]), 2), "tract_len": round(tot, 2),
+                   "oral_cavity_behind_seal_cm3": round(behind, 2), "front_cavity_cm3": round(front, 2),
+                   "areas": [round(float(a), 4) for a in A], "lengths": [round(float(x), 3) for x in L], "artic": [int(a) for a in art]}
+    return res
+
+
+# ---- Part C: knock-outs on a held N and M (stock VTL, its own folds)
+F0 = 120.0; DUR = 0.5
+
+
+def held(shape_params, velum_cm2, glot, mods=None, areas_fn=None):
+    t = tube(shape_params)
+    fr = dict(lengths=t["tube_length"], areas=t["tube_area"].copy(), artic=t["tube_articulator"].astype(np.int32),
+              incisor=float(t["incisor_position"]), velum=velum_cm2, ts3=float(t["tongue_tip_side_elevation"]))
+    if areas_fn:
+        fr["areas"] = areas_fn(fr["areas"])
+    n = int(DUR * 44100 / V.STEP) + 2
+    g = np.tile(glot, (n, 1)); g[:, 0] = F0
+    return V.synth([fr] * n, g)
+
+
+def measure(y, sr=44100):
+    y = y[int(0.2 * sr):]; w = np.hanning(len(y)); S = np.abs(np.fft.rfft(y * w)); f = np.fft.rfftfreq(len(y), 1 / sr)
+    H = [20 * np.log10(S[(f > F0 * h - 15) & (f < F0 * h + 15)].max() + 1e-12) for h in range(1, 34)]
+    H = np.array(H); env = H - H[0]
+    def band(a, b):
+        p = (S ** 2)[(f >= a) & (f < b)].sum(); return 10 * np.log10(p + 1e-20)
+    tot = band(50, 8000); lvl = 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-12)
+    hf = F0 * np.arange(1, 34)
+    pk = [int(hf[k]) for k in range(1, 32) if env[k] > env[k - 1] and env[k] > env[k + 1] and hf[k] < 4000]
+    zr = [int(hf[k]) for k in range(1, 32) if env[k] < env[k - 1] and env[k] < env[k + 1] and 400 < hf[k] < 4000]
+    return {"level_dB": round(lvl, 1), "H2": round(env[1], 1), "H3": round(env[2], 1), "H4": round(env[3], 1),
+            "b0_5": round(band(50, 500) - tot, 1), "b5_1k": round(band(500, 1000) - tot, 1), "b1_2k": round(band(1000, 2000) - tot, 1),
+            "b2_4k": round(band(2000, 4000) - tot, 1), "b4_8k": round(band(4000, 8000) - tot, 1), "peaks": pk[:6], "dips": zr[:6]}
+
+
+STOCK_SINUSES = [(0.185, 0.3, 11.3), (0.185, 0.3, 6.8), (0.145, 0.45, 33.0), (0.11, 1.0, 6.2)]
+
+
+def stock():
+    V.OPTIONS.clear(); V.set_options(); V.set_sinuses(STOCK_SINUSES)
+    if hasattr(V, "set_slit"):
+        V.SLIT[0] = None; V.set_slit(0.6)
+
+
+def part_c():
+    glot = V.glottis_shape("modal"); res = {}
+    sN = shape("tt-alveolar-closure(a)"); sM = shape("ll-labial-closure(a)"); sL = shape("tt-alveolar-lateral(a)"); sa = shape("a")
+    VEL = 1.0   # cm2: VO 0.5 of JD3's 2.0 cm2 port
+    def run(tag, s, vel=VEL, setup=None, areas_fn=None):
+        stock()
+        if setup:
+            setup()
+        y = held(s, vel, glot, areas_fn=areas_fn); stock()
+        res[tag] = measure(y); print(tag.ljust(36), res[tag], flush=True)
+    for snd, s in (("N", sN), ("M", sM)):
+        t = tube(s); k = int(np.argmin(t["tube_area"][16:]) + 16)
+        def nooral(a, k=k):
+            a = a.copy(); a[17:k] = 1e-4; return a
+        run(f"{snd}: stock", s)
+        run(f"{snd}: velum shut (= D / B)", s, vel=0.0)
+        run(f"{snd}: velum fully open (2 cm2)", s, vel=2.0)
+        run(f"{snd}: walls rigid", s, setup=lambda: V.set_options(walls=False))
+        run(f"{snd}: no skin radiation", s, setup=lambda: V.set_options(skin=False))
+        run(f"{snd}: no piriform fossae", s, setup=lambda: V.set_options(fossa=False))
+        run(f"{snd}: no kinetic losses", s, setup=lambda: V.set_options(turbulence=False))
+        run(f"{snd}: no noise sources", s, setup=lambda: V.set_options(noise=False))
+        run(f"{snd}: no paranasal sinuses", s, setup=lambda: V.set_sinuses([]))
+        run(f"{snd}: no oral side branch", s, areas_fn=nooral)
+        run(f"{snd}: friction slit 0.2 cm (not 0.6)", s, setup=lambda: V.set_slit(0.2))
+    run("L (lateral, velum open)", sL)
+    run("L (lateral, velum shut)", sL, vel=0.0)
+    run("a (vowel, velum shut)", sa, vel=0.0)
+    run("a (vowel, velum open)", sa)
+    return res
+
+
+if __name__ == "__main__":
+    out = {"speaker": str(JD3)}
+    if "A" in os.environ.get("PARTS", "ABC"):
+        out["A"] = part_a()
+        print("neutral formants", out["A"]["neutral_F"], "length", out["A"]["neutral_len_cm"])
+        for r in out["A"]["rows"]:
+            print(r["name"].ljust(4), r["desc"][:26].ljust(26), "min:", r.get("min", {}).get("pos_cm"), r.get("min", {}).get("dlog"), r.get("min", {}).get("F"),
+                  "| max:", r.get("max", {}).get("pos_cm"), r.get("max", {}).get("dlog"), r.get("max", {}).get("F"))
+    if "B" in os.environ.get("PARTS", "ABC"):
+        out["B"] = part_b()
+        for k, r in out["B"].items():
+            print(k.ljust(26), {q: r[q] for q in ("minA", "min_at_cm_from_lips", "seal_len_cm", "articulator", "ts3_elev", "oral_cavity_behind_seal_cm3", "front_cavity_cm3", "tract_len")})
+    if "C" in os.environ.get("PARTS", "ABC"):
+        out["C"] = part_c()
+    json.dump(out, open(OUT / "vtl_parts.json", "w"), indent=1, default=float)
