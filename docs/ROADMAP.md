@@ -11,7 +11,7 @@ post-processing or per-utterance fitting; one bun; fix causes; log, archive, com
 ---
 
 ## THE METHOD NOW (Da Boss, 2026-12-09): take VocalTractLab's mouth fully apart, then give the bun all it needs
-Proposed by Da Boss; written here as he gave it, awaiting his "go" on the restatement (NIGHT_LOG 12-09 19:25).
+Proposed by Da Boss; written here as he gave it (NIGHT_LOG 12-09 19:25, 19:26). Step 1 started 12-09.
 The target is unchanged: Hummy Bnuy, his N and M heard as N and M. "No more L."
 Da Boss: *"we take the VTL mouth, in its' entirety, then we entirely deconstruct it. Like, I am talking to an
 unreasonable degree. We figure out each individual part, each surface, each cavity, each texture, every single aspect
@@ -32,8 +32,12 @@ same way with the same physics, except it is a Bun mouth."*
 2. **The rabbit equivalent of every part** (rabbit anatomy literature): has it as is / has it at another size or
    shape / lacks the function (then the smallest change from a bun, with its why, in the ledger).
 3. **Rebuild the bun mouth** with every part N and M need; capacity tests (held n, m) before any fitting.
-4. **The translation key**: each VTL control keyed to a bun part by what it does (which surface seals where, what
-   opens), so any VTL movement drives his mouth to the same seal, opening and timing, in the same physics.
+4. **The translation key: the same flexibility, not post-processing.** Da Boss (12-09): *"I am not advocating for
+   Post Processing, such that you just make his mouth move to the VTL mouth after the fact, I am just saying that he
+   has the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily."* So the key is a
+   capability check: every VTL control that matters has a bun part with the same job and the same freedom (which
+   surface seals where, what opens, how far, how fast), and a test that his mouth reaches every seal and opening VTL
+   can, as easily. His movements are always his own; nothing is copied from VTL onto him after the fact.
 Rule 0 still judges every step: a bun whose mouth happens to have X, never a human doing an impression.
 
 ## THE METHOD BEFORE (2026-12-08, after docs/L_REVIEW.md; superseded 12-09)

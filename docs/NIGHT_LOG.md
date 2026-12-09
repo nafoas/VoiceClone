@@ -598,6 +598,9 @@ improvement in the morning."
   the rabbit equivalent of every part it needs to make real N and M, then key VTL's movements to the bun's so the
   same gestures drive his mouth in the same physics. New rule (BUILD_RULES §2 rule 9): structure must not
   compromise function; any change starts from a bun. Restatement sent; starting on his go.
+- **12-09 19:26** Da Boss on step 4: the key is not post-processing (his mouth moved onto VTL's after the fact); it
+  means he has "the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily." ROADMAP
+  step 4 rewritten as a capability check. Starting step 1 (taking VocalTractLab apart).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
