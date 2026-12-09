@@ -590,6 +590,9 @@ improvement in the morning."
   Consequence: v19e's "human doing an impression" is that rule broken, not a tradeoff to tune; a shrunk human mouth
   is a person's resonance made small. VTL Prince stays as a teacher (what a mouth must do for his N: real seals, an
   independent tip, timing), not a candidate for his voice.
+- **12-09 19:19** Da Boss: "that's exactly why the clip is hard to replicate. It is literally just who he is. He
+  isn't anything else but himself. It isn't a human doing an impression. It's why this is so important." Added to
+  rule 0.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since

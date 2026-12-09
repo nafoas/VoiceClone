@@ -136,7 +136,10 @@ exists so I bring him changes that have a chance of being right.
    start (11-13): "what you'd imagine a little bnuy like this would sound if it
    *actually* tried to produce sounds"; (11-20) "a very specific, non human, yet
    still natural quality. It sounds like a little bnuy, not a human of a
-   particular age." **Test:** does this sound like a little creature's own body
+   particular age." And (12-09): "that's exactly why the clip is hard to
+   replicate. It is literally just who he is. He isn't anything else but
+   himself. It isn't a human doing an impression. It's why this is so
+   important." **Test:** does this sound like a little creature's own body
    making the sound, or like a person (any age) making a small voice? A shrunk
    human mouth (VTL Prince) is by construction a person's resonance made small:
    it can teach what a mouth must *do* (seals, gestures, timing), never be his
