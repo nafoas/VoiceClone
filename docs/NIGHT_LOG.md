@@ -575,6 +575,9 @@ improvement in the morning."
   but with no noise between harmonics (60-70 dB under the 1st tone). **day1.wav** (his | current | v19e),
   **day1_nose.wav** (v19e at 1.9 / 1.6 cm), **day1_fixes.wav** (v18e | v19e): made, predictions sealed. Stopping
   point: what is left needs your ear (the nose's length, the hum's 2nd tone, VTL Prince itself).
+- **12-09 19:09** Da Boss pinned the two filters to come back to and make more natural: the airflow dips (the
+  piriform fossae's stand-in, OPEN_PROBLEMS #40) and the head filter after the engine (#41). His take on the other
+  questions (VTL Prince vs the bun, the nose's length, adopting v19e) is next.
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
