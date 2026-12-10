@@ -39,7 +39,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/build"))
 import vtl_tube as V                                     # noqa: E402
-from prince_voice.bunmouth import BunMouth, Pose, REF_LEN, S_INC, NASAL_LEN   # noqa: E402
+from prince_voice.bunmouth import BunMouth, Pose, REF_LEN, S_INC, S_SOFT, NASAL_LEN   # noqa: E402
 
 SR = V.SR
 # --- his anatomy as the baseline has it (models/trial_fixN_mouth.json: z[0], z[2:6], z[6], z[7]; size 0.8) ---------
@@ -128,7 +128,9 @@ def frame(p: P3, parts=None):
 
 
 # --- the nose, the sinuses, the walls --------------------------------------------------------------------------------
-CORLEY = dict(kg=4.46, vol=5.85, surf=113.0, length=6.64)
+CORLEY = dict(kg=4.46, vol=5.85, surf=113.0, length=6.64)   # nasal cavity only: the nasopharynx is excluded
+NP_AREA = 0.30            # reference cm2: the nasopharyngeal duct (above the soft palate, S_SOFT) area, the bun model's nose profile at its start (na0[0])
+LAB_STRETCH = 1.0         # test only (nasopharynx3.py): 1 = as built
 HIS_KG = 2.9 * SIZE ** 3
 
 
@@ -136,14 +138,20 @@ def nose(parts=None):
     """19 nose sections (velum side first: 4 for the port, 15 for the passage): lengths, areas, lining factor."""
     parts = dict(PARTS, **(parts or {}))
     na0 = np.array([0.30, 0.35, 0.30, 0.25, 0.22, 0.20, 0.18, 0.16, 0.14, 0.12])   # the bun model's profile (ref cm2)
-    if parts["nose"] == "rabbit":
+    if parts["nose"] in ("rabbit", "rabbit_np"):
         s = (HIS_KG / CORLEY["kg"]) ** (1 / 3)
         length, vol, surf = CORLEY["length"] * s, CORLEY["vol"] * s ** 3, CORLEY["surf"] * s ** 2
         xc = (np.arange(10) + 0.5) / 10; c15 = (np.arange(15) + 0.5) / 15
         prof = np.interp(c15, xc, na0); prof = prof * (vol / (prof.mean() * length))
         L15 = np.full(15, length / 15)
+        if LAB_STRETCH != 1.0:            # test only: the labyrinth k times longer at the same volume (= sound k times slower)
+            L15, prof = L15 * LAB_STRETCH, prof / LAB_STRETCH
         round_surf = float(np.sum(2 * np.sqrt(np.pi * prof) * L15))
         lining = surf / round_surf
+        if parts["nose"] == "rabbit_np":  # + the nasopharyngeal duct above his soft palate (Corley measured the cavity only)
+            dl = (S_SOFT[1] - S_SOFT[0]) / 10.0 * SIZE; da = NP_AREA * SIZE ** 2; dsurf = 2 * np.sqrt(np.pi * da) * dl
+            lining = (surf + dsurf) / (round_surf + dsurf)
+            return np.r_[np.full(4, dl / 4), L15], np.r_[np.full(4, da), prof], lining
     else:
         nl = np.full(10, NASAL_LEN / 10.0 / 10 * SIZE) * NLEN0; na = na0 * SIZE ** 2
         x = np.r_[0.0, np.cumsum(nl)]; xc = 0.5 * (x[1:] + x[:-1]); L15 = np.full(15, x[-1] / 15)
