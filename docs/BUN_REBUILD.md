@@ -137,7 +137,36 @@ Relative to the 1st tone (277 Hz):
   reaches him (§7).
 
 ## 7. All parts and poses together (`capacity3c.py`)
-(filled in when the run ends)
+Every shared part free inside its range (nostril end ×0.2-1, a glottal gap that never shuts 0-1 mm², the lateral
+recesses' openings and volumes, a cheek space, the wall thickness ratio λ 0.15-1), with each murmur's articulators
+free inside his anatomy (closure kept). One body for all four murmurs. The search alternates the shared body and the
+poses, three rounds, keeping the best point seen.
+- A gradient search stopped after 6 steps on the engine's non-smooth score. scipy's bounded Powell can end *worse*
+  than it started (pose stage 14530 from 8947). Both were fixed before the results below: no gradients, best point
+  kept. The engine itself is deterministic (the same input scored twice gives the same number).
+
+Tones rms (dB), from the best poses with the parts as built (§3) to the joint best:
+
+| Nose | first n | second n | m | last n | shared body found |
+|---|---|---|---|---|---|
+| baseline (6.35 cm, 0.92 cm³) | 12.0 → **8.2** | 5.7 → 9.8 | 6.3 → **3.8** | 10.8 → **8.0** | nostril ×0.31, gap 0.32 mm², walls λ 1.0, no cheek space |
+| rabbit (4.9 cm, 2.1 cm³) | 19.5 → **9.0** | 7.0 → 9.0 | 13.9 → **4.1** | 19.4 → **8.2** | nostril ×0.21, gap 1.0 mm², walls λ 1.0, cheek space 0.54 cm³ |
+
+Bands vs his (0.5-1 / 1-2 / 2-4 / 4-8 kHz, dB), joint best:
+- baseline nose: first n +5 / **+20** / −3 / +4; second n −6 / −7 / −10 / 0; m +3 / −1 / +5 / +5; last n +3 / +11 / +11 / +7.
+- rabbit nose: first n +7 / **+19** / 0 / +13; second n −3 / −4 / −10 / +6; m +5 / +2 / +6 / +15; last n +5 / +12 / +6 / +16.
+
+What it says (numbers advisory; nothing heard):
+- **His m is within reach** (3.8-4.1 dB, bands within ~5 dB below 4 kHz) with the bun's own lip seal.
+- **His first n is not.** Its 1-2 kHz stays 19-20 dB too bright with every known part at any setting in its range,
+  with either nose. The last n is 11-12 dB too bright there.
+- One body for all four costs the second n (5.7-7.0 → 9.0-9.8): what darkens the first n brightens nothing back
+  for the second.
+- Every shared part that helped went **to the edge of its range**: nostrils ×0.2-0.3 (beyond the ×0.5 limit for
+  nose multipliers, BUILD_RULES §0 rule 2), walls at the human ratio (λ 1.0, not his size's 0.3), the glottal gap at
+  its 1 mm² ceiling (rabbit nose). These are capacity probes, not fits: nothing here goes into his model.
+- The rabbit nose, with the parts pushed, gets where the baseline nose does. Its 8-10 dB deficit as built (§2) is
+  not the last word. But see §8: the rabbit nose as built was missing a part.
 
 ## Sources
 - Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no
