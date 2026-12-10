@@ -146,7 +146,8 @@ if __name__ == "__main__":
     log = []
     with Pool(len(T)) as pool:
         d0 = report(pool, s, poses)
-        print("start (capacity3c's rabbit poses and body, full nose, softer m and last n):", brief(d0), flush=True)
+        print("start:", "his buzz as is, from the softer search's best (per murmur the better start)" if BUZZ_AS_IS else
+              "capacity3c's rabbit poses and body, full nose, softer m and last n", brief(d0), flush=True)
         for rnd in range(ROUNDS):
             F = Best(lambda x: sum(pool.map(cost_one, [(tuple(x), i, poses[i]) for i in range(len(T))])), s)
             if rnd == 0:
