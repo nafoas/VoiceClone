@@ -37,6 +37,10 @@ same way with the same physics, except it is a Bun mouth."*
 2. **The rabbit equivalent of every part** (rabbit anatomy literature): has it as is / has it at another size or
    shape / lacks the function (then the smallest change from a bun, with its why, in the ledger).
 3. **Rebuild the bun mouth** with every part N and M need; capacity tests (held n, m) before any fitting.
+   *First pass 12-10 (`docs/BUN_REBUILD.md`):* seals, tongue sides, the rabbit nose with its duct, his buzz through
+   his folds. His m and second n within reach; his last n with a slightly softer fold closing (his call); his first
+   n's 1-2 kHz dip not yet: it is in the shape of his head, and no known part makes it. Waiting on Da Boss: the
+   voice question and which new part to build (two nasal passages, the olfactory dead-end, nostril data).
 4. **The translation key: the same flexibility, not post-processing.** Da Boss (12-09): *"I am not advocating for
    Post Processing, such that you just make his mouth move to the VTL mouth after the fact, I am just saying that he
    has the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily."* So the key is a
