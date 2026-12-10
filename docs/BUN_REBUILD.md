@@ -168,6 +168,31 @@ What it says (numbers advisory; nothing heard):
 - The rabbit nose, with the parts pushed, gets where the baseline nose does. Its 8-10 dB deficit as built (§2) is
   not the last word. But see §8: the rabbit nose as built was missing a part.
 
+## 8. The rabbit nose was missing its duct (`nasopharynx3.py`)
+- Corley 2009 measured the nasal cavity only; the nasopharynx was excluded. The rebuild's rabbit nose (4.9 cm) was
+  attached straight at the port beside the larynx, so the duct that runs above his long soft palate (17-37 mm on the
+  reference rabbit: 1.6 cm at his size) was missing. The baseline's 58 mm nose counts both. This is a correction to
+  the build, not a new part: `bun3.py` nose option `rabbit_np` (6.2 cm, 2.26 cm³; the duct 0.19 cm², the start of
+  the bun model's nose profile).
+- Each line: each murmur's best articulators, shared body as built. Labelled tests: the labyrinth k times longer at
+  the same volume. Acoustically that is the same as sound k times slower in its narrow channels. The engine's
+  plane-wave nose has no such slowing, and real narrow channels do slow sound: this asks whether it would matter.
+
+| Nose | length, volume | tones rms (dB) first n / second n / m / last n | 1-2 kHz vs his (dB) | total score |
+|---|---|---|---|---|
+| rabbit, as built (no duct) | 4.9 cm, 2.12 cm³ | 19.5 / 7.1 / 13.8 / 19.4 | +33 / +8 / +14 / +25 | 43717 |
+| baseline | 6.35 cm, 0.92 cm³ | 12.0 / 6.0 / 6.3 / 10.8 | +24 / +2 / +4 / +14 | 13741 |
+| **rabbit + duct** | 6.2 cm, 2.26 cm³ | 16.0 / 7.2 / 8.9 / 14.5 | +30 / +6 / +10 / +20 | 27487 |
+| rabbit + duct, sound ×1.25 slower (test) | 7.35 cm | 14.4 / 6.8 / 8.4 / 13.0 | +28 / +5 / +10 / +20 | 21940 |
+| rabbit + duct, ×1.5 slower (test) | 8.5 cm | 12.3 / 7.0 / 6.6 / 10.7 | +27 / +5 / +7 / +17 | 17209 |
+| rabbit + duct, ×1.75 slower (test) | 9.65 cm | 11.4 / 6.0 / 6.5 / 9.6 | +25 / +4 / +4 / +16 | 15643 |
+| rabbit + duct, ×2 slower (test) | 10.8 cm | 11.2 / 4.9 / 7.2 / 11.1 | +23 / +2 / +1 / +14 | 14616 |
+
+- The duct takes the rabbit nose's score from 43717 to 27487; its m from 13.8 to 8.9 dB. §2's "the rabbit nose is
+  8-10 dB worse" was mostly the missing duct.
+- Slower sound in the labyrinth brings the rabbit nose level with the baseline nose (×1.5-2). It does **not** make
+  his first n's 1-2 kHz valley (+23 at best).
+
 ## Sources
 - Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no
   cross-section profile or nostril size given): https://pmc.ncbi.nlm.nih.gov/articles/PMC2931321
