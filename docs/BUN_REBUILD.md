@@ -122,22 +122,21 @@ Relative to the 1st tone (277 Hz):
 - A valley that deep and broad needs strong antiresonances in that range. In this engine, none of the bun's known
   side spaces makes them: the closed mouth's dip sits at 2.9 kHz, and the sinuses' dips are narrow and weak.
 
-## 6. Where this leaves step 3 (for Da Boss; updated 12-10 03:05 after §7-9)
-- The rebuilt mouth seals completely, has the tongue sides, plays his buzz through his folds, and its rabbit nose now
-  has the duct above his soft palate (§8). Those parts are ready.
-- **His m:** within reach (3.8-4.7 dB) with the bun's own lip seal, several ways (§7, §9).
-- **His second n:** within reach (5.6-6.0 dB) as built.
-- **His last n:** within reach (6.7 dB) if his folds close slightly more softly there (~1 ms). That changes his buzz:
-  your call.
-- **His first n: not yet.** Its 1-2 kHz is 17-24 dB too bright with every known part, together or alone (§7), with
-  the nose that made it in VocalTractLab's mouth (§9), and with a softer voice (§9). It is a dip with a peak after it,
-  so it is in the shape of his head. About 8 dB of it is the mouth's shape as a whole (not one feature), up to 5 the
-  walls; two unequal side recesses give about 7.
-- Candidates not yet tried:
-  - **two nasal passages** (left and right, as every mammal has; unequal sides cut extra dips). The engine has one
-    combined nose; this needs an engine addition.
-  - the **olfactory labyrinth** as a large dead-end with a narrow way in (it would cut a dip of its own).
-  - rabbit **nostril size** from data.
+## 6. Where this leaves step 3 (for Da Boss; updated 12-10 14:49 after §10)
+- The rebuilt mouth seals completely, has the tongue sides, plays his buzz through his folds (his m and last n
+  closing ~1 ms more softly, Da Boss 12-10 14:07), and has **his full nose** (§10):
+  - the duct above his soft palate;
+  - two passages, each to its own nostril sized from rabbit data;
+  - per side, a recess, the olfactory dead-end and the conchal sinus.
+  Those parts are ready.
+- **His m:** 2.9 dB, every band within 5 dB of his (§10). The closest yet.
+- **His second n:** 7.3 dB with one body for all four (5.6-6.0 with its own best body, §3/§9).
+- **His last n:** 8.0 dB; still 13 dB too bright at 1-2 kHz.
+- **His first n: not yet.** Its 1-2 kHz is 19-21 dB too bright with every nose part. The olfactory dead-end is the
+  only part that works in that band, and only by 3 dB. Its best pose asks for *less* nose (soft palate at the
+  least-open a nasal allows) and a different mouth. With §9 (about 8 dB of the gap is the mouth's shape as a whole,
+  up to 5 the walls), the first n's valley points at his mouth: what the space behind his tongue tip can do. That
+  is step 4's question (the same flexibility as VocalTractLab's mouth).
 
 ## 7. All parts and poses together (`capacity3c.py`)
 Every shared part free inside its range (nostril end ×0.2-1, a glottal gap that never shuts 0-1 mm², the lateral
@@ -232,7 +231,80 @@ Numbers advisory; nothing heard. 1-2 kHz excess over his first n in brackets.
   first n 12.0 → 8.6-8.9 dB [+24 → +17]; last n 10.8 → 8.8. They help; alone they are not enough (their dips are
   narrow).
 
+## 10. His full nose (`bun3.py` nose `rabbit_full`, `capacity3d.py`; Da Boss 12-10 14:07)
+*"Yes to both- and I want the nose to incorporate all of that."* Numbers advisory; nothing heard; nothing adopted.
+
+**What was built.**
+- **Engine ([bun], off unless used).** The default VocalTractLab output and the bun setup were checked bit-identical
+  to before. The additions:
+  - a second nasal passage: 15 sections to its own nostril, branching off any nose section;
+  - sinuses and side pockets can hang on either passage;
+  - per side space, a neck-friction factor and a wall-surface factor;
+  - a wiring check: no section may feed more than two branches (the cause of the earlier two-pocket crash).
+- **His nose,** fixed from the data, scaled from Corley's 4.46 kg rabbits to his 1.49 kg (lengths ×0.69, areas
+  ×0.48, volumes ×0.33):
+  - **duct** above his soft palate: 1.6 cm, 0.19 cm² (§8);
+  - **two passages,** left and right, from the end of the duct to their nostrils: each 4.6 cm, 0.78 cm³. That is
+    Corley's flow-through compartments: dorsal and ventral respiratory, anterior olfactory, ventral posterior. Their
+    lining is 19.5 cm² a side (×2.66 a round tube's);
+  - **nostrils** from Xi 2019's inlet: 0.037 cm² a side (×0.30 of the as-built rabbit nose's end, as the searches
+    had asked). The last 0.6 cm of each side narrows into it;
+  - **olfactory dead-end** a side (Corley's posterior olfactory, 1.1% of the airflow): 0.163 cm³, folded lining
+    6.4 cm² (×4.4 a sphere's). It opens off the back third of the passage through a thin channel (Xi 2019);
+  - **lateral recess and dorsal conchal sinus** a side (Bakıcı 2020; one opening at the front).
+- **Searched** (what the data leave open; bounded): the nasal cycle (one side ×0.5-1), each side's recess (opening,
+  volume), the dead-end's channel, the conchal sinus's volume. As in §7: a glottal gap that never shuts, a cheek
+  space, wall thickness. Each murmur's articulators were free inside his anatomy, closure kept.
+- **His voice** as Da Boss said: his folds close about 1 ms more softly in his m (1.15 ms) and last n (1.0 ms).
+  The fair A/B below ran his buzz as is in all four, with everything re-fitted.
+
+**Results, tones rms (dB), joint best (one body for all four):**
+
+| | first n | second n | m | last n | score |
+|---|---|---|---|---|---|
+| baseline nose (§7) | 8.2 | 9.8 | 3.8 | 8.0 | |
+| rabbit nose, one passage, no duct (§7) | 9.0 | 9.0 | 4.1 | 8.2 | |
+| **full nose, his m and last n closing ~1 ms more softly** | 11.4 | **7.3** | **2.9** | 8.0 | 7998 |
+| full nose, his buzz as is everywhere (fair A/B: all re-fitted) | 10.1 | 9.1 | 5.0 | 8.7 | 9757 |
+
+Bands vs his (0.5-1 / 1-2 / 2-4 / 4-8 kHz, dB), full nose with the softer closing:
+
+| Murmur | 0.5-1 kHz | 1-2 kHz | 2-4 kHz | 4-8 kHz |
+|---|---|---|---|---|
+| first n | +10 | **+21** | −1 | +6 |
+| second n | 0 | +4 | −7 | +11 |
+| m | +5 | +1 | +2 | −3 |
+| last n | +7 | +13 | −1 | −4 |
+
+**What it says:**
+- **His m is the closest any search has made it:** 2.9 dB, every band within 5 dB of his. Without the softer
+  closing (fair A/B) it is 5.0 dB, 12 dB too bright at 4-8 kHz.
+- **The softer closing earns its place** in the m and last n (5.0 → 2.9, 8.7 → 8.0). It also frees the shared body.
+  With his buzz as is, the search needed a glottal gap that never shuts (1 mm², its ceiling) in all four murmurs,
+  which costs the second n (7.3 → 9.1). With the softer closing the gap went to zero.
+- **His first n is still not reached:** 1-2 kHz +19 to +21 dB in both runs. Its best pose pushes the soft palate to
+  the least-open a nasal allows (0.2), and the tongue body and lip rounding to their limits. It asks for less nose
+  and a different mouth, not more nose parts.
+- **Each part taken out alone,** at the best point, re-fit not repeated:
+  - **lateral recesses:** the biggest. Every murmur gets worse (first n 11.4 → 14.2, second n 7.3 → 9.2, m 2.9 →
+    3.6), and 2-8 kHz brightens by 5-14 dB. The search sets them at 0.44-0.45 cm³, the top of their range: 11% over
+    Bakıcı's top scaled value if that is one side;
+  - **olfactory dead-end:** darkens the first n's 1-2 kHz by 3 dB (11.4 → 12.4 without it). It is the one part
+    that works in the first n's valley, but it is small;
+  - **dorsal conchal sinus:** darkens 4-8 kHz by 3-10 dB in every murmur. The search sets it at the top of its
+    data (0.135 cm³ a side);
+  - **two unequal sides, unequal recesses:** nothing either way. The search made the two sides equal (×0.99) and
+    the recesses nearly equal (fully equal without the softer closing). Put back to unequal at the best point (same
+    poses), one side ×0.75 or ×0.5 costs ≤0.3 dB on any murmur (score 7977 → 8061 / 8091). **So his nose can stay
+    unequal as Da Boss asked, at no measurable cost.** In held murmurs the asymmetry neither helps nor hurts.
+- **Parts at the edge of their range:** recesses, conchal sinus, cheek space (0.6 cm³). Wall thickness came to
+  ×0.39-0.42 of a human's, near the 0.3 derived for his size. In §7 the nostrils and walls were pushed past his
+  anatomy; here, with the nostrils from data, nothing had to be.
+
 ## Sources
 - Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no
   cross-section profile or nostril size given): https://pmc.ncbi.nlm.nih.gov/articles/PMC2931321
 - Bakıcı C et al. 2020 (sinuses), Xi et al. 2016 (recesses; via `models/his_spaces.json`): see BUN_EQUIVALENTS.md.
+- Corley 2009 Table 2 (compartments: volume, surface, share of airflow); Xi et al. 2019, rabbit nasal airflow (inlet
+  velocity at given flows -> nostril area; the olfactory region reached through a thin channel; left and right
+  passages separate): https://pmc.ncbi.nlm.nih.gov/articles/PMC6940773

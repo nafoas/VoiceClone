@@ -713,6 +713,34 @@ improvement in the morning."
     - nostrils sized from rabbit data.
   - Then the held capacity test of all four murmurs.
 
+### 2026-12-10 14:50 UTC: Step 3b: his full nose and the held capacity test (`docs/BUN_REBUILD.md` §10, §6)
+Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
+- **Built:**
+  - Engine ([bun], off unless used; default output and the bun setup bit-identical): a second nasal passage with
+    its own nostril, side spaces on either passage, per-space loss and surface factors, a wiring check.
+  - `bun3.py` nose `rabbit_full`: the duct; two passages of 4.6 cm, 0.78 cm³ each (Corley); nostrils 0.037 cm² a
+    side (Xi 2019); per side a recess, the olfactory dead-end (0.163 cm³ behind a thin channel, lining ×4.4) and the
+    conchal sinus.
+  - `capacity3d.py`: the joint search, with his m and last n closing ~1 ms more softly.
+- **Results, tones rms (dB):**
+
+| | first n | second n | m | last n |
+|---|---|---|---|---|
+| Full nose with the softer closing | 11.4 | 7.3 | **2.9** | 8.0 |
+| His buzz as is (fair A/B, all re-fitted) | 10.1 | 9.1 | 5.0 | 8.7 |
+| Earlier best (§7) | 8.2-9.0 | 9.0-9.8 | 3.8-4.1 | 8.0-8.2 |
+
+- **His m:** the closest yet; every band within 5 dB of his.
+- **The softer closing earns its place:** m 5.0 → 2.9, last n 8.7 → 8.0. It also lets the shared body drop the
+  never-shutting glottal gap the search otherwise reaches for.
+- **Parts, each taken out alone:**
+  - recesses matter most;
+  - the conchal sinus darkens 4-8 kHz by 3-10 dB;
+  - the olfactory dead-end darkens the first n's 1-2 kHz by 3 dB;
+  - unequal sides: no effect either way (≤0.3 dB), so his nose stays unequal as asked.
+- **His first n is still 19-21 dB too bright at 1-2 kHz.** Its best pose wants less nose (soft palate at the
+  least-open a nasal allows). With §9, the valley points at his mouth's shape: step 4's question.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

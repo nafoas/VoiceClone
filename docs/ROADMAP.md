@@ -44,6 +44,14 @@ same way with the same physics, except it is a Bun mouth."*
    *Da Boss 12-10 14:07: "Yes to both- and I want the nose to incorporate all of that."* His folds close ~1 ms more
    softly in his last n and m; his nose gets the duct, left and right passages (unequal), unequal side recesses, the
    olfactory dead-end and nostrils from rabbit data.
+   *Done 12-10 14:50 (`docs/BUN_REBUILD.md` §10):* his full nose is built (engine: a second passage). The joint
+   held test with the softer m and last n gives:
+   - m 2.9 dB, the closest yet;
+   - second n 7.3 dB;
+   - last n 8.0 dB;
+   - first n 11.4 dB, still 19-21 dB too bright at 1-2 kHz.
+   The first n's best pose asks for less nose; with §9 its valley points at his mouth's shape, which goes into
+   step 4.
 4. **The translation key: the same flexibility, not post-processing.** Da Boss (12-09): *"I am not advocating for
    Post Processing, such that you just make his mouth move to the VTL mouth after the fact, I am just saying that he
    has the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily."* So the key is a

@@ -65,6 +65,8 @@ def full_of(s, knock=None):
              dcs=(0.04, 0.1, s[10]), cheek=(s[5], s[6]) if s[5] > 1e-3 else None)
     if knock == "equal_sides":
         f["congest"] = 1.0
+    elif knock in ("sides_x0.75", "sides_x0.5"):      # his nose kept unequal (the nasal cycle), at the best point
+        f["congest"] = float(knock.split("x")[1])
     elif knock == "equal_recesses":
         o, v = 0.5 * (s[1] + s[2]), 0.5 * (s[3] + s[4]); f["recess_L"] = f["recess_R"] = (o, 0.1, v)
     elif knock == "no_recesses":
@@ -160,8 +162,8 @@ if __name__ == "__main__":
             print(f"round {rnd + 1} poses: cost {cost:.0f}", brief(d), flush=True)
             log.append(dict(round=rnd + 1, cost=round(cost), shared={k: round(float(v), 4) for k, v in zip(SH, s)}, result=brief(d)))
         d1 = report(pool, s, poses)
-        ab = {k: report(pool, s, poses, k) for k in ("buzz_as_is", "equal_sides", "equal_recesses", "no_recesses",
-                                                     "no_deadend", "no_conchal")}
+        ab = {k: report(pool, s, poses, k) for k in ("buzz_as_is", "equal_sides", "sides_x0.75", "sides_x0.5",
+                                                     "equal_recesses", "no_recesses", "no_deadend", "no_conchal")}
     shared = {k: round(float(v), 4) for k, v in zip(SH, s)}
     print("best shared body:", shared, flush=True)
     print("his full nose at the best:", B.full_nose(**full_of(s))["info"], flush=True)
