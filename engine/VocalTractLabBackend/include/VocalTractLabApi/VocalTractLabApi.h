@@ -844,6 +844,7 @@ C_EXPORT int vtlSetWalls(double *mass, double *resistance, double *stiffness,
 // [bun] Half-width (cm) of the slit that a narrow tube section is taken to be for its air friction
 // (VocalTractLab: 0.6 cm, a human mouth's). Sections rounder than this are circles.
 C_EXPORT int vtlTdsSetSlitHalfWidth(double halfWidth_cm);
+C_EXPORT int vtlTdsSetNoseChannel(double halfGap_cm);   // [bun]
 
 // [bun] Sound leaves through the yielding walls of the whole pharynx and mouth (each section's wall volume
 // flow), instead of VocalTractLab's single throat patch. Default off.

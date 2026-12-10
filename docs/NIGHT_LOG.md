@@ -656,6 +656,31 @@ improvement in the morning."
   - an N acts back on his buzz (5th tone +7.7 dB);
   - a sealed mouth falls 13-17 dB, against 6 dB for today's pushed buzz.
   - Not heard and not adopted: the decision is Da Boss's.
+- **12-10 02:01** **Da Boss: "Yes, all that sounds good."** His voice source for the step-3 rebuild is his buzz
+  opening his folds (C1, `docs/HIS_BUZZ.md` option 2). No listening in the test mouth: the first A/B (his vowels
+  unchanged by ear, C1's first check) comes through his own rebuilt mouth. Starting Method step 3.
+
+### 2026-12-10 02:29 UTC: Method step 3, first pass: the rebuilt mouth and its capacity test (`docs/BUN_REBUILD.md`)
+- **Built** `scripts/rebuild/bun3.py` (a labelled candidate): his anatomy with no bends, plus
+  - complete seals: lips with no built-in gap; the bun's M seal (lip folds behind the incisors); tongue sides as a
+    control; a re-cut that keeps seals;
+  - a rabbit-sized nose (Corley 2009) and the dorsal conchal sinus;
+  - walls derived for his size, not fitted;
+  - his buzz opening his folds, found in his own "a" (0.65 mm² at 900 Pa).
+- **Capacity (held n and m, before any fitting): not yet.**
+  - With the hand-set n and m, the full rebuild is 17-22 dB rms off his first n, last n and m.
+  - With the baseline's narrower nose: 9-14 dB.
+  - The rabbit-sized nose is 8-10 dB worse (brighter). The other parts move ≤ 2 dB.
+  - Best pose inside his anatomy (baseline nose): 12 / 5.7 / 6.3 / 10.8 dB. The first and last n stay 15-24 dB
+    too bright at 1-2 kHz.
+- **One part at a time:** soft palate, sinus openings, cheek spaces, walls, the labyrinth's channels and a glottal
+  gap each give ≤ 2-4 dB. Narrowing the way into the mouth is worse. Narrowing the nostrils is the biggest lever
+  (×0.25: −7 dB).
+- **Read from his own buzz:** his first n's filter has a deep, broad valley at 0.8-1.7 kHz (−16..−22 dB) and a peak
+  at 2.2 kHz. Ours has the peak (2.15 kHz) but no valley.
+- **Tongue sides lowered** move the n toward an L (+12 dB at 0.5-1 kHz), as VocalTractLab's TS3 does.
+- **Engine:** the nose-labyrinth friction option; addArea honours the exit weights. Default output bit-identical.
+- Running: every part and pose free together (`capacity3c.py`).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since

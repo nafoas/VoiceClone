@@ -52,6 +52,7 @@ TdsModel::TdsModel()
   constrictionBuffer = new Constriction[CONSTRICTION_BUFFER_SIZE];
   constrictionMonitorTubeSection = 0;
   minEllipseHalfAxis_cm = 0.6;   // [bun] settable: vtlTdsSetSlitHalfWidth
+  noseChannelHalfGap_cm = 0.0;   // [bun] off: settable with vtlTdsSetNoseChannel
   wallRadiation = false;         // [bun] settable: vtlTdsSetWallRadiation
   bunLosses = false; bunLossQ = 4.0; bunLossRefArea = 0.0; bunNoseLossFactor = 1.0; bunNostrilDamping = 0.0; bunLossN = 0;
   for (int s_ = 0; s_ < Tube::NUM_SECTIONS; s_++)
@@ -1007,6 +1008,14 @@ void TdsModel::prepareTimeStep()
       {
         a = MIN_RADIUS_CM;
         b = ts->area / (M_PI*a);
+      }
+      // [bun] the nose as a labyrinth of fine channels: the same total area as channels of half-gap b (friction of
+      // narrow passages; an ellipse with minor half-axis b and major half-axis area / (pi b))
+      if ((noseChannelHalfGap_cm > 0.0) && (i >= Tube::FIRST_NOSE_SECTION) && (i <= Tube::LAST_NOSE_SECTION))
+      {
+        b = noseChannelHalfGap_cm;
+        a = ts->area / (M_PI*b);
+        if (a < b) { a = b = sqrt(ts->area / M_PI); }
       }
 
       ts->L    = (AMBIENT_DENSITY_CGS * 0.5 * ts->length) / ts->area;

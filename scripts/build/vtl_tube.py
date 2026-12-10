@@ -191,17 +191,20 @@ def synth_flow(frames, flow, walls=None, necks=None):
     return np.concatenate(out) if out else np.zeros(0)
 
 
-def synth_area(frames, area, lung_dPa, thickness_cm=0.045, follow=False):
+def synth_area(frames, area, lung_dPa, thickness_cm=0.045, follow=False, walls=None):
     """[bun] His folds opened by a given opening (his buzz opening his folds; ROADMAP C1): the lungs push air at
     lung_dPa through folds whose area (cm2 per sample at SR, (len(frames) - 1) * STEP long) is given, thickness_cm
     deep; the airflow comes from the physics. follow: the opening shrinks with the push across the folds
     (x sqrt((lung - pressure above them, 25 Hz low-pass) / lung)), as VocalTractLab's geometric folds do.
-    frames: as synth. Returns (audio, flow through the folds, cm3/s)."""
+    frames: as synth; walls: optional per-frame (mass, resistance, stiffness) arrays of 40, as synth_flow.
+    Returns (audio, flow through the folds, cm3/s)."""
     if not hasattr(_LIB, "vtlSynthesisAddTubeArea"):
         raise RuntimeError("vtlSynthesisAddTubeArea needs our engine build (bash engine/build.sh)")
     _LIB.vtlSynthesisReset()
     out, fl = [], []; buf = np.zeros(STEP); fbuf = np.zeros(STEP); area = np.ascontiguousarray(area, np.float64)
     for k, fr in enumerate(frames):
+        if walls is not None:
+            set_walls(*walls[k])
         n = 0 if k == 0 else STEP
         L = np.ascontiguousarray(fr["lengths"], np.float64)
         A = np.ascontiguousarray(np.maximum(fr["areas"], 1e-4 if k == 0 else 0.0), np.float64)
@@ -218,6 +221,18 @@ def synth_area(frames, area, lung_dPa, thickness_cm=0.045, follow=False):
         if n:
             out.append(buf.copy()); fl.append(fbuf.copy())
     return (np.concatenate(out), np.concatenate(fl)) if out else (np.zeros(0), np.zeros(0))
+
+
+NOSECH = [None]
+if hasattr(_LIB, "vtlTdsSetNoseChannel"):
+    _LIB.vtlTdsSetNoseChannel.argtypes = [ctypes.c_double]; _LIB.vtlTdsSetNoseChannel.restype = ctypes.c_int
+
+
+def set_nose_channel(half_gap_cm):
+    """[bun] The nose as a labyrinth of fine channels of this half-gap (cm) for its air friction; 0 = off."""
+    NOSECH[0] = float(half_gap_cm)
+    if _LIB.vtlTdsSetNoseChannel(NOSECH[0]) != 0:
+        raise RuntimeError("vtlTdsSetNoseChannel failed")
 
 
 def set_slit(half_width_cm):
@@ -264,6 +279,8 @@ def use_speaker(path):
         set_walls(*WALLS[0][0], nose=WALLS[0][1])
     if SLIT[0] is not None:
         set_slit(SLIT[0])
+    if NOSECH[0] is not None:
+        set_nose_channel(NOSECH[0])
     if WALLRAD[0] is not None:
         set_wall_radiation(WALLRAD[0])
     if OUTBW[0] is not None:

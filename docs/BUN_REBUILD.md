@@ -1,0 +1,145 @@
+# Method step 3: the bun mouth rebuilt, and its capacity test (from 2026-12-10)
+
+ROADMAP "THE METHOD NOW", step 3: *rebuild the bun mouth with every part N and M need; capacity tests (held n, m)
+before any fitting.* Voice source: his buzz opening his folds (Da Boss 12-10; `docs/HIS_BUZZ.md`).
+
+**Status (12-10, first pass):**
+- **Built:** a labelled candidate; the baseline is untouched.
+- **Capacity test, held n and m:** not yet. No bun part we know of, alone or in the tests so far, makes his first
+  and last n's darkness.
+- **Nothing heard yet;** nothing adopted.
+
+Code: `scripts/rebuild/bun3.py` (the mouth), `capacity3.py` (the ladder), `capacity3b.py` (best pose + exits),
+`structure3.py` (one part at a time), `capacity3c.py` (all parts and poses together). Results: `out/rebuild/`.
+
+## 1. What was built (`bun3.py`)
+Starting point: his bun anatomy as the baseline has it:
+- `bunmouth.py` at size 0.8;
+- his one adaptation (neck 32 mm);
+- his laryngeal cavity.
+
+It has **no bends**: every shape comes from his articulators. Then each part `docs/BUN_EQUIVALENTS.md` found missing
+from his *model*, each switchable (PARTS):
+
+| Part | Rebuild | Baseline |
+|---|---|---|
+| **seal** | Lips close to nothing (the built-in 0.2 mm gap removed). The bun's M seal: **lip folds meeting behind the incisors** (new control `folds`). **Tongue sides** (new control `sides`: level = sealed across the 6 mm diastema; lowered = two side channels, 0.037 cm²). Re-cut to the engine's 40 sections keeping every seal | lips sealed by a patch when nearly shut; the re-cut averages areas (a nearly complete seal can leak) |
+| **nose** | a rabbit's airway scaled to his 1.48 kg (Corley 2009): 4.6 cm, 1.95 cm³, 54 cm² (lining ×5.2 of its round tube) | 6.05 cm, 0.86 cm³, ~75 cm² (lining ×9.5, fitted) |
+| **sinuses** | the baseline's (two lateral recesses, the olfactory labyrinth) + the dorsal conchal sinus (0.12 cm³, Bakıcı 2020) | three |
+| **walls** | derived, not fitted: a human wall with the tissue ×0.3 as thick (his head ~0.3 × a human's): mass ×0.3, stiffness and resistance ÷0.3; tube losses at the physics value | checkpoint 8's × fitted multipliers (mass ×1-2.7, stiffness ×0.7-4.8), losses ×0.58 |
+
+**His buzz opening his folds, in his own mouth.** The opening is found once, in his "a" shape:
+- His airflow is matched to 0.2 %.
+- The widest opening is 0.65 mm² at 900 Pa (the man-sized test mouth needed 1.36 mm²).
+- For other pitches, each of his cycles is re-timed. That is a change to the source only (rule 2b).
+
+**Engine additions** (`[bun]`, off unless used; default output checked bit-identical after each):
+- the folds-opening mode now honours the diagnostic exit weights;
+- `vtlTdsSetNoseChannel`: the nose as a labyrinth of fine channels, for its air friction;
+- `synth_area` takes per-frame walls.
+
+Engine limit found: two side pockets at once fail (its matrix solver). A *pair* of cheek spaces is therefore one
+pocket with twice the volume and opening; acoustically the same for a symmetric pair.
+
+## 2. The capacity ladder (`capacity3.py`)
+**Setup.**
+- Held 0.3 s.
+- **n by hand:** tip sealed behind the incisors, sides level, soft palate fully open, jaw 0.2, lips 0.5, the rest
+  neutral. Played at each of his n's pitches.
+- **m by hand:** lip folds and lips shut, tip down, soft palate open, jaw 0.2.
+- **Compared with his murmurs:** tones relative to the 1st (150 Hz-4 kHz, rms dB), and bands relative to the 1st
+  tone's band.
+
+**His murmurs, bands (dB re the 1st tone):**
+
+| Band | n@0.05 | n@0.30 | m@0.52 | n@0.73 |
+|---|---|---|---|---|
+| 0.5-1 kHz | −17 | −17 | −28 | −16 |
+| 1-2 kHz | **−53** | −26 | −35 | **−43** |
+| 2-4 kHz | −34 | −21 | −48 | −51 |
+| 4-8 kHz | −56 | −53 | −58 | −59 |
+
+Tones rms (dB) for n@0.05 / n@0.30 / m / n@0.73:
+
+| Rung | rms (dB) |
+|---|---|
+| R0 the baseline's parts, no bends | 13.5 / 7.7 / 8.9 / 12.4 |
+| R1 + complete seals | 14.5 / 7.6 / 10.3 / 13.9 |
+| R2 + rabbit nose | 23.0 / 9.5 / 18.4 / 23.3 |
+| R3 + rabbit sinuses | 23.1 / 9.6 / 18.5 / 23.5 |
+| R4 + bun walls (the full rebuild) | 21.8 / 8.6 / 17.2 / 22.1 |
+| full rebuild, nose back to the baseline's | **13.6 / 7.0 / 8.7 / 13.0** |
+| full rebuild, seal back | 20.4 / 7.0 / 15.6 / 20.4 |
+| full rebuild, sinuses back | 21.7 / 8.5 / 17.0 / 21.9 |
+| full rebuild, walls back | 23.1 / 9.6 / 18.5 / 23.5 |
+
+- **The rabbit-sized nose makes every murmur 8-10 dB worse** (brighter). Its airway is wider, so the same lining
+  damps less of it and it is a weaker low-pass. The baseline's narrower nose (fitted) is closer to his.
+- The other parts move things by ≤ 2 dB. Bun walls are 1-2 dB better than the fitted ones. The "seal" switch moves
+  1-2 dB, from where the m seals and how the tube is re-cut.
+- **Tongue sides work as a control:** lowered (0.037 cm² side channels), the n gains +12 / +5 dB at 0.5-1 / 1-2 kHz
+  with the baseline's nose: toward an L, as VocalTractLab's TS3.
+
+## 3. The best each murmur can do inside his anatomy (`capacity3b.py`)
+Articulators free, the closure kept.
+
+| Config | n@0.05 | n@0.30 | m | n@0.73 |
+|---|---|---|---|---|
+| baseline nose: rms dB | 12.0 | 5.7 | 6.3 | 10.8 |
+| baseline nose: bands minus his | +5 / **+24** / +5 / +12 | −5 / +1 / −6 / +5 | +2 / +4 / +14 / +12 | +4 / **+15** / +21 / +18 |
+| rabbit nose: rms dB | 19.5 | 7.0 | 13.9 | 19.4 |
+
+- The second n (his bright one) is within reach.
+- The first and last n and the m are not: their 1-2 kHz darkness is 15-24 dB short.
+- Noise off: no change. By exit, the murmur's brightness is the nostrils' own sound. The walls' sound mostly adds
+  to the 1st tone (without it the n is brighter).
+
+## 4. Which bun part can darken it? One at a time (`structure3.py` + checks)
+Full rebuild, hand-set n and m, rms dB (n@0.05 / n@0.73 / m); as built 21.8 / 22.1 / 17.2.
+
+| Part (bun-plausible range) | Best |
+|---|---|
+| soft palate opening ×0.1-0.7 | 20.3 / 20.2 / 15.5 |
+| lateral recesses: ostium 0.04 → 0.0025 cm², volume 0.21-0.35 cm³ | 20.4 / 20.4 / 15.5 |
+| cheek spaces (pair) 0.2-1.0 cm³, opening 0.02-0.3 cm² | no gain (−3 dB at 1-2 kHz at most) |
+| **nostrils narrowed** ×0.5 / ×0.25 (slit nostrils) | 18.3 / 18.4 / 13.7 and **14.6 / 14.4 / 9.5** |
+| wall tissue ×0.15-1 | ±1 (a human's wall is worst) |
+| the labyrinth's fine channels (half-gap 0.36 → 0.05 mm) | none at its real size (0.36 mm); 15.7 / 15.3 / 10.3 at 0.05 mm |
+| soft palate narrowing the way into the mouth (×0.5-0.02) | **worse** (22.9-25.9) |
+| a glottal gap that never shuts (0.2-1 mm²; the recovery cannot see one) | 17.3 / 17.7 / 12.7 (baseline nose: 11.7 / 11.5 / 5.7) |
+
+## 5. What his murmur needs, read from his own buzz
+His first n's tones, minus his buzz's own tones, give the filter his body put on the buzz, radiation included.
+Relative to the 1st tone (277 Hz):
+
+| Hz | 554 | 831 | 1108 | 1385 | 1662 | 1939 | 2216 |
+|---|---|---|---|---|---|---|---|
+| his (dB) | −3.6 | −16 | −22 | −16 | −19 | −7 | +5 |
+| ours, baseline nose | +1 | +0 | +2 | (1500) +7 | | | (2200) +14 |
+
+- **The 2.2 kHz peak:** ours is at 2.15 kHz, so the nose's main resonance is right.
+- **What we lack:** his **deep, broad valley from ~0.8 to 1.7 kHz** (−16 to −22 dB) and his stronger low end.
+- A valley that deep and broad needs strong antiresonances in that range. In this engine, none of the bun's known
+  side spaces makes them: the closed mouth's dip sits at 2.9 kHz, and the sinuses' dips are narrow and weak.
+
+## 6. Where this leaves step 3 (for Da Boss)
+- The rebuilt mouth seals completely, has the tongue sides, and plays his buzz through his folds. Those parts are
+  ready.
+- His first and last n and his m: their 1-2 kHz darkness is not reachable with the bun parts as the literature gives
+  them, nor with any one of them pushed through its plausible range. The rabbit-sized nose is a step backwards in
+  this engine.
+- Candidates not yet tried:
+  - **two nasal passages** (left and right, as every mammal has; unequal sides make extra dips). The engine has one
+    combined nose; this needs an engine addition.
+  - the **olfactory labyrinth** as a large dead-end. Rabbits are keen smellers; ours is 0.125 cm³, my choice.
+  - rabbit **nostril size** from data (the biggest lever so far, but no measurement found).
+- `capacity3c.py` (every part and every pose free together, bun-plausible ranges) answers whether *any* combination
+  reaches him (§7).
+
+## 7. All parts and poses together (`capacity3c.py`)
+(filled in when the run ends)
+
+## Sources
+- Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no
+  cross-section profile or nostril size given): https://pmc.ncbi.nlm.nih.gov/articles/PMC2931321
+- Bakıcı C et al. 2020 (sinuses), Xi et al. 2016 (recesses; via `models/his_spaces.json`): see BUN_EQUIVALENTS.md.

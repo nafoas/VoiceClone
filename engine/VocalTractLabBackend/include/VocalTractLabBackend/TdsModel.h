@@ -265,6 +265,7 @@ public:
   Options options;
   /// [bun] Half-width (cm) of the slit a narrow section is assumed to be, for its air friction (human 0.6).
   double minEllipseHalfAxis_cm;
+  double noseChannelHalfGap_cm;   // [bun] > 0: the nose is a labyrinth of fine channels this half-gap wide (friction); 0 = off
   /// [bun] Sound leaves through the walls of the whole pharynx and mouth (the volume each yielding wall section
   /// moves), instead of VocalTractLab's single throat patch. Off by default (VocalTractLab's behaviour).
   bool wallRadiation;

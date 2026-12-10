@@ -15,7 +15,8 @@ Proposed by Da Boss; written here as he gave it (NIGHT_LOG 12-09 19:25, 19:26). 
 (`docs/VTL_DECONSTRUCTED.md`); step 2 first pass done 12-09 (`docs/BUN_EQUIVALENTS.md`: every part has a bun
 equivalent; what is missing is in his model, not his biology; one decision for Da Boss: his folds).
 12-10: his buzz analysed (`docs/HIS_BUZZ.md`: what is his, what the recovery added, and C1 "his buzz opening
-his folds" built and tested as a mechanism). Waiting on Da Boss's decision about his voice source before step 3.
+his folds" built and tested as a mechanism). Da Boss 12-10: "Yes, all that sounds good": his voice source for
+step 3 is his buzz opening his folds; its first A/B comes through his own rebuilt mouth. Step 3 started 12-10.
 The target is unchanged: Hummy Bnuy, his N and M heard as N and M. "No more L."
 Da Boss: *"we take the VTL mouth, in its' entirety, then we entirely deconstruct it. Like, I am talking to an
 unreasonable degree. We figure out each individual part, each surface, each cavity, each texture, every single aspect
@@ -332,7 +333,8 @@ up: too little as the low hum, too much leaking out bright and thin. That is the
   lung pressure drives air through folds whose opening follows his own recorded buzz; held open for voiceless
   sounds. First check: his vowels unchanged by ear (A/B).
   12-10: built as an engine option (`vtlSynthesisAddTubeArea`, off unless used) and tested in the x0.6 test
-  mouth (`docs/HIS_BUZZ.md` §5); not heard, not adopted.
+  mouth (`docs/HIS_BUZZ.md` §5). Da Boss 12-10: the source for the step-3 rebuild; the A/B by ear still comes
+  first, through his own mouth.
 - **C2. The engine's burst and hiss noise** with real airflow, set once against his "tʰ" and soft "s".
 - **C3. Consonant timing:** fast releases (a few ms), closure lengths and the unreleased final "t" from his clip.
 - **C4. Tongue shapes:** a groove for "s"-type sounds, his soft-"s" narrowing, side channels as a control (for a real

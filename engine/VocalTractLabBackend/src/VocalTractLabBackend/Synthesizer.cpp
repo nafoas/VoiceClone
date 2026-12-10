@@ -261,6 +261,10 @@ void Synthesizer::addArea(Tube *newTube, const double *area_cm2, double lungPres
       tdsModel->getSectionFlow(Tube::UPPER_GLOTTIS_SECTION, inflow, outflow);
       glottalFlowOut[i] = outflow;
     }
+    if ((pathWeight[0] != 1.0) || (pathWeight[1] != 1.0) || (pathWeight[2] != 1.0))   // [bun] diagnostics only
+    {
+      totalFlow_cm3_s = pathWeight[0] * mouthFlow_cm3_s + pathWeight[1] * nostrilFlow_cm3_s + pathWeight[2] * skinFlow_cm3_s;
+    }
 
     int pos = tdsModel->getSampleIndex();
     k = pos & TDS_BUFFER_MASK;

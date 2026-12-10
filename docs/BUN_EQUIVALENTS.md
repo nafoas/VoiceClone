@@ -127,6 +127,10 @@ to 1.5 kg by length (cube root of the weight ratio), and the raw figures are alw
   more so at higher frequencies, so the real labyrinth should darken the hum far more than his model's tube does.
   L_REVIEW's first finding (his n and m murmurs 11-21 dB too bright at 0.7-1.7 kHz in every version) fits that, but
   it is an idea to test, not a cause (BUILD_RULES §0).
+- **Correction (step 3, 12-10):** the "ninth of the surface" counted the bare tube only. The baseline's lining factor
+  (×9.5 of a round tube, fitted 12-04) already gives its nose ~75 cm² of effective surface, more than a rabbit's
+  (54 cm²). What it lacks is volume (0.86 cm³ against 1.95). Built at the rabbit's volume and surface, the nose made
+  every murmur 8-10 dB brighter in the engine (`docs/BUN_REBUILD.md` §2).
 - Step 3: a nose with the rabbit's volume, length and surface. In a one-dimensional tube that means many narrow
   parallel passages (the engine's slit losses can carry the surface), not one smooth pipe.
 

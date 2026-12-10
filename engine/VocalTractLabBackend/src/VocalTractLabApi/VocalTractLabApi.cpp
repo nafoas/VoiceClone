@@ -2698,6 +2698,18 @@ int vtlTdsSetSlitHalfWidth(double halfWidth_cm)
   return 0;
 }
 
+// [bun] The nose as a labyrinth of fine channels (half-gap in cm; 0 = off, VocalTractLab's round tube).
+int vtlTdsSetNoseChannel(double halfGap_cm)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  tdsModel->noseChannelHalfGap_cm = halfGap_cm;
+  return 0;
+}
+
 int vtlSetFossaDims(double length_cm, double volume_cm3)
 {
   if (!vtlApiInitialized)
