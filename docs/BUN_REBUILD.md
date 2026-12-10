@@ -122,19 +122,22 @@ Relative to the 1st tone (277 Hz):
 - A valley that deep and broad needs strong antiresonances in that range. In this engine, none of the bun's known
   side spaces makes them: the closed mouth's dip sits at 2.9 kHz, and the sinuses' dips are narrow and weak.
 
-## 6. Where this leaves step 3 (for Da Boss)
-- The rebuilt mouth seals completely, has the tongue sides, and plays his buzz through his folds. Those parts are
-  ready.
-- His first and last n and his m: their 1-2 kHz darkness is not reachable with the bun parts as the literature gives
-  them, nor with any one of them pushed through its plausible range. The rabbit-sized nose is a step backwards in
-  this engine.
+## 6. Where this leaves step 3 (for Da Boss; updated 12-10 03:05 after §7-9)
+- The rebuilt mouth seals completely, has the tongue sides, plays his buzz through his folds, and its rabbit nose now
+  has the duct above his soft palate (§8). Those parts are ready.
+- **His m:** within reach (3.8-4.7 dB) with the bun's own lip seal, several ways (§7, §9).
+- **His second n:** within reach (5.6-6.0 dB) as built.
+- **His last n:** within reach (6.7 dB) if his folds close slightly more softly there (~1 ms). That changes his buzz:
+  your call.
+- **His first n: not yet.** Its 1-2 kHz is 17-24 dB too bright with every known part, together or alone (§7), with
+  the nose that made it in VocalTractLab's mouth (§9), and with a softer voice (§9). It is a dip with a peak after it,
+  so it is in the shape of his head. About 8 dB of it is the mouth's shape as a whole (not one feature), up to 5 the
+  walls; two unequal side recesses give about 7.
 - Candidates not yet tried:
-  - **two nasal passages** (left and right, as every mammal has; unequal sides make extra dips). The engine has one
+  - **two nasal passages** (left and right, as every mammal has; unequal sides cut extra dips). The engine has one
     combined nose; this needs an engine addition.
-  - the **olfactory labyrinth** as a large dead-end. Rabbits are keen smellers; ours is 0.125 cm³, my choice.
-  - rabbit **nostril size** from data (the biggest lever so far, but no measurement found).
-- `capacity3c.py` (every part and every pose free together, bun-plausible ranges) answers whether *any* combination
-  reaches him (§7).
+  - the **olfactory labyrinth** as a large dead-end with a narrow way in (it would cut a dip of its own).
+  - rabbit **nostril size** from data.
 
 ## 7. All parts and poses together (`capacity3c.py`)
 Every shared part free inside its range (nostril end ×0.2-1, a glottal gap that never shuts 0-1 mm², the lateral
@@ -192,6 +195,42 @@ What it says (numbers advisory; nothing heard):
   8-10 dB worse" was mostly the missing duct.
 - Slower sound in the labyrinth brings the rabbit nose level with the baseline nose (×1.5-2). It does **not** make
   his first n's 1-2 kHz valley (+23 at best).
+
+## 9. Isolating swaps: is the first n's valley in the nose, the mouth or the voice?
+Numbers advisory; nothing heard. 1-2 kHz excess over his first n in brackets.
+- **The nose that made his first n in VocalTractLab's mouth** (12-08, `models/candidates/night_nose_n1.json`:
+  9.15 cm, a narrowing mid-passage, 0.78 cm³ recesses, the way into the mouth narrowed ×0.19 as the soft palate
+  opens; 4.4 dB there, [+1]) **put into the bun mouth** (`noseswap3.py`, best poses): first n 9.9 dB [+22]. With
+  the narrowing ×0.35 or none: the same. Its recesses and narrowing on the baseline nose: 9.4 [+21]. It does give the
+  m (4.2-4.7 dB). **The nose alone does not carry his first n's valley.**
+- **The reverse: VocalTractLab's first-n mouth in the rebuilt setup** (`mouthswap3.py`, his buzz through his folds,
+  walls for his size): 6.8 dB [+14] with that nose; [+15] without its narrowing; 10.0 [+18] with the baseline nose.
+  So about 8 dB of the gap is the mouth. With the baseline's fitted walls instead of his size's: 5.7 [+9], so the
+  walls are about 5 dB. The rest (to the night's [+1]) is in the setups' other differences, not traced.
+- **Inside VocalTractLab's mouth, no one feature carries those 8 dB:** the space behind the tongue tip shrunk from
+  5.75 cm³ to the bun's 0.98 cm³: [+14.5 → +16.1]; the nose opening narrowed from 0.35 to the bun's 0.058 cm²:
+  [+13.4]; the throat to the bun's volume: [+11.7]. It is spread over the whole shape.
+- **The voice** (`voice3.py`, a labelled probe, NOT adopted: it changes his buzz). His folds closing more softly
+  (his opening smoothed by 0.5-2.5 ms, the best per murmur, with the best pose):
+
+| | softened | tones rms (dB) | bands vs his (0.5-1 / 1-2 / 2-4 / 4-8 kHz) | same pose, his buzz as is |
+|---|---|---|---|---|
+| first n (277 Hz) | 0.8 ms | 9.1 | +5 / **+20** / −6 / 0 | 13.5 |
+| second n (215 Hz) | 0.5 ms | 5.6 | −5 / −1 / −4 / +1 | 6.0 |
+| m (220 Hz) | 1.15 ms | 4.2 | +2 / −4 / +2 / +2 | 8.3 |
+| last n (265 Hz) | 1.0 ms | 6.7 | +2 / +8 / −1 / +2 | 11.5 |
+
+  - **His m and last n come within reach** with a slightly softer closing (~1 ms). His second n wants his buzz
+    nearly as is.
+  - **His first n does not.** A softer voice darkens everything above 1 kHz evenly (a slope). His first n is dark
+    at 1-2 kHz and comes back up at 2-4 kHz (a dip, with a peak at 2.2 kHz after it). Pushed to 1.5 ms the voice
+    fixes its 1-2 kHz (+6) but leaves 2-4 and 4-8 kHz 29-36 dB too dark. **A dip with a peak after it is cut by
+    the shape of his head; his first n's valley is in his head, not his voice.**
+  - A glottal gap that never shuts (0.5-2 mm²) does almost nothing for either n.
+- **Two unequal side recesses** (quick probe, the parts that exist; real left and right sides differ), tuned to cut
+  at two places inside his valley (0.45 cm³ each; openings 0.0012-0.0058 cm², partly below the range used so far):
+  first n 12.0 → 8.6-8.9 dB [+24 → +17]; last n 10.8 → 8.8. They help; alone they are not enough (their dips are
+  narrow).
 
 ## Sources
 - Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no

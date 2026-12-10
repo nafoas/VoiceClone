@@ -682,6 +682,26 @@ improvement in the morning."
 - **Engine:** the nose-labyrinth friction option; addArea honours the exit weights. Default output bit-identical.
 - Running: every part and pose free together (`capacity3c.py`).
 
+### 2026-12-10 03:05 UTC: Method step 3: every part together, the rabbit nose's missing duct, isolating swaps (`docs/BUN_REBUILD.md` §6-9)
+- **Every known part and pose free together** (`capacity3c.py`; the first, gradient-based search stalled and the
+  bounded Powell could end worse than it started; both fixed, the engine checked deterministic): his m 3.8-4.1 dB,
+  last n 8.0-8.2, first n 8.2-9.0 with its 1-2 kHz still +19-20. Every helpful part went to the edge of its range
+  (nostrils ×0.2-0.3, walls at the human ratio).
+- **The rabbit nose was missing its duct:** Corley measured the nasal cavity only, so the 1.6 cm duct above his
+  soft palate was left out. With it (`rabbit_np`) the rabbit nose's score falls 43717 → 27487 (m 13.8 → 8.9 dB).
+  Sound ×1.5-2 slower in its labyrinth (a test) brings it level with the baseline nose; neither makes his first n.
+- **Isolating swaps:**
+  - The nose that made his first n in VocalTractLab's mouth does not make it in the bun mouth (9.9 dB, 1-2 kHz
+    +22).
+  - VocalTractLab's mouth in the rebuilt setup: +14 with that nose; the fitted walls instead of his size's: +9.
+  - No one feature of that mouth carries it (space behind the tip, nose opening, throat: ≤ 3 dB each).
+- **His voice, a labelled probe (not adopted):** folds closing ~1 ms more softly bring his m (4.2 dB) and last n
+  (6.7) within reach, but not his first n: a voice makes a slope, his first n has a dip with a peak after it. **His
+  first n's valley is in the shape of his head.**
+- **Two unequal side recesses** (real sides differ): first n 12.0 → 8.6 dB, 1-2 kHz +24 → +17. Helps; not enough.
+- Next: Da Boss's call on the voice (his last n) and which new part to build for the first n (two nasal passages,
+  the olfactory dead-end, nostril data).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
