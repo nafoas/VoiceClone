@@ -2616,12 +2616,61 @@ int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *v
     printf("Error: The API has not been initialized.\n");
     return 1;
   }
-  for (int i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // off the mouth from the velum on (the solver's band)
+  for (int i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // off the mouth from the velum on (the solver's band), or the nose
   {
+    if (coupling[i] >= 100) { if (tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; } continue; }   // [bun] 100+k / 200+k
     if (coupling[i] >= 0 && (coupling[i] < Tube::NUM_PHARYNX_SECTIONS || coupling[i] >= Tube::NUM_PHARYNX_MOUTH_SECTIONS - 1)) { return 2; }
   }
   tube->setPockets(coupling, neckArea, neckLength, volume);
   tdsModel->setPocketCoupling(coupling);
+  return tdsModel->wiringError ? 3 : 0;
+}
+
+// [bun] Where each of the 4 sinuses hangs: -1 = VocalTractLab's place, 100+k = nose section k, 200+k = section k of
+// the second passage. Returns 3 if a section would feed more than two branches.
+int vtlSetSinusCoupling(int *coupling)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  for (int i = 0; i < Tube::NUM_SINUS_SECTIONS; i++)
+  {
+    if (coupling[i] >= 0 && tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; }
+  }
+  tdsModel->setSinusCoupling(coupling);
+  return tdsModel->wiringError ? 3 : 0;
+}
+
+// [bun] The second nasal passage (the other side of the septum): it branches off nose section `split` (-1 = off) and
+// runs NUM_NOSE2_SECTIONS sections (lengths, areas) to its own nostril.
+int vtlSetNose2(int split, double *length_cm, double *area_cm2)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  if (split >= Tube::NUM_NOSE_SECTIONS - 1) { return 2; }
+  tube->setNose2(length_cm, area_cm2);
+  tdsModel->setNose2Split(split < 0 ? -1 : split);
+  return tdsModel->wiringError ? 3 : 0;
+}
+
+// [bun] Per side space (4 sinuses, then 4 pockets): x its neck's air friction, x its wall surface. 1 = VocalTractLab's.
+int vtlSetSideLosses(double *lossFactor, double *surfaceFactor)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  for (int i = 0; i < Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS; i++)
+  {
+    tdsModel->sideLossFactor[i] = lossFactor[i];
+    tdsModel->sideSurfaceFactor[i] = surfaceFactor[i];
+  }
   return 0;
 }
 

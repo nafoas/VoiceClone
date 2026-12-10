@@ -105,6 +105,13 @@ Tube::Tube()
     pocketSection[p_].wallMass_cgs = 0.0; pocketSection[p_].wallResistance_cgs = 6500.0;
     pocketSection[p_].wallStiffness_cgs = STANDARD_WALL_STIFFNESS_CGS; pocketSection[p_].articulator = OTHER_ARTICULATOR;
   }
+  for (int n_ = 0; n_ < NUM_NOSE2_SECTIONS; n_++)   // [bun] the second nasal passage: unwired until setNose2Split
+  {
+    nose2Section[n_].pos_cm = 0.0; nose2Section[n_].area_cm2 = 0.5; nose2Section[n_].length_cm = 0.3;
+    nose2Section[n_].volume_cm3 = 0.15;
+    nose2Section[n_].wallMass_cgs = STANDARD_WALL_MASS_CGS; nose2Section[n_].wallResistance_cgs = STANDARD_WALL_RESISTANCE_CGS;
+    nose2Section[n_].wallStiffness_cgs = STANDARD_WALL_STIFFNESS_CGS; nose2Section[n_].articulator = OTHER_ARTICULATOR;
+  }
 
   initSubglottalCavity();
   initNasalCavity();
@@ -630,6 +637,11 @@ void Tube::createSectionList()
     section[FIRST_POCKET_SECTION + i] = &pocketSection[i];
   }
 
+  for (i=0; i < NUM_NOSE2_SECTIONS; i++)   // [bun]
+  {
+    section[FIRST_NOSE2_SECTION + i] = &nose2Section[i];
+  }
+
 }
 
 
@@ -691,6 +703,13 @@ void Tube::calcPositions()
   {
     noseSection[i].pos_cm = pos;
     pos+= noseSection[i].length_cm;
+  }
+
+  pos = noseSection[3].pos_cm + noseSection[3].length_cm;   // [bun] the second passage (drawn from the duct's end)
+  for (i=0; i < NUM_NOSE2_SECTIONS; i++)
+  {
+    nose2Section[i].pos_cm = pos;
+    pos+= nose2Section[i].length_cm;
   }
 
   pos = fossaPos;
@@ -779,6 +798,7 @@ void Tube::copyStaticParts(const Tube *t)
   for (i = 0; i < NUM_SINUS_SECTIONS; i++) { sinusSection[i] = t->sinusSection[i]; }
   for (i = 0; i < NUM_FOSSA_SECTIONS; i++) { fossaSection[i] = t->fossaSection[i]; }
   for (i = 0; i < NUM_POCKET_SECTIONS; i++) { pocketSection[i] = t->pocketSection[i]; pocketCoupling[i] = t->pocketCoupling[i]; }
+  for (i = 0; i < NUM_NOSE2_SECTIONS; i++) { nose2Section[i] = t->nose2Section[i]; }   // [bun]
   for (i = 0; i < NUM_PHARYNX_MOUTH_SECTIONS; i++)   // the walls only (the geometry is interpolated)
   {
     pharynxMouthSection[i].wallMass_cgs = t->pharynxMouthSection[i].wallMass_cgs;
@@ -874,6 +894,18 @@ void Tube::setSinuses(const double *neckArea, const double *neckLength, const do
   }
 }
 
+void Tube::setNose2(const double *length_cm, const double *area_cm2)   // [bun]
+{
+  for (int i = 0; i < NUM_NOSE2_SECTIONS; i++)
+  {
+    Section *ts = &nose2Section[i];
+    ts->area_cm2 = area_cm2[i] < MIN_AREA_CM2 ? MIN_AREA_CM2 : area_cm2[i];
+    ts->length_cm = length_cm[i] < 0.01 ? 0.01 : length_cm[i];
+    ts->volume_cm3 = ts->area_cm2 * ts->length_cm;
+  }
+  calcPositions();
+}
+
 void Tube::setPocketNecks(const double *neckArea)
 {
   for (int i = 0; i < NUM_POCKET_SECTIONS; i++)
@@ -904,6 +936,12 @@ void Tube::setWalls(const double *mass, const double *resistance, const double *
     noseSection[i].wallMass_cgs = noseMass;
     noseSection[i].wallResistance_cgs = noseResistance;
     noseSection[i].wallStiffness_cgs = noseStiffness;
+  }
+  for (i = 0; i < NUM_NOSE2_SECTIONS; i++)   // [bun] the second passage: the nose's walls
+  {
+    nose2Section[i].wallMass_cgs = noseMass;
+    nose2Section[i].wallResistance_cgs = noseResistance;
+    nose2Section[i].wallStiffness_cgs = noseStiffness;
   }
 }
 

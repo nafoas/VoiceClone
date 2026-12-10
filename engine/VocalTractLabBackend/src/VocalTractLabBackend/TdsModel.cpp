@@ -49,6 +49,10 @@ const double TdsModel::NOISE_CUTOFF_FREQ = 500.0;
 TdsModel::TdsModel()
 {
   for (int p_ = 0; p_ < Tube::NUM_POCKET_SECTIONS; p_++) { pocketCoupling[p_] = -1; }   // [bun]
+  for (int s_ = 0; s_ < Tube::NUM_SINUS_SECTIONS; s_++) { sinusCoupling[s_] = -1; }      // [bun] VocalTractLab's places
+  for (int s_ = 0; s_ < Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS; s_++) { sideLossFactor[s_] = sideSurfaceFactor[s_] = 1.0; }
+  nose2Split = -1;   // [bun] no second nasal passage
+  wiringError = false;
   constrictionBuffer = new Constriction[CONSTRICTION_BUFFER_SIZE];
   constrictionMonitorTubeSection = 0;
   minEllipseHalfAxis_cm = 0.6;   // [bun] settable: vtlTdsSetSlitHalfWidth
@@ -108,6 +112,7 @@ void TdsModel::initModel()
 
   SORIterations = 0;
   timeStep = 1.0 / (double)SAMPLING_RATE;
+  wiringError = false;   // [bun]
 
   // The network components of the static tube segments must be
   // initialized once at the beginning.
@@ -142,15 +147,18 @@ void TdsModel::initModel()
   
   for (i=0; i < Tube::NUM_SINUS_SECTIONS; i++)
   {
-    branchCurrent[Tube::FIRST_SINUS_SECTION + i].sourceSection = 
-      Tube::FIRST_NOSE_SECTION + Tube::SINUS_COUPLING_SECTION[i];
+    branchCurrent[Tube::FIRST_SINUS_SECTION + i].sourceSection = (sinusCoupling[i] < 0) ?   // [bun] or where set
+      Tube::FIRST_NOSE_SECTION + Tube::SINUS_COUPLING_SECTION[i] : sideCodeToSection(sinusCoupling[i]);
   }
 
-  for (i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // [bun] side pockets: off their mouth section, or on nothing
+  for (i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // [bun] side pockets: off their mouth (or nose) section, or on nothing
   {
     branchCurrent[Tube::FIRST_POCKET_SECTION + i].sourceSection =
-      pocketCoupling[i] < 0 ? -1 : Tube::FIRST_PHARYNX_SECTION + pocketCoupling[i];
+      pocketCoupling[i] < 0 ? -1 : (pocketCoupling[i] < 100 ? Tube::FIRST_PHARYNX_SECTION + pocketCoupling[i] : sideCodeToSection(pocketCoupling[i]));
   }
+
+  // [bun] the second nasal passage: off a nose section (the septum's start), or unwired
+  branchCurrent[Tube::FIRST_NOSE2_SECTION].sourceSection = nose2Split < 0 ? -1 : Tube::FIRST_NOSE_SECTION + nose2Split;
 
   // The two currents from the mouth opening in to free space.
 
@@ -170,6 +178,16 @@ void TdsModel::initModel()
 
   bc = &branchCurrent[Tube::NUM_SECTIONS + 3];
   bc->sourceSection = Tube::LAST_NOSE_SECTION;
+  bc->targetSection = -1;
+
+  // [bun] The two currents from the second nostril into free space.
+
+  bc = &branchCurrent[Tube::NUM_SECTIONS + 4];
+  bc->sourceSection = Tube::LAST_NOSE2_SECTION;
+  bc->targetSection = -1;
+
+  bc = &branchCurrent[Tube::NUM_SECTIONS + 5];
+  bc->sourceSection = Tube::LAST_NOSE2_SECTION;
   bc->targetSection = -1;
 
 
@@ -199,8 +217,10 @@ void TdsModel::initModel()
       ts = &tubeSection[bc->sourceSection];
       if (ts->currentOut[0] == -1) 
         { ts->currentOut[0] = i; } 
-      else 
+      else if (ts->currentOut[1] == -1)
         { ts->currentOut[1] = i; }
+      else   // [bun] a section feeds at most two branches
+        { wiringError = true; printf("Error in initModel(): section %d already feeds two branches.\n", bc->sourceSection); }
     }
 
     // Where does it flow to ?
@@ -917,6 +937,12 @@ double TdsModel::proceedTimeStep(double& mouthFlow_cm3_s, double& nostrilFlow_cm
   ts = &tubeSection[Tube::LAST_NOSE_SECTION];
   if (ts->currentOut[0] != -1) { nostrilFlow_cm3_s += branchCurrent[ ts->currentOut[0] ].magnitude; }
   if (ts->currentOut[1] != -1) { nostrilFlow_cm3_s += branchCurrent[ ts->currentOut[1] ].magnitude; }
+  if (nose2Split >= 0)   // [bun] the second nostril
+  {
+    ts = &tubeSection[Tube::LAST_NOSE2_SECTION];
+    if (ts->currentOut[0] != -1) { nostrilFlow_cm3_s += branchCurrent[ ts->currentOut[0] ].magnitude; }
+    if (ts->currentOut[1] != -1) { nostrilFlow_cm3_s += branchCurrent[ ts->currentOut[1] ].magnitude; }
+  }
 
   // ****************************************************************
   // Consider the sound radiation from the skin near the glottis.
@@ -987,6 +1013,7 @@ void TdsModel::prepareTimeStep()
       ts->L    = AMBIENT_DENSITY_CGS*(ts->length / ts->area);
       ts->C    = ts->volume / (AMBIENT_DENSITY_CGS*SOUND_VELOCITY_CGS*SOUND_VELOCITY_CGS);
       ts->R[0] = (8.0*AIR_VISCOSITY_CGS * M_PI * ts->length) / (ts->area * ts->area);
+      ts->R[0] *= sideLossFactor[i - Tube::FIRST_SINUS_SECTION];   // [bun] (sinuses then pockets: contiguous)
       ts->R[1] = ts->R[0];
     }
     else
@@ -1011,7 +1038,7 @@ void TdsModel::prepareTimeStep()
       }
       // [bun] the nose as a labyrinth of fine channels: the same total area as channels of half-gap b (friction of
       // narrow passages; an ellipse with minor half-axis b and major half-axis area / (pi b))
-      if ((noseChannelHalfGap_cm > 0.0) && (i >= Tube::FIRST_NOSE_SECTION) && (i <= Tube::LAST_NOSE_SECTION))
+      if ((noseChannelHalfGap_cm > 0.0) && isNoseSection(i))
       {
         b = noseChannelHalfGap_cm;
         a = ts->area / (M_PI*b);
@@ -1039,6 +1066,7 @@ void TdsModel::prepareTimeStep()
           ((i >= Tube::FIRST_POCKET_SECTION) && (i <= Tube::LAST_POCKET_SECTION)))   // [bun]
       {
         surface = 4.0*M_PI*pow((3.0*ts->volume)/(4.0*M_PI), 2.0/3.0); // Surface of a sphere
+        surface *= sideSurfaceFactor[i - Tube::FIRST_SINUS_SECTION];   // [bun] a labyrinth's surface
       }
       else
       {
@@ -1083,7 +1111,8 @@ void TdsModel::prepareTimeStep()
     for (i = 0; i < Tube::NUM_SECTIONS; i++)
     {
       if (((i >= Tube::FIRST_PHARYNX_SECTION + 1) && (i <= Tube::LAST_MOUTH_SECTION)) ||
-        ((i >= Tube::FIRST_NOSE_SECTION + 1) && (i <= Tube::LAST_NOSE_SECTION)))
+        ((i >= Tube::FIRST_NOSE_SECTION + 1) && (i <= Tube::LAST_NOSE_SECTION)) ||
+        ((nose2Split >= 0) && (i >= Tube::FIRST_NOSE2_SECTION + 1) && (i <= Tube::LAST_NOSE2_SECTION)))   // [bun]
       {
         ts = &tubeSection[i - 1];
 
@@ -2087,7 +2116,7 @@ void TdsModel::calcMatrix()
       double L_A = sourceTs->L;
       double R_A = sourceTs->R[1];
       double S   = -lipsDipoleSource.sample;    // Spannungsquelle am Ende des Rohrabschnitts
-      if (bunLosses && (bc->sourceSection == Tube::LAST_NOSE_SECTION) && (bunNostrilDamping > 0.0))
+      if (bunLosses && isNostril(bc->sourceSection) && (bunNostrilDamping > 0.0))   // [bun] either nostril
       {
         R_A += AMBIENT_DENSITY_CGS * SOUND_VELOCITY_CGS / sourceTs->area * bunNostrilDamping;   // [bun] nostril damping
       }
@@ -2639,7 +2668,7 @@ double TdsModel::getCurrentOut(const TubeSection *ts)
 double TdsModel::bunSectionLossK(int section)
 {
   bool mouth = (section >= Tube::FIRST_PHARYNX_SECTION) && (section <= Tube::LAST_MOUTH_SECTION);
-  bool nose = (section >= Tube::FIRST_NOSE_SECTION) && (section <= Tube::LAST_NOSE_SECTION);
+  bool nose = isNoseSection(section);   // [bun] either passage
   if (!mouth && !nose) { return 0.0; }
   TubeSection *ts = &tubeSection[section];
   double A = ts->area < 1e-4 ? 1e-4 : ts->area;
@@ -2713,7 +2742,7 @@ void TdsModel::bunThermal(int section)
 {
   bunThAlpha[section] = bunThBeta[section] = 0.0;
   bool mouth = (section >= Tube::FIRST_PHARYNX_SECTION) && (section <= Tube::LAST_MOUTH_SECTION);
-  bool nose = (section >= Tube::FIRST_NOSE_SECTION) && (section <= Tube::LAST_NOSE_SECTION);
+  bool nose = isNoseSection(section);   // [bun] either passage
   if (!mouth && !nose) { bunThC[section] = 0.0; return; }
   TubeSection *ts = &tubeSection[section];
   double A = ts->area < 1e-4 ? 1e-4 : ts->area;
@@ -2741,6 +2770,27 @@ void TdsModel::bunThermal(int section)
 // ****************************************************************************
 /// [bun] Hang the side pockets off their mouth sections (re-builds the network's wiring).
 // ****************************************************************************
+
+int TdsModel::sideCodeToSection(int code) const   // [bun]
+{
+  if ((code >= 100) && (code < 100 + Tube::NUM_NOSE_SECTIONS)) { return Tube::FIRST_NOSE_SECTION + code - 100; }
+  if ((code >= 200) && (code < 200 + Tube::NUM_NOSE2_SECTIONS)) { return Tube::FIRST_NOSE2_SECTION + code - 200; }
+  return -1;
+}
+
+void TdsModel::setSinusCoupling(const int *coupling)   // [bun]
+{
+  for (int i = 0; i < Tube::NUM_SINUS_SECTIONS; i++) { sinusCoupling[i] = coupling[i]; }
+  initModel();
+  resetMotion();
+}
+
+void TdsModel::setNose2Split(int split)   // [bun]
+{
+  nose2Split = split;
+  initModel();
+  resetMotion();
+}
 
 void TdsModel::setPocketCoupling(const int *coupling)
 {

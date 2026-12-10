@@ -41,6 +41,9 @@ same way with the same physics, except it is a Bun mouth."*
    his folds. His m and second n within reach; his last n with a slightly softer fold closing (his call); his first
    n's 1-2 kHz dip not yet: it is in the shape of his head, and no known part makes it. Waiting on Da Boss: the
    voice question and which new part to build (two nasal passages, the olfactory dead-end, nostril data).
+   *Da Boss 12-10 14:07: "Yes to both- and I want the nose to incorporate all of that."* His folds close ~1 ms more
+   softly in his last n and m; his nose gets the duct, left and right passages (unequal), unequal side recesses, the
+   olfactory dead-end and nostrils from rabbit data.
 4. **The translation key: the same flexibility, not post-processing.** Da Boss (12-09): *"I am not advocating for
    Post Processing, such that you just make his mouth move to the VTL mouth after the fact, I am just saying that he
    has the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily."* So the key is a

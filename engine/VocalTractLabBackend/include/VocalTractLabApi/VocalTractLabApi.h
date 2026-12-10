@@ -858,6 +858,11 @@ C_EXPORT int vtlSetOutputPathWeights(double mouth, double nostrils, double walls
 // 16..38: from the velum to just behind the lips), its neck area and length (cm^2, cm) and cavity volume (cm^3).
 // Rebuilds the network's wiring and resets its motion. vtlSetPocketNecks changes the neck openings only.
 C_EXPORT int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *volume);
+
+// [bun] Side spaces anywhere on the nose, the second nasal passage, side-space losses (see VocalTractLabApi.cpp).
+C_EXPORT int vtlSetSinusCoupling(int *coupling);
+C_EXPORT int vtlSetNose2(int split, double *length_cm, double *area_cm2);
+C_EXPORT int vtlSetSideLosses(double *lossFactor, double *surfaceFactor);
 C_EXPORT int vtlSetPocketNecks(double *neckArea);
 // [bun] The 4 sinus slots on the nose, each set individually (neck area cm^2, neck length cm, volume cm^3).
 C_EXPORT int vtlSetSinuses(double *neckArea, double *neckLength, double *volume);

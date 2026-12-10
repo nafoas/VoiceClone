@@ -50,8 +50,8 @@ public:
   // Constants.
   // ************************************************************************
 
-  /// Two additional output currents at the mouth and nose opening
-  static const int NUM_BRANCH_CURRENTS = Tube::NUM_SECTIONS + 4;
+  /// Two additional output currents at the mouth and nose opening ([bun] + two at the second nostril)
+  static const int NUM_BRANCH_CURRENTS = Tube::NUM_SECTIONS + 6;
 
   // Max. number of non-zero places per row in the matrix (for Gauss-Seidel)
   static const int MAX_CONCERNED_MATRIX_COLUMNS = 16;
@@ -63,9 +63,9 @@ public:
   static const int NOISE_BUFFER_MASK = 7;
 
   // Max. number of non-zero places per row in the matrix when it is saved in symmetric envelope structure (for cholesky factorization)
-  static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC_ENVELOPE = 57;
+  static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC_ENVELOPE = 80;   // [bun] 57 -> 80 (room for the second passage)
   // Max. number of non-zero places per	column in the matrix when it is saved in symmetric envelope structure (for cholesky factorization)
-  static const int MAX_CONCERNED_MATRIX_ROWS_SYMMETRIC_ENVELOPE = 10;
+  static const int MAX_CONCERNED_MATRIX_ROWS_SYMMETRIC_ENVELOPE = 24;      // [bun] 10 -> 24
 
   // Max. number of non-zero places per row in the symmetric saved matrix
   static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC = 3;
@@ -272,6 +272,22 @@ public:
   /// [bun] the pharynx-mouth section each side pocket hangs off (-1 = none); set with setPocketCoupling
   int pocketCoupling[Tube::NUM_POCKET_SECTIONS];
   void setPocketCoupling(const int *coupling);
+  /// [bun] Where a side space hangs (pockets and sinuses): a code. Pockets: 0..39 a pharynx-mouth section (-1 none);
+  /// both: 100+k section k of the nose, 200+k section k of the second passage. Sinuses: -1 = VocalTractLab's place.
+  int sinusCoupling[Tube::NUM_SINUS_SECTIONS];
+  void setSinusCoupling(const int *coupling);
+  /// [bun] The second nasal passage branches off this nose section (-1 = unwired, the default).
+  int nose2Split;
+  void setNose2Split(int split);
+  /// [bun] Per side space (4 sinuses, then 4 pockets): x its neck's air friction, x its wall surface (a labyrinth's
+  /// surface vs a round cavity's). 1 = VocalTractLab's Helmholtz resonator.
+  double sideLossFactor[Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS];
+  double sideSurfaceFactor[Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS];
+  int sideCodeToSection(int code) const;   // -1 if invalid
+  bool isNoseSection(int section) const { return ((section >= Tube::FIRST_NOSE_SECTION) && (section <= Tube::LAST_NOSE_SECTION)) ||
+                                                 ((section >= Tube::FIRST_NOSE2_SECTION) && (section <= Tube::LAST_NOSE2_SECTION)); }
+  bool isNostril(int section) const { return (section == Tube::LAST_NOSE_SECTION) || ((nose2Split >= 0) && (section == Tube::LAST_NOSE2_SECTION)); }
+  bool wiringError;   // [bun] a section was asked to feed more than two branches
 
   /// [bun] Sondhi & Schroeter's tube losses (air friction and heat exchange at the walls): a series impedance per
   /// section of (rho len / A) sqrt(j w q), growing with frequency and, with a reference area, as the tube narrows

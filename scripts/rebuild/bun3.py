@@ -11,7 +11,11 @@ can add them one at a time (PARTS):
                      40 sections keeping every seal (harmonic mean: a seal's air mass), where the baseline's re-cut
                      (an average of areas) lets a nearly-complete seal leak
            "baseline" as the baseline render (lips sealed by a patch when nearly shut, M.seal)
-  nose     "rabbit"  a rabbit's nasal airway scaled to his weight (Corley et al. 2009, 4.46 kg: 5.85 cm3, 113 cm2,
+  nose     "rabbit_full" (Da Boss 12-10 14:07) his full nose: the duct above his soft palate, two unequal passages
+                     (left and right, the nasal cycle) each to its own nostril sized from Xi 2019, an unequal side
+                     recess, the olfactory dead-end (Corley's DO2) behind a thin channel, the dorsal conchal sinus,
+                     per side (full_nose())
+           "rabbit"  a rabbit's nasal airway scaled to his weight (Corley et al. 2009, 4.46 kg: 5.85 cm3, 113 cm2,
                      6.64 cm; x(1.48/4.46)^(1/3) in length: 4.6 cm, 1.9 cm3, 54 cm2): the bun model's profile, scaled
                      to that volume and length; the lining's loss carries the labyrinth's surface (x its round tube)
            "baseline" the baseline's (6.05 cm, 0.82 cm3; lining x9.5 of a round tube, ~75 cm2)
@@ -169,6 +173,87 @@ def sinuses(parts=None):
     return s
 
 
+# --- his full nose (Da Boss 12-10 14:07: "I want the nose to incorporate all of that"): PARTS nose="rabbit_full" ----
+# Corley et al. 2009 Table 2 (4.46 kg New Zealand White, both sides together): the flow-through compartments
+# (dorsal respiratory, ventral respiratory front, olfactory front, ventral back) and the dead-end (posterior olfactory,
+# 1.1% of the airflow). Xi et al. 2019: inlet velocity 0.73-2.92 m/s at 0.68-2.72 L/min -> both nostrils 0.155 cm2.
+CORLEY_FLOW = dict(vol=0.82 + 0.78 + 1.37 + 1.72, surf=26.0 + 16.5 + 16.7 + 22.1)
+CORLEY_DO2 = dict(vol=0.98, surf=26.6)
+XI_NOSTRILS = 0.155
+# Undetermined by the data (bounded search in capacity3d.py; these are the starting values):
+#   congest  the nasal cycle: one side's passage x congest of the other's (0.5-1), total kept
+#   recess   per side (ostium cm2, neck cm, volume cm3): Bakici 2020 maxillary 0.31-0.40 cm3 at his weight (one side or
+#            both: not stated), Xi 2016 slit ostium; unequal sides (BUN_REBUILD §9: 0.0012-0.0058 cm2)
+#   do2_neck the olfactory dead-end's "thin channel" from the dorsal meatus (Xi 2019): area cm2 (length 0.3 cm)
+#   dcs      dorsal conchal sinus per side (ostium, neck, volume): Bakici 2020 0.10-0.14 cm3 at his weight
+FULL = dict(congest=0.75, recess_L=(0.0058, 0.1, 0.30), recess_R=(0.0012, 0.1, 0.30), do2_neck=0.005,
+            dcs=(0.04, 0.1, 0.07), cheek=None)
+# where each side space opens: passage section j (0 = the back, at the split; 14 = the nostril). Left passage = nose
+# sections 4+j (code 100+4+j), right = the second passage's j (code 200+j). One space per section (the engine's limit).
+FULL_SITES = dict(do2=2, recess=4, dcs=7)
+SPLIT = 3                 # nose sections 0-3: the shared duct above his soft palate; the septum starts after
+VESTIBULE = 2             # the last 2 sections of each side narrow to the nostril
+
+
+def _side_profile(vol, length, nostril):
+    """15 areas for one passage: the bun model's profile, the last VESTIBULE sections narrowing (geometrically) to
+    the nostril, scaled so the passage holds vol."""
+    na0 = np.array([0.30, 0.35, 0.30, 0.25, 0.22, 0.20, 0.18, 0.16, 0.14, 0.12])
+    xc = (np.arange(10) + 0.5) / 10; c15 = (np.arange(15) + 0.5) / 15; base = np.interp(c15, xc, na0)
+    dl = length / 15
+
+    def make(k):
+        p = base * k; n0 = p[-VESTIBULE - 1]
+        p[-VESTIBULE:] = n0 * (nostril / n0) ** (np.arange(1, VESTIBULE + 1) / VESTIBULE)
+        return p
+    lo, hi = 1e-3, 10.0
+    for _ in range(60):
+        k = np.sqrt(lo * hi)
+        lo, hi = (k, hi) if make(k).sum() * dl < vol else (lo, k)
+    return make(np.sqrt(lo * hi))
+
+
+def full_nose(**kw):
+    """His full nose: the shared duct above the soft palate (nose 0-3), the left passage (nose 4-18) and the right
+    (the engine's second passage), each 15 sections to its own nostril. Returns a dict of everything the engine needs."""
+    f = dict(FULL, **kw)
+    s = (HIS_KG / CORLEY["kg"]) ** (1 / 3)
+    length = CORLEY["length"] * s
+    vflow = CORLEY_FLOW["vol"] * s ** 3; sflow = CORLEY_FLOW["surf"] * s ** 2
+    nostril = XI_NOSTRILS / 2 * s ** 2
+    v_open = vflow / (1 + f["congest"])
+    pL = _side_profile(v_open, length, nostril); pR = _side_profile(v_open * f["congest"], length, nostril)
+    L15 = np.full(15, length / 15)
+    dl = (S_SOFT[1] - S_SOFT[0]) / 10.0 * SIZE; da = NP_AREA * SIZE ** 2
+    dsurf = 2 * np.sqrt(np.pi * da) * dl
+    round_surf = float(np.sum(2 * np.sqrt(np.pi * pL) * L15) + np.sum(2 * np.sqrt(np.pi * pR) * L15))
+    lining = (sflow + dsurf) / (round_surf + dsurf)
+    v_do2 = CORLEY_DO2["vol"] / 2 * s ** 3; s_do2 = CORLEY_DO2["surf"] / 2 * s ** 2
+    sphere = 4 * np.pi * (3 * v_do2 / (4 * np.pi)) ** (2 / 3)
+    j = FULL_SITES; left, right = (lambda q: 100 + SPLIT + 1 + q), (lambda q: 200 + q)
+    pockets = [(-1, 0.05, 0.2, 1e-4), (left(j["dcs"]), *f["dcs"]), (right(j["dcs"]), *f["dcs"])]
+    if f["cheek"] is not None:        # (cheek volume, opening): his cheek space off the mouth (section 28)
+        pockets[0] = (28, f["cheek"][1], 0.2, f["cheek"][0])
+    return dict(nose_len=np.r_[np.full(4, dl / 4), L15], nose_area=np.r_[np.full(4, da), pL], lining=lining,
+                nose2=(SPLIT, L15, pR),
+                sinuses=[f["recess_L"], f["recess_R"], (f["do2_neck"], 0.3, v_do2), (f["do2_neck"], 0.3, v_do2)],
+                sinus_codes=[left(j["recess"]), right(j["recess"]), left(j["do2"]), right(j["do2"])],
+                surface=[1.0, 1.0, s_do2 / sphere, s_do2 / sphere], pockets=pockets,
+                info=dict(length_cm=round(length, 2), duct=(round(dl, 2), round(da, 3)), vol_L=round(pL.sum() * length / 15, 3),
+                          vol_R=round(pR.sum() * length / 15, 3), nostril_cm2=round(nostril, 4), lining=round(lining, 2),
+                          do2=(round(v_do2, 3), round(s_do2, 2), round(s_do2 / sphere, 2))))
+
+
+def apply_full_nose(fn):
+    """Wire his full nose into the engine (the order avoids a section briefly feeding three branches)."""
+    V.set_pockets([], [], [], [])
+    V.set_side_anatomy(TRACHEA[0], TRACHEA[1], fn["nose_len"], fn["nose_area"], 0.05, 0.3, 1e-4)
+    V.set_nose2(*fn["nose2"])
+    V.set_sinuses(fn["sinuses"]); V.set_sinus_coupling(fn["sinus_codes"])
+    V.set_side_losses(surface=fn["surface"])
+    c, a, l, v = zip(*fn["pockets"]); V.set_pockets(list(c), list(a), list(l), list(v))
+
+
 _RHO, _C = 1.14e-3, 35000.0
 _SS_A, _SS_B, _SS_W0 = 130 * np.pi, (30 * np.pi) ** 2, 406 * np.pi
 
@@ -187,17 +272,25 @@ def walls(areas, parts=None):
     m, r, k = (q.copy() for q in _ck8(areas))
     for name, idx in REGIONS.items():
         fm, fr, fk = BASE_TISSUE[name]; ii = list(idx); m[ii] *= fm; r[ii] *= fr; k[ii] *= fk
-    nl, na, _ = nose(parts); nm, nr, nk = _ck8(np.array([na.mean()])); fm, fr, fk = BASE_TISSUE["nose"]
+    na = full_nose()["nose_area"] if parts["nose"] == "rabbit_full" else nose(parts)[1]
+    nm, nr, nk = _ck8(np.array([na.mean()])); fm, fr, fk = BASE_TISSUE["nose"]
     return (m, r, k), (nm[0] * fm, nr[0] * fr, nk[0] * fk)
 
 
-def setup(parts=None):
-    """The engine set to his rebuilt anatomy (everything outside the moving tube)."""
+def setup(parts=None, full=None):
+    """The engine set to his rebuilt anatomy (everything outside the moving tube). full: rabbit_full's undetermined
+    parts (FULL keys); returns full_nose()'s dict for rabbit_full."""
     parts = dict(PARTS, **(parts or {}))
     V.set_wall_radiation(True); V.set_slit(SLIT); V.set_output_bandwidth(20000.0)
+    q = 4.0 * (1.0 if parts["walls"] == "bun" else BASE_LOSS_Q)
+    if parts["nose"] == "rabbit_full":
+        fn = full_nose(**(full or {})); V.set_options(fossa=False)
+        V.set_losses(True, q=q, ref_area=3.0, nose_factor=float(fn["lining"]), nostril_damping=float(NOSTRIL))
+        apply_full_nose(fn)
+        return fn
+    V.set_pockets([], [], [], []); V.reset_side_wiring()
     nl, na, lining = nose(parts)
     V.set_side_anatomy(TRACHEA[0], TRACHEA[1], nl, na, 0.05, 0.3, 1e-4); V.set_options(fossa=False)
-    q = 4.0 * (1.0 if parts["walls"] == "bun" else BASE_LOSS_Q)
     V.set_losses(True, q=q, ref_area=3.0, nose_factor=float(lining), nostril_damping=float(NOSTRIL))
     V.set_sinuses(sinuses(parts))
     V.set_pockets([], [], [], [])

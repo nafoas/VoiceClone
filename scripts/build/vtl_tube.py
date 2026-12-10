@@ -136,6 +136,52 @@ def set_sinuses(sinuses):
     _LIB.vtlSetSinuses(*[a.ctypes.data_as(_D) for a in arr])
 
 
+NOSE2 = [None]; SCOUP = [None]; SLOSS = [None]   # [bun] re-applied after a speaker load
+if hasattr(_LIB, "vtlSetNose2"):
+    _LIB.vtlSetNose2.argtypes = [ctypes.c_int, _D, _D]; _LIB.vtlSetNose2.restype = ctypes.c_int
+    _LIB.vtlSetSinusCoupling.argtypes = [_I]; _LIB.vtlSetSinusCoupling.restype = ctypes.c_int
+    _LIB.vtlSetSideLosses.argtypes = [_D, _D]; _LIB.vtlSetSideLosses.restype = ctypes.c_int
+NOSE2_N = 15            # sections of the second nasal passage (Tube::NUM_NOSE2_SECTIONS)
+
+
+def set_nose2(split, lengths=None, areas=None):
+    """(Our build, [bun]) the second nasal passage (the other side of the septum): it branches off nose section
+    `split` (0..17; -1 = off, VocalTractLab's single passage) and runs 15 sections (lengths cm, areas cm2, the
+    split side first) to its own nostril. Side spaces hang on it with codes 200+k (set_sinus_coupling, set_pockets)."""
+    ln = np.ascontiguousarray(np.full(NOSE2_N, 0.3) if lengths is None else lengths, np.float64)
+    ar = np.ascontiguousarray(np.full(NOSE2_N, 0.5) if areas is None else areas, np.float64)
+    assert len(ln) == NOSE2_N and len(ar) == NOSE2_N
+    NOSE2[0] = (int(split), ln, ar)
+    r = _LIB.vtlSetNose2(int(split), ln.ctypes.data_as(_D), ar.ctypes.data_as(_D))
+    if r != 0:
+        raise RuntimeError(f"vtlSetNose2 returned {r} (split {split})")
+
+
+def set_sinus_coupling(codes):
+    """(Our build, [bun]) where each of the 4 sinuses hangs: -1 = VocalTractLab's place (nose 8, 9, 11, 12),
+    100+k = nose section k, 200+k = section k of the second passage. No section may feed more than two branches."""
+    c = np.ascontiguousarray(np.r_[codes, [-1] * (4 - len(codes))][:4], np.int32)
+    SCOUP[0] = c
+    r = _LIB.vtlSetSinusCoupling(c.ctypes.data_as(_I))
+    if r != 0:
+        raise RuntimeError(f"vtlSetSinusCoupling returned {r} (codes {c})")
+
+
+def set_side_losses(loss=None, surface=None):
+    """(Our build, [bun]) per side space (the 4 sinuses, then the 4 pockets): x its neck's air friction, x its wall
+    surface (vs a sphere of its volume: a labyrinth's folds). Missing = 1 (VocalTractLab's)."""
+    lo = np.ascontiguousarray(np.r_[loss if loss is not None else [], [1.0] * 8][:8], np.float64)
+    su = np.ascontiguousarray(np.r_[surface if surface is not None else [], [1.0] * 8][:8], np.float64)
+    SLOSS[0] = (lo, su)
+    _LIB.vtlSetSideLosses(lo.ctypes.data_as(_D), su.ctypes.data_as(_D))
+
+
+def reset_side_wiring():
+    """Back to VocalTractLab's single nose: no second passage, sinuses at their places, side losses x1."""
+    if NOSE2[0] is not None:
+        set_nose2(-1); set_sinus_coupling([-1] * 4); set_side_losses(); NOSE2[0] = SCOUP[0] = SLOSS[0] = None
+
+
 def set_pocket_necks(neck_area):
     a = np.ascontiguousarray(np.r_[neck_area, [1e-4] * (4 - len(neck_area))][:4], np.float64)
     _LIB.vtlSetPocketNecks(a.ctypes.data_as(_D))
@@ -289,6 +335,12 @@ def use_speaker(path):
         set_path_weights(*PATHW[0])
     if LOSSES[0] is not None:
         set_losses(*LOSSES[0])
+    if NOSE2[0] is not None:          # [bun] the second passage before anything hangs on it
+        _LIB.vtlSetNose2(NOSE2[0][0], NOSE2[0][1].ctypes.data_as(_D), NOSE2[0][2].ctypes.data_as(_D))
+    if SCOUP[0] is not None:
+        _LIB.vtlSetSinusCoupling(SCOUP[0].ctypes.data_as(_I))
+    if SLOSS[0] is not None:
+        _LIB.vtlSetSideLosses(SLOSS[0][0].ctypes.data_as(_D), SLOSS[0][1].ctypes.data_as(_D))
     if POCKETS[0] is not None:
         _LIB.vtlSetPockets(POCKETS[0][0].ctypes.data_as(_I), *[a.ctypes.data_as(_D) for a in POCKETS[0][1]])
     c = [ctypes.c_int() for _ in range(5)]; d = ctypes.c_double()

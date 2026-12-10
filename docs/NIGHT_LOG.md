@@ -702,6 +702,17 @@ improvement in the morning."
 - Next: Da Boss's call on the voice (his last n) and which new part to build for the first n (two nasal passages,
   the olfactory dead-end, nostril data).
 
+- **12-10 14:07** **Da Boss: "Yes to both- and I want the nose to incorporate all of that."**
+  - **His voice:** his folds close about 1 ms more softly in his last n and m (`voice3.py`: m 1.15 ms, last n 1.0).
+    His buzz is otherwise unchanged; his first and second n and his vowels keep it as is.
+  - **His nose gets every part** (`docs/BUN_REBUILD.md` §6):
+    - the duct above his soft palate;
+    - left and right passages, unequal (an engine addition);
+    - unequal side recesses;
+    - the olfactory labyrinth as a large dead-end with a narrow way in;
+    - nostrils sized from rabbit data.
+  - Then the held capacity test of all four murmurs.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
