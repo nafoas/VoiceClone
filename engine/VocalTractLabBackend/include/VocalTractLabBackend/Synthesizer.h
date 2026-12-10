@@ -67,6 +67,14 @@ public:
   // [bun] The tube driven by a given airflow at the top of the folds (his own buzz), one value per sample
   // (cm^3/s); the engine's vocal folds are not used (held shut, no aspiration).
   void addFlow(Tube *newTube, const double *flow_cm3_s, int numSamples, vector<double> &audio);
+  // [bun] The tube driven by lungs pushing air through folds whose OPENING is given (his buzz opening his folds):
+  // area_cm2 per sample (both glottis sections), the lungs at lungPressure_dPa, folds glottisThickness_cm deep. The
+  // airflow comes from the physics (pressure across the folds, the air's mass, the tube's load); glottalFlowOut
+  // (optional, per sample) receives the flow leaving the folds. No aspiration noise.
+  // followPressure: the opening shrinks with the push across the folds, as VocalTractLab's geometric folds'
+  // swing does: area x sqrt(max(0, lung - supraglottal (25 Hz low-pass)) / lung).
+  void addArea(Tube *newTube, const double *area_cm2, double lungPressure_dPa, double glottisThickness_cm,
+               int numSamples, vector<double> &audio, double *glottalFlowOut, bool followPressure = false);
   // [bun] The output's band limit (Hz; VocalTractLab's own: SYNTHETIC_SPEECH_BANDWIDTH_HZ = 12000).
   void setOutputBandwidth(double bandwidth_hz);
   // [bun] (diagnostics) how much of each exit is heard in addFlow(): mouth, nostrils, walls (default 1, 1, 1).
@@ -113,6 +121,8 @@ private:
   double *outputFlow;
   double *outputPressure;
   IirFilter outputPressureFilter;
+  // [bun] addArea(): the pressure above the folds, low-passed at 25 Hz (as GeometricGlottis does), for followPressure
+  IirFilter areaSupraPressureFilter;
   bool initialShapesSet;
 
   // **************************************************************************

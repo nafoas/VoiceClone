@@ -2530,6 +2530,44 @@ int vtlSynthesisAddTubeFlow(int numNewSamples, double *audio,
   return 0;
 }
 
+
+// [bun] See VocalTractLabApi.h.
+int vtlSynthesisAddTubeArea(int numNewSamples, double *audio,
+  double *tubeLength_cm, double *tubeArea_cm2, int *tubeArticulator,
+  double incisorPos_cm, double velumOpening_cm2, double tongueTipSideElevation,
+  double *glottisArea_cm2, double lungPressure_dPa, double glottisThickness_cm, double *glottalFlow_cm3_s,
+  int followPressure)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  Tube::Articulator articulator[Tube::NUM_PHARYNX_MOUTH_SECTIONS];
+  int i;
+  for (i = 0; i < Tube::NUM_PHARYNX_MOUTH_SECTIONS; i++)
+  {
+    articulator[i] = (Tube::Articulator)tubeArticulator[i];
+  }
+  tube->setPharynxMouthGeometry(tubeLength_cm, tubeArea_cm2, articulator, incisorPos_cm, tongueTipSideElevation);
+  tube->setVelumOpening(velumOpening_cm2);
+  tube->setAspirationStrength(-200.0);
+
+  vector<double> audioVector;
+  synthesizer->addArea(tube, glottisArea_cm2, lungPressure_dPa, glottisThickness_cm, numNewSamples, audioVector, glottalFlow_cm3_s,
+    followPressure != 0);
+  if ((int)audioVector.size() != numNewSamples)
+  {
+    printf("Error in vtlSynthesisAddTubeArea(): Number of audio samples is wrong.\n");
+    return 2;
+  }
+  for (i = 0; i < numNewSamples; i++)
+  {
+    audio[i] = audioVector[i];
+  }
+  return 0;
+}
+
 int vtlSetSideAnatomy(double tracheaLength_cm, double tracheaArea_cm2,
                       double *noseLength_cm, double *noseArea_cm2, double sinusScale,
                       double fossaLength_cm, double fossaVolume_cm3)

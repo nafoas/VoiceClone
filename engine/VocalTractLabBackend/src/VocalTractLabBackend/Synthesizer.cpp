@@ -96,6 +96,8 @@ void Synthesizer::reset()
   tdsModel->resetMotion();
 
   outputPressureFilter.resetBuffers();
+  areaSupraPressureFilter.createChebyshev(25.0 / (double)SAMPLING_RATE, false, 4);   // [bun] addArea()
+  areaSupraPressureFilter.resetBuffers();
 
   initialShapesSet = false;
 
@@ -190,6 +192,74 @@ void Synthesizer::addFlow(Tube *newTube, const double *flow_cm3_s, int numSample
     if ((pathWeight[0] != 1.0) || (pathWeight[1] != 1.0) || (pathWeight[2] != 1.0))   // [bun] diagnostics only
     {
       totalFlow_cm3_s = pathWeight[0] * mouthFlow_cm3_s + pathWeight[1] * nostrilFlow_cm3_s + pathWeight[2] * skinFlow_cm3_s;
+    }
+
+    int pos = tdsModel->getSampleIndex();
+    k = pos & TDS_BUFFER_MASK;
+    outputFlow[k] = totalFlow_cm3_s;
+    outputPressure[k] = (outputFlow[k] - outputFlow[(k - 1) & TDS_BUFFER_MASK]) / tdsModel->timeStep;
+    audio[i] = outputPressureFilter.getOutputSample(outputPressure[k]) * 1e-7;
+  }
+  prevTube = *newTube;
+}
+
+
+// ****************************************************************************
+/// [bun] Like addFlow(), but the folds are an opening of the given area (cm^2 per sample; both glottis sections,
+/// the lower 2/3 and the upper 1/3 of glottisThickness_cm), and the lungs push air through it at lungPressure_dPa
+/// (from the first windpipe section, as add() does). The flow through the folds is not given: the simulation
+/// computes it from the pressures on both sides, the air's mass and the tube. glottalFlowOut (may be NULL): the
+/// flow leaving the upper glottis section, per sample.
+// ****************************************************************************
+
+void Synthesizer::addArea(Tube *newTube, const double *area_cm2, double lungPressure_dPa, double glottisThickness_cm,
+                          int numSamples, vector<double> &audio, double *glottalFlowOut, bool followPressure)
+{
+  int i, k;
+  if (initialShapesSet == false)
+  {
+    prevTube = *newTube;
+    initialShapesSet = true;
+    return;
+  }
+  if (numSamples < 1)
+  {
+    return;
+  }
+  audio.resize(numSamples);
+
+  double length_cm[Tube::NUM_GLOTTIS_SECTIONS] = { glottisThickness_cm * 2.0 / 3.0, glottisThickness_cm / 3.0 };
+  double area[Tube::NUM_GLOTTIS_SECTIONS];
+  double ratio, inflow, outflow;
+  bool filtering;
+  double totalFlow_cm3_s, mouthFlow_cm3_s, nostrilFlow_cm3_s, skinFlow_cm3_s;
+
+  for (i = 0; i < numSamples; i++)
+  {
+    ratio = (double)i / (double)numSamples;
+    tube.interpolate(&prevTube, newTube, ratio);
+    double scale = 1.0;
+    if (followPressure && (lungPressure_dPa > 0.0))
+    {
+      double supra = areaSupraPressureFilter.getOutputSample(tdsModel->getSectionPressure(Tube::FIRST_PHARYNX_SECTION));
+      double trans = lungPressure_dPa - supra;
+      scale = (trans > 0.0) ? sqrt(trans / lungPressure_dPa) : 0.0;
+    }
+    area[0] = area_cm2[i] * scale;
+    area[1] = area_cm2[i] * scale;
+    tube.setGlottisGeometry(length_cm, area);
+    tube.setAspirationStrength(-200.0);
+
+    filtering = (tdsModel->getSampleIndex() != 0);
+    tdsModel->setTube(&tube, filtering);
+    tdsModel->setFlowSource(0.0, -1);
+    tdsModel->setPressureSource(lungPressure_dPa, Tube::FIRST_TRACHEA_SECTION);
+
+    totalFlow_cm3_s = tdsModel->proceedTimeStep(mouthFlow_cm3_s, nostrilFlow_cm3_s, skinFlow_cm3_s);
+    if (glottalFlowOut != NULL)
+    {
+      tdsModel->getSectionFlow(Tube::UPPER_GLOTTIS_SECTION, inflow, outflow);
+      glottalFlowOut[i] = outflow;
     }
 
     int pos = tdsModel->getSampleIndex();

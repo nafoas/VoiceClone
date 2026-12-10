@@ -874,6 +874,16 @@ C_EXPORT int vtlSynthesisAddTubeFlow(int numNewSamples, double *audio,
   double incisorPos_cm, double velumOpening_cm2, double tongueTipSideElevation,
   double *glottalFlow_cm3_s);
 
+// [bun] Like vtlSynthesisAddTubeFlow, but the folds are an opening of the given area (cm^2 per new sample) and the
+// lungs push air through it (lungPressure_dPa): the airflow comes from the physics. glottalFlow_cm3_s (may be NULL)
+// receives the flow leaving the folds, per new sample. followPressure != 0: the opening shrinks with the push across
+// the folds (x sqrt((lung - supraglottal low-passed) / lung)), as VocalTractLab's geometric folds' swing does.
+C_EXPORT int vtlSynthesisAddTubeArea(int numNewSamples, double *audio,
+  double *tubeLength_cm, double *tubeArea_cm2, int *tubeArticulator,
+  double incisorPos_cm, double velumOpening_cm2, double tongueTipSideElevation,
+  double *glottisArea_cm2, double lungPressure_dPa, double glottisThickness_cm, double *glottalFlow_cm3_s,
+  int followPressure);
+
 C_EXPORT int vtlSetSideAnatomy(double tracheaLength_cm, double tracheaArea_cm2,
                                double *noseLength_cm, double *noseArea_cm2, double sinusScale,
                                double fossaLength_cm, double fossaVolume_cm3);

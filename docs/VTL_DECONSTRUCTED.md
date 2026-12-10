@@ -220,6 +220,8 @@ carries the human ones whatever the speaker file says); wall tissue settable per
 (neck + cavity) off any mouth section; the friction slit half-width settable (VTL: 0.6 cm, human); Sondhi &
 Schroeter wall losses (friction and heat, ~√f); nostril damping; sound radiated by the yielding walls; an output
 band limit; and **`addFlow`: the tube driven by a given airflow (his recovered buzz) instead of VTL's folds**.
+12-10: **`addArea`: folds whose opening is given (his buzz as the opening) with the lungs pushing air through**,
+optionally shrinking as pressure builds above them, as VTL's geometric folds do (`docs/HIS_BUZZ.md` §5).
 
 ## 6. How the air moves: the time-domain simulation (`TdsModel.cpp`)
 

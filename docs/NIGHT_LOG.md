@@ -639,6 +639,24 @@ improvement in the morning."
 - One rule-9 candidate, only if step 3 shows the need: roomier cheeks (the mouth behind the seal).
 - Corrected a wrong citation in BUN_MOUTH.md (PMC7711434 is a skull-shape paper).
 
+### 2026-12-10 01:36 UTC: his buzz, what makes it his, and his buzz through his folds (`docs/HIS_BUZZ.md`)
+- Da Boss asked what makes his recovered buzz his own, where it comes from, and whether his buzz could simply go
+  through his folds. A known pulse sent through known mouths and recovered with his exact method
+  (`buzz_recovery_test.py`) separates him from the method:
+  - **his:** melody, steadiness (jitter 0.9-2 %, cycles 99.7-100 % alike), breath, and the softness of his closure
+    (in open vowels the method is within ~2 dB: true H1-H2 ≈ 13-17 dB, NAQ ≈ 0.2);
+  - **the method's:** his OQ (~0.8 whatever the truth), the pulse's skew, the n's buzz, the high closed "ee", and
+    anything above ~5 kHz.
+  - His pitch (214-390 Hz) sits below excised rabbit folds' range (onset ~494 Hz), another reason a fold model is
+    not him.
+- **C1 built as an engine option** (`vtlSynthesisAddTubeArea`, `[bun]`, off unless used; default output checked
+  bit-identical): his buzz sets the folds' opening and the lungs push. Tested in the x0.6 test mouth:
+  - his flow is reproduced (0.4 %) with a 1.36 mm² peak opening at 900 Pa;
+  - the same "a" is within 1 dB to ~2 kHz and +3-5 dB at 2.4-3 kHz;
+  - an N acts back on his buzz (5th tone +7.7 dB);
+  - a sealed mouth falls 13-17 dB, against 6 dB for today's pushed buzz.
+  - Not heard and not adopted: the decision is Da Boss's.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

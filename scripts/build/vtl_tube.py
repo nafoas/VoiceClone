@@ -74,6 +74,10 @@ if hasattr(_LIB, "vtlSynthesisAddTubeFlow"):
     _LIB.vtlSynthesisAddTubeFlow.argtypes = [ctypes.c_int, _D, _D, _D, _I, ctypes.c_double, ctypes.c_double, ctypes.c_double, _D]
     _LIB.vtlSynthesisAddTubeFlow.restype = ctypes.c_int
     _LIB.vtlTdsSetWallRadiation.argtypes = [ctypes.c_bool]; _LIB.vtlTdsSetWallRadiation.restype = ctypes.c_int
+if hasattr(_LIB, "vtlSynthesisAddTubeArea"):   # [bun] his folds opened by a given opening (synth_area)
+    _LIB.vtlSynthesisAddTubeArea.argtypes = [ctypes.c_int, _D, _D, _D, _I, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                                             _D, ctypes.c_double, ctypes.c_double, _D, ctypes.c_int]
+    _LIB.vtlSynthesisAddTubeArea.restype = ctypes.c_int
 
 
 LOSSES = [None]
@@ -185,6 +189,35 @@ def synth_flow(frames, flow, walls=None, necks=None):
         if n:
             out.append(buf.copy())
     return np.concatenate(out) if out else np.zeros(0)
+
+
+def synth_area(frames, area, lung_dPa, thickness_cm=0.045, follow=False):
+    """[bun] His folds opened by a given opening (his buzz opening his folds; ROADMAP C1): the lungs push air at
+    lung_dPa through folds whose area (cm2 per sample at SR, (len(frames) - 1) * STEP long) is given, thickness_cm
+    deep; the airflow comes from the physics. follow: the opening shrinks with the push across the folds
+    (x sqrt((lung - pressure above them, 25 Hz low-pass) / lung)), as VocalTractLab's geometric folds do.
+    frames: as synth. Returns (audio, flow through the folds, cm3/s)."""
+    if not hasattr(_LIB, "vtlSynthesisAddTubeArea"):
+        raise RuntimeError("vtlSynthesisAddTubeArea needs our engine build (bash engine/build.sh)")
+    _LIB.vtlSynthesisReset()
+    out, fl = [], []; buf = np.zeros(STEP); fbuf = np.zeros(STEP); area = np.ascontiguousarray(area, np.float64)
+    for k, fr in enumerate(frames):
+        n = 0 if k == 0 else STEP
+        L = np.ascontiguousarray(fr["lengths"], np.float64)
+        A = np.ascontiguousarray(np.maximum(fr["areas"], 1e-4 if k == 0 else 0.0), np.float64)
+        art = np.ascontiguousarray(fr["artic"], np.int32)
+        seg = np.ascontiguousarray(area[(k - 1) * STEP: k * STEP] if k else np.zeros(1))
+        if n and len(seg) < n:
+            seg = np.r_[seg, np.zeros(n - len(seg))]
+        r = _LIB.vtlSynthesisAddTubeArea(n, buf.ctypes.data_as(_D), L.ctypes.data_as(_D), A.ctypes.data_as(_D),
+                                         art.ctypes.data_as(_I), float(fr["incisor"]), float(fr["velum"]),
+                                         float(fr.get("ts3", 0.0)), seg.ctypes.data_as(_D), float(lung_dPa),
+                                         float(thickness_cm), fbuf.ctypes.data_as(_D), int(bool(follow)))
+        if r != 0:
+            raise RuntimeError(f"vtlSynthesisAddTubeArea returned {r}")
+        if n:
+            out.append(buf.copy()); fl.append(fbuf.copy())
+    return (np.concatenate(out), np.concatenate(fl)) if out else (np.zeros(0), np.zeros(0))
 
 
 def set_slit(half_width_cm):
