@@ -14,7 +14,9 @@ side's recess (ostium 0.001-0.04 cm2, 0.15-0.45 cm3), the dead-end's channel (0.
 opening 0.02-0.3 cm2), wall thickness ratio (0.15-1). Per murmur: its articulators (closure kept), as capacity3c.
 Search: Powell, alternating shared body and poses, from capacity3c's best (rabbit nose); best point kept.
 Then the isolating A/B at the best point: each new part taken out alone, and his buzz as is.
-Writes out/rebuild/capacity3d.json. Run from the repo root: python scripts/rebuild/capacity3d.py"""
+BUZZ_AS_IS=1: the fair A/B for the softer closing: his buzz as is in all four, starting from the softer search's best,
+shared body and poses re-fitted.
+Writes out/rebuild/capacity3d.json (capacity3d_buzzasis.json). Run from the repo root: python scripts/rebuild/capacity3d.py"""
 import json, os, sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -32,6 +34,10 @@ PARTS = dict(B.PARTS, nose="rabbit_full")
 T = C.his_targets(); TAGS = [f"{t['lab']}@{t['t0']:.2f}" for t in T]
 OPS, _ = B.load_opening(ROOT / "out/rebuild/opening_full.npz")
 SOFT_MS = {"m@0.52": 1.15, "n@0.73": 1.0}            # Da Boss 12-10 14:07 (his folds close ~1 ms more softly)
+BUZZ_AS_IS = os.environ.get("BUZZ_AS_IS") == "1"     # the fair A/B: his buzz as is everywhere, poses re-fitted
+if BUZZ_AS_IS:
+    SOFT_MS = {}
+OUTNAME = "capacity3d_buzzasis" if BUZZ_AS_IS else "capacity3d"
 SH = ["chink_mm2", "ostium_L", "ostium_R", "recess_L", "recess_R", "cheek_vol", "cheek_open", "lambda", "congest",
       "do2_neck", "dcs_vol"]
 SLO = np.array([0.0, 0.001, 0.001, 0.15, 0.15, 0.0, 0.02, 0.15, 0.5, 0.002, 0.05])
@@ -130,6 +136,11 @@ if __name__ == "__main__":
     sh3 = c3["shared"]; F0 = B.FULL
     s = np.array([sh3["chink_mm2"], F0["recess_L"][0], F0["recess_R"][0], F0["recess_L"][2], F0["recess_R"][2],
                   sh3["cheek_vol"], sh3["cheek_open"], sh3["lambda"], F0["congest"], F0["do2_neck"], F0["dcs"][2]])
+    if BUZZ_AS_IS:            # start from the softer-closing search's best (body and poses), then re-fit without it
+        c4 = json.load(open(ROOT / "out/rebuild/capacity3d.json"))
+        s = np.array([c4["shared"][k] for k in SH])
+        p4 = [{k: float(c4["best"][g]["pose"][k]) for k in FREE} for g in TAGS]   # per murmur: the better start
+        poses = [a if cost_one((tuple(s), i, a)) <= cost_one((tuple(s), i, b)) else b for i, (a, b) in enumerate(zip(p4, poses))]
     s = np.clip(s, SLO, SHI)
     print("his full nose:", B.full_nose(**full_of(s))["info"], flush=True)
     log = []
@@ -161,4 +172,4 @@ if __name__ == "__main__":
     json.dump(dict(nose="rabbit_full", voice=dict(soften_ms=SOFT_MS), method="Powell, alternating shared body and poses",
                    shared=shared, nose_info={k: (v if not isinstance(v, np.floating) else float(v)) for k, v in B.full_nose(**full_of(s))["info"].items()},
                    start=d0, best=d1, ab={k: brief(v) for k, v in ab.items()}, log=log),
-              open(ROOT / "out/rebuild/capacity3d.json", "w"), indent=1, default=float)
+              open(ROOT / f"out/rebuild/{OUTNAME}.json", "w"), indent=1, default=float)
