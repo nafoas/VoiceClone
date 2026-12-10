@@ -7,7 +7,7 @@ lateral recess ostium (0.0025-0.04 cm2) and volume (0.15-0.45 cm3 each), cheek s
 NOSE: "baseline" (default; the best nose so far) or "rabbit". Writes out/rebuild/capacity3c_<NOSE>.json.
 Search: derivative-free (Powell), alternating the shared body (all four murmurs) and each murmur's articulators (in
 parallel), from capacity3b.py's best poses. A gradient search (least_squares) stopped after 6 steps on the engine's
-non-smooth score (12-10 02:30) and is not used.
+non-smooth score (12-10 02:30) and is not used. The best point seen is kept (class Best).
 Run from the repo root: python scripts/rebuild/capacity3c.py"""
 import json, os, sys
 from pathlib import Path
@@ -40,6 +40,19 @@ PHI = dict(jaw=1, body=1, front=1, root=1, round=1, larynx=1, velum=1, lips=1, t
 FREE_M = [k for k in FREE if k not in ("tip", "lips")]
 BEST3B = ROOT / f"out/rebuild/capacity3b_{'basenose' if NOSE == 'baseline' else 'full'}.json"
 ROUNDS = int(os.environ.get("ROUNDS", 3)); FEV_S = int(os.environ.get("FEV_S", 500)); FEV_P = int(os.environ.get("FEV_P", 700))
+
+
+class Best:
+    """Remembers the best point seen: scipy's bounded Powell line search can end worse than it started on a
+    non-smooth score (seen 12-10: pose stage 14530 after starting at 8947), so the best point is what is kept."""
+    def __init__(self, f, x0):
+        self.f, self.x, self.v = f, np.array(x0, float), float(f(x0))
+
+    def __call__(self, x):
+        v = float(self.f(x))
+        if v < self.v:
+            self.x, self.v = np.array(x, float), v
+        return v
 
 
 def free_of(lab):
@@ -84,9 +97,9 @@ def fit_pose(args):
     s, i, pose = args; lab = T[i]["lab"]; ks = free_of(lab); lo, hi = bounds(lab)
     idx = [FREE.index(k) for k in ks]; lo, hi = lo[idx], hi[idx]
     x0 = np.clip(np.array([pose[k] for k in ks], float), lo, hi)
-    f = lambda x: float(np.sum(one(np.asarray(s), i, dict(pose, **dict(zip(ks, x))))[0] ** 2))
-    r = minimize(f, x0, method="Powell", bounds=Bounds(lo, hi), options=dict(maxfev=FEV_P, xtol=0.01, ftol=1e-3))
-    return dict(pose, **{k: float(v) for k, v in zip(ks, r.x)}), float(r.fun)
+    f = Best(lambda x: float(np.sum(one(np.asarray(s), i, dict(pose, **dict(zip(ks, x))))[0] ** 2)), x0)
+    minimize(f, x0, method="Powell", bounds=Bounds(lo, hi), options=dict(maxfev=FEV_P, xtol=0.01, ftol=1e-3))
+    return dict(pose, **{k: float(v) for k, v in zip(ks, f.x)}), f.v
 
 
 def bounds(lab):
@@ -115,9 +128,11 @@ if __name__ == "__main__":
         d0 = report(pool, s, poses)
         print("start (capacity3b best poses, shared body as built):", {k: (v["tones_rms"], v["band_err"]) for k, v in d0.items()}, flush=True)
         for rnd in range(ROUNDS):
-            F = lambda x: sum(pool.map(cost_one, [(tuple(x), i, poses[i]) for i in range(len(T))]))
+            F = Best(lambda x: sum(pool.map(cost_one, [(tuple(x), i, poses[i]) for i in range(len(T))])), s)
+            if rnd == 0:
+                print(f"start cost {F.v:.0f}", flush=True)
             r = minimize(F, s, method="Powell", bounds=Bounds(SLO, SHI), options=dict(maxfev=FEV_S, xtol=0.01, ftol=1e-3))
-            s = r.x; print(f"round {rnd + 1} shared: cost {r.fun:.0f} ({r.nfev} evals)", {k: round(float(v), 4) for k, v in zip(SH, s)}, flush=True)
+            s = F.x; print(f"round {rnd + 1} shared: cost {F.v:.0f} ({r.nfev} evals)", {k: round(float(v), 4) for k, v in zip(SH, s)}, flush=True)
             out = pool.map(fit_pose, [(tuple(s), i, poses[i]) for i in range(len(T))])
             poses = [o[0] for o in out]
             d = report(pool, s, poses)
