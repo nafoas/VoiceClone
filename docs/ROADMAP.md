@@ -52,6 +52,9 @@ same way with the same physics, except it is a Bun mouth."*
    - first n 11.4 dB, still 19-21 dB too bright at 1-2 kHz.
    The first n's best pose asks for less nose; with §9 its valley points at his mouth's shape, which goes into
    step 4.
+   *12-12 (Da Boss: "make everything go down ... fix his N's without compromising his M"; §11):* the 12-02 rules
+   on his full nose. Every murmur went down (total 37.51 → 35.08 dB; m 3.65 → 3.49). It was almost all the
+   passages 15 % narrower, the edge of ±15 %; going further is Da Boss's call.
 4. **The translation key: the same flexibility, not post-processing.** Da Boss (12-09): *"I am not advocating for
    Post Processing, such that you just make his mouth move to the VTL mouth after the fact, I am just saying that he
    has the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily."* So the key is a

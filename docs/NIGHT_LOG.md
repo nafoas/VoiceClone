@@ -741,6 +741,26 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **His first n is still 19-21 dB too bright at 1-2 kHz.** Its best pose wants less nose (soft palate at the
   least-open a nasal allows). With §9, the valley points at his mouth's shape: step 4's question.
 
+### 2026-12-12 14:28 UTC: Everything down under Da Boss's rule (`docs/BUN_REBUILD.md` §11)
+- **Da Boss (12-12):** "take this data and attempt to make everything go down, but use the same rules we used a
+  while ago that says you must fix his N's without compromising his M".
+- **Done** (`protect3.py`): the 12-02 protected search's rules, from §10's best point.
+  - Aim at the worst n; all four protected.
+  - Refused if any other sound loses more than half the gain, if any ends worse than at the start, or if the
+    total gets worse.
+  - Moved: the aimed sound's articulators and the shared nose (open parts; measured sizes within ±15 %; side-space
+    sites). The sides kept unequal.
+- **Result** (scores, dB; numbers advisory, nothing heard):
+  - first n 15.26 → 13.88;
+  - second n 8.74 → 8.55;
+  - m 3.65 → 3.49;
+  - last n 9.86 → 9.16.
+  Every sound went down, and the m's own articulators never moved. Its tones alone are 0.16 dB less close, its
+  bands closer.
+- **What did it:** the nose's sizes; above all, passages 15 % narrower (the edge of ±15 %). His first n is still
+  +19 dB at 1-2 kHz.
+- **Da Boss's call:** go past −15 % on the passages' width (a capacity probe under the same rules), or not.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

@@ -122,7 +122,7 @@ Relative to the 1st tone (277 Hz):
 - A valley that deep and broad needs strong antiresonances in that range. In this engine, none of the bun's known
   side spaces makes them: the closed mouth's dip sits at 2.9 kHz, and the sinuses' dips are narrow and weak.
 
-## 6. Where this leaves step 3 (for Da Boss; updated 12-10 14:49 after §10)
+## 6. Where this leaves step 3 (for Da Boss; updated 12-10 14:49 after §10; see §11 for 12-12)
 - The rebuilt mouth seals completely, has the tongue sides, plays his buzz through his folds (his m and last n
   closing ~1 ms more softly, Da Boss 12-10 14:07), and has **his full nose** (§10):
   - the duct above his soft palate;
@@ -300,6 +300,56 @@ Bands vs his (0.5-1 / 1-2 / 2-4 / 4-8 kHz, dB), full nose with the softer closin
 - **Parts at the edge of their range:** recesses, conchal sinus, cheek space (0.6 cm³). Wall thickness came to
   ×0.39-0.42 of a human's, near the 0.3 derived for his size. In §7 the nostrils and walls were pushed past his
   anatomy; here, with the nostrils from data, nothing had to be.
+
+## 11. Everything down, under Da Boss's rule (`protect3.py`; Da Boss 12-12)
+*"take this data and attempt to make everything go down, but use the same rules we used a while ago that says you
+must fix his N's without compromising his M"*. Numbers advisory; nothing heard; nothing adopted (labelled candidate
+`models/candidates/full_nose_protected.json`).
+
+**The rules** (ROADMAP "The search's method", 12-02; `scripts/build/anatomy_search.py`'s code):
+- each round aims at the worst n; his m is aimed at only when every n is stuck; all four are protected;
+- an attempt is refused if any other sound loses more than 50 % of the aimed sound's gain, if any sound ends worse
+  than where the search started, or if it gains on the aimed sound while the total gets worse;
+- changes within the measuring noise don't count (twice each sound's wobble under inaudible changes: 0.02-0.06 dB);
+- refused attempts are not counted; a sound with 15 rounds and no allowed gain is stuck; it stops when all are.
+
+**The setup:**
+- Start: §10's best point, his sides kept unequal (×0.9, the nearest unequal setting; Da Boss 12-10).
+- Each sound's score: the capacity residual (his tones and his bands ×2), rms, dB.
+- What moved: the aimed sound's articulators, and the shared nose:
+  - its open parts (one side ×0.5-0.9);
+  - its measured sizes within ±15 % (Da Boss's natural variation, 12-02);
+  - where its side spaces open.
+- Kept at §10's values, since they would change his vowels, which this test can't hear: the cheek space, the walls,
+  the glottal gap, and his voice as Da Boss set it.
+
+**Result:** 293 rounds, 13 changes accepted. 264 tries were counted and 4175 refused, as in 12-02: almost every
+step trips the rule somewhere. Another 249 tries could not be built or ran unstable. Every sound ended stuck.
+
+| | score start → end (dB) | tones rms (dB) | bands vs his (0.5-1 / 1-2 / 2-4 / 4-8 kHz) |
+|---|---|---|---|
+| first n | 15.26 → **13.88** | 11.4 → 10.2 | +10 / **+21** / −1 / +6 → +9 / **+19** / −1 / +9 |
+| second n | 8.74 → **8.55** | 7.3 → 6.7 | 0 / +4 / −7 / +11 → −1 / +2 / −8 / +12 |
+| m | 3.65 → **3.49** | 2.9 → 3.0 | +5 / +1 / +2 / −3 → +4 / −1 / +1 / −3 |
+| last n | 9.86 → **9.16** | 8.0 → 7.7 | +7 / +13 / −1 / −3 → +6 / +12 / −2 / −2 |
+| total | 37.51 → **35.08** | | |
+
+- **Every sound went down,** and his m was not compromised by the rule's measure (3.65 → 3.49). Its tones alone are
+  0.16 dB less close; its bands are closer (all within 4 dB of his). His m's own articulators never moved: only the
+  shared nose touched it.
+- **What did it** (from the end point, one group put back to its start at a time):
+  - **The nose's sizes carried all of it:** with them back the total is 37.71, worse than the start.
+  - **Above all, narrower passages.** Their flow-through volume went to −15 %, the edge of the allowance. Put back
+    alone, it costs 1.64 dB of the 2.43 gained (first n 13.88 → 14.95).
+  - Then a longer duct (+7 %, 0.24 dB), a bigger olfactory dead-end (+13 %, 0.25 dB), smaller nostrils (−11 %,
+    0.11 dB). Other sizes: ≈ 0.
+  - Where the side spaces open, and the poses: ≈ 0 each (0.06, 0.08). The open parts trade: they help the m and
+    last n and cost the first n (net 0.32).
+- **His first n is still far:** 1-2 kHz +19 dB. The gain came along the same line as §10: less nose for the first
+  n. It came from the passages getting narrower, and they stopped at the edge of his ±15 %.
+- **For Da Boss (rule 9, §5):** the passages want to be narrower than the scaled rabbit data allow within ±15 %.
+  Going further is an anatomy change beyond ±15 %, so it is your call. It would be tested as a capacity probe
+  first, under the same rules.
 
 ## Sources
 - Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no
