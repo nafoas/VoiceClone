@@ -187,7 +187,10 @@ XI_NOSTRILS = 0.155
 #   do2_neck the olfactory dead-end's "thin channel" from the dorsal meatus (Xi 2019): area cm2 (length 0.3 cm)
 #   dcs      dorsal conchal sinus per side (ostium, neck, volume): Bakici 2020 0.10-0.14 cm3 at his weight
 FULL = dict(congest=0.75, recess_L=(0.0058, 0.1, 0.30), recess_R=(0.0012, 0.1, 0.30), do2_neck=0.005,
-            dcs=(0.04, 0.1, 0.07), cheek=None)
+            dcs=(0.04, 0.1, 0.07), cheek=None,
+            # natural variation of the measured sizes (protect3.py: within +-15 %, Da Boss 12-02); 1 = the data
+            length_x=1.0, vol_x=1.0, nostril_x=1.0, duct_len_x=1.0, duct_area_x=1.0, do2_vol_x=1.0, do2_surf_x=1.0,
+            sites=None)   # None = FULL_SITES
 # where each side space opens: passage section j (0 = the back, at the split; 14 = the nostril). Left passage = nose
 # sections 4+j (code 100+4+j), right = the second passage's j (code 200+j). One space per section (the engine's limit).
 FULL_SITES = dict(do2=2, recess=4, dcs=7)
@@ -218,19 +221,19 @@ def full_nose(**kw):
     (the engine's second passage), each 15 sections to its own nostril. Returns a dict of everything the engine needs."""
     f = dict(FULL, **kw)
     s = (HIS_KG / CORLEY["kg"]) ** (1 / 3)
-    length = CORLEY["length"] * s
-    vflow = CORLEY_FLOW["vol"] * s ** 3; sflow = CORLEY_FLOW["surf"] * s ** 2
-    nostril = XI_NOSTRILS / 2 * s ** 2
+    length = CORLEY["length"] * s * f["length_x"]
+    vflow = CORLEY_FLOW["vol"] * s ** 3 * f["vol_x"]; sflow = CORLEY_FLOW["surf"] * s ** 2
+    nostril = XI_NOSTRILS / 2 * s ** 2 * f["nostril_x"]
     v_open = vflow / (1 + f["congest"])
     pL = _side_profile(v_open, length, nostril); pR = _side_profile(v_open * f["congest"], length, nostril)
     L15 = np.full(15, length / 15)
-    dl = (S_SOFT[1] - S_SOFT[0]) / 10.0 * SIZE; da = NP_AREA * SIZE ** 2
+    dl = (S_SOFT[1] - S_SOFT[0]) / 10.0 * SIZE * f["duct_len_x"]; da = NP_AREA * SIZE ** 2 * f["duct_area_x"]
     dsurf = 2 * np.sqrt(np.pi * da) * dl
     round_surf = float(np.sum(2 * np.sqrt(np.pi * pL) * L15) + np.sum(2 * np.sqrt(np.pi * pR) * L15))
     lining = (sflow + dsurf) / (round_surf + dsurf)
-    v_do2 = CORLEY_DO2["vol"] / 2 * s ** 3; s_do2 = CORLEY_DO2["surf"] / 2 * s ** 2
+    v_do2 = CORLEY_DO2["vol"] / 2 * s ** 3 * f["do2_vol_x"]; s_do2 = CORLEY_DO2["surf"] / 2 * s ** 2 * f["do2_surf_x"]
     sphere = 4 * np.pi * (3 * v_do2 / (4 * np.pi)) ** (2 / 3)
-    j = FULL_SITES; left, right = (lambda q: 100 + SPLIT + 1 + q), (lambda q: 200 + q)
+    j = FULL_SITES if f["sites"] is None else f["sites"]; left, right = (lambda q: 100 + SPLIT + 1 + q), (lambda q: 200 + q)
     pockets = [(-1, 0.05, 0.2, 1e-4), (left(j["dcs"]), *f["dcs"]), (right(j["dcs"]), *f["dcs"])]
     if f["cheek"] is not None:        # (cheek volume, opening): his cheek space off the mouth (section 28)
         pockets[0] = (28, f["cheek"][1], 0.2, f["cheek"][0])
