@@ -19,7 +19,9 @@ What changes from protect3.py's end point (models/candidates/full_nose_protected
 The ladder first (each part added alone, the articulators held, so each step is an isolating A/B), then the
 protected search (protect3.py's rules, Da Boss 12-02) from the ladder's end, then each part taken back out alone.
 Writes out/rebuild/protect4.json and models/candidates/hummy_nose_scrunch.json (a labelled candidate; nothing
-adopted). Run from the repo root: python scripts/rebuild/protect4.py [budget of counted attempts]"""
+adopted). Run from the repo root: python scripts/rebuild/protect4.py [budget of counted attempts]
+NOISE_1212=1: each sound's measuring-noise allowance capped at 12-12's (the m's at 0.03 dB), so no sound can drift
+inside an allowance inflated by settings sitting on sharp spots; writes *_strict."""
 import json, os, sys, time
 from multiprocessing import Pool
 from pathlib import Path
@@ -36,6 +38,7 @@ rule, violation, eps = P3.rule, P3.violation, P3.eps
 BUDGET = int(sys.argv[1]) if len(sys.argv) > 1 else 2400
 CAP = int(os.environ.get("CAP", 3 * BUDGET))
 POP, SIG, STUCK = 16, float(os.environ.get("SIGMA", 0.05)), 15
+TAG = "_strict" if os.environ.get("NOISE_1212") == "1" else ""   # NOISE_1212=1: each sound's allowance <= 12-12's
 FIX = list(TAGS)
 FIXED = P3.FIXED                                     # chink, cheek, wall thickness: protect3's (from capacity3d)
 CAND = json.load(open(ROOT / "models/candidates/full_nose_protected.json"))
@@ -207,6 +210,9 @@ if __name__ == "__main__":
     with Pool(4) as pool:
         S_start = scores(u_inc)
         P3.NOISE.update(wobble(u_inc, np.random.default_rng(13)))
+        if os.environ.get("NOISE_1212") == "1":   # the allowance capped at 12-12's (protect3's start): the settings left on
+            for g in TAGS:                         # sharp spots make the wobble 5x bigger, which would let his m drift
+                P3.NOISE[g] = min(P3.NOISE[g], CAND["noise_db"][g] / 2.0)
         D_start = details(u_inc)
         _show("search start (= L4)", D_start)
         print("measuring noise (2 x wobble, dB):", {g: round(eps(g), 3) for g in TAGS}, flush=True)
@@ -274,12 +280,12 @@ if __name__ == "__main__":
                shared={k: float(v) for k, v in sh.items()}, poses={g: {k: float(v) for k, v in p.items()} for g, p in zip(TAGS, poses)},
                fixed=FIXED, total_tries=total, budget=BUDGET, cap=CAP, gens=gen, reverts=rev)
     out.update(search=log)
-    json.dump(out, open(ROOT / "out/rebuild/protect4.json", "w"), indent=1, default=float)
+    json.dump(out, open(ROOT / f"out/rebuild/protect4{TAG}.json", "w"), indent=1, default=float)
     cand = dict(what="labelled candidate (not adopted): Hummy Bnuy's nose at the data's size, each n's own scrunch, the "
                      "maxillary sinus as two chambers (protect4.py)",
                 parts=D.PARTS, voice_soften_ms=D.SOFT_MS, fixed=FIXED, sizes="the data's (x1)", shared=log["shared"],
                 poses=log["poses"], scrunch={g: D_final[g]["scrunch"] for g in TAGS}, scores_start=D_start,
                 scores_final=D_final, noise_db=log["noise"], ladder=L)
-    json.dump(cand, open(ROOT / "models/candidates/hummy_nose_scrunch.json", "w"), indent=1, default=float)
+    json.dump(cand, open(ROOT / f"models/candidates/hummy_nose_scrunch{TAG}.json", "w"), indent=1, default=float)
     print(f"total {sum(S_start.values()):.2f} -> {sum(S_inc.values()):.2f} dB; counted {log['counted']}, refused {log['refused']}, "
           f"unstable {log['unstable']}, accepted {len(log['accepted'])}, tries {total}", flush=True)
