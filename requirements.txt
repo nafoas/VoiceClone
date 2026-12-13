@@ -1,9 +1,18 @@
 kokoro>=0.9
 misaki[en]
 pyworld
+setuptools<81   # pyworld imports pkg_resources, which setuptools 81+ no longer ships
 soundfile
 numpy
 scipy
 praat-parselmouth
-# his mouth (tube model on VocalTractLab's articulators; CPU only, no torchaudio needed)
+# his mouth (tube model on VocalTractLab's articulators; CPU only)
 vocaltractlab-cython
+# the searches (CMA-ES) and the plots
+cma
+matplotlib
+# the listening checks (scripts/listen: phoneme recogniser, speaker and age models, SQUIM naturalness)
+torch
+transformers
+torchaudio
+huggingface_hub
