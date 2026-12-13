@@ -122,7 +122,7 @@ Relative to the 1st tone (277 Hz):
 - A valley that deep and broad needs strong antiresonances in that range. In this engine, none of the bun's known
   side spaces makes them: the closed mouth's dip sits at 2.9 kHz, and the sinuses' dips are narrow and weak.
 
-## 6. Where this leaves step 3 (for Da Boss; updated 12-10 14:49 after §10; see §11 for 12-12)
+## 6. Where this leaves step 3 (for Da Boss; updated 12-10 14:49 after §10; see §11 for 12-12, §12 for 12-13)
 - The rebuilt mouth seals completely, has the tongue sides, plays his buzz through his folds (his m and last n
   closing ~1 ms more softly, Da Boss 12-10 14:07), and has **his full nose** (§10):
   - the duct above his soft palate;
@@ -351,6 +351,100 @@ step trips the rule somewhere. Another 249 tries could not be built or ran unsta
   Going further is an anatomy change beyond ±15 %, so it is your call. It would be tested as a capacity probe
   first, under the same rules.
 
+## 12. Hummy Bnuy's nose: the scrunch and the full sinus rework (`protect4.py`; Da Boss 12-13)
+*"what if instead of making his nose smaller, he can just scrunch his nose? That's what you actually do while making
+an N sound, after all. You should do a full sinus rework so Hummy Bnuy can really be born"*, then *"let him scrunch as
+much as needed to make an N"*. Numbers advisory; nothing heard; nothing adopted (labelled candidate
+`models/candidates/hummy_nose_scrunch_strict.json`).
+
+**Nothing was lost in the move to a new container.** The environment, engine, his targets and the opening of his folds
+were rebuilt; §11's candidate then gives back exactly its saved scores, to the last digit.
+
+**What was built.**
+- **Engine ([bun], off unless used; the default output and the bun setup checked bit-identical before and after):**
+  - 8 side-pocket slots (was 4), room for his sinus chambers;
+  - a chamber can hang behind another side space; its neck is the opening between the two, and the front space's
+    own opening is not counted twice. Checked: through a wide join the two sound like one sinus of both volumes
+    (0.12 dB); through a shut join like the front chamber alone (0.01 dB).
+- **His nose back to the data's size** (every size factor ×1: Corley's rabbits scaled to his 1.49 kg, Xi's nostrils).
+- **The scrunch:** his nose's own muscles narrow each nostril, and the vestibule (the last 0.6 cm of each side)
+  follows it. Each n has its own, from rest (×1) down to nearly shut (×0.005, about 0.0002 cm²): no artificial
+  limit. His m and his vowels stay at rest. In these held tests it is static. To hear it in the phrase, the engine
+  needs a per-frame control (next).
+- **The sinus rework, from the anatomy:**
+  - **maxillary sinus,** each side: two chambers, dorsal and ventral, either side of the tear duct's canal and
+    joined, as the rabbit has it. Its one oval opening is at the base of the dorsal chamber, behind the
+    ethmoturbinates (Özkadif & Eken; Ozcan 2011: interconnected front and back parts). Its volume is inside the data
+    (Bakıcı 2020 scaled: 0.31-0.40 cm³ a side; searched 0.30-0.41). Its opening is in the back third of the passage.
+    The split and the join are searched (0.3-0.7; 0.001-0.2 cm²), since the data don't give them;
+  - **dorsal conchal sinus** inside its data (Bakıcı: 0.105-0.14 cm³ a side; searched 0.104-0.14);
+  - **olfactory dead-end** as built (Corley 2009). No frontal sinus (only young rabbits have one), no sphenoid or
+    ethmoid sinus (Özkadif & Eken). The cheek space kept.
+- **Honest notes:**
+  - I found no study showing people scrunch their nose for an N; the nose-muscle recordings I found are about
+    breathing.
+  - Rabbits do move their nostrils all the time (2-120 twitches a minute), with muscles for it.
+  - I found no measurement of how far a rabbit can narrow its nostril, or of the maxillary opening's size. Both are
+    searched.
+
+**The ladder** (scores, dB; each step added alone, his articulators held at §11's end):
+
+| | first n | second n | m | last n | total |
+|---|---|---|---|---|---|
+| §11's end (passages −15 %, nostrils −11 %) | 13.88 | 8.55 | 3.49 | 9.16 | 35.08 |
+| his nose back to the data's size | 15.65 | 8.74 | 3.56 | 9.75 | 37.71 |
+| + sinus volumes inside the data | 15.64 | 8.73 | 3.58 | 9.75 | 37.71 |
+| + maxillary sinus as two chambers (half and half, wide join) | 15.66 | 8.83 | 3.58 | 9.79 | 37.87 |
+| **+ each n's own scrunch** (×0.24 / ×0.65 / ×0.10) | **12.48** | 8.75 | 3.58 | **8.79** | **33.61** |
+| (compare) §11's smaller nose + each n's own scrunch | 11.58 | 8.55 | 3.49 | 8.34 | 31.95 |
+
+**The protected search** (Da Boss's 12-02 rules, as §11, from the ladder's end; the size factors stay at the data's):
+- **First run, the allowance as measured: not counted.** "Changes within measuring noise don't count" came out 5×
+  12-12's (first n 0.61, m 0.16 dB). Two settings §11 left on sharp spots cause it:
+  - the first n's tongue body at its limit, with its jaw on a steep slope;
+  - the m's tongue body on a sharp minimum.
+  Inside that allowance his m drifted 3.58 → 3.74 and the first n 12.48 → 12.70 (total 31.87). That compromises his
+  m. It is kept for the record only (`hummy_nose_scrunch.json`).
+- **Strict run:** each sound's allowance capped at 12-12's (the m's 0.03 dB). Rounds were accepted 18 times; 265
+  tries were counted and 6702 refused. It stopped at the ceiling on tries (7200) rather than stuck, so it could go
+  further.
+
+| | score start → end (dB) | tones rms | bands vs his (0.5-1 / 1-2 / 2-4 / 4-8 kHz) | scrunch (nostril) |
+|---|---|---|---|---|
+| first n | 12.48 → **11.80** | 9.3 → 8.8 | +8 / +12 / −1 / +14 → +7 / **+11** / −1 / +14 | ×0.245 (0.009 cm²) |
+| second n | 8.75 → **8.65** | 7.1 → 6.8 | −1 / +3 / −7 / +12 → 0 / +3 / −8 / +11 | ×1.0 (at rest) |
+| m | 3.58 → **3.55** | 2.9 → 2.9 | +5 / +1 / +2 / −1 → +5 / +1 / +2 / −1 | at rest |
+| last n | 8.79 → **7.91** | 7.5 → 7.4 | +3 / +8 / +8 / +4 → +3 / +9 / +3 / 0 | ×0.123 (0.005 cm²) |
+| total | 33.61 → **31.91** | | | rest: 0.037 cm² a side |
+
+**What did it** (strict run's end, each part back out alone, nothing re-fitted):
+- **The scrunch: 6.7 dB** (38.61 without it). The first n goes 11.80 → 15.74 at rest and the last n 7.91 → 10.66.
+  The second n doesn't use it.
+- His articulators: 1.8 dB (33.67 at their start).
+- The other open nose parts: 0.2 dB.
+- **The two-chamber maxillary sinus: nothing.** One chamber of the same volume is slightly better (31.77, ≤0.05 dB a
+  sound). The search opened the join to its widest (0.19 cm²), so the two act as one. The rabbit's anatomy is in, and
+  in held murmurs it neither helps nor hurts.
+
+**Against §11's smaller nose** (35.08):
+- The first n 13.88 → 11.80 and the last n 9.16 → 7.91.
+- The second n is 0.10 dB further (8.65). The m is 0.06 dB further (3.55): its tones are closer (3.03 → 2.89) and
+  its 0.5-1 kHz 1 dB further. Both costs come from the nose going back to full size (ladder, row 2), before any
+  search.
+- The smaller nose with the scrunch, articulators held and no search, gives 31.95. That is as good in total, and it
+  leaves the m and second n exactly as in §11.
+
+**His first n:**
+- Its 1-2 kHz excess is down from +21 dB (at rest) to +11 dB, the first real dent.
+- Its worst band is now 4-8 kHz (+14): narrowing the nostril brightens the top (6.6 dB of that band comes with the
+  scrunch).
+
+**For Da Boss:**
+- Which nose: the data's size + scrunch (your idea; the m 0.06 dB further), or §11's smaller nose + scrunch (nothing
+  compromised, as good in total).
+- Hearing it: the four held murmurs as a listening pair now (sealed predictions first), or wait for the per-frame
+  scrunch in the phrase.
+
 ## Sources
 - Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no
   cross-section profile or nostril size given): https://pmc.ncbi.nlm.nih.gov/articles/PMC2931321
@@ -358,3 +452,15 @@ step trips the rule somewhere. Another 249 tries could not be built or ran unsta
 - Corley 2009 Table 2 (compartments: volume, surface, share of airflow); Xi et al. 2019, rabbit nasal airflow (inlet
   velocity at given flows -> nostril area; the olfactory region reached through a thin channel; left and right
   passages separate): https://pmc.ncbi.nlm.nih.gov/articles/PMC6940773
+- His sinus rework (§12):
+  - [Özkadif & Eken, dissection and multidetector CT of New Zealand rabbit sinuses](https://eurasianjvetsci.org/pdf.php3?id=458)
+    (one maxillary sinus a side, two compartments, one ostium at the back of the ethmoturbinates; no frontal sinus
+    in adults, no sphenoid or ethmoid sinus);
+  - [Ozcan et al. 2011, rabbit sinus CT](https://pmc.ncbi.nlm.nih.gov/articles/PMC3109963) (interconnected front and
+    back parts);
+  - [Bakıcı et al. 2020, micro-CT volumes](https://journals.viamedica.pl/folia_morphologica/article/view/FM.a2019.0073)
+    (maxillary sinus 678-868 mm³, dorsal conchal sinus 229-310 mm³, at 3.0-3.5 kg).
+- His scrunch (§12):
+  - [rabbit nose twitch rate](https://pmc.ncbi.nlm.nih.gov/articles/PMC7150336);
+  - [rat nostril muscles](https://pmc.ncbi.nlm.nih.gov/articles/PMC4929008);
+  - [human nasal muscle recordings (breathing)](https://pubmed.ncbi.nlm.nih.gov/1568988/).

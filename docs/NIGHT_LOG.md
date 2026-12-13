@@ -761,6 +761,33 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   +19 dB at 1-2 kHz.
 - **Da Boss's call:** go past −15 % on the passages' width (a capacity probe under the same rules), or not.
 
+### 2026-12-13 05:22 UTC: Hummy Bnuy's nose: the scrunch and the full sinus rework (`docs/BUN_REBUILD.md` §12)
+- **Da Boss (12-13):** "what if instead of making his nose smaller, he can just scrunch his nose? ... You should do a
+  full sinus rework so Hummy Bnuy can really be born"; then "let him scrunch as much as needed to make an N".
+- **New container, nothing lost.** Environment, engine, targets and opening rebuilt; §11's candidate reproduces its
+  scores exactly. The missing packages and models were re-downloaded (`requirements.txt`, `scripts/fetch_models.py`),
+  and a personal "VoiceClone" environment now rebuilds all of it in a fresh container.
+- **Built:**
+  - engine (bit-identical when unused): 8 pocket slots, chambers behind chambers;
+  - his nose back to the data's size;
+  - each n's own scrunch, from rest to nearly shut;
+  - the maxillary sinus as the rabbit's two joined chambers;
+  - sinus volumes inside the data.
+- **Result** (strict protected search, scores in dB, numbers advisory, nothing heard). Start = full-size nose with
+  the scrunch:
+  - first n 12.48 → 11.80;
+  - second n 8.75 → 8.65;
+  - m 3.58 → 3.55;
+  - last n 8.79 → 7.91.
+
+  Against §11's smaller nose (13.88 / 8.55 / 3.49 / 9.16): the first and last n are much closer; the m and second n
+  are 0.06 and 0.10 dB further, from the nose going back to full size.
+- **What did it:** the scrunch (6.7 dB; first n ×0.25, last n ×0.12, second n at rest). The two-chamber maxillary
+  sinus: nothing either way. The first n's 1-2 kHz excess +21 → +11 dB; its worst band is now 4-8 kHz (+14).
+- **Not counted:** a first run with the rule's allowance as measured (5× 12-12's) let the m drift to 3.74.
+- **Da Boss's calls:** which nose (full size + scrunch, or §11's smaller + scrunch: 31.95, nothing compromised);
+  hear the held murmurs now, or wait for the per-frame scrunch in the phrase.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

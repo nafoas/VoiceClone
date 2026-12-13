@@ -55,6 +55,11 @@ same way with the same physics, except it is a Bun mouth."*
    *12-12 (Da Boss: "make everything go down ... fix his N's without compromising his M"; §11):* the 12-02 rules
    on his full nose. Every murmur went down (total 37.51 → 35.08 dB; m 3.65 → 3.49). It was almost all the
    passages 15 % narrower, the edge of ±15 %; going further is Da Boss's call.
+   *12-13 (Da Boss: "instead of making his nose smaller, he can just scrunch his nose ... a full sinus rework"; §12):*
+   his nose back to the data's size, each n's own scrunch (rest to nearly shut), the maxillary sinus as the
+   rabbit's two chambers. Strict protected search: 33.61 → 31.91 dB (first n 11.80, second n 8.65, m 3.55, last n
+   7.91). The scrunch does it (6.7 dB); the first n's 1-2 kHz excess is down to +11 dB. Next: a per-frame scrunch in
+   the engine so it can be heard in the phrase.
 4. **The translation key: the same flexibility, not post-processing.** Da Boss (12-09): *"I am not advocating for
    Post Processing, such that you just make his mouth move to the VTL mouth after the fact, I am just saying that he
    has the exact same flexibility as the VTL mouth, and can make N and M sounds just as easily."* So the key is a
