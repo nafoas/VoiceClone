@@ -114,11 +114,26 @@ if hasattr(_LIB, "vtlSetPockets"):
     _LIB.vtlSetPocketNecks.argtypes = [_D]; _LIB.vtlSetPocketNecks.restype = ctypes.c_int
 
 
+NSIN, NPOCK = 4, 4   # side-space slots (sinuses, pockets): read from our build below
+
+
+def _side_slots():
+    if hasattr(_LIB, "vtlBunSideSlots"):
+        a, b = ctypes.c_int(), ctypes.c_int(); _LIB.vtlBunSideSlots(ctypes.byref(a), ctypes.byref(b))
+        return a.value, b.value
+    return 4, 4
+
+
+NSIN, NPOCK = _side_slots()
+
+
 def set_pockets(coupling, neck_area, neck_len, volume):
-    """Side pockets off his mouth (our build; 4 slots): the section (of the 40) each hangs off (-1 = none;
-    16..38), neck area/length (cm2, cm), cavity volume (cm3). Rebuilds the engine's wiring."""
-    c = np.ascontiguousarray(np.r_[coupling, [-1] * (4 - len(coupling))][:4], np.int32)
-    arr = [np.ascontiguousarray(np.r_[v, [1e-4] * (4 - len(v))][:4], np.float64) for v in (neck_area, neck_len, volume)]
+    """Side pockets (our build; NPOCK slots): the section (of the 40) each hangs off (-1 = none; 16..38), or a
+    side code (100+k nose k, 200+k second passage k, 300+k a chamber behind sinus k, 400+k behind pocket k), neck
+    area/length (cm2, cm; for a chamber: the opening between the two), cavity volume (cm3). Rebuilds the wiring."""
+    n = NPOCK
+    c = np.ascontiguousarray(np.r_[coupling, [-1] * (n - len(coupling))][:n], np.int32)
+    arr = [np.ascontiguousarray(np.r_[v, [1e-4] * (n - len(v))][:n], np.float64) for v in (neck_area, neck_len, volume)]
     POCKETS[0] = (c, arr)
     r = _LIB.vtlSetPockets(c.ctypes.data_as(_I), *[a.ctypes.data_as(_D) for a in arr])
     if r != 0:
@@ -168,10 +183,11 @@ def set_sinus_coupling(codes):
 
 
 def set_side_losses(loss=None, surface=None):
-    """(Our build, [bun]) per side space (the 4 sinuses, then the 4 pockets): x its neck's air friction, x its wall
-    surface (vs a sphere of its volume: a labyrinth's folds). Missing = 1 (VocalTractLab's)."""
-    lo = np.ascontiguousarray(np.r_[loss if loss is not None else [], [1.0] * 8][:8], np.float64)
-    su = np.ascontiguousarray(np.r_[surface if surface is not None else [], [1.0] * 8][:8], np.float64)
+    """(Our build, [bun]) per side space (the NSIN sinuses, then the NPOCK pockets): x its neck's air friction, x its
+    wall surface (vs a sphere of its volume: a labyrinth's folds). Missing = 1 (VocalTractLab's)."""
+    n = NSIN + NPOCK
+    lo = np.ascontiguousarray(np.r_[loss if loss is not None else [], [1.0] * n][:n], np.float64)
+    su = np.ascontiguousarray(np.r_[surface if surface is not None else [], [1.0] * n][:n], np.float64)
     SLOSS[0] = (lo, su)
     _LIB.vtlSetSideLosses(lo.ctypes.data_as(_D), su.ctypes.data_as(_D))
 
@@ -183,7 +199,7 @@ def reset_side_wiring():
 
 
 def set_pocket_necks(neck_area):
-    a = np.ascontiguousarray(np.r_[neck_area, [1e-4] * (4 - len(neck_area))][:4], np.float64)
+    a = np.ascontiguousarray(np.r_[neck_area, [1e-4] * (NPOCK - len(neck_area))][:NPOCK], np.float64)
     _LIB.vtlSetPocketNecks(a.ctypes.data_as(_D))
 
 

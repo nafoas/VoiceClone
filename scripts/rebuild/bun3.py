@@ -190,7 +190,11 @@ FULL = dict(congest=0.75, recess_L=(0.0058, 0.1, 0.30), recess_R=(0.0012, 0.1, 0
             dcs=(0.04, 0.1, 0.07), cheek=None,
             # natural variation of the measured sizes (protect3.py: within +-15 %, Da Boss 12-02); 1 = the data
             length_x=1.0, vol_x=1.0, nostril_x=1.0, duct_len_x=1.0, duct_area_x=1.0, do2_vol_x=1.0, do2_surf_x=1.0,
-            sites=None)   # None = FULL_SITES
+            sites=None,   # None = FULL_SITES
+            # 12-13 (Da Boss: "let him scrunch as much as needed to make an N"; "a full sinus rework"):
+            scrunch=1.0,      # his nostrils narrowed by his nose's muscles: x the nostril area, both sides (1 = at rest)
+            max_split=None,   # None: each side's maxillary sinus (the recess) as one chamber; else the dorsal chamber's
+            max_link=0.02)    # share, the ventral one behind it through an opening of max_link cm2 (0.1 cm long)
 # where each side space opens: passage section j (0 = the back, at the split; 14 = the nostril). Left passage = nose
 # sections 4+j (code 100+4+j), right = the second passage's j (code 200+j). One space per section (the engine's limit).
 FULL_SITES = dict(do2=2, recess=4, dcs=7)
@@ -226,6 +230,9 @@ def full_nose(**kw):
     nostril = XI_NOSTRILS / 2 * s ** 2 * f["nostril_x"]
     v_open = vflow / (1 + f["congest"])
     pL = _side_profile(v_open, length, nostril); pR = _side_profile(v_open * f["congest"], length, nostril)
+    if f["scrunch"] != 1.0:           # the nostril narrowed; the vestibule (the last VESTIBULE sections) follows it
+        for p in (pL, pR):
+            n0 = p[-VESTIBULE - 1]; p[-VESTIBULE:] = n0 * (nostril * f["scrunch"] / n0) ** (np.arange(1, VESTIBULE + 1) / VESTIBULE)
     L15 = np.full(15, length / 15)
     dl = (S_SOFT[1] - S_SOFT[0]) / 10.0 * SIZE * f["duct_len_x"]; da = NP_AREA * SIZE ** 2 * f["duct_area_x"]
     dsurf = 2 * np.sqrt(np.pi * da) * dl
@@ -237,13 +244,19 @@ def full_nose(**kw):
     pockets = [(-1, 0.05, 0.2, 1e-4), (left(j["dcs"]), *f["dcs"]), (right(j["dcs"]), *f["dcs"])]
     if f["cheek"] is not None:        # (cheek volume, opening): his cheek space off the mouth (section 28)
         pockets[0] = (28, f["cheek"][1], 0.2, f["cheek"][0])
+    sin_L, sin_R = f["recess_L"], f["recess_R"]
+    if f["max_split"] is not None:    # each maxillary sinus as two chambers (Ozkadif & Eken 2012): the opening at the
+        q = f["max_split"]            # base of the dorsal chamber; the ventral chamber behind it (pockets 3, 4)
+        sin_L = (sin_L[0], sin_L[1], sin_L[2] * q); sin_R = (sin_R[0], sin_R[1], sin_R[2] * q)
+        pockets += [(300, f["max_link"], 0.1, f["recess_L"][2] * (1 - q)), (301, f["max_link"], 0.1, f["recess_R"][2] * (1 - q))]
     return dict(nose_len=np.r_[np.full(4, dl / 4), L15], nose_area=np.r_[np.full(4, da), pL], lining=lining,
                 nose2=(SPLIT, L15, pR),
-                sinuses=[f["recess_L"], f["recess_R"], (f["do2_neck"], 0.3, v_do2), (f["do2_neck"], 0.3, v_do2)],
+                sinuses=[sin_L, sin_R, (f["do2_neck"], 0.3, v_do2), (f["do2_neck"], 0.3, v_do2)],
                 sinus_codes=[left(j["recess"]), right(j["recess"]), left(j["do2"]), right(j["do2"])],
                 surface=[1.0, 1.0, s_do2 / sphere, s_do2 / sphere], pockets=pockets,
                 info=dict(length_cm=round(length, 2), duct=(round(dl, 2), round(da, 3)), vol_L=round(pL.sum() * length / 15, 3),
                           vol_R=round(pR.sum() * length / 15, 3), nostril_cm2=round(nostril, 4), lining=round(lining, 2),
+                          nostril_scrunched_cm2=round(nostril * f["scrunch"], 5),
                           do2=(round(v_do2, 3), round(s_do2, 2), round(s_do2 / sphere, 2))))
 
 

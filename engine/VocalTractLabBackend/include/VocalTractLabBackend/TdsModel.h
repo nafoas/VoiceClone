@@ -63,9 +63,9 @@ public:
   static const int NOISE_BUFFER_MASK = 7;
 
   // Max. number of non-zero places per row in the matrix when it is saved in symmetric envelope structure (for cholesky factorization)
-  static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC_ENVELOPE = 80;   // [bun] 57 -> 80 (room for the second passage)
+  static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC_ENVELOPE = 96;   // [bun] 57 -> 80 (room for the second passage) -> 96 (8 pockets)
   // Max. number of non-zero places per	column in the matrix when it is saved in symmetric envelope structure (for cholesky factorization)
-  static const int MAX_CONCERNED_MATRIX_ROWS_SYMMETRIC_ENVELOPE = 24;      // [bun] 10 -> 24
+  static const int MAX_CONCERNED_MATRIX_ROWS_SYMMETRIC_ENVELOPE = 40;      // [bun] 10 -> 24 -> 40 (8 pockets)
 
   // Max. number of non-zero places per row in the symmetric saved matrix
   static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC = 3;
@@ -284,6 +284,8 @@ public:
   double sideLossFactor[Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS];
   double sideSurfaceFactor[Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS];
   int sideCodeToSection(int code) const;   // -1 if invalid
+  bool isSideSection(int section) const { return ((section >= Tube::FIRST_SINUS_SECTION) && (section <= Tube::LAST_SINUS_SECTION)) ||
+    ((section >= Tube::FIRST_POCKET_SECTION) && (section <= Tube::LAST_POCKET_SECTION)); }   // [bun] a Helmholtz space
   bool isNoseSection(int section) const { return ((section >= Tube::FIRST_NOSE_SECTION) && (section <= Tube::LAST_NOSE_SECTION)) ||
                                                  ((section >= Tube::FIRST_NOSE2_SECTION) && (section <= Tube::LAST_NOSE2_SECTION)); }
   bool isNostril(int section) const { return (section == Tube::LAST_NOSE_SECTION) || ((nose2Split >= 0) && (section == Tube::LAST_NOSE2_SECTION)); }

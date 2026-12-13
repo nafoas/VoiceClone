@@ -863,6 +863,7 @@ C_EXPORT int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, 
 C_EXPORT int vtlSetSinusCoupling(int *coupling);
 C_EXPORT int vtlSetNose2(int split, double *length_cm, double *area_cm2);
 C_EXPORT int vtlSetSideLosses(double *lossFactor, double *surfaceFactor);
+C_EXPORT int vtlBunSideSlots(int *numSinuses, int *numPockets);
 C_EXPORT int vtlSetPocketNecks(double *neckArea);
 // [bun] The 4 sinus slots on the nose, each set individually (neck area cm^2, neck length cm, volume cm^3).
 C_EXPORT int vtlSetSinuses(double *neckArea, double *neckLength, double *volume);

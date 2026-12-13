@@ -73,7 +73,7 @@ public:
   static const int NUM_NOSE_SECTIONS     = 19;
   static const int NUM_SINUS_SECTIONS    = 4;
   static const int NUM_FOSSA_SECTIONS    = 5;
-  static const int NUM_POCKET_SECTIONS   = 4;    // [bun] side pockets off the mouth (neck + cavity), e.g. under the tongue
+  static const int NUM_POCKET_SECTIONS   = 8;    // [bun] side pockets off the mouth (neck + cavity), e.g. under the tongue (4 -> 8: his sinus chambers)
   static const int NUM_NOSE2_SECTIONS    = 15;   // [bun] a second nasal passage (the other side of the septum), own nostril
   static const int NUM_SECTIONS          = NUM_TRACHEA_SECTIONS + NUM_GLOTTIS_SECTIONS + 
     NUM_PHARYNX_MOUTH_SECTIONS + NUM_NOSE_SECTIONS + NUM_SINUS_SECTIONS + NUM_FOSSA_SECTIONS + NUM_POCKET_SECTIONS +

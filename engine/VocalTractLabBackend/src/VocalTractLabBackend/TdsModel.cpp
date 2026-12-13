@@ -2181,9 +2181,9 @@ void TdsModel::calcMatrix()
 
       double L_A = 0.0;
       double R_A = 0.0;
-      if (sourceTs != NULL)
-      {
-        L_A = sourceTs->L;
+      if ((sourceTs != NULL) && (!isSideSection(bc->sourceSection)))   // [bun] a side space's L, R are its own neck's
+      {                                                                  // (already in its in-current): a chamber
+        L_A = sourceTs->L;                                               // behind it adds only its own opening
         R_A = sourceTs->R[1];
       }
 
@@ -2775,6 +2775,9 @@ int TdsModel::sideCodeToSection(int code) const   // [bun]
 {
   if ((code >= 100) && (code < 100 + Tube::NUM_NOSE_SECTIONS)) { return Tube::FIRST_NOSE_SECTION + code - 100; }
   if ((code >= 200) && (code < 200 + Tube::NUM_NOSE2_SECTIONS)) { return Tube::FIRST_NOSE2_SECTION + code - 200; }
+  // a chamber behind another side space (its neck = the opening between the two): 300+k = sinus k, 400+k = pocket k
+  if ((code >= 300) && (code < 300 + Tube::NUM_SINUS_SECTIONS)) { return Tube::FIRST_SINUS_SECTION + code - 300; }
+  if ((code >= 400) && (code < 400 + Tube::NUM_POCKET_SECTIONS)) { return Tube::FIRST_POCKET_SECTION + code - 400; }
   return -1;
 }
 

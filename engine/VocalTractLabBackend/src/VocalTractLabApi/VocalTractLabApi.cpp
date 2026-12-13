@@ -2618,7 +2618,13 @@ int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *v
   }
   for (int i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // off the mouth from the velum on (the solver's band), or the nose
   {
-    if (coupling[i] >= 100) { if (tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; } continue; }   // [bun] 100+k / 200+k
+    if (coupling[i] >= 400)   // [bun] behind another pocket: not itself, and the chain must end on the mouth, nose or a sinus
+    {
+      int k = coupling[i], steps = 0;
+      while (k >= 400) { k -= 400; if ((k >= Tube::NUM_POCKET_SECTIONS) || (++steps > Tube::NUM_POCKET_SECTIONS)) { return 2; } k = coupling[k]; }
+      if (k < 0) { return 2; }
+    }
+    if (coupling[i] >= 100) { if (tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; } continue; }   // [bun] 100+k / 200+k / 300+k / 400+k
     if (coupling[i] >= 0 && (coupling[i] < Tube::NUM_PHARYNX_SECTIONS || coupling[i] >= Tube::NUM_PHARYNX_MOUTH_SECTIONS - 1)) { return 2; }
   }
   tube->setPockets(coupling, neckArea, neckLength, volume);
@@ -2637,6 +2643,7 @@ int vtlSetSinusCoupling(int *coupling)
   }
   for (int i = 0; i < Tube::NUM_SINUS_SECTIONS; i++)
   {
+    if (coupling[i] >= 300) { return 2; }   // sinuses hang on the nose; chambers behind them are pockets (300+k)
     if (coupling[i] >= 0 && tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; }
   }
   tdsModel->setSinusCoupling(coupling);
@@ -2658,7 +2665,15 @@ int vtlSetNose2(int split, double *length_cm, double *area_cm2)
   return tdsModel->wiringError ? 3 : 0;
 }
 
-// [bun] Per side space (4 sinuses, then 4 pockets): x its neck's air friction, x its wall surface. 1 = VocalTractLab's.
+// [bun] Per side space (4 sinuses, then 8 pockets): x its neck's air friction, x its wall surface. 1 = VocalTractLab's.
+// [bun] How many side spaces the engine has: sinus slots, pocket slots (the arrays the calls above take).
+int vtlBunSideSlots(int *numSinuses, int *numPockets)
+{
+  *numSinuses = Tube::NUM_SINUS_SECTIONS;
+  *numPockets = Tube::NUM_POCKET_SECTIONS;
+  return 0;
+}
+
 int vtlSetSideLosses(double *lossFactor, double *surfaceFactor)
 {
   if (!vtlApiInitialized)
