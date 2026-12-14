@@ -858,7 +858,7 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Done when:** that count reaches 0.
 - **Run 2** resumed at generation 140 (best 15.48 on the old judge; "namuːnas" at 125).
 
-### 2026-12-14 23:07 UTC: evolution stage 1 done: his phonemes (evolve1_stage1_g268.wav)
+### 2026-12-14 23:06 UTC: evolution stage 1 done: his phonemes (evolve1_stage1_g268.wav)
 - **The recogniser hears "nadʌmuːnis",** exactly its reading of his clip, from generation ~268 of run 2. It held to
   generation 300.
 - **Word check:** 0.48 (his 0.42).

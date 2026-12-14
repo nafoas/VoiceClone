@@ -65,7 +65,7 @@ mouth and head.
   - brightness vs his: +10 dB at 4-8 kHz and +9 dB at 8-16 kHz (1-4 kHz matches);
   - naturalness 4.2 (his clip 3.7).
 
-**Sealed predictions (written 23:07 UTC, before you hear it):**
+**Sealed predictions (written 23:06 UTC, before you hear it):**
 - **You hear the phrase's sounds in order,** recognisably "nan-ar-munis"-shaped (~65 %).
 - **The second n sounds like "d"** ("na-dar-") (~60 %).
 - **The first n is weaker than his but heard as N, not L** (~50 %).
