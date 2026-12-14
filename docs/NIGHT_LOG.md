@@ -826,6 +826,18 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   reference only, not a start).
 - **Running:** started 19:49 UTC (out/evolve/phrase1_*).
 
+### 2026-12-14 20:03 UTC: evolution run 1 stopped at generation 25; the judge fixed; run 2 started
+- **Run 1:** the score went 28.2 → 18.6 while the recogniser's reading went from "unajmadni" to just "a".
+- **Why:** the apparent-age model moves ±5.5 years for 1 % nudges to the mouth (all the score's noise), so the
+  search was selecting lucky age readings.
+- **Fixed:**
+  - age is reported, not scored;
+  - a whole-phrase word check is added (how unlikely the recogniser finds his clip's own reading "nadʌmuːnis" in
+    ours: his clip 0.42, the textbook start 3.28, run 1's "best" 4.02), weighted so his words lead;
+  - naturalness weight 1.5 → 1.0.
+- **Run 2** (fresh from the textbook start): by generation 10 the word check is 3.28 → 2.58 and per-sound diction
+  0.377 → 0.281.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

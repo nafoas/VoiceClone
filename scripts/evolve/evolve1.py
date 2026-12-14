@@ -21,7 +21,8 @@ recovered buzz. Nothing is done to the sound after his mouth and head.
 
 The search: CMA-ES (an evolution strategy: each generation a population of variations of the current best guess is
 rendered and judged; the best of them move the guess; repeat), separable form for 168 numbers. The judge:
-scripts/evolve/ear.py (the overnight listener-models against his clip). When it stalls it restarts from the best with
+scripts/evolve/ear.py (the overnight listener-models against his clip, with the whole-phrase word check leading; run 1,
+12-14, stopped at generation 25: it was picking lucky apparent-age readings while losing his words). When it stalls it restarts from the best with
 a bigger population, twice; then it stops.
 
 Writes (out/evolve/, scratch): phrase1_log.jsonl (every generation), phrase1_best.json (the best so far, readable),
@@ -227,7 +228,9 @@ def main():
                   f"{rec['secs']}s", flush=True)
             if g % every == 0:
                 yb = np.load(OUT / f"{TAG}_best.npy"); listening(yb, OUT / f"{TAG}_g{g:04d}.wav")
-                print(f"  checkpoint {g}: heard {J.transcript(yb)}", flush=True)
+                ob = S["best"][2] or {}
+                print(f"  checkpoint {g}: best {S['best'][0]:.3f} heard {J.transcript(yb)} | words {ob.get('words', 0):.2f} "
+                      f"diction {ob.get('diction', 0):.3f} age {ob.get('age', 0):.1f} (his {J.clip['age']:.1f})", flush=True)
             pickle.dump(dict(S, es=es), open(st_path, "wb"))
             if g - S["last_gain"] >= patience:
                 if S["restarts"] >= 2:

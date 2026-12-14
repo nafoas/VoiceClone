@@ -11,7 +11,12 @@ his clip. Each measure compares a render with his clip over the same stretch, on
   timbre    third-octave balance to 12.8 kHz in his voiced sounds, rms dB away from his (tinny / muffled / hiss)
   spec      mel spectrogram, frame by frame, dB away from his (80 bands to 16 kHz, his loudness kept)
   mos       predicted naturalness (torchaudio SQUIM), how far below his clip's
-One number (lower is better) with the overnight weights. Numbers are advisory: Da Boss's ear is the judge.
+  words     the whole phrase: how unlikely the recogniser finds his clip's own reading of it ("nadʌmuːnis") in ours
+            (CTC, per sound; his clip 0.42), above his clip's
+One number (lower is better), the overnight weights except (12-14, run 1's lesson): `words` added and weighted so
+being heard as his sounds leads; apparent age reported but not scored (1 % nudges move it +-5.5 years, so the search
+was picking lucky age readings while losing his words); naturalness 1.0 (was 1.5).
+Numbers are advisory: Da Boss's ear is the judge.
 """
 import os
 from pathlib import Path
@@ -63,7 +68,7 @@ _MOS = torchaudio.pipelines.SQUIM_SUBJECTIVE.get_model().eval()
 # non-matching clean speech for SQUIM: the SPARC tool's own voice (as the overnight's out/listen/SPARC.wav)
 _MOS_REF = torch.tensor(sf.read(ROOT / "reference/archive/sparc_resynth_his_movements.wav")[0], dtype=torch.float32)[None]
 
-W = dict(diction=14.0, worst=6.0, age=0.3, speaker=2.0, spec=0.2, envelope=0.3, warmth=0.3, timbre=0.5, mos=1.5)
+W = dict(diction=14.0, worst=6.0, words=3.0, age=0.0, speaker=2.0, spec=0.2, envelope=0.3, warmth=0.3, timbre=0.5, mos=1.0)
 QUIET = ("ɕ", "tʰ", "p", "_")
 
 
@@ -79,7 +84,12 @@ class Judge:
         self.voiced = [(l, s, e) for l, s, e in sounds if l not in QUIET]
         self._mel_fb = None
         c = self._prep(X)
-        self.clip = dict(P=c["P"], dist=[self._seg(c["P"], s, e) for _, s, e in sounds], sv=c["sv"], age=c["age"],
+        ids = c["P"].argmax(1); self.his_ids, prev = [], None
+        for i in ids:
+            if i != prev and i != BLANK:
+                self.his_ids.append(int(i))
+            prev = i
+        self.clip = dict(words=self._words(c["P"]), P=c["P"], dist=[self._seg(c["P"], s, e) for _, s, e in sounds], sv=c["sv"], age=c["age"],
                          env=self._env(X), warm=self._warmth(X), tb=self._tb(X), mel=self._mel(X), mos=c["mos"])
 
     # --- pieces ------------------------------------------------------------------------------------------------
@@ -100,6 +110,12 @@ class Judge:
             ag, _ = ag_model(ag_proc(p16, sampling_rate=SR16, return_tensors="pt").input_values)
             mos = float(_MOS(torch.tensor(p16, dtype=torch.float32)[None], _MOS_REF)) if full else None
         return dict(P=P, sv=sv, age=float(ag[0, 0]) * 100, mos=mos)
+
+    def _words(self, P):
+        lp = torch.log(torch.tensor(P, dtype=torch.float32) + 1e-12)[:, None, :]
+        T = torch.tensor(self.his_ids)[None]
+        return float(torch.nn.functional.ctc_loss(lp, T, torch.tensor([lp.shape[0]]), torch.tensor([T.shape[1]]),
+                                                  blank=BLANK, reduction="sum")) / T.shape[1]
 
     @staticmethod
     def _seg(P, s, e):
@@ -167,12 +183,13 @@ class Judge:
         o = dict(diction=float(np.mean(dd)), worst=float(np.mean(v[:4])), speaker=float(np.dot(self.clip["sv"], c["sv"])),
                  age=c["age"], envelope=float(np.sqrt(np.mean((self._env(y) - self.clip["env"]) ** 2))),
                  warmth=self._warmth(y) - self.clip["warm"], timbre=float(np.sqrt(np.mean((self._tb(y) - self.clip["tb"]) ** 2))),
-                 spec=spec, mos=c["mos"], per_sound=dd)
+                 spec=spec, mos=c["mos"], words=self._words(c["P"]), per_sound=dd)
         o["score"] = self.score(o)
         return o
 
     def score(self, o):
-        return float(W["diction"] * o["diction"] + W["worst"] * o["worst"] + W["age"] * abs(o["age"] - self.clip["age"])
+        return float(W["diction"] * o["diction"] + W["worst"] * o["worst"] + W["words"] * max(0.0, o["words"] - self.clip["words"])
+                     + W["age"] * abs(o["age"] - self.clip["age"])
                      + W["speaker"] * (1 - o["speaker"]) + W["spec"] * o["spec"] + W["envelope"] * o["envelope"]
                      + W["warmth"] * abs(o["warmth"]) + W["timbre"] * o["timbre"]
                      + W["mos"] * max(0.0, self.clip["mos"] - (o["mos"] if o["mos"] is not None else self.clip["mos"])))
