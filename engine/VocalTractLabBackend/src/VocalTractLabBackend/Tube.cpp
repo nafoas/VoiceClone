@@ -503,6 +503,19 @@ void Tube::interpolate(const Tube *leftTube, const Tube *rightTube, const double
   // [bun] The side parts are the speaker's (taken from the target tube), not this tube's defaults.
   copyStaticParts(rightTube);
 
+  // [bun] A nose that moves (vtlSetNoseAreas: his nostrils' scrunch) moves smoothly between frames, as the mouth does.
+  // Only where the two frames differ, so a still nose is copied exactly as before.
+  for (i = 0; i < NUM_NOSE_SECTIONS; i++)
+  {
+    double a0 = leftTube->noseSection[i].area_cm2, a1 = rightTube->noseSection[i].area_cm2;
+    if (a0 != a1) { noseSection[i].area_cm2 = ratio1*a0 + ratio*a1; noseSection[i].volume_cm3 = noseSection[i].area_cm2 * noseSection[i].length_cm; }
+  }
+  for (i = 0; i < NUM_NOSE2_SECTIONS; i++)
+  {
+    double a0 = leftTube->nose2Section[i].area_cm2, a1 = rightTube->nose2Section[i].area_cm2;
+    if (a0 != a1) { nose2Section[i].area_cm2 = ratio1*a0 + ratio*a1; nose2Section[i].volume_cm3 = nose2Section[i].area_cm2 * nose2Section[i].length_cm; }
+  }
+
   for (i=0; i < NUM_PHARYNX_MOUTH_SECTIONS; i++)
   {
     area_cm2[i]  = ratio1*leftTube->pharynxMouthSection[i].area_cm2 + ratio*rightTube->pharynxMouthSection[i].area_cm2;
@@ -904,6 +917,25 @@ void Tube::setNose2(const double *length_cm, const double *area_cm2)   // [bun]
     ts->volume_cm3 = ts->area_cm2 * ts->length_cm;
   }
   calcPositions();
+}
+
+// [bun] Both nasal passages' areas (lengths kept), e.g. his nostrils narrowing as he speaks: the network's wiring is
+// untouched, so it can change from frame to frame (the frame's tube carries it; Tube::interpolate copies it).
+void Tube::setNoseAreas(const double *noseArea_cm2, const double *nose2Area_cm2)
+{
+  for (int i = 0; i < NUM_NOSE_SECTIONS; i++)
+  {
+    Section *ts = &noseSection[i];
+    ts->area_cm2 = noseArea_cm2[i] < MIN_AREA_CM2 ? MIN_AREA_CM2 : noseArea_cm2[i];
+    ts->volume_cm3 = ts->area_cm2 * ts->length_cm;
+  }
+  if (nose2Area_cm2 == NULL) { return; }
+  for (int i = 0; i < NUM_NOSE2_SECTIONS; i++)
+  {
+    Section *ts = &nose2Section[i];
+    ts->area_cm2 = nose2Area_cm2[i] < MIN_AREA_CM2 ? MIN_AREA_CM2 : nose2Area_cm2[i];
+    ts->volume_cm3 = ts->area_cm2 * ts->length_cm;
+  }
 }
 
 void Tube::setPocketNecks(const double *neckArea)

@@ -27,6 +27,55 @@ The gold standard itself is in `reference/gold/`, the source clip in
   tone); 1d stuttery/phlegmatic/"dying"; engine check "dial-up". **1e ladder:
   Da Boss picked step 3** (`ee_tone_approved.json`).
 
+## hummy1_phrase.wav (2026-12-14: Hummy Bnuy's first whole phrase in his rebuilt mouth; docs/BUN_REBUILD.md §13)
+Da Boss: "I think you're gonna have to actually put these things together so I can see if Hummy Bnuy was a success."
+
+Pieces:
+1. His clip, "Nannarmunis".
+2. **Version A:** his nose at the data's size, with each n's own scrunch (first n ×0.24, last n ×0.12).
+3. **Version B:** 12-12's smaller nose, with each n's own scrunch (×0.29 / ×0.12).
+4. **Version A with his nostrils never scrunched** (the same body), to hear what the scrunch does.
+
+How it was made:
+- **The sounds:**
+  - his four murmurs at the positions the searches found;
+  - his five vowels fitted in this mouth for each nose (ã 10.3, ɐ˞ 7.3, ɹ 8.3-8.7, ũ 5.6-5.7, iː 16.0-16.7 dB).
+- **The timing,** from his clip's labels:
+  - into an n or m the mouth closes over 15 ms;
+  - out of one it opens over 25 ms;
+  - vowel to vowel it glides over 40 ms;
+  - his nostrils scrunch and relax on the same timing.
+- **The voice:**
+  - his buzz, re-timed to his clip's pitch;
+  - his m and last n closing ~1 ms more softly;
+  - through his head;
+  - each piece at his loudness.
+- **Not built:** the "s" (as in every phrase file).
+- Made by: `python scripts/rebuild/phrase4.py`, then `python scripts/footing/morning.py reference/archive/hummy1_phrase.wav out/rebuild/phrase4_A.npy out/rebuild/phrase4_B.npy out/rebuild/phrase4_A0.npy`.
+
+**Measured before you listen** (advisory):
+- The phoneme recogniser hears: his clip "nanʌmuni"; A "marmanuna"; B "mananudʌ"; A unscrunched "mamanuna".
+- Its ɹ is heard as "l" in A, and its m as "n" in all three.
+- The first n is heard as "m" in all three, even unscrunched.
+- B's last n and "ee" are heard as "d".
+- The scrunch makes the n's much quieter than his:
+  - with the scrunch, the first n is −10 dB and the last n −17 dB;
+  - unscrunched, they are −2 and −4 dB.
+
+  The held-sound score compares each sound's tone shape, not its loudness next to the vowels, so the search could
+  not see this.
+
+**Sealed predictions (written 19:23 UTC, before you hear it):**
+- **It sounds more mechanical than the VTL Prince renders** (~65 %): the transitions are simple glides, nothing
+  tuned to his clip yet. It sounds like a small creature, not a human doing an impression (~55 %): the mouth is his
+  bun mouth.
+- **In A and B the first and last n are weak or swallowed** (~60 %): the first heard as "m" or "b", the last as a
+  soft "d" or nearly missing. In piece 4 they are fuller but more "m"- or "L"-like (~50 %).
+- **A and B sound nearly the same** (~70 %). If there is a difference, it is at the last n (B more "d"-like).
+- **The ending "-nee" is too dull,** not bright enough (~60 %): his "ee" is the sound this mouth reaches least
+  (16 dB).
+- **At least one n heard clearly as N, not L, in A or B** (~40 %).
+
 ## scrunch1_murmurs.wav (2026-12-14: Hummy Bnuy's nose, both versions; docs/BUN_REBUILD.md §12)
 Da Boss: "Could I hear how he would sound in both versions?" The rebuilt mouth makes his four held murmurs so far,
 not the whole phrase (its vowels are not fitted in it yet), so these are his n, n, m, n each held 0.3 s at his pitch

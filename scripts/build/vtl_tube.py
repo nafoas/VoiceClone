@@ -253,12 +253,26 @@ def synth_flow(frames, flow, walls=None, necks=None):
     return np.concatenate(out) if out else np.zeros(0)
 
 
-def synth_area(frames, area, lung_dPa, thickness_cm=0.045, follow=False, walls=None):
+if hasattr(_LIB, "vtlSetNoseAreas"):
+    _LIB.vtlSetNoseAreas.argtypes = [_D, _D]; _LIB.vtlSetNoseAreas.restype = ctypes.c_int
+
+
+def set_nose_areas(nose_area, nose2_area=None):
+    """(Our build, [bun]) both nasal passages' areas (19 nose sections, 15 of the second passage), lengths and
+    wiring kept: set before a frame to move the nose as he speaks (his nostrils' scrunch)."""
+    a = np.ascontiguousarray(nose_area, np.float64)
+    b = None if nose2_area is None else np.ascontiguousarray(nose2_area, np.float64)
+    if _LIB.vtlSetNoseAreas(a.ctypes.data_as(_D), None if b is None else b.ctypes.data_as(_D)) != 0:
+        raise RuntimeError("vtlSetNoseAreas failed")
+
+
+def synth_area(frames, area, lung_dPa, thickness_cm=0.045, follow=False, walls=None, noses=None):
     """[bun] His folds opened by a given opening (his buzz opening his folds; ROADMAP C1): the lungs push air at
     lung_dPa through folds whose area (cm2 per sample at SR, (len(frames) - 1) * STEP long) is given, thickness_cm
     deep; the airflow comes from the physics. follow: the opening shrinks with the push across the folds
     (x sqrt((lung - pressure above them, 25 Hz low-pass) / lung)), as VocalTractLab's geometric folds do.
-    frames: as synth; walls: optional per-frame (mass, resistance, stiffness) arrays of 40, as synth_flow.
+    frames: as synth; walls: optional per-frame (mass, resistance, stiffness) arrays of 40, as synth_flow;
+    noses: optional per-frame (nose areas 19, second passage areas 15 or None), set before each frame ([bun]).
     Returns (audio, flow through the folds, cm3/s)."""
     if not hasattr(_LIB, "vtlSynthesisAddTubeArea"):
         raise RuntimeError("vtlSynthesisAddTubeArea needs our engine build (bash engine/build.sh)")
@@ -267,6 +281,8 @@ def synth_area(frames, area, lung_dPa, thickness_cm=0.045, follow=False, walls=N
     for k, fr in enumerate(frames):
         if walls is not None:
             set_walls(*walls[k])
+        if noses is not None:
+            set_nose_areas(*noses[k])
         n = 0 if k == 0 else STEP
         L = np.ascontiguousarray(fr["lengths"], np.float64)
         A = np.ascontiguousarray(np.maximum(fr["areas"], 1e-4 if k == 0 else 0.0), np.float64)

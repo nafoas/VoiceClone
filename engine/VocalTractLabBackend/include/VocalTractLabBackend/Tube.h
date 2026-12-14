@@ -173,6 +173,7 @@ public:
   void setPocketNecks(const double *neckArea);
   // [bun] The second nasal passage's geometry (NUM_NOSE2_SECTIONS lengths and areas, from its split to its nostril).
   void setNose2(const double *length_cm, const double *area_cm2);
+  void setNoseAreas(const double *noseArea_cm2, const double *nose2Area_cm2);   // [bun] areas only, wiring untouched
   // [bun] Each sinus (4 slots on the nose) set individually: neck area/length, volume (a rabbit has 2: maxillary, conchal)
   void setSinuses(const double *neckArea, const double *neckLength, const double *volume);
   // [bun] Wall tissue per pharynx-mouth section (mass g/cm^2, resistance dyn s/cm^3, stiffness dyn/cm^3,

@@ -445,6 +445,46 @@ were rebuilt; §11's candidate then gives back exactly its saved scores, to the 
 - Hearing it: the four held murmurs as a listening pair now (sealed predictions first), or wait for the per-frame
   scrunch in the phrase.
 
+## 13. Hummy Bnuy's first whole phrase (`phrase4.py`; Da Boss 12-14)
+Da Boss: "I think you're gonna have to actually put these things together so I can see if Hummy Bnuy was a success."
+Listening file: `reference/archive/hummy1_phrase.wav` (his clip | A | B | A unscrunched; sealed predictions in the
+archive README).
+
+**Built:**
+- **His nostrils move during the phrase.** New engine call `vtlSetNoseAreas` sets the nose's areas for each frame,
+  without rebuilding the model. The nose's areas now glide from sample to sample between frames, as the mouth's do.
+  It changes only sections whose area moves, so when nothing moves the output is bit-identical (checked).
+  - Without the glide, the nostrils stepping every 2.5 ms clicked at the last n's release (jumps of 0.58 of peak).
+    With it, 0.28 (his clip: 0.20).
+- **His five vowels fitted in this mouth** (held, same score as the murmurs; the mouth kept open). In dB, old pose →
+  fitted, for A / B:
+
+  | Vowel | A | B |
+  |---|---|---|
+  | ã | 12.9 → 10.3 | 13.0 → 10.3 |
+  | ɐ˞ | 9.1 → 7.3 | 9.0 → 7.3 |
+  | ɹ | 17.2 → 8.3 | 17.1 → 8.7 |
+  | ũ | 61.6 (shut) → 5.7 | 61.6 → 5.6 |
+  | iː | 68.0 (shut) → 16.0 | 68.0 → 16.7 |
+
+- **Timing from his clip's labels:**
+  - into a nasal, the mouth closes over 15 ms;
+  - out of one, it opens over 25 ms;
+  - vowel to vowel, it glides over 40 ms (raised cosine);
+  - the scrunch glides on the same timing, in log.
+- **A** = §12's strict candidate (data-size nose, two chambers). **B** = §11's smaller nose with §12's scrunch
+  (first n ×0.29, second n at rest, last n ×0.12).
+
+**Found (numbers advisory, nothing heard):** the held-sound score is blind to loudness, and the scrunch costs
+loudness. In the phrase, compared with his clip:
+- the scrunched n's are much too quiet: first n −10 dB, last n −17/−18 dB;
+- unscrunched, the same n's are −2 and −4 dB;
+- every vowel is within ±5 dB.
+
+The phoneme recogniser hears B's quiet last n as "d", and the first n as "m" in all three versions, even unscrunched.
+Rule 9 says fix the measure: add each murmur's loudness relative to the vowel beside it, then redo the scrunch
+search. Not done yet: it waits on Da Boss's ear.
+
 ## Sources
 - Corley RA et al. 2009, rabbit nasal airway (4.46 kg: 5.85 cm³, 113 cm², 6.64 cm, nasopharynx excluded; no
   cross-section profile or nostril size given): https://pmc.ncbi.nlm.nih.gov/articles/PMC2931321

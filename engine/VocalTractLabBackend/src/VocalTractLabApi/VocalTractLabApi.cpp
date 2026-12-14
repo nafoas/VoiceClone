@@ -2700,6 +2700,19 @@ int vtlSetSinuses(double *neckArea, double *neckLength, double *volume)
   return 0;
 }
 
+// [bun] Both nasal passages' areas (19 nose sections; 15 of the second passage, or NULL), lengths kept and the wiring
+// untouched: set before each frame to move the nose (his nostrils' scrunch) as he speaks.
+int vtlSetNoseAreas(double *noseArea_cm2, double *nose2Area_cm2)
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  tube->setNoseAreas(noseArea_cm2, nose2Area_cm2);
+  return 0;
+}
+
 int vtlSetPocketNecks(double *neckArea)
 {
   if (!vtlApiInitialized)

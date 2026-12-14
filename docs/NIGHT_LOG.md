@@ -788,6 +788,24 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Da Boss's calls:** which nose (full size + scrunch, or §11's smaller + scrunch: 31.95, nothing compromised);
   hear the held murmurs now, or wait for the per-frame scrunch in the phrase.
 
+### 2026-12-14 19:25 UTC: Hummy Bnuy's first whole phrase (`docs/BUN_REBUILD.md` §13)
+- **Da Boss (12-14):** "put these things together so I can see if Hummy Bnuy was a success".
+- **Listening file:** `reference/archive/hummy1_phrase.wav` (his clip | A | B | A unscrunched). The sealed
+  predictions were written first.
+- **Built:**
+  - per-frame nostrils in the engine (`vtlSetNoseAreas`; the nose glides per sample, bit-identical when unused);
+  - his vowels fitted in the rebuilt mouth;
+  - the phrase on his clip's timing.
+
+  The nostrils stepping per frame clicked; that is fixed.
+- **Found:**
+  - the scrunch leaves the first and last n 10-18 dB too quiet in the phrase, because the held-sound score can't
+    see loudness;
+  - the recogniser hears B's last n as "d".
+
+  Proposed fix (rule 9): add murmur-vs-vowel loudness to the measure, then redo the scrunch search. It waits on
+  his verdict.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
