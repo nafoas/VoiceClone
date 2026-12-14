@@ -14,8 +14,10 @@ his clip. Each measure compares a render with his clip over the same stretch, on
   words     the whole phrase: how unlikely the recogniser finds his clip's own reading of it ("nadʌmuːnis") in ours
             (CTC, per sound; his clip 0.42), above his clip's
 One number (lower is better), the overnight weights except (12-14, run 1's lesson): `words` added and weighted so
-being heard as his sounds leads; apparent age reported but not scored (1 % nudges move it +-5.5 years, so the search
-was picking lucky age readings while losing his words); naturalness 1.0 (was 1.5).
+being heard as his sounds leads; naturalness 1.0 (was 1.5); apparent age: run 1 (scored on one window, 0.3 / year)
+picked lucky readings (1 % nudges moved it +-5.5 years near the start) while losing his words; run 2 (unscored)
+drifted to an adult voice (~57 years, steady to +-1.2; his clip 16.6). So (run 2, generation 50 on): the mean over
+3 windows, free within +-5 years of his, 0.15 / year beyond (rule 0: he is small).
 Numbers are advisory: Da Boss's ear is the judge.
 """
 import os
@@ -68,7 +70,9 @@ _MOS = torchaudio.pipelines.SQUIM_SUBJECTIVE.get_model().eval()
 # non-matching clean speech for SQUIM: the SPARC tool's own voice (as the overnight's out/listen/SPARC.wav)
 _MOS_REF = torch.tensor(sf.read(ROOT / "reference/archive/sparc_resynth_his_movements.wav")[0], dtype=torch.float32)[None]
 
-W = dict(diction=14.0, worst=6.0, words=3.0, age=0.0, speaker=2.0, spec=0.2, envelope=0.3, warmth=0.3, timbre=0.5, mos=1.0)
+AGE_WIN = [(0.0, 0.0), (0.02, -0.02), (0.04, -0.04)]
+AGE_FREE = 5.0     # years either side of his clip's apparent age that cost nothing
+W = dict(diction=14.0, worst=6.0, words=3.0, age=0.15, speaker=2.0, spec=0.2, envelope=0.3, warmth=0.3, timbre=0.5, mos=1.0)
 QUIET = ("ɕ", "tʰ", "p", "_")
 
 
@@ -107,9 +111,14 @@ class Judge:
             P = torch.softmax(ph_model(x).logits[0], -1).numpy()
             e = sv_model(**sv_fe(p16, sampling_rate=SR16, return_tensors="pt")).embeddings[0]
             sv = (e / e.norm()).numpy()
-            ag, _ = ag_model(ag_proc(p16, sampling_rate=SR16, return_tensors="pt").input_values)
+            ages = []
+            for da, db in AGE_WIN:   # the age model is jumpy: its mean over 3 windows of the stretch
+                seg = y[int(max(a + da, 0) * SR): int((b + db) * SR)]
+                seg = to16(seg / np.sqrt(np.mean(seg ** 2) + 1e-20) * 0.05)
+                ag, _ = ag_model(ag_proc(seg, sampling_rate=SR16, return_tensors="pt").input_values)
+                ages.append(float(ag[0, 0]) * 100)
             mos = float(_MOS(torch.tensor(p16, dtype=torch.float32)[None], _MOS_REF)) if full else None
-        return dict(P=P, sv=sv, age=float(ag[0, 0]) * 100, mos=mos)
+        return dict(P=P, sv=sv, age=float(np.mean(ages)), mos=mos)
 
     def _words(self, P):
         lp = torch.log(torch.tensor(P, dtype=torch.float32) + 1e-12)[:, None, :]
@@ -189,7 +198,7 @@ class Judge:
 
     def score(self, o):
         return float(W["diction"] * o["diction"] + W["worst"] * o["worst"] + W["words"] * max(0.0, o["words"] - self.clip["words"])
-                     + W["age"] * abs(o["age"] - self.clip["age"])
+                     + W["age"] * max(0.0, abs(o["age"] - self.clip["age"]) - AGE_FREE)
                      + W["speaker"] * (1 - o["speaker"]) + W["spec"] * o["spec"] + W["envelope"] * o["envelope"]
                      + W["warmth"] * abs(o["warmth"]) + W["timbre"] * o["timbre"]
                      + W["mos"] * max(0.0, self.clip["mos"] - (o["mos"] if o["mos"] is not None else self.clip["mos"])))

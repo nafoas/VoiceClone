@@ -838,6 +838,13 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Run 2** (fresh from the textbook start): by generation 10 the word check is 3.28 → 2.58 and per-sound diction
   0.377 → 0.281.
 
+### 2026-12-14 20:29 UTC: run 2, apparent age back in the score (rule 0)
+- **What happened:** with age unscored, run 2's best drifted to an adult voice by the age model. Across 5 windows
+  it read 52-63 years, steady to ±1.2 for small nudges (his clip 16-19; the textbook start ~31). By generation 50
+  the recogniser heard "naramumis" (word check 1.68).
+- **Changed:** age is now the mean over 3 windows, free within ±5 years of his and 0.15 per year beyond. Run 2
+  resumed from generation 52 with the best re-judged (20.4; age 37.8 on the new reading).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

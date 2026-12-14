@@ -196,6 +196,11 @@ def main():
     if os.environ.get("RESUME") == "1" and st_path.exists():
         S = pickle.load(open(st_path, "rb")); es = S["es"]
         print(f"resumed at generation {S['gen']}, best {S['best'][0]:.3f}", flush=True)
+        if os.environ.get("REJUDGE") == "1":   # the judge changed: the best so far is judged again by it
+            with Pool(1, initializer=_load) as p1:
+                yb = p1.map(render, [S["best"][1]])[0]
+            ob = J.judge(yb); S["best"] = (ob["score"], S["best"][1], ob); S["last_gain"] = S["gen"]
+            print(f"  re-judged by the new judge: best {ob['score']:.3f} (age {ob['age']:.1f})", flush=True)
     else:
         x0 = x_seed()
         es = cma.CMAEvolutionStrategy(x0, 0.2, {"bounds": [0, 1], "popsize": pop, "CMA_diagonal": True, "seed": 1214, "verbose": -9})
@@ -231,7 +236,7 @@ def main():
                 ob = S["best"][2] or {}
                 print(f"  checkpoint {g}: best {S['best'][0]:.3f} heard {J.transcript(yb)} | words {ob.get('words', 0):.2f} "
                       f"diction {ob.get('diction', 0):.3f} age {ob.get('age', 0):.1f} (his {J.clip['age']:.1f})", flush=True)
-            pickle.dump(dict(S, es=es), open(st_path, "wb"))
+            pickle.dump(dict(S, es=es), open(str(st_path) + ".tmp", "wb")); os.replace(str(st_path) + ".tmp", st_path)
             if g - S["last_gain"] >= patience:
                 if S["restarts"] >= 2:
                     print(f"stalled for {patience} generations after 2 restarts: done at generation {g}", flush=True)
