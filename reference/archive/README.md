@@ -27,6 +27,40 @@ The gold standard itself is in `reference/gold/`, the source clip in
   tone); 1d stuttery/phlegmatic/"dying"; engine check "dial-up". **1e ladder:
   Da Boss picked step 3** (`ee_tone_approved.json`).
 
+## scrunch1_murmurs.wav (2026-12-14: Hummy Bnuy's nose, both versions; docs/BUN_REBUILD.md §12)
+Da Boss: "Could I hear how he would sound in both versions?" The rebuilt mouth makes his four held murmurs so far,
+not the whole phrase (its vowels are not fitted in it yet), so these are his n, n, m, n each held 0.3 s at his pitch
+with his buzz: steady hums, not words.
+
+Pieces:
+1. His clip, "Nannarmunis" (0.03-1.00 s), for reference.
+2. **Version A:** his nose at the data's size; each n's own scrunch (first n ×0.25, second n at rest, last n ×0.12).
+   Scores 11.80 / 8.65 / 3.55 / 7.91.
+3. **Version B:** 12-12's smaller nose (passages −15 %, nostrils −11 %); each n's own scrunch (×0.29 / at rest /
+   ×0.12). Scores 11.58 / 8.55 / 3.49 / 8.34.
+
+Each murmur is at the loudness of his own murmur, through his head (the same head filter as every earlier render),
+with 10 ms fades. Every render was checked to give exactly its saved score.
+
+Made by: `python scripts/rebuild/listen4.py reference/archive/scrunch1_murmurs.wav`.
+
+Anatomy audit:
+- A: every nose size at the data's.
+- B: passages −15 % (the edge of ±15 %).
+- Both: the scrunch is his own nose's muscles (a movement, not an anatomy change), and the sinuses are inside the
+  data.
+- Not post-processing: nothing is done to any sound but loudness, fades and his head's filter.
+
+**Sealed predictions (written 19:03 UTC, before you hear it):**
+- **A and B sound nearly the same** (~65 % you hear little or no difference). If you hear one, it is in the last n
+  (the 4th hum: A's a little darker and closer) or the first n.
+- **Every hum is a nasal hum, N/M-like rather than L-like** (~70 %), because the mouth is sealed and the sound comes
+  out of the nose. That says nothing yet about the phrase: his L-ness lives in the moves into and out of each sound,
+  which held hums don't have.
+- **The first n (the 1st hum of each version) has a thin, buzzy or hissy edge on top** that his doesn't (~50 %):
+  it is 14 dB too bright at 4-8 kHz.
+- **Something sounds synthetic or "through a window"** (~50 %): held steady hums with no movement.
+
 ## onevoice_P1_clip_vs_model.wav
 Clip phrase, then model phrase. One physical puff voice (the same vocal cords for all
 12 voiced sounds) through the one reverse-engineered mouth (mouth_inverse_P1, 10.7 dB
