@@ -10,7 +10,32 @@ post-processing or per-utterance fitting; one bun; fix causes; log, archive, com
 
 ---
 
-## THE METHOD NOW (Da Boss, 2026-12-09): take VocalTractLab's mouth fully apart, then give the bun all it needs
+## THE METHOD NOW (Da Boss, 2026-12-14): evolve how he says it, with his clip as the goal
+After hummy1_phrase.wav ("What exactly am I listening to? It doesn't sound right at all."), Da Boss:
+*"How about you abandon the previous month's stuff entirely. This is a new mouth where he says things a different way.
+My idea? Go back to the algorithm concept. Make an algorithm that iterates him saying these vowels and consonants,
+with the clip as the goal, and iterate it many many times until it reaches a point where it sounds the best,
+generation at a time."*
+- **The mouth:** his rebuilt bun mouth as it stands (12-09 to 12-13: his full rabbit nose with the scrunch, the
+  sinuses, the bun seals, his buzz through his folds). Its anatomy is held as built.
+- **How he says things starts over.** Every sound begins from a plain textbook gesture. Last month's fitted
+  positions, held-sound scores and protected-search rules are not used.
+- **The algorithm** (`scripts/evolve/evolve1.py`): an evolution strategy (CMA-ES), generation by generation. Each
+  generation renders a population of variations of the whole phrase and judges each against his clip; the best move
+  the next generation. When it stalls it restarts from the best with a bigger population, twice, then stops.
+- **What evolves,** for every sound of the phrase:
+  - all 11 mouth controls;
+  - his nostril scrunch;
+  - how hard his folds vibrate, how far apart they are held, how softly they close;
+  - when each movement between sounds happens and how long it takes.
+- **The goal:** his clip, judged by the overnight listener-models (`scripts/evolve/ear.py`: what a phoneme recogniser
+  hears in each sound, speaker likeness, apparent age, loudness every 10 ms, warmth, timbre to 12.8 kHz, the
+  spectrogram, naturalness).
+- **Kept from the ground rules:** he is small; nothing is done to the sound after his mouth and head; his ear is the
+  judge, and the numbers only guide the search. Listening files come at checkpoints.
+- **Stages:** phrase 1 "Nannarmunis" with its s first, then phrase 2 "pititi".
+
+## THE METHOD BEFORE (Da Boss, 2026-12-09; superseded 12-14): take VocalTractLab's mouth fully apart, then give the bun all it needs
 Proposed by Da Boss; written here as he gave it (NIGHT_LOG 12-09 19:25, 19:26). Step 1 done 12-09
 (`docs/VTL_DECONSTRUCTED.md`); step 2 first pass done 12-09 (`docs/BUN_EQUIVALENTS.md`: every part has a bun
 equivalent; what is missing is in his model, not his biology; one decision for Da Boss: his folds).

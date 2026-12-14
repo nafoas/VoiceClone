@@ -812,6 +812,20 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   is +22 dB at 1-2 kHz. This is the brightest phrase file yet (earlier files at most +10).
 - **What went wrong:** the vowels were fitted without a capacity test first.
 
+### 2026-12-14 19:49 UTC: the new method: evolve how he says it (ROADMAP "THE METHOD NOW", 12-14)
+- **Da Boss:** "abandon the previous month's stuff entirely. This is a new mouth where he says things a different
+  way ... Make an algorithm that iterates him saying these vowels and consonants, with the clip as the goal ...
+  generation at a time."
+- **Built:**
+  - `scripts/evolve/ear.py`: the overnight listener-models (recogniser per sound, speaker, age, loudness, warmth,
+    timbre to 12.8 kHz, spectrogram, naturalness), aimed at one phrase;
+  - `scripts/evolve/evolve1.py`: CMA-ES over 168 numbers for "Nannarmunis" with its s (every sound's 11 controls,
+    scrunch and fold settings, plus the timing of every movement), from textbook gestures.
+- **Speed:** a phrase renders and is judged in ~1 s; a generation of 24 takes ~25 s.
+- **Scores** (lower is better): the textbook start 28.15; hummy1's versions 23.6-26.6 on the same judge (for
+  reference only, not a start).
+- **Running:** started 19:49 UTC (out/evolve/phrase1_*).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
