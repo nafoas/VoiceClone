@@ -806,6 +806,12 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   Proposed fix (rule 9): add murmur-vs-vowel loudness to the measure, then redo the scrunch search. It waits on
   his verdict.
 
+### 2026-12-14 19:35 UTC: Da Boss on hummy1_phrase.wav
+- **Verdict:** "What exactly am I listening to? It doesn't sound right at all."
+- **Measured after it:** every version is 15-17 dB too bright above 4 kHz (the ã and ɹ +25 dB at 4-8 kHz). The "ee"
+  is +22 dB at 1-2 kHz. This is the brightest phrase file yet (earlier files at most +10).
+- **What went wrong:** the vowels were fitted without a capacity test first.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

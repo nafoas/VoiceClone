@@ -475,6 +475,11 @@ archive README).
 - **A** = §12's strict candidate (data-size nose, two chambers). **B** = §11's smaller nose with §12's scrunch
   (first n ×0.29, second n at rest, last n ×0.12).
 
+**Da Boss's verdict (12-14):** "What exactly am I listening to? It doesn't sound right at all." Measured after it: all three
+versions are 15-17 dB too bright above 4 kHz (the ã and ɹ +25 dB at 4-8 kHz; the "ee" +22 dB at 1-2 kHz, where his
+has a dip). That is brighter than any earlier phrase file (at most +10). The vowels were fitted without a capacity
+test first (BUILD_RULES §0); the rebuild had only been tested on his murmurs.
+
 **Found (numbers advisory, nothing heard):** the held-sound score is blind to loudness, and the scrunch costs
 loudness. In the phrase, compared with his clip:
 - the scrunched n's are much too quiet: first n −10 dB, last n −17/−18 dB;

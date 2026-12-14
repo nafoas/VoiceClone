@@ -30,6 +30,19 @@ The gold standard itself is in `reference/gold/`, the source clip in
 ## hummy1_phrase.wav (2026-12-14: Hummy Bnuy's first whole phrase in his rebuilt mouth; docs/BUN_REBUILD.md §13)
 Da Boss: "I think you're gonna have to actually put these things together so I can see if Hummy Bnuy was a success."
 
+**Da Boss's verdict (12-14):** "What exactly am I listening to? It doesn't sound right at all."
+
+**Measured after the verdict** (advisory). All three of our pieces are far brighter than his clip:
+- compared with his clip, overall: +6-7 dB at 1-2 and 2-4 kHz, +15 dB at 4-8 kHz, +17 dB at 8-16 kHz;
+- earlier phrase files were at most +10 at 4-8 kHz (day1: +10; morning18: +4; hum7: +5-7).
+
+The excess is in the vowels and the second n, at 4-8 kHz:
+- ã +25, ɹ +24.5, ɐ˞ +16.5, second n +18;
+- the "ee" has +22 dB at 1-2 kHz where his has a deep dip.
+
+The vowels were fitted in this mouth in one quick pass, without first testing whether it can make them (BUILD_RULES
+§0: capacity tests before fitting). The rebuild had only been tested on his four murmurs.
+
 Pieces:
 1. His clip, "Nannarmunis".
 2. **Version A:** his nose at the data's size, with each n's own scrunch (first n ×0.24, last n ×0.12).
