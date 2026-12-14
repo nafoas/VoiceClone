@@ -31,6 +31,10 @@ The gold standard itself is in `reference/gold/`, the source clip in
 Da Boss: "Make an algorithm that iterates him saying these vowels and consonants, with the clip as the goal ...
 generation at a time."
 
+**Da Boss's verdict (12-14):** "It's alright. Just keep pushing. The problem here is that it sounds way too unlike him
+in his actual vocal quality, we're back to that problem. But I figure we do one problem at a time. Keep working until
+he says the right phonemes at least."
+
 Pieces:
 1. His clip, 0.03-1.14 s ("Nannarmunis" and its s).
 2. The best of the evolution after 75 generations (from generation 74), at his loudness.

@@ -234,7 +234,8 @@ def main():
             if g % every == 0:
                 yb = np.load(OUT / f"{TAG}_best.npy"); listening(yb, OUT / f"{TAG}_g{g:04d}.wav")
                 ob = S["best"][2] or {}
-                print(f"  checkpoint {g}: best {S['best'][0]:.3f} heard {J.transcript(yb)} | words {ob.get('words', 0):.2f} "
+                print(f"  checkpoint {g}: best {S['best'][0]:.3f} heard {J.transcript(yb)} ({J.phone_errors(yb)} phone errors "
+                      f"vs his {''.join(ear.VOCAB[i] for i in J.his_ids)}) | words {ob.get('words', 0):.2f} "
                       f"diction {ob.get('diction', 0):.3f} age {ob.get('age', 0):.1f} (his {J.clip['age']:.1f})", flush=True)
             pickle.dump(dict(S, es=es), open(str(st_path) + ".tmp", "wb")); os.replace(str(st_path) + ".tmp", st_path)
             if g - S["last_gain"] >= patience:

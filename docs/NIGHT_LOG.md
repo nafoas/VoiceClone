@@ -845,6 +845,19 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Changed:** age is now the mean over 3 windows, free within ±5 years of his and 0.15 per year beyond. Run 2
   resumed from generation 52 with the best re-judged (20.4; age 37.8 on the new reading).
 
+### 2026-12-14 21:22 UTC: Da Boss on evolve1_g74.wav; stage 1 is his phonemes
+- **Verdict:** "It's alright. Just keep pushing. The problem here is that it sounds way too unlike him in his actual
+  vocal quality, we're back to that problem. But I figure we do one problem at a time. Keep working until he says
+  the right phonemes at least."
+- **Changed:** the judge now puts his phonemes first:
+  - per-sound diction 14 → 20, worst 6 → 8, whole-phrase word check 3 → 8;
+  - his voice's quality only guards (speaker 2 → 1, timbre 0.5 → 0.25, warmth 0.3 → 0.15, naturalness 1 → 0.5);
+  - age as before.
+- **Checkpoints now also count phone errors:** the edit distance between what the recogniser hears in ours and in
+  his clip ("nadʌmuːnis").
+- **Done when:** that count reaches 0.
+- **Run 2** resumed at generation 140 (best 15.48 on the old judge; "namuːnas" at 125).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

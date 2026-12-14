@@ -72,7 +72,10 @@ _MOS_REF = torch.tensor(sf.read(ROOT / "reference/archive/sparc_resynth_his_move
 
 AGE_WIN = [(0.0, 0.0), (0.02, -0.02), (0.04, -0.04)]
 AGE_FREE = 5.0     # years either side of his clip's apparent age that cost nothing
-W = dict(diction=14.0, worst=6.0, words=3.0, age=0.15, speaker=2.0, spec=0.2, envelope=0.3, warmth=0.3, timbre=0.5, mos=1.0)
+# Stage 1 (Da Boss 12-14 on evolve1_g74: "one problem at a time. Keep working until he says the right phonemes at
+# least"): his phonemes lead; his voice's quality (speaker, timbre, warmth, naturalness) only guards, at half weight.
+# Was: diction 14, worst 6, words 3, speaker 2, warmth 0.3, timbre 0.5, mos 1.0.
+W = dict(diction=20.0, worst=8.0, words=8.0, age=0.15, speaker=1.0, spec=0.2, envelope=0.3, warmth=0.15, timbre=0.25, mos=0.5)
 QUIET = ("ɕ", "tʰ", "p", "_")
 
 
@@ -208,6 +211,20 @@ class Judge:
         P = self._prep(y, full=False)["P"]
         return [" ".join(f"{VOCAB[int(i)]}:{self._seg(P, s, e)[i]:.2f}" for i in np.argsort(-self._seg(P, s, e))[:top])
                 for _, s, e in self.sounds]
+
+    def phone_errors(self, y):
+        """Phone edit distance between what the recogniser hears in ours and in his clip ("nadʌmuːnis")."""
+        P = self._prep(y, full=False)["P"]; ids = P.argmax(1); got, prev = [], None
+        for i in ids:
+            if i != prev and i != BLANK:
+                got.append(int(i))
+            prev = i
+        a, b = got, self.his_ids; d = list(range(len(b) + 1))
+        for i in range(1, len(a) + 1):
+            p, d[0] = d[0], i
+            for j in range(1, len(b) + 1):
+                p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] != b[j - 1]))
+        return d[-1]
 
     def transcript(self, y):
         P = self._prep(y, full=False)["P"]; ids = P.argmax(1); out = []; prev = None
