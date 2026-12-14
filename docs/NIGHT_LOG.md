@@ -858,6 +858,15 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Done when:** that count reaches 0.
 - **Run 2** resumed at generation 140 (best 15.48 on the old judge; "namuːnas" at 125).
 
+### 2026-12-14 23:07 UTC: evolution stage 1 done: his phonemes (evolve1_stage1_g268.wav)
+- **The recogniser hears "nadʌmuːnis",** exactly its reading of his clip, from generation ~268 of run 2. It held to
+  generation 300.
+- **Word check:** 0.48 (his 0.42).
+- **Caveats:** his own second n is heard as half "d", and ours leans further to "d" (.77). Our first n is n .48 (his
+  .97).
+- **Voice quality, the next problem:** speaker 0.68, age 24 (his 17.7), +10 dB at 4-8 kHz.
+- **The run continues** in the background until Da Boss's verdict.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

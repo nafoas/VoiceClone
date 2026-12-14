@@ -27,6 +27,52 @@ The gold standard itself is in `reference/gold/`, the source clip in
   tone); 1d stuttery/phlegmatic/"dying"; engine check "dial-up". **1e ladder:
   Da Boss picked step 3** (`ee_tone_approved.json`).
 
+## evolve1_stage1_g268.wav (2026-12-14: the evolution's stage 1 done: his phonemes, "Nannarmunis" with its s)
+Da Boss: "Keep working until he says the right phonemes at least ... let me hear it once it is entirely done."
+
+Pieces:
+1. His clip, 0.03-1.14 s.
+2. The evolution's best (generation 268 of run 2; unchanged through generation 300), at his loudness.
+
+How it was made: as evolve1_g74.wav. From generation 140 on, the judge put his phonemes first (NIGHT_LOG 21:22).
+Every sound came from a textbook gesture by evolution alone; nothing from last month. Nothing is done after his
+mouth and head.
+
+**Measured before you listen** (advisory):
+- **The recogniser's reading:** "nadʌmuːnis", exactly its reading of his clip (0 phone errors since generation
+  ~268, held to 300).
+- **Whole-phrase word check:** 0.48 (his clip 0.42; textbook start 3.28).
+- **Per sound, what the recogniser hears** (top two, his → ours):
+
+  | Sound | His | Ours |
+  |---|---|---|
+  | n | n .97 | n .48 / a .32 |
+  | ã | n .49 / a .43 | a .58 |
+  | n | n .46 / d .33 | **d .77** |
+  | ɐ˞ | ʌ .27 / d .26 | ʌ .47 |
+  | ɹ | m .45 / n .21 | n .30 / m .25 |
+  | m | m .96 | m .92 |
+  | ũ | uː .47 | uː .67 |
+  | n | n .96 | n .86 |
+  | iː | n .60 / i .34 | n .45 / i .17 |
+  | s | s .81 | s .87 |
+
+  The recogniser hears his own second n as half "d"; ours leans much further to "d". The first n is weaker than
+  his.
+- **His voice's quality** (only guarded in this stage):
+  - speaker likeness 0.68;
+  - apparent age 24 (his 17.7);
+  - brightness vs his: +10 dB at 4-8 kHz and +9 dB at 8-16 kHz (1-4 kHz matches);
+  - naturalness 4.2 (his clip 3.7).
+
+**Sealed predictions (written 23:07 UTC, before you hear it):**
+- **You hear the phrase's sounds in order,** recognisably "nan-ar-munis"-shaped (~65 %).
+- **The second n sounds like "d"** ("na-dar-") (~60 %).
+- **The first n is weaker than his but heard as N, not L** (~50 %).
+- **"-munis" is the best part** (~70 %): its m, oo, n, ee and s are each heard almost as in his clip.
+- **The voice is still unlike him** (~85 %): brighter and hissier on top, older, not his hum. The next problem.
+- **The s is a clear hiss** (~70 %).
+
 ## evolve1_g74.wav (2026-12-14: the evolution's first listening checkpoint, "Nannarmunis" with its s; ROADMAP "THE METHOD NOW", 12-14)
 Da Boss: "Make an algorithm that iterates him saying these vowels and consonants, with the clip as the goal ...
 generation at a time."
