@@ -27,6 +27,46 @@ The gold standard itself is in `reference/gold/`, the source clip in
   tone); 1d stuttery/phlegmatic/"dying"; engine check "dial-up". **1e ladder:
   Da Boss picked step 3** (`ee_tone_approved.json`).
 
+## evolve1_g74.wav (2026-12-14: the evolution's first listening checkpoint, "Nannarmunis" with its s; ROADMAP "THE METHOD NOW", 12-14)
+Da Boss: "Make an algorithm that iterates him saying these vowels and consonants, with the clip as the goal ...
+generation at a time."
+
+Pieces:
+1. His clip, 0.03-1.14 s ("Nannarmunis" and its s).
+2. The best of the evolution after 75 generations (from generation 74), at his loudness.
+
+How it was made:
+- His rebuilt bun mouth as built.
+- Every sound started from a textbook gesture. 75 generations of 24 (CMA-ES, `scripts/evolve/evolve1.py`)
+  evolved, for each of his 10 sounds:
+  - the 11 mouth controls;
+  - the nostril scrunch;
+  - how hard, how breathy and how softly his folds vibrate;
+  - the timing of every movement.
+- Judged against his clip by `scripts/evolve/ear.py`.
+- His pitch and each sound's place in time come from his clip. Nothing is done after his mouth and head.
+- Run 2 (run 1 was stopped at generation 25: it lost his words; see NIGHT_LOG 20:03 and 20:29).
+
+**Measured before you listen** (advisory):
+- The recogniser hears "nanmuːmis" (his clip: "nadʌmuːnis"; hummy1: "maramanuna").
+- Whole-phrase word check 1.43 (his clip 0.42; the textbook start 3.28; hummy1 3.66).
+- Speaker likeness 0.74 (hummy1 0.55).
+- Apparent age 28 (his 17.7 on the same reading).
+- Brightness vs his: +7.9 dB at 4-8 kHz and +14.5 dB at 8-16 kHz (hummy1: +15 / +17); 1-4 kHz now 3-5 dB darker
+  than his.
+- Per sound, the recogniser hears these furthest from his: the "-r" and the last n (worst), the second n and
+  the "ar".
+
+**Sealed predictions (written 20:42 UTC, before you hear it):**
+- **It sounds like an attempt at the word,** "nan-mu-mis"-like, clearly more word-like than hummy1 (~70 %).
+- **The middle "-nar-" is smeared or missing** (~60 %): the "ar" and "r" are the sounds heard furthest from his.
+- **The last n sounds like m** ("-mis", not "-nis") (~55 %).
+- **The first n is heard as N, not L** (~50 %).
+- **The final s is audible as a hiss** (~65 %).
+- **It still has a thin or hissy top, less than hummy1** (~55 %).
+- **It sounds older or bigger than him** (~45 %).
+- **It does not yet sound like him** (~80 %): 75 generations in, the search is still moving fast.
+
 ## hummy1_phrase.wav (2026-12-14: Hummy Bnuy's first whole phrase in his rebuilt mouth; docs/BUN_REBUILD.md §13)
 Da Boss: "I think you're gonna have to actually put these things together so I can see if Hummy Bnuy was a success."
 
