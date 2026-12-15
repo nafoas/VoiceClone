@@ -67,6 +67,53 @@ How it was made: as evolve2_g50.wav, 950 generations further on. The run restart
 - **The s is softer than his** (~50 %).
 - **It does not sound like him yet** (~85 %).
 
+**Da Boss's verdict (12-15, ~13:48):** "He sounds squeaky and very much unnatural and not like an actual organic
+being is saying it."
+- Predictions: "not him yet" right. "Synthetic" right, and stronger than predicted: not organic at all.
+- **"Squeaky" was not predicted.** Its cause is not yet isolated: no cause is claimed without an A/B.
+- He said nothing about the step from generation 50, the vowels or the s.
+
+## branches_now.wav (2026-12-15 13:50: the Branched Bnuy's two branches beside the main mouth; Da Boss was curious)
+Da Boss: "Can I hear what the Branched Bnuy sounds like? I know it wasn't adopted but I'm curious".
+
+Pieces (each at his loudness):
+1. His clip.
+2. The main mouth now: generation ~1004, his rebuilt anatomy as built; essentially the generation-1000 piece.
+3. Branch 1, finished (not adopted: behind the main).
+   - Anatomy: mouth ×1.49 longer, lips ×1.40 longer, vestibule (lips to teeth) +3.4 mm, neck ×0.65,
+     tongue ×0.66, front width ×1.12.
+   - Airway 11.3 cm (as built 9.7); head 6.9 cm (4.6).
+4. Branch 2 now (still running, last stretch; behind the main).
+   - Anatomy: back of the mouth ×0.57 narrower, front ×0.86, vestibule −4.8 mm, larynx cavity ×0.94.
+   - Widest point of the mouth 6.2 mm (as built 9.6); airway 9.5 cm.
+   - No bigger anywhere (smallness 0).
+
+**Measured before you listen** (1 = matches him):
+
+| Family | Main | Branch 1 | Branch 2 |
+|---|---|---|---|
+| spectrogram | 2.26 | 2.27 | 2.23 |
+| bands | 3.72 | 4.26 | 3.69 |
+| loudness | 2.89 | 3.33 | 2.88 |
+| hum | 2.77 | 3.20 | 2.82 |
+| purity | 2.47 | 2.55 | 2.56 |
+| mouth | 4.48 | 5.40 | 4.50 |
+| joins | 0.82 | 1.10 | 0.97 |
+| his s | 0.09 | 0.27 | 0.17 |
+| **total** | **2.44** | **2.80** | **2.48** |
+
+Made by `WAV=reference/archive/branches_now.wav python scripts/evolve/branches_now.py`: `branch.py`'s own render and `listening3`, with branch 2's best
+taken from its saved state (`branch_2_close_es.pkl`).
+
+**Sealed predictions (written 13:50 UTC, before you hear it):**
+- **Branch 2 is hard to tell from the main** (~65 %): their numbers are nearly the same.
+- **Branch 1 sounds lower or rounder, less squeaky, than the main** (~50 %): its airway is 17 % longer and its head
+  48 % longer. It is also more mumbled, less clear (~55 %), its numbers worse.
+- **All three are still unnatural, not organic** (~85 %).
+- **The squeak is in all three** (~65 %).
+
+## evolve2_g50.wav (2026-12-15: evolution 2 at generation 50, aimed 1:1 at his clip in every regard; a progress look)
+
 ## evolve2_g50.wav (2026-12-15: evolution 2 at generation 50, aimed 1:1 at his clip in every regard; a progress look)
 Da Boss: "send me one at gen 50 so I know what's going on, then I will lay off until it's done."
 
