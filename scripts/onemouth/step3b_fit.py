@@ -8,6 +8,7 @@ sounds) is fitted to reproduce all four of the stopped model's sounds at once. I
     python scripts/onemouth/step3b_fit.py         -> analysis/onemouth/step3b_fit.json        (one value everywhere)
     python scripts/onemouth/step3b_fit.py two     -> analysis/onemouth/step3b_fit_two.json    (tube + nose)
     python scripts/onemouth/step3b_fit.py three   -> analysis/onemouth/step3b_fit_three.json  (throat, mouth, nose)
+    python scripts/onemouth/step3b_fit.py four 1  -> analysis/onemouth/step3b_fit_four.json   (+ the soft palate; draw 1)
 """
 import json
 import os
@@ -70,6 +71,9 @@ def resp(args):
     return 20 * np.log10(np.interp(S2.FGRID, f_, np.abs(H)) + 1e-30)
 
 
+DRAWS = None
+
+
 def main(mode="one"):
     from scipy.optimize import minimize
     import step2_engine_grain as S2
@@ -78,7 +82,7 @@ def main(mode="one"):
     labs = list(W.SOUNDS_AT)
     out = {}
     with Pool(4, initializer=init) as pool:
-        for di in range(4):
+        for di in (DRAWS or range(4)):
             dn = f"regions_{di}"
             fac = {r: tuple(v) for r, v in draws[dn].items()}
             tgt = pool.map(resp, [(lab, fac) for lab in labs])
@@ -96,6 +100,11 @@ def main(mode="one"):
                     return {"all": tuple(np.exp(u))}
                 if mode == "two":
                     return {"all": tuple(np.exp(u[:3])), "nose": tuple(np.exp(u[3:]))}
+                if mode == "four":      # the soft palate (the velum, at the nose's door) on its own
+                    g = {r: tuple(np.exp(u[:3])) for r in ("larynx", "throat")}
+                    g["soft_palate"] = tuple(np.exp(u[3:6]))
+                    g.update({r: tuple(np.exp(u[6:9])) for r in MOUTH}); g["nose"] = tuple(np.exp(u[9:]))
+                    return g
                 g = {r: tuple(np.exp(u[:3])) for r in THROAT}
                 g.update({r: tuple(np.exp(u[3:6])) for r in MOUTH}); g["nose"] = tuple(np.exp(u[6:]))
                 return g
@@ -109,11 +118,14 @@ def main(mode="one"):
             u0 = np.mean([np.log(v) for v in fac.values()], axis=0)
             if mode == "two":
                 u0 = np.r_[np.mean([np.log(v) for r, v in fac.items() if r != "nose"], axis=0), np.log(fac["nose"])]
+            if mode == "four":
+                u0 = np.r_[np.mean([np.log(fac[r]) for r in ("larynx", "throat")], axis=0), np.log(fac["soft_palate"]),
+                           np.mean([np.log(fac[r]) for r in MOUTH], axis=0), np.log(fac["nose"])]
             if mode == "three":
                 u0 = np.r_[np.mean([np.log(fac[r]) for r in THROAT], axis=0), np.mean([np.log(fac[r]) for r in MOUTH], axis=0),
                            np.log(fac["nose"])]
             minimize(cost, u0, method="Nelder-Mead",
-                     options=dict(maxfev=dict(one=45, two=80, three=160)[mode], xatol=0.02, fatol=1e-3))
+                     options=dict(maxfev=dict(one=45, two=80, three=160, four=220)[mode], xatol=0.02, fatol=1e-3))
             c, u, g = min(hist, key=lambda h: h[0])
             out[dn] = dict(region_factors={r: [round(x, 3) for x in v] for r, v in fac.items()},
                            best_uniform=[round(float(x), 3) for x in np.exp(u)], mode=mode,
@@ -125,4 +137,6 @@ def main(mode="one"):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        DRAWS = [int(x) for x in sys.argv[2].split(",")]
     main(sys.argv[1] if len(sys.argv) > 1 else "one")
