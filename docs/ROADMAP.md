@@ -106,6 +106,20 @@ Try to harmonize the change with the smallness)."*
        - later branches build on it.
      - **His smallness** is always measured against him as he was built.
      - **Every branch still gets** its listening file and ledger, and adopted ones are sent to him.
+- **Later, if branches are not enough: reverse-engineer his anatomy from the clip** (Da Boss 12-15: *"devise a
+  process which is able to directly reverse engineer the clip into anatomy ... figure out what exact anatomical
+  tweaks produce what sounds, down to the finest grain possible, and then directly reverse engineer and work out
+  exactly what anatomy he would need to produce the sound ... Let's not do that now, and see if this works, first,
+  but this may be what is eventually needed"*). Not started; noted for when it is needed.
+  - **The idea in our terms:**
+    1. Map, finely, what each part of his anatomy does to each measurable part of his sound (a sensitivity map
+       over every knob, at many shapes).
+    2. Invert the map, using his clip's measurements, to the anatomy (and shapes) that would produce them.
+  - **`capacity.py` is a small first piece of this.** It already inverts his vowels' resonances into mouth shapes,
+    for a given anatomy.
+  - **The catch to plan for:** an inversion from sound to anatomy is not unique (different tubes can share
+    resonances). His smallness, a rabbit's anatomy and his other measurements have to choose among the answers,
+    and each answer is still checked by rendering and by his ear.
 - **His capacity in today's anatomy** (re-fitted shapes, 360 tries per point): 3.14 (mouth-family units). His
   vowels' middle ground is reachable. The two ends of his vowel space are not:
   - the ũ's F2 stays 27-60 % too high (his 1.0-1.5 kHz);
