@@ -1215,6 +1215,15 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   4 cores; those top rungs are the best we can run, and the limit is reported.
 - The scans are test bodies for the audit, not his anatomy: the game decides that. Not started.
 
+**16:23 UTC: Da Boss: airflow's top rung = its measured effects.** "instead of actually simulating the airflow we
+simulate just the effects ... And that's the top rung." Added ONE_MOUTH_PLAN 3b.3c. The sound only hears a few of
+the airflow's effects (pressure on the fold surfaces, where the jet separates, entry/exit losses, the jet's noise:
+strength, spectrum, place; the windpipe's feedback). Sources found: 11 excised rabbit larynges, 414 conditions
+(Döllinger 2018); the M5/M6 glottis pressure measurements (Scherer, Fulcher, Li); simVoice 3D simulations; Shadle's
+mechanical fricative models; Pont 2019 /s/ simulations. Caveat written in: measured effects equal the real thing only
+where conditions match; other sizes carry over through scaling laws (Reynolds, Strouhal); outside every measured
+range it is an extrapolation, flagged in the ledger. Folds and hiss rows of 3b.3a now point here. Nothing started.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

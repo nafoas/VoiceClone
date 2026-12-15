@@ -242,7 +242,7 @@ finest. For example, his folds:
 - two masses (Ishizaka & Flanagan 1972);
 - a body and a cover (three masses), for the wave that rolls across a real fold as it closes;
 - adding soft collision, a leak at the back, left-right differences and the tissue's own small irregularity;
-- full detail: 3D tissue shaped from a scanned larynx (3b.3a).
+- full detail: 3D tissue shaped from a scanned larynx, driven by the airflow's measured effects (3b.3a, 3b.3c).
 
 Each rung is kept only if it passes one of these tests:
 1. **It changes the sound by more than his clip can detect.** The calculator shows how much this rung moves every
@@ -267,10 +267,10 @@ neighbouring rungs could miss detail that matters a little at each step and a lo
 |---|---|---|---|
 | **His tube** | The real 3D cavity (curves, teeth, the true shape of every cross-section), solved as 3D acoustics: the wave equation in the frequency domain, finite elements | The Dresden Vocal Tract Dataset (Birkholz et al. 2020; the author of VocalTractLab): 3D MRI tracts with published finite-element results and measurements on 3D-printed copies. It is used first to prove our 3D solver gets their published answers. | Yes. His cavity is small, so a few thousand frequencies is a modest job. |
 | **His nose** | The scanned nasal cavity with every turbinate, in 3D acoustics | Rabbit noses: micro-CT reconstructions of turbinates, meatuses and sinuses (Folia Morphologica 2020); MRI-based 3D nasal airway models of New Zealand White rabbits, built for airflow studies, which note rabbit turbinates are far more complex than rats', monkeys' or humans'; μCT/CBCT rabbit heads (Frontiers in Veterinary Science 2020) | Yes for acoustics. Getting a scan's mesh is the open question. |
-| **His folds** | Folds as real 3D tissue (finite elements) shaped from a scanned larynx, vibrating with the air | Rabbit larynges: 3D fold models from MRI, coupled to 1D airflow (PMC5101034); subject-specific models coupled to full 3D airflow (Avhad et al. 2022); rabbit fold tissue stiffness measured (Latifi et al. 2014) | 3D tissue with 1D airflow: yes, slowly. With full 3D airflow (Navier-Stokes): a supercomputer job, not feasible here. That case is reported as the limit, not skipped silently. |
+| **His folds** | Folds as real 3D tissue (finite elements) shaped from a scanned larynx, driven by the airflow's **measured effects** (3b.3c) | Rabbit larynges: 3D fold models from MRI, coupled to 1D airflow (PMC5101034); subject-specific models coupled to full 3D airflow (Avhad et al. 2022); rabbit fold tissue stiffness measured (Latifi et al. 2014). The airflow's effects: see 3b.3c. | 3D tissue driven by measured airflow effects: yes, slowly. Simulating the airflow itself in 3D is not needed (3b.3c). |
 | **His walls** | Layered tissue (lining, muscle, bone) with measured properties | Tissue measurements; the scans above for thickness | Yes |
 | **His head** | His real head shape radiating sound in 3D | **Da Boss's own 3D model of Prince** (his separate project) when it exists; a scanned rabbit head until then | Yes (frequency domain) |
-| **The hiss** | Turbulent airflow simulated in 3D | — | No: a supercomputer job. Its top rung here is the best airflow-based noise rule we can run, and the limit is reported. |
+| **The hiss** | The noise the jet makes, as **measured** where real airflow hits real teeth and edges (3b.3c) | Mechanical models with measured noise sources (Shadle 1985, 1990); published 3D simulations of /s/ that separate the teeth's contribution (Pont et al. 2019) | Yes: measured effects, not simulated airflow (3b.3c). |
 | **The engine** | The same mouth simulated in 3D in time, for short stretches, against the engine's 1D version | Our own 3D solver | Short stretches: yes |
 
 **The scans are test bodies, not him.** A scanned rabbit or human shows how much real anatomical detail changes the
@@ -278,6 +278,55 @@ sound. It does not say what Prince's mouth is: the elimination game decides that
 - **If the audit finds that 3D detail changes the sound by more than his clip can detect,** the candidates in the
   game must be 3D too. That is heavier, but then necessary.
 - **If it finds 3D detail does not,** the fast 1D calculator is proven enough, with the evidence written down.
+
+**3b.3c Airflow: its measured effects, not the airflow itself** (Da Boss 12-15: *"instead of actually simulating
+the airflow we simulate just the effects ... And that's the top rung"*).
+
+Simulating airflow in full 3D (every eddy) is a supercomputer job. But the sound never hears the airflow itself. It
+hears only a few of the airflow's effects, and those have been measured on real larynges, real rabbit larynges
+included, on enlarged physical copies, and in published supercomputer simulations. The top rung for airflow is
+therefore a model built from those measured effects.
+
+**The effects that reach his sound:**
+- **On his folds:**
+  - the pressure on each fold's surface through every cycle (what pushes them open and sucks them shut);
+  - where the jet leaves the fold wall (flow separation), which changes that pressure;
+  - the pressure lost where air enters and leaves the gap;
+  - how the folds respond to all of this, as recorded with high-speed cameras.
+- **For his hiss:**
+  - how loud the noise is at a given airspeed and gap;
+  - its spectrum's shape;
+  - where it starts (at the gap, or where the jet hits his teeth).
+- **His windpipe and folds together:** the windpipe's own resonances feeding back on the folds (measured in excised
+  larynges with a resonant versus an echo-free air supply).
+
+**Where the measured effects come from (found 12-15; access still to be checked):**
+
+| Effect | Source |
+|---|---|
+| How real rabbit folds respond to air: pressure, airflow, vibration (8000 frames/s video) and sound together | 11 excised rabbit larynges, 414 conditions (Döllinger et al. 2018); further rabbit excised and in vivo studies (Maytag et al.; in vivo models with set airflows and measured pressure and loudness) |
+| The pressure on the fold surfaces, the flow separation point, and the entry and exit losses | The M5 glottis, a static copy of a real one, measured over many gaps, shapes and pressures (Scherer, Fulcher, Li and colleagues), and its enlarged successor M6 |
+| The jet's own sound sources above the folds | Published 3D simulations with tissue motion from experiments (simVoice: Falk et al. 2021; Schoder et al. 2020, 2024, with a benchmark dataset) |
+| The windpipe's feedback on the folds | Excised larynges with resonant and echo-free air supplies |
+| The hiss's source: strength, spectrum, place | Mechanical models (Shadle 1985, 1990); 3D simulations of /s/ (Pont et al. 2019) |
+
+**The caveat: measured effects equal the real thing only where the conditions match.** The effects depend on size,
+shape and airspeed.
+- **Where the measurements match his conditions,** they are as good as a full simulation, and in one way better: a
+  measurement is the real thing, while a simulation is itself a model, checked against these same measurements.
+- **Where they come from another size** (the M5 is human-sized, the M6 7.5 times larger, and lab rabbits may differ from him in size),
+  they carry over to Prince only through fluid mechanics' scaling laws. These laws say when two flows of different
+  sizes and speeds behave the same, through matching ratios (Reynolds number for viscosity against momentum, Strouhal
+  number for the noise's timing).
+- **Where his conditions fall outside every measured range,** the effect is an extrapolation. It is flagged as one
+  in the detail ledger, not hidden.
+
+**How it is used:** exactly like every other top rung. The simple airflow rules in the calculator and the engine
+are compared with the measured-effects model. A simple rule is enough when the difference is below what his clip
+can detect. Where it is not, the measured effects go into the calculator.
+
+**A test it gives for free:** a candidate pair of folds must behave like real rabbit folds under the same air push.
+That is a check of the fold model against rabbits before it is ever compared with Prince.
 
 **3b.3b What the audit needs first:**
 - **Its own small models.** Each rung is tried in a small stand-alone model, e.g. a fold model attached to a
@@ -554,6 +603,19 @@ The clip decides his mouth.
 ---
 
 ## References (for the method)
+- Döllinger, M. et al. (2018). Vibration and aerodynamics of ex vivo rabbit larynges (11 larynges, 414 phonatory
+  conditions). PMC6037535.
+- Fulcher, L. P., Scherer, R. C. et al. Pressure distributions in the M5 static glottal model. PMC3078031; Li, S.,
+  Scherer, R. C. et al., flow separation in the M5 glottis, PMC3292608; the M6 model, PMC2933258.
+- Falk, S., Kniesburges, S. et al. (2021). simVoice: 3D simulation of phonation with measured fold motion.
+  Frontiers in Physiology 12:616985. Schoder, S. et al. (2020) hybrid aeroacoustic approach; (2024) benchmark,
+  Acta Acustica.
+- Shadle, C. H. (1985). The acoustics of fricative consonants (MIT thesis); (1990) articulatory-acoustic
+  relationships in fricative consonants.
+- Pont, A., Guasch, O. et al. (2019). Computational aeroacoustics to identify sound sources in the generation of
+  sibilant /s/. Int. J. Numer. Meth. Biomed. Eng.
+- Subglottal pressure oscillations in anechoic and resonant conditions and their influence on excised larynx
+  phonations. PMC7794390.
 - Fant, G. (1960). *Acoustic Theory of Speech Production.*
 - Mermelstein, P. (1967). Determination of the vocal-tract shape from measured formant frequencies. *JASA.*
 - Schroeder, M. R. (1967). Determination of the geometry of the human vocal tract by acoustic measurements. *JASA.*
