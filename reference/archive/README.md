@@ -112,6 +112,15 @@ taken from its saved state (`branch_2_close_es.pkl`).
 - **All three are still unnatural, not organic** (~85 %).
 - **The squeak is in all three** (~65 %).
 
+**Da Boss's verdict (12-15, ~14:02):** "It's all just squeaky. He doesn't sound like an organic being. It's so bad
+that I don't even hear vowels and consonants- it's like I'm hearing a squeaky door opening and the phonemes are an
+audio illusion. I don't know what to say. Could you help figure out why?"
+- Predictions: "unnatural" and "the squeak in all three" right.
+- The branches' anatomy changes did not touch the squeak. So whatever makes it is shared by every mouth, not set by
+  the knobs they turned (a hint, not yet a proven cause).
+- He hears no vowels or consonants at all, though the numbers (2.4, joins at his) said the phrase's shape was there.
+  The numbers missed what he hears: BUILD_RULES §0 (numbers are advisory) in action.
+
 ## evolve2_g50.wav (2026-12-15: evolution 2 at generation 50, aimed 1:1 at his clip in every regard; a progress look)
 
 ## evolve2_g50.wav (2026-12-15: evolution 2 at generation 50, aimed 1:1 at his clip in every regard; a progress look)
