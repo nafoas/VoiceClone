@@ -1,0 +1,86 @@
+{
+ "s1-01-bahn-tense-a": {
+  "length_mm": 186.3,
+  "volume_mm3": 55539.0,
+  "size_0.5": {
+   "worst_bars": 16.27,
+   "share_beyond_1": 0.22,
+   "first_beyond_Hz": 4660
+  },
+  "size_0.6": {
+   "worst_bars": 12.77,
+   "share_beyond_1": 0.303,
+   "first_beyond_Hz": 3883
+  },
+  "size_0.7": {
+   "worst_bars": 10.71,
+   "share_beyond_1": 0.315,
+   "first_beyond_Hz": 3329
+  },
+  "size_0.8": {
+   "worst_bars": 18.88,
+   "share_beyond_1": 0.367,
+   "first_beyond_Hz": 2862
+  },
+  "human_size": {
+   "max_dB_below_4kHz": 36.29,
+   "max_dB_4_8kHz": 42.11
+  }
+ },
+ "s1-03-tiere-tense-i": {
+  "length_mm": 206.3,
+  "volume_mm3": 86615.0,
+  "size_0.5": {
+   "worst_bars": 24.1,
+   "share_beyond_1": 0.306,
+   "first_beyond_Hz": 5160
+  },
+  "size_0.6": {
+   "worst_bars": 18.65,
+   "share_beyond_1": 0.408,
+   "first_beyond_Hz": 4283
+  },
+  "size_0.7": {
+   "worst_bars": 15.55,
+   "share_beyond_1": 0.432,
+   "first_beyond_Hz": 3671
+  },
+  "size_0.8": {
+   "worst_bars": 16.87,
+   "share_beyond_1": 0.48,
+   "first_beyond_Hz": 3212
+  },
+  "human_size": {
+   "max_dB_below_4kHz": 53.98,
+   "max_dB_4_8kHz": 32.4
+  }
+ },
+ "s1-05-bude-tense-u": {
+  "length_mm": 240.9,
+  "volume_mm3": 111198.0,
+  "size_0.5": {
+   "worst_bars": 9.22,
+   "share_beyond_1": 0.331,
+   "first_beyond_Hz": 3600
+  },
+  "size_0.6": {
+   "worst_bars": 29.5,
+   "share_beyond_1": 0.427,
+   "first_beyond_Hz": 2967
+  },
+  "size_0.7": {
+   "worst_bars": 25.08,
+   "share_beyond_1": 0.51,
+   "first_beyond_Hz": 971
+  },
+  "size_0.8": {
+   "worst_bars": 22.66,
+   "share_beyond_1": 0.566,
+   "first_beyond_Hz": 850
+  },
+  "human_size": {
+   "max_dB_below_4kHz": 23.98,
+   "max_dB_4_8kHz": 65.78
+  }
+ }
+}

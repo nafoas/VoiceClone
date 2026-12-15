@@ -29,8 +29,8 @@ is the first place to look for the missing detail.
 | **Windpipe and lungs** | A branching airway tree (equivalent tube, per-slice loss) ending in lung tissue | its size and losses | yes: Weibel's symmetric human tree, scaled |
 | **Nose and sinuses** | The full measured rabbit nose: two passages, the labyrinth's lining, olfactory dead ends, two-chamber maxillary and dorsal conchal sinuses | their sizes and openings | yes: no 3D nasal scan; **a risk** |
 | **Hiss** | The engine's noise rule rescaled to his size (corners × 1/size, thresholds × size²) | source corner and strength | yes: measured source spectra not available |
-| **Head** | HEAD_RUNG | the microphone's angle; head size to ±30 % | HEAD_STANDIN |
-| **The tube in 3D** | TUBE3D_RUNG | none | TUBE3D_STANDIN |
+| **Head** | A rigid sphere his head's size (radiation filter), heard at an unknown angle | the microphone's angle; head size (±30 % is enough) | yes: rabbit-shaped 3D head tested (≤1.25 bars); Da Boss's 3D model replaces it when ready |
+| **The tube in 3D** | 1D slices **with side branches** (pockets: beside the larynx, under the tongue, between the teeth) | the side branches' sizes and places | yes: no scan of his mouth; 1D+branches against 3D not yet tested |
 | **Habits** (shapes over time) | decided in Step 7 by cross-validation | how many shapes per sound | n/a |
 
 ## The evidence, part by part
@@ -76,10 +76,21 @@ is the first place to look for the missing detail.
 - **Flag for Step 7:** whether a low-pass source can match all 7 hiss bands.
 
 ### Head (3f)
-HEAD_EVIDENCE
+- The infinite wall (the stopped model's) is 2-3 bars off above 2 kHz, so a head is needed.
+- Sphere size 1.5-3 cm stays within 0.94-1.7 bars of 2.25 cm.
+- The microphone's angle moves things 1.3-2.1 bars (60-90°), so it is an unknown.
+- Near field: within 0.43 bars at 10 cm.
+- The 3D solver matches the textbook sphere within 0.017 dB. A rabbit-shaped head (snout, ears) is within 1.25 bars
+  of the sphere at the same angle, and within 0.57 bars with the angle free.
 
 ### The tube in 3D (3g)
-TUBE3D_EVIDENCE
+- Our 3D solver reproduces the Dresden dataset's published answers on three scanned tracts: 0.45-0.6 dB rms,
+  resonances within 0-30 Hz.
+- The plain 1D tube (each tract's own area function) matches 3D on the first 2-3 resonances (0-3 %).
+- It misses the side branches' resonances from about 2.6 kHz at human size, which is 3.3-5 kHz at his. At his
+  sizes, 22-57 % of frequencies are beyond 1 bar.
+- Cross modes start above his band at his size; side branches do not.
+- **Gap:** 1D+branches against 3D, not yet tested.
 
 ## What the calculator (Step 4) needs that the engine does not have yet
 

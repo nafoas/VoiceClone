@@ -144,7 +144,30 @@ So the head tilts the sound up by several dB, above a frequency set by its size.
 
 ![head](../analysis/onemouth/step3f_head.png)
 
-HEAD3D_TEXT
+**Result 2: a rabbit-shaped head is close to the sphere** (`step3f_bem.py`, 3D boundary elements):
+- **The solver was checked first:** a mouth patch on a 2.25 cm sphere, solved in 3D, against the textbook series.
+  Within 0.017 dB at every angle, 150 Hz-8 kHz.
+- **The stand-in head:**
+  - a long, round head 5.4 × 4.2 × 4.2 cm;
+  - a snout below the front, with the mouth under its tip;
+  - two upright ears, 6 cm tall.
+- **Against the sphere,** each heard at the same angle:
+
+| Angle | Worst (bars) | Share beyond 1 bar |
+|---|---|---|
+| 0° | 1.25 | 12 % |
+| 30° | 1.19 | 8 % |
+| 60° | 0.94 | 0 % |
+| 90° | 0.22 | 0 % |
+
+- With the microphone's angle free (it is an unknown anyway), the sphere matches the rabbit head at every angle within
+  0.57 bars.
+- **Rung chosen: the sphere his head's size, with the microphone's angle an unknown.**
+  - The shape beyond a sphere (snout, ears) is worth at most about 1 bar, and the free angle absorbs it.
+  - When Da Boss's 3D model of Prince exists, the checked 3D solver can run on it directly (about 50 minutes).
+  - Named as a stand-in: the rabbit head here is an idealized shape, not a scan.
+
+Numbers: `analysis/onemouth/step3f_head.json`, `step3f_bem_check.json`, `step3f_bem_rabbit.json`.
 
 ---
 
@@ -259,6 +282,63 @@ lining loss were fitted to reproduce the full nose's four sounds at once (worst 
 - **Named limit, and a risk:** full detail (a scanned rabbit nose solved in 3D) could not be tested. Every rung step
   here moved the nasal sounds 6-8 bars, so the 3D rung may well matter too. If a rabbit nasal scan can be had, the
   3D solver checked in 3f/3g can solve it.
+
+---
+
+## 3g. His tube in 3D, and the engine against 3D
+
+**Part 1: our 3D acoustics solver reproduces the Dresden dataset's published answers** (`step3g_dvtd.py`).
+- **The setup:** the dataset's own meshes of three scanned human tracts (a, i, u), with the same equations and
+  boundary values:
+  - walls 500 ρc;
+  - the lips' spherical-wave impedance;
+  - unit velocity in at the glottis.
+- **Our solver:** scikit-fem, solved by the tract's own modes (160 modes, up to 20-24 kHz) with the wall and lip
+  impedances coupled.
+- Their code was read as a description and never run.
+
+| Tract | Difference from their curve, 50 Hz-8 kHz | Resonances |
+|---|---|---|
+| a | 0.47 dB rms (max 1.6) | all 13 within 0-30 Hz |
+| i | 0.45 dB rms (max 1.3) | all 12 within 0-10 Hz |
+| u | 0.60 dB rms (max 3.8) | all 16 within 0-10 Hz (one extra small peak at 4.8 kHz) |
+
+So the 3D solver is right. That covers 3D answers here, in the head (3f), and for any future scan (his nose, his
+head).
+
+Picture: `analysis/onemouth/step3g_dvtd.png`.
+
+**Part 2: 1D slices against 3D.**
+- **The 1D model:** each tract's own area function, taken from the 3D shape by the potential-flow method. It is
+  exact at low frequency: the same volume and the same resistance to flow, slice by slice.
+- **The same boundary values,** then the comparison scaled to his size. A shape s times smaller has the same answer
+  at 1/s times the frequency.
+
+| Tract | 3D resonances (Hz, human size) | 1D resonances |
+|---|---|---|
+| a | 520, 1120, 2310, **2710**, 3260, **3530, 3870**, 4320 | 520, 1120, 2340, 3290, 3740, 4890 |
+| i | 190, 1790, 2620, **3160**, 3740, **3930, 4180** | 190, 1800, 2690, 2960, 3740, 4740 |
+| u | 200, 660, 1920, 2700, **3000, 3330, 3570, 3890** | 200, 670, 1890, 2760, 3440, 4100 |
+
+- **The first two or three resonances agree to within 0-3 %.**
+- **From about 2.6 kHz up (human size), the 3D tract has extra resonances the 1D tube does not.** They come from its
+  side branches: the pockets beside the larynx (piriform fossae, vallecula), under the tongue, and between the teeth.
+  The plain area function folds them into bulges (the tall areas near the larynx in the extracted functions) instead
+  of side spaces.
+- **At his size these move up by 1/size,** to about 3.3-5 kHz, still inside his band. His error bars at low
+  frequencies are tight: 0.3 dB at 250 Hz, about 1 dB at 750 Hz. So even the 1-3 % shifts of the lower resonances
+  are beyond them. Beyond 1 bar: 22-57 % of frequencies at sizes 0.5-0.8.
+- **The plan's guess, tested:** being small helps for the sideways (cross) modes. In a tube 1-2 cm across they start
+  near 8-17 kHz, above his clip's band. It does not help for side branches, which shrink with him.
+- **Rung chosen: 1D slices with side branches** (the engine's side pockets, placed to the millimetre as Step 2
+  found). The plain 1D tube is not enough.
+- **Named gap:** whether 1D slices with side branches come within 1 bar of 3D was not tested here. That needs the
+  scans' side branches cut out and hung as pockets, which is not done yet. Until then, the side branches' sizes are
+  unknowns for the clip.
+- **Part 3** (the engine's time-domain answer against 3D on short stretches) is folded into Step 5 (calculator
+  against engine). The engine already matches the textbook tubes at 176.4 kHz (Step 2).
+
+Numbers: `analysis/onemouth/step3g_dvtd.json`, `step3g_1d_vs_3d.json`.
 
 ---
 
