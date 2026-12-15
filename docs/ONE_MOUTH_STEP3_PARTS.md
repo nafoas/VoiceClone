@@ -148,6 +148,63 @@ HEAD3D_TEXT
 
 ---
 
+## 3c. His windpipe and lungs
+
+**Why it matters for him:** his folds are open for 83-100 % of each cycle, so whatever lies below them is heard
+through them. It adds its own resonances and holes, and it changes the folds' pulse itself.
+
+**How it was tested** (`scripts/onemouth/step3c_windpipe.py`):
+- **The folds:** the fold simulator of Step 3a, with the mouth as a plain tube (9 cm × 0.5 cm²). Four fold models,
+  each at his settings: r1, r2, r4, and the 3D tissue r5. The turbulent push was off, so the harmonics are clean.
+- **The rungs below the folds:**
+  - none: the lungs' pressure right under the folds;
+  - the stopped model's windpipe: 6 cm × 0.33 cm², the lung end reflecting half;
+  - a branching airway tree: Weibel's symmetric tree, generations 0-16, as its exact equivalent tube (all branches
+    alike), scaled to his windpipe. Each generation loses what its air boundary layer loses, and the deepest
+    airways end in absorbing lung tissue;
+  - the same tree with three times the loss (soft airway walls; Ishizaka et al. 1976 found these dominate).
+- **Full detail** (a measured rabbit airway impedance) is not available. The tree is the stand-in, named as one.
+- **The judge:** every radiated harmonic's level up to 8 kHz (relative to the first), in his error bars.
+- **The deciding test:** a plain tube with its length, width, lung-end reflection and loss all free, fitted to
+  reproduce the tree's sound with the same folds (three starts, 360 tries each).
+
+**Result 1: every step of the ladder changes his sound far beyond his error bars.** Worst / rms gap, in bars:
+
+| Folds | none vs tube | tube vs tree | tree vs soft tree |
+|---|---|---|---|
+| r1 | 14.4 / 4.2 | 7.8 / 3.9 | 8.5 / 3.7 |
+| r2 | 9.3 / 4.9 | 7.4 / 2.9 | 17.6 / 7.8 |
+| r4 | 6.1 / 2.5 | 9.3 / 4.4 | 9.4 / 3.7 |
+| r5 (3D) | 7.2 / 2.7 | 7.2 / 3.4 | 8.5 / 3.1 |
+
+- **It reaches into the folds' own pulse.** With the same folds:
+  - H1-H2 (the hum's softness) moves by 5-9 dB between rungs: r1 goes 22.7 → 14.1 → 9.6 dB (none, tube, tree); r5
+    goes 8.3 → 15.0 dB (tube, tree);
+  - the open quotient moves (0.80 to 1.0), and the pitch by up to 8-12 %.
+- So part of what the stopped model blamed on the folds may belong to the windpipe.
+
+**Result 2: a plain tube cannot stand in for the tree.** The best plain tube, all four of its values free:
+
+| Folds | to the tree: worst / rms (bars) | to the soft tree |
+|---|---|---|
+| r1 | 3.6 / 1.3 | 3.4 / 1.5 |
+| r2 | 4.4 / 2.2 | 14.7 / 6.1 |
+| r4 | 8.2 / 3.7 | 8.0 / 2.4 |
+
+- A tube has one evenly spaced set of resonances; a tree's are spaced unevenly, and the tree takes energy away
+  gradually down its generations.
+- **Rung chosen: the branching tree.** Its size and losses (and so how much it damps) are unknowns the clip decides.
+  They move his sound 8-17 bars, so the clip should see them.
+- **Named limits:**
+  - a rabbit's airways branch unevenly (one main stem with side branches), not symmetrically as Weibel's human tree
+    does; a measured rabbit airway impedance would replace this stand-in;
+  - the plain tube was fitted with the folds held at their settings. Whether the folds' settings and the windpipe's
+    trade against each other in the clip is an identifiability question for Step 5, flagged.
+- **For the engine** (Step 4): VocalTractLab's windpipe is one tube. The tree needs a [bun] option: an equivalent
+  tube with a per-slice loss, as in the fold simulator. The default build will stay bit-identical.
+
+---
+
 ## 3e. The hiss
 
 **What makes his hiss:** air rushing through a narrow gap hits an obstacle (the teeth for ɕ and t; the lips for p) and
