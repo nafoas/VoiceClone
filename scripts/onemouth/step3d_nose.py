@@ -4,6 +4,7 @@ The engine at 176.4 kHz hears the stopped model's nasal sounds (n, ã, m, ũ; th
 unchanged) driven by a puff of air, with the nose built at each rung from the same measured rabbit nose (Corley's
 CT-measured rabbit nasal airway, scaled to his weight; Bakici 2020 sinuses; Xi 2019 olfactory dead end):
 
+  (every rung keeps the stopped model's cheek pocket off the mouth: it is not part of the nose)
   n1_one        one round passage holding both sides' air (no septum), round lining, no side spaces
   n2_two        two passages (the septum), as measured; round lining; no side spaces
   n3_labyrinth  n2 + the labyrinth: the lining's true surface (the turbinates' folds, x its round tube) and the
@@ -65,6 +66,7 @@ def wire(rung, fn, x=None):
     on, q, ref, _, damp = _G["q"]
     nl = fn["nose_len"].copy(); na = fn["nose_area"].copy()
     L15, pR = fn["nose2"][1], fn["nose2"][2]
+    cheek = [q for q in fn["pockets"] if q[0] < 100 and q[0] >= 0]     # the cheek: mouth anatomy, kept in every rung
     V.set_pockets([], [], [], [])
     if rung == "n1_one":
         na = na.copy(); na[4:] = na[4:] + pR          # one passage holding both sides' air
@@ -74,6 +76,7 @@ def wire(rung, fn, x=None):
         V.set_sinuses([]); V.set_sinus_coupling([-1] * 4)
         V.set_losses(on, q=q, ref_area=ref, nose_factor=1.0 * kx, nostril_damping=damp)
         V.set_side_losses()
+        _pockets(cheek)
         return
     V.set_side_anatomy(B.TRACHEA[0], B.TRACHEA[1], nl * lx, na * ax, 0.05, 0.3, 1e-4)
     V.set_nose2(fn["nose2"][0], L15 * lx, pR * ax)
@@ -86,8 +89,12 @@ def wire(rung, fn, x=None):
     elif rung == "n3_labyrinth":
         sins = [tiny, tiny, sins[2], sins[3]]      # the olfactory dead ends only; no maxillary recesses
     V.set_sinuses(sins); V.set_sinus_coupling(codes); V.set_side_losses(surface=surf)
-    if rung == "n4_sinuses":
-        c, a, l, v = zip(*fn["pockets"]); V.set_pockets(list(c), list(a), list(l), list(v))
+    _pockets(fn["pockets"] if rung == "n4_sinuses" else cheek)
+
+
+def _pockets(pk):
+    if pk:
+        c, a, l, v = zip(*pk); _G["V"].set_pockets(list(c), list(a), list(l), list(v))
 
 
 def resp(args):
