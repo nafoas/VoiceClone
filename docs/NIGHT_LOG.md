@@ -966,6 +966,20 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 
   They are now being searched together. The new code takes over once that search ends.
 
+### 2026-12-15 02:23 UTC: Da Boss: record the rules a branch breaks, enforce none
+- "Like I said, let it do whatever. Write down specifically what rules it broke, but let it do whatever. Then we
+  examine post hoc and see if the rules need to be changed."
+- **Done:**
+  - the protect stretch is now "refine" (finer steps, no rule);
+  - every generation logs which families and sounds the best broke his rule with, by how much, and how many tries
+    broke it with each;
+  - each branch's result carries the same record.
+- **Adoption is unchanged:** only a branch better in every way than the main mouth becomes the main mouth.
+- **Branch 1, re-learning:**
+  - generation 10: total 3.289, mouth 6.36 (the main mouth: 3.197, 6.76);
+  - generation 18: total 3.250 (its anatomy: mouth x1.36, neck x0.80, lips x1.13, a 2 mm vestibule, tongue x0.89).
+  - The rule is broken by the joins (+0.32), the second n (+0.9 dB), the r (+0.4 dB) and the m (+1.4 dB).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

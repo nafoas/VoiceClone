@@ -79,14 +79,17 @@ Try to harmonize the change with the smallness)."*
        change made the mouth family worse both ways, because his movements fit today's anatomy, so it measured
        that fit, not what a changed mouth could do. It is kept only for other families.
   4. *Branch:* its own search over those knobs (unbounded) and how he says it (all 318 numbers, from the main's
-     best). The aim counts twice. Two stretches:
-     - **Re-learn:** from the direction's anatomy he re-learns to say it in the changed mouth. A changed mouth
-       first speaks worse everywhere, so his rule is not applied to this path.
-     - **Protect:** from there, every try is held to his rule. A try where any other family, or any sound, loses
-       more than half of what the aim gains is refused.
-     - **His rule decides what a branch brings back** (step 5). Branch 1 first tried to hold every try to it from
-       the start, where nothing has gained yet so no loss is allowed. It refused all 24 tries in each of its first
-       4 generations and could not move.
+     best). The aim counts twice. Two stretches: **re-learn** (he re-learns to say it in the changed mouth), then
+     **refine** (finer steps).
+     - **His rule is recorded, not enforced** (Da Boss 12-15: *"let it do whatever. Write down specifically what
+       rules it broke, but let it do whatever. Then we examine post hoc and see if the rules need to be changed"*).
+       The rule is "an improvement somewhere can't be at the expense of everything else": no other family, and no
+       sound, may lose more than half of what the aim gains.
+     - **Each generation's log records:**
+       - which families and sounds the best broke it with, and by how much;
+       - how many of the tries broke it with each.
+     - **History:** branch 1 first enforced the rule on every try and could not move. v2 enforced it only in a second
+       stretch. Now it is never enforced.
      - **His smallness:** his outer sizes are measured (head length and width, how low the larynx sits in his neck,
        nose, cheeks). Growth costs a little: 0.05 per doubling, a tie-breaker, never a wall. It counts in the
        direction search and in both stretches.

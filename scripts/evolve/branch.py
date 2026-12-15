@@ -24,13 +24,12 @@ How it works (beside the main evolution, evolve2.py, which keeps going on its ow
             movements fit today's anatomy; that scan, kept for other families, says little.)
  4. BRANCH  a search of its own over those knobs (no limit on how far) and how he says the phrase (all of the main
             mouth's 318 numbers, from its best), aimed at his clip in every regard (the main's total, the aim counting
-            twice), in two stretches:
-              - RE-LEARN: from the direction's anatomy, he re-learns to say it in the changed mouth (a changed mouth
-                first speaks worse everywhere; his rule is not applied to this path, only to what the branch brings
-                back);
-              - PROTECT: from there, every try is held to his rule: "an improvement somewhere can't be at the expense
-                of everything else": no other family, and no sound (its spectrogram distance), may lose more than half
-                of what the aim gains (a try that does is refused).
+            twice), in two stretches: RE-LEARN (he re-learns to say it in the changed mouth) and REFINE (finer steps).
+            Da Boss 12-15: "let it do whatever. Write down specifically what rules it broke, but let it do whatever.
+            Then we examine post hoc and see if the rules need to be changed": his rule ("an improvement somewhere
+            can't be at the expense of everything else": no other family, and no sound, may lose more than half of
+            what the aim gains) is NOT enforced; every generation records which families and sounds the best broke it
+            with, by how much, and how many of the tries broke it with each.
             "He stays small": his outer sizes (head length and width, how far down his neck the larynx sits, his nose,
             his cheeks) are measured; growth costs a little (SMALL per doubling: a tie-breaker that prefers the smaller
             of two equally good mouths, never a wall), in the direction's search and in both stretches.
@@ -66,8 +65,10 @@ WORKERS = int(os.environ.get("WORKERS", "2"))
 SLOW, WINDOW, STUCK, FAR = 0.01, 50, 0.03, 2.0
 SMALL = 0.05            # per doubling of an outer size
 POP = int(os.environ.get("POP", "24")); MAXGEN = int(os.environ.get("MAXGEN", "300"))
+# Da Boss 12-15: "let it do whatever. Write down specifically what rules it broke, but let it do whatever. Then we
+# examine post hoc and see if the rules need to be changed": no rule is enforced; every break is recorded.
 PHASES = dict(relearn=dict(art=0.02, anat=0.5, patience=40, rule=False),      # sigma: articulation (0..1), anatomy (x step)
-              protect=dict(art=0.01, anat=0.25, patience=60, rule=True))
+              refine=dict(art=0.01, anat=0.25, patience=60, rule=False))
 NDIR = 6                # knobs searched together for the direction
 CAP_EVALS = 240         # shape re-fits per vowel point in the capacity
 
@@ -194,6 +195,23 @@ def fitness(o, base, aim, rule=True):
     return total + (1.0 * over if rule else 0.0) + SMALL * o["small"], over == 0.0
 
 
+def broken(o, base, aim):
+    """His rule (12-02, 12-15: "an improvement somewhere can't be at the expense of everything else"), written down,
+    not enforced: every other family, and every sound, that lost more than half of what the aim gained (by how much:
+    families in their own units, sounds in dB of spectrogram distance)."""
+    if o is None:
+        return dict(aim_gain=None, allowed=None, broken={"render failed": None})
+    f, f0 = o["families"], base["families"]
+    gain = max(f0[aim] - f[aim], 0.0); allowed = 0.5 * gain; out = {}
+    for k in FAMS:
+        if k != aim and f[k] - f0[k] > allowed:
+            out[k] = round(f[k] - f0[k], 3)
+    for i, (d, d0) in enumerate(zip(o["sounds"], base["sounds"])):
+        if (d - d0) / 3.0 > allowed:
+            out[f"{E.SOUNDS[i][0]}@{E.SOUNDS[i][1]}"] = round(d - d0, 2)
+    return dict(aim_gain=round(gain, 3), allowed=round(allowed, 3), broken=out)
+
+
 def judge(o, base, main_best):
     f, f0 = o["families"], base["families"]
     worse_f = {k: round(f[k] - f0[k], 3) for k in FAMS if f[k] > f0[k]}
@@ -308,13 +326,18 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
         if F[k] < S["best"][0]:
             S["best"] = (F[k], np.array(Z[k]), O[k])
         ob = S["best"][2]
+        rb = broken(ob, base, aim); cnt = {}
+        for o in O:
+            for key in broken(o, base, aim)["broken"]:
+                cnt[key] = cnt.get(key, 0) + 1
         rec = dict(phase=phase, gen=g, fit=round(S["best"][0], 4), total=round(ob["score"], 4), aim=round(ob["families"][aim], 3),
+                   rule_broken_by_best=rb, rule_broken_in_tries=dict(sorted(cnt.items(), key=lambda q: -q[1])),
                    gen_fit=round(F[k], 4), median=round(float(np.median(F)), 4), sigma=round(float(es.sigma), 4),
-                   refused=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in own(S["best"][1]).items()},
+                   tries_breaking_rule=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in own(S["best"][1]).items()},
                    small=round(ob["small"], 3), secs=round(time.time() - t0, 1), families={a: round(b, 3) for a, b in ob["families"].items()})
         open(log_path, "a").write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  {tag} {phase} gen {g}: fit {rec['fit']:.3f} total {rec['total']:.3f} {aim} {rec['aim']:.2f} anatomy {rec['anatomy']} "
-              f"small {rec['small']:.2f} refused {rec['refused']}/{len(F)} {rec['secs']}s", flush=True)
+              f"small {rec['small']:.2f} | rule broken by the best: {rb['broken'] or 'none'} {rec['secs']}s", flush=True)
         pickle.dump(dict(S, es=es), open(str(st_path) + ".tmp", "wb")); os.replace(str(st_path) + ".tmp", st_path)
         if g - S["last_gain"] >= cfg["patience"]:
             S["why"] = "stalled"; return S
@@ -455,7 +478,8 @@ def main():
                        anatomy={k: round(v, 4) for k, v in own.items()},
                        anatomy_x={k: (f"{v:+.1f} mm" if k in A.MM else f"x{2 ** v:.2f}") for k, v in own.items()},
                        ledger=ledger, families=ob["families"], aim_from_to=[base["families"][aim], ob["families"][aim]],
-                       small=ob["small"], success=bool(success), every_way=ev, adopted=bool(ev["better_in_every_way"]), **verdict)
+                       small=ob["small"], success=bool(success), every_way=ev, adopted=bool(ev["better_in_every_way"]),
+                       rule_broken=broken(ob, base, aim), **verdict)
             b["result"] = rec; save()
             (ROOT / "models/evolve").mkdir(exist_ok=True)
             json.dump(dict(rec, aim=aim, knobs=knobs, base_anatomy=base_anat, start=base, **E2.readable(z[:n])),
