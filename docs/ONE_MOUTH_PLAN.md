@@ -200,6 +200,73 @@ engine must agree.
 - **This may also find the squeak.** If the engine's resonances at his size are sharper, or ring differently from
   the physics, that is a cause no mouth could ever fix. It would have to be fixed in the engine.
 
+## 3b. The detail audit: where his sound is stored, and how much detail each part needs
+
+Da Boss (12-15): *"part of this should be actually objectively figuring out the level of detail needed to actually
+reproduce his buzz and folds ... What actually contributes to the way the little guy sounds? Like, where is that
+stored, and what areas of him currently might we need to make higher definition to get closer to him?"*
+
+This is done before the calculator is built (step B0 in section 8), so the calculator is built at the right detail
+from the start.
+
+**3b.1 Where his sound is stored.** Each property below is measured in his clip (PRINCE_PHYSICS, PRINCE_IDENTITY,
+HIS_BUZZ). Next to it: the part of him that makes it, and how much of that part the model we stopped on 12-15
+actually had.
+
+| Part of him | What it stores in his sound | What the stopped model had | Definition |
+|---|---|---|---|
+| **His folds** | His pitch level and melody. The hum's softness: strong first harmonic (H1-H2 ≈ 13-17 dB), steep fall (≈ 11-13 dB/oct). His purity (HNR 25-34 dB). The "alive" wobble (jitter 0.9-2 %, shimmer 0.2-0.36 dB). How his voice starts and stops. | **No folds at all.** An opening played back from his recovered cycles, a fixed leak, a 0.45 mm depth. | **none** |
+| **His windpipe and lungs** | Resonances below the folds that leak into the sound whenever the folds are open: an extra resonance-and-hole pair, a broader first resonance. How hard he pushes, i.e. loudness. | A plain 6 cm × 0.33 cm² tube (a guess at a rabbit's) and a fixed lung pressure | low |
+| **His tube** (throat, mouth, lips) | Every vowel and consonant (the resonances); his size impression (their spacing); the r-colour | 40 slices of the bun mouth; shapes from 11 controls | medium |
+| **His walls** (the tissue lining it all) | How sharp every resonance is: how much it rings versus how much it is damped. The hum through a closed mouth. | One tissue for everything (a human's, scaled ×0.3), smooth, every slice treated as round | low |
+| **His nose and sinuses** | The hum of n, m and his nasal vowels; "the hum's cliff"; the broad first resonance of his ã and ũ (still unexplained) | One passage with the scrunch, a two-chamber sinus, smooth walls. A rabbit's nose is mostly turbinates (thin scrolls of bone with a huge damp surface); none are modelled. | low-medium |
+| **His head** | How sound leaves his lips and nostrils; the top end | A piston in an infinite wall, plus a head-size filter | low |
+| **The air's hiss** | The soft s (ɕ, centre 3.9 kHz); the weak p; the crisp t's | The engine's noise sources, with human-sized thresholds | low |
+| **His habits** (how he moves) | Timing, glides, the shape of each sound over time, the phrase-end fades | A start and an end shape per sound, and smooth moves between them | medium |
+| **The engine itself** (not him, but it decides what detail survives) | Whether fine detail comes out as physics or as error | 44.1 kHz; a new shape every 2.5 ms; slices 2.4 mm long while sound travels 7.9 mm per sample; a solver with slight built-in damping | **untested at his size** |
+
+**3b.2 The likely weak spots** (my ranking: hypotheses for the audit to test, not findings):
+1. **His folds.** They carry most of what makes a voice sound alive, and the model had none. A prescribed opening
+   cannot respond to his mouth, cannot collide softly, and cannot wobble on its own.
+2. **His walls and the engine's resolution at his size.** Both set how sharply each resonance rings. Resonances
+   that ring too purely are one way a voice turns tonal or whistly. The squeak may live here.
+3. **His nose's interior.** In a rabbit, the hum of every n and m passes through turbinates the model does not have.
+4. **His windpipe.** It matters more than usual if his folds stay open most of each cycle. His recovered cycles
+   suggest they do, though HIS_BUZZ warns that this reading is the recovery method's and not certain.
+5. **The hiss**, then **his head**.
+
+**3b.3 How "enough detail" is decided, objectively.** For each part, the detail goes up a ladder, from coarsest to
+finest. For example, his folds:
+- an opening played back;
+- one mass per fold;
+- two masses (Ishizaka & Flanagan 1972);
+- a body and a cover (three masses), for the wave that rolls across a real fold as it closes;
+- adding soft collision, a leak at the back, left-right differences and the tissue's own small irregularity.
+
+Each rung is kept only if it passes one of these tests:
+1. **It changes the sound by more than his clip can detect.** The calculator shows how much this rung moves every
+   harmonic, at realistic settings, against the clip's error bars (section 4). If it never moves the sound beyond
+   what the clip can tell apart, the clip cannot ask for it, and the rung below is enough.
+2. **Or the rung below cannot make one of his measured properties at any setting.** Examples: a one-mass fold that
+   cannot make his hum's softness, or smooth walls that cannot give his resonances' sharpness. Then the rung is
+   needed.
+3. **The engine's own resolution is tested the same way.** Halve the slices, shorten the time step, raise the
+   sample rate. Once the sound stops changing beyond the clip's error bars, the resolution is enough. If it never
+   settles, the engine is not reliable at his size, and that is reported to Da Boss at once.
+
+**3b.3b What the audit needs first:**
+- **Its own small models.** Each rung is tried in a small stand-alone model, e.g. a fold model attached to a
+  plain tube. The audit does not wait for the full calculator.
+- **His clip's error bars.** The parts of section 4 that need no mouth are measured first: the noise floor from
+  the pause, and the spread from cycle to cycle.
+
+**3b.4 What the audit delivers:** a detail ledger (`docs/ONE_MOUTH_DETAIL.md`). For every part of him, it gives:
+- the rung chosen;
+- the evidence that the next rung would make no difference his clip could detect, or why it is needed.
+
+The calculator (step B) is then built to the ledger. If a round of the elimination game later fails everywhere, the
+ledger is the first place to look for the missing detail.
+
 ---
 
 ## 4. Reading the recording (the measurements, each with an error bar)
@@ -404,7 +471,8 @@ minus. This is checked against the Fisher calculation (5.4).
 | # | Work | Done when |
 |---|---|---|
 | A | **Da Boss approves this plan** | his OK, with his answers to section 9 |
-| B | The calculator completed (3.1-3.5), his folds included | the same tube gives the same answer at half the slice length; every part tested alone |
+| B0 | **The detail audit** (3b): where his sound is stored; how much detail each part of him needs | the detail ledger, every part's rung with its evidence. **Reported to Da Boss before B.** |
+| B | The calculator completed (3.1-3.5), his folds included, built to the detail ledger | the same tube gives the same answer at half the slice length; every part tested alone |
 | C | The calculator checked against the engine (3.6) | they agree (1 dB, 2 %, 10 % sharpness, to 8 kHz), or the disagreement is explained. **Reported to Da Boss either way** (it may be the squeak). |
 | D | The measurements (section 4) | every cycle, harmonic and noise band, each with its error bar, and the plots |
 | E | The proof on fake recordings (section 5) | blind recovery passes; every unknown has an error bar or is proven not to matter. **Reported before step F.** |

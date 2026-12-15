@@ -1186,6 +1186,20 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   let's wait until we get to that bridge."*
 - **The plan is complete** (ONE_MOUTH_PLAN). Not started until he says go.
 
+### 2026-12-15 16:16 UTC: the detail audit planned (ONE_MOUTH_PLAN 3b, step B0)
+- **Da Boss:** *"objectively figuring out the level of detail needed to actually reproduce his buzz and folds ...
+  What actually contributes to the way the little guy sounds? ... where is that stored, and what areas of him
+  currently might we need to make higher definition"*.
+- **Written:**
+  - the map of where his sound is stored (folds, windpipe, tube, walls, nose, head, hiss, habits, and the
+    engine's own resolution), with what the stopped model had of each;
+  - my ranking of the weak spots, as hypotheses: folds (none at all), walls and the engine's resolution at his
+    size (resonance sharpness: perhaps the squeak), the nose's interior (turbinates), windpipe, hiss, head;
+  - the test: a part's detail goes up a ladder, and a rung is kept only if it changes the sound by more than his
+    clip can detect, or the rung below cannot make one of his measured properties.
+- **Order:** step B0 (the audit and its detail ledger) is reported before the calculator (B) is built. Not
+  started.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

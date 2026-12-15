@@ -102,7 +102,9 @@ short:
   - Da Boss hears an ABX check after the first round.
 - **The order** (each step is done, and reported, before the next):
   - A. his OK;
-  - B. the calculator;
+  - B0. the detail audit (ONE_MOUTH_PLAN 3b): where his sound is stored, and how much detail each part of him
+    needs, decided by whether the clip could detect more;
+  - B. the calculator, built to that detail;
   - C. the calculator checked against the engine. This may find the squeak.
   - D. the measurements;
   - E. the proof;
