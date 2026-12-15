@@ -885,7 +885,7 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   - the hard-D version is caught (its second n 11 dB off his spectrogram, joins too abrupt).
 - **Built:** `evolve2.py`, each sound with a start and an end shape (his glides), 318 numbers, population 32, fresh
   from the textbook gestures.
-- **Started** 00:44 UTC (out/evolve/phrase1id_*).
+- **Started** 00:16 UTC (out/evolve/phrase1id_*).
 
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
