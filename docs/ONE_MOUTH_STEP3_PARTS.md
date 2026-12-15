@@ -238,7 +238,27 @@ through them. It adds its own resonances and holes, and it changes the folds' pu
 
 Picture: `analysis/onemouth/step3d_nose.png`.
 
-NOSE_FIT
+**Result 2: no simpler nose can stand in, at any of its own settings.** Each lower rung's passage size, length and
+lining loss were fitted to reproduce the full nose's four sounds at once (worst bars / share beyond 1):
+
+| Rung fitted to n4 | n | m | ũ | ã |
+|---|---|---|---|---|
+| n1 one passage (area ×1.8, length ×0.86, lining ×18) | 2.6 / 24 % | 2.7 / 37 % | 6.1 / 24 % | 1.7 / 7 % |
+| n2 two passages (×1.8, ×0.90, ×14) | 3.8 / 20 % | 2.9 / 41 % | 3.6 / 18 % | 1.7 / 7 % |
+| n3 labyrinth (×1.7, ×0.90, ×3.8) | 4.8 / 22 % | 4.7 / 37 % | 1.9 / 18 % | 1.3 / 5 % |
+
+- A side chamber adds its own resonance and hole, at its own frequency. No passage size or lining loss can put them
+  there.
+- **Rung chosen: the full measured nose (n4):**
+  - two passages;
+  - the labyrinth's lining;
+  - the olfactory dead ends;
+  - the maxillary (two-chamber) and dorsal conchal sinuses.
+
+  Their sizes are unknowns the clip decides (Step 7); the measured rabbit values are the starting point.
+- **Named limit, and a risk:** full detail (a scanned rabbit nose solved in 3D) could not be tested. Every rung step
+  here moved the nasal sounds 6-8 bars, so the 3D rung may well matter too. If a rabbit nasal scan can be had, the
+  3D solver checked in 3f/3g can solve it.
 
 ---
 
