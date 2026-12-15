@@ -1200,6 +1200,21 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Order:** step B0 (the audit and its detail ledger) is reported before the calculator (B) is built. Not
   started.
 
+### 2026-12-15 16:19 UTC: the top rung of every ladder is full detail (ONE_MOUTH_PLAN 3b.3a)
+- **Da Boss:** the ladder should end at *"professional medical 3D model of an actual scanned mouth cavity ...
+  full detail"*.
+- **Written:** full detail is the reference every rung is compared with. A rung is enough when it differs from
+  full detail by less than his clip can detect.
+- **Sources found:**
+  - the Dresden Vocal Tract Dataset (3D MRI tracts with published finite-element results), to prove our 3D
+    solver first;
+  - rabbit nasal micro-CT and MRI airway models (turbinates);
+  - rabbit larynx 3D fold models and tissue stiffness;
+  - for his head, Da Boss's own 3D Prince model when it exists.
+- **Limits, said now:** full 3D airflow (fold airflow, turbulent hiss) is a supercomputer job, not feasible on
+  4 cores; those top rungs are the best we can run, and the limit is reported.
+- The scans are test bodies for the audit, not his anatomy: the game decides that. Not started.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

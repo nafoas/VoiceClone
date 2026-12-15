@@ -241,7 +241,8 @@ finest. For example, his folds:
 - one mass per fold;
 - two masses (Ishizaka & Flanagan 1972);
 - a body and a cover (three masses), for the wave that rolls across a real fold as it closes;
-- adding soft collision, a leak at the back, left-right differences and the tissue's own small irregularity.
+- adding soft collision, a leak at the back, left-right differences and the tissue's own small irregularity;
+- full detail: 3D tissue shaped from a scanned larynx (3b.3a).
 
 Each rung is kept only if it passes one of these tests:
 1. **It changes the sound by more than his clip can detect.** The calculator shows how much this rung moves every
@@ -253,6 +254,30 @@ Each rung is kept only if it passes one of these tests:
 3. **The engine's own resolution is tested the same way.** Halve the slices, shorten the time step, raise the
    sample rate. Once the sound stops changing beyond the clip's error bars, the resolution is enough. If it never
    settles, the engine is not reliable at his size, and that is reported to Da Boss at once.
+
+**3b.3a The top rung of every ladder is full detail** (Da Boss 12-15: *"the rung ends at, like, 'professional medical
+3D model of an actual scanned mouth cavity' or something. Like, the top rung is essentially just, like, full
+detail"*).
+
+**It is the reference.** Each rung is compared with the full-detail version of the same mouth, not only with the rung
+below. A rung is enough when its sound differs from full detail by less than his clip can detect. Comparing only
+neighbouring rungs could miss detail that matters a little at each step and a lot in total.
+
+| Part | Full detail (top rung) | Where the detail comes from (found 12-15; access still to be checked) | Can it run here (4 cores)? |
+|---|---|---|---|
+| **His tube** | The real 3D cavity (curves, teeth, the true shape of every cross-section), solved as 3D acoustics: the wave equation in the frequency domain, finite elements | The Dresden Vocal Tract Dataset (Birkholz et al. 2020; the author of VocalTractLab): 3D MRI tracts with published finite-element results and measurements on 3D-printed copies. It is used first to prove our 3D solver gets their published answers. | Yes. His cavity is small, so a few thousand frequencies is a modest job. |
+| **His nose** | The scanned nasal cavity with every turbinate, in 3D acoustics | Rabbit noses: micro-CT reconstructions of turbinates, meatuses and sinuses (Folia Morphologica 2020); MRI-based 3D nasal airway models of New Zealand White rabbits, built for airflow studies, which note rabbit turbinates are far more complex than rats', monkeys' or humans'; μCT/CBCT rabbit heads (Frontiers in Veterinary Science 2020) | Yes for acoustics. Getting a scan's mesh is the open question. |
+| **His folds** | Folds as real 3D tissue (finite elements) shaped from a scanned larynx, vibrating with the air | Rabbit larynges: 3D fold models from MRI, coupled to 1D airflow (PMC5101034); subject-specific models coupled to full 3D airflow (Avhad et al. 2022); rabbit fold tissue stiffness measured (Latifi et al. 2014) | 3D tissue with 1D airflow: yes, slowly. With full 3D airflow (Navier-Stokes): a supercomputer job, not feasible here. That case is reported as the limit, not skipped silently. |
+| **His walls** | Layered tissue (lining, muscle, bone) with measured properties | Tissue measurements; the scans above for thickness | Yes |
+| **His head** | His real head shape radiating sound in 3D | **Da Boss's own 3D model of Prince** (his separate project) when it exists; a scanned rabbit head until then | Yes (frequency domain) |
+| **The hiss** | Turbulent airflow simulated in 3D | — | No: a supercomputer job. Its top rung here is the best airflow-based noise rule we can run, and the limit is reported. |
+| **The engine** | The same mouth simulated in 3D in time, for short stretches, against the engine's 1D version | Our own 3D solver | Short stretches: yes |
+
+**The scans are test bodies, not him.** A scanned rabbit or human shows how much real anatomical detail changes the
+sound. It does not say what Prince's mouth is: the elimination game decides that.
+- **If the audit finds that 3D detail changes the sound by more than his clip can detect,** the candidates in the
+  game must be 3D too. That is heavier, but then necessary.
+- **If it finds 3D detail does not,** the fast 1D calculator is proven enough, with the evidence written down.
 
 **3b.3b What the audit needs first:**
 - **Its own small models.** Each rung is tried in a small stand-alone model, e.g. a fold model attached to a
@@ -547,6 +572,14 @@ The clip decides his mouth.
   macaques. *JASA.*
 - Story, B. H. & Titze, I. R. (1998). Parameterization of vocal tract area functions by empirical orthogonal modes.
   *J. Phonetics.*
+- Birkholz, P. et al. (2020). Printable 3D vocal tract shapes from MRI data and their acoustic and aerodynamic
+  properties. *Scientific Data* (the Dresden Vocal Tract Dataset).
+- Latifi, N. et al. (2014). Determination of the elastic properties of rabbit vocal fold tissue using uniaxial
+  tensile testing and a tailored finite element model.
+- Avhad, A. et al. (2022). Subject-specific computational fluid-structure interaction modeling of rabbit vocal
+  fold vibration. *Fluids.*
+- Rabbit nasal cavity: micro-CT reconstruction of turbinates, meatuses and sinuses (*Folia Morphologica*, 2020);
+  μCT/CBCT rabbit airway models (*Frontiers in Veterinary Science*, 2020).
 - Craig, P. S., Goldstein, M., Seheult, A. H. & Smith, J. A. (1997). Pressure matching for hydrocarbon reservoirs: a
   case study in the use of Bayes linear strategies for large computer experiments. *Case Studies in Bayesian
   Statistics III* (history matching).
