@@ -111,8 +111,6 @@ def main():
     (AN / "step3c_windpipe.json").write_text(json.dumps(out, indent=1))
 
 
-if __name__ == "__main__":
-    {"main": main, "fit": fit}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
 
 
 # ---------------------------------------------------------------- the deciding test: can a plain tube stand in?
@@ -159,3 +157,7 @@ def fit():
     for k, v in out.items():
         print(k, v, flush=True)
     (AN / "step3c_windpipe_fit.json").write_text(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    {"main": main, "fit": fit}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
