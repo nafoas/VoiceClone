@@ -171,7 +171,21 @@ def _tube_step(fR, bL, fL, bR, A, alpha):
 
 
 @njit(cache=True)
-def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lung, flow, out_U, out_rad, out_g, out_x):
+def _tube_step_v(fR, bL, fL, bR, A, alv):
+    """_tube_step with a loss per slice (alv[i]); used for the windpipe and airway tree (Step 3c)."""
+    n = A.shape[0]
+    for i in range(n):
+        fR[i] = alv[i] * fL[i]
+        bL[i] = alv[i] * bR[i]
+    for i in range(n - 1):
+        pj = 2.0 * (A[i] * fR[i] + A[i + 1] * bL[i + 1]) / (A[i] + A[i + 1])
+        fL[i + 1] = pj - bL[i + 1]
+        bR[i] = pj - fR[i]
+
+
+@njit(cache=True)
+def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lung, flow, out_U, out_rad, out_g, out_x,
+               alsub):
     """Lumped folds (r1-r4) on the tubes.
 
     model: 1 one mass, 2 two masses, 3 body-cover.  P: parameter array (see LUMPED_KEYS).
@@ -228,7 +242,7 @@ def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lun
     UM = 0.0; pl_prev = 0.0; Ulip_prev = 0.0
     ycoef = 1.0 / Zl + 1.0 / Rr + dt / (2.0 * Mr)
     for n in range(nsamp):
-        _tube_step(fRs, bLs, fLs, bRs, Asub, alpha)
+        _tube_step_v(fRs, bLs, fLs, bRs, Asub, alsub)
         _tube_step(fRe, bLe, fLe, bRe, Asup, alpha)
         # lungs (left end of the windpipe)
         ps_wave = Psub_t[n] * (1.0 - r_lung) * 0.5
@@ -349,8 +363,8 @@ def lowpass_noise(n, fc, rng):
 
 
 def simulate(model, p, ps, dur=0.30, rise=0.02, tubes=None, eps_sd=0.0, eps_fc=8.0, seed=0, flow=None,
-             alpha=0.9995, r_lung=-0.5, ps_t=None, epsx_sd=0.0):
-    """Run a lumped rung. ps in dyn/cm^2 (10 dyn/cm^2 = 1 Pa). eps_sd: stiffness wobble; epsx_sd: wobble in how
+             alpha=0.9995, r_lung=-0.5, ps_t=None, epsx_sd=0.0, alpha_sub=None):
+    """Run a lumped rung. alpha_sub: a loss per windpipe slice (default: alpha everywhere). ps in dyn/cm^2 (10 dyn/cm^2 = 1 Pa). eps_sd: stiffness wobble; epsx_sd: wobble in how
     close the folds are held; both low-passed at eps_fc. p["turbf"]: the jet's turbulent push (white)."""
     rng = np.random.default_rng(seed)
     n = int(dur * FS)
@@ -369,7 +383,8 @@ def simulate(model, p, ps, dur=0.30, rise=0.02, tubes=None, eps_sd=0.0, eps_fc=8
     fa = np.array([fl["k_l"], fl["k_ex"], fl["t_visc"], fl["ks"]])
     P = np.array([float(p.get(k, HUMAN[k])) for k in LUMPED_KEYS])
     U = np.zeros(n); rad = np.zeros(n); g = np.zeros((n, 2)); x = np.zeros((n, 3))
-    run_lumped(n, model, P, ps_t, eps, noi, Asub, Asup, alpha, r_lung, fa, U, rad, g, x)
+    als = np.full(len(Asub), float(alpha)) if alpha_sub is None else np.asarray(alpha_sub, float)
+    run_lumped(n, model, P, ps_t, eps, noi, Asub, Asup, alpha, r_lung, fa, U, rad, g, x, als)
     return dict(U=U, rad=rad, g=g, x=x, fs=FS)
 
 

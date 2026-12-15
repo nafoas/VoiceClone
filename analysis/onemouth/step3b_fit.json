@@ -1,0 +1,266 @@
+{
+ "regions_0": {
+  "region_factors": {
+   "larynx": [
+    1.316,
+    2.394,
+    1.833
+   ],
+   "throat": [
+    0.547,
+    0.645,
+    2.272
+   ],
+   "soft_palate": [
+    0.337,
+    2.025,
+    1.921
+   ],
+   "mouth": [
+    0.932,
+    0.649,
+    0.615
+   ],
+   "gums": [
+    0.584,
+    0.886,
+    1.01
+   ],
+   "lips": [
+    1.125,
+    2.97,
+    1.902
+   ],
+   "nose": [
+    1.308,
+    2.928,
+    0.535
+   ]
+  },
+  "best_uniform": [
+   0.791,
+   1.481,
+   1.26
+  ],
+  "per_sound": {
+   "ũ": {
+    "worst_bars": 0.75,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.16
+   },
+   "iː": {
+    "worst_bars": 0.68,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.13
+   },
+   "ã": {
+    "worst_bars": 0.36,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.08
+   },
+   "m": {
+    "worst_bars": 1.98,
+    "share_beyond_1": 0.028,
+    "rms_bars": 0.34
+   }
+  }
+ },
+ "regions_1": {
+  "region_factors": {
+   "larynx": [
+    0.474,
+    1.281,
+    0.367
+   ],
+   "throat": [
+    0.361,
+    1.033,
+    0.928
+   ],
+   "soft_palate": [
+    2.501,
+    1.328,
+    1.032
+   ],
+   "mouth": [
+    0.993,
+    0.574,
+    0.342
+   ],
+   "gums": [
+    0.509,
+    1.525,
+    0.518
+   ],
+   "lips": [
+    0.751,
+    0.336,
+    2.065
+   ],
+   "nose": [
+    0.468,
+    0.6,
+    2.306
+   ]
+  },
+  "best_uniform": [
+   0.437,
+   0.813,
+   0.981
+  ],
+  "per_sound": {
+   "ũ": {
+    "worst_bars": 1.12,
+    "share_beyond_1": 0.007,
+    "rms_bars": 0.2
+   },
+   "iː": {
+    "worst_bars": 0.79,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.2
+   },
+   "ã": {
+    "worst_bars": 0.66,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.14
+   },
+   "m": {
+    "worst_bars": 6.94,
+    "share_beyond_1": 0.038,
+    "rms_bars": 0.6
+   }
+  }
+ },
+ "regions_2": {
+  "region_factors": {
+   "larynx": [
+    1.022,
+    2.144,
+    1.359
+   ],
+   "throat": [
+    1.701,
+    0.408,
+    1.095
+   ],
+   "soft_palate": [
+    1.017,
+    2.261,
+    0.737
+   ],
+   "mouth": [
+    1.241,
+    0.38,
+    0.781
+   ],
+   "gums": [
+    0.678,
+    0.464,
+    2.004
+   ],
+   "lips": [
+    0.767,
+    2.863,
+    1.219
+   ],
+   "nose": [
+    1.26,
+    1.354,
+    1.474
+   ]
+  },
+  "best_uniform": [
+   1.056,
+   1.044,
+   1.175
+  ],
+  "per_sound": {
+   "ũ": {
+    "worst_bars": 0.72,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.12
+   },
+   "iː": {
+    "worst_bars": 0.36,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.07
+   },
+   "ã": {
+    "worst_bars": 0.18,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.04
+   },
+   "m": {
+    "worst_bars": 0.57,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.13
+   }
+  }
+ },
+ "regions_3": {
+  "region_factors": {
+   "larynx": [
+    0.464,
+    0.877,
+    0.564
+   ],
+   "throat": [
+    0.807,
+    0.412,
+    2.795
+   ],
+   "soft_palate": [
+    0.535,
+    1.458,
+    0.645
+   ],
+   "mouth": [
+    2.275,
+    1.428,
+    0.445
+   ],
+   "gums": [
+    2.134,
+    2.658,
+    2.429
+   ],
+   "lips": [
+    1.166,
+    0.459,
+    0.509
+   ],
+   "nose": [
+    2.561,
+    1.122,
+    0.496
+   ]
+  },
+  "best_uniform": [
+   1.173,
+   1.004,
+   0.833
+  ],
+  "per_sound": {
+   "ũ": {
+    "worst_bars": 1.01,
+    "share_beyond_1": 0.003,
+    "rms_bars": 0.17
+   },
+   "iː": {
+    "worst_bars": 1.03,
+    "share_beyond_1": 0.006,
+    "rms_bars": 0.15
+   },
+   "ã": {
+    "worst_bars": 0.7,
+    "share_beyond_1": 0.0,
+    "rms_bars": 0.1
+   },
+   "m": {
+    "worst_bars": 2.47,
+    "share_beyond_1": 0.036,
+    "rms_bars": 0.34
+   }
+  }
+ }
+}

@@ -163,7 +163,7 @@ def build(g=None, verbose=False):
 
 @njit(cache=True)
 def _run3d(nsamp, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, Psub_t, Asub, Asup, alpha, r_lung, flow,
-           out_U, out_rad, out_g, out_q0, turbf, noise):
+           out_U, out_rad, out_g, out_q0, turbf, noise, alsub):
     nm = w2.shape[0]
     ns, K, _ = PhiX.shape
     k_l = flow[0]; k_ex = flow[1]; t_visc = flow[2]; ks = flow[3]
@@ -182,7 +182,7 @@ def _run3d(nsamp, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, Psub_t, Asub
     ycoef = 1.0 / Zl + 1.0 / Rr + dt / (2.0 * Mr)
     om = np.sqrt(w2)
     for n in range(nsamp):
-        F._tube_step(fRs, bLs, fLs, bRs, Asub, alpha)
+        F._tube_step_v(fRs, bLs, fLs, bRs, Asub, alsub)
         F._tube_step(fRe, bLe, fLe, bRe, Asup, alpha)
         fLs[0] = Psub_t[n] * (1.0 - r_lung) * 0.5 + r_lung * bLs[0]
         f = fRe[ne - 1]
@@ -239,7 +239,7 @@ def _run3d(nsamp, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, Psub_t, Asub
 
 
 def run(model, ps, dur=0.3, rise=0.02, tubes=None, flow=None, alpha=0.9995, r_lung=-0.5, zeta=None, ps_t=None,
-        fmax=None, stiff_scale=1.0, dx0=0.0, turbf=0.0, seed=0):
+        fmax=None, stiff_scale=1.0, dx0=0.0, turbf=0.0, seed=0, alpha_sub=None):
     """stiff_scale: both layers' stiffness x this (the modes keep their shapes, frequencies x sqrt); dx0: the rest
     half-gap moved by this (cm; the modes do not depend on it)."""
     g = model["g"]
@@ -257,5 +257,6 @@ def run(model, ps, dur=0.3, rise=0.02, tubes=None, flow=None, alpha=0.9995, r_lu
     _run3d(n, w2, g["zeta"] if zeta is None else zeta, np.ascontiguousarray(model["PhiX"][:, :, sel]),
            np.ascontiguousarray(model["PhiZ"][:, :, sel]), np.ascontiguousarray(model["Fgrid"][sel]),
            np.ascontiguousarray(model["ftop"][sel]), model["gx"] + dx0, model["gz"], model["w"], g["kc"], ps_t, Asub, Asup,
-           alpha, r_lung, fa, U, rad, gm, q0, float(turbf), noise)
+           alpha, r_lung, fa, U, rad, gm, q0, float(turbf), noise,
+           np.full(len(Asub), float(alpha)) if alpha_sub is None else np.asarray(alpha_sub, float))
     return dict(U=U, rad=rad, g=np.c_[gm, gm], fs=F.FS, q0=q0)

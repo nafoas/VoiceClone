@@ -20,3 +20,4 @@ scikit-fem
 gmsh
 meshio
 numba
+bempp-cl
