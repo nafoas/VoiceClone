@@ -10,7 +10,33 @@ post-processing or per-utterance fitting; one bun; fix causes; log, archive, com
 
 ---
 
-## THE METHOD NOW (Da Boss, 2026-12-14): evolve how he says it, with his clip as the goal
+## THE METHOD NOW, revised (Da Boss, 2026-12-15): his clip in every regard, 1:1
+After evolve1_stage1_g268.wav (a hard D: the recogniser had been trusted as the target), Da Boss: *"it aims for the
+clip in every regard. Not just some of them, all of them. I want you to figure out if there is any way to extract his
+little Bnuy identity from the clip. The way the little guy physically says the words ... scrap this, and attempt the
+algorithm again, except it is explicitly trying to make him sound like him and the way he says things in as many ways
+as possible. The goal is an identical 1:1 correspondence in every single major objectively verifiable aspect - the
+spectrogram, the bands, everything. We either get there, or we eventually hit a wall, and we figure out how we can get
+further."*
+- **The judge is his clip** (`scripts/evolve/identity.py`). Eight families, each measured the same way on his clip and
+  on ours, with a tolerance for "the same":
+  - the spectrogram;
+  - octave bands per sound;
+  - loudness every 10 ms;
+  - his hum (harmonics H2-H8 re H1);
+  - his purity (harmonic vs noise in 4 bands);
+  - his mouth (F1-F3 at the start, middle and end of each vowel);
+  - his joins (how fast the sound changes);
+  - his s.
+
+  No listener-models in the score. Checked first: his clip scores 0, 1 % nudges move the total by 0.08, and the hard
+  D is caught.
+- **The way he says it** (`scripts/evolve/evolve2.py`): each sound has a start shape and an end shape and glides
+  between them, plus the movements between sounds (318 numbers). Fresh from the textbook gestures.
+- **"Done":** every family within its tolerance and Da Boss hearing him.
+- **"A wall":** stalled after two restarts. Then we report which families won't come in, and why.
+
+## THE METHOD BEFORE (Da Boss, 2026-12-14; revised 12-15): evolve how he says it, with his clip as the goal
 After hummy1_phrase.wav ("What exactly am I listening to? It doesn't sound right at all."), Da Boss:
 *"How about you abandon the previous month's stuff entirely. This is a new mouth where he says things a different way.
 My idea? Go back to the algorithm concept. Make an algorithm that iterates him saying these vowels and consonants,

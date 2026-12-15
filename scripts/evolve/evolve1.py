@@ -142,12 +142,17 @@ def _rc(u):
 
 def render(x):
     """48 kHz audio on his clip's timeline (0 .. DUR), or None if the mouth went unstable."""
-    M = _load(); P, B, D, V = M["P"], M["B"], M["D"], M["V"]
     snd, moves = decode(x); sch = schedule(moves)
+    return render_at(lambda t: values_at(t, snd, sch))
+
+
+def render_at(at):
+    """The same, from at(t) -> every gene's value at time t."""
+    M = _load(); P, B, D, V = M["P"], M["B"], M["D"], M["V"]
     nfr = int(DUR * B.SR) // V.STEP + 1; n = (nfr - 1) * V.STEP; ft = np.arange(nfr) * V.STEP / B.SR
     frames, noses, vo = [], [], []
     for t in ft:
-        v = values_at(t, snd, sch)
+        v = at(t)
         frames.append(B.frame(B.P3(**{k: v[k] for k in ART}), D.PARTS))
         fn = B.full_nose(**P.P4.full_of(M["sh"], 10 ** v["lg_scrunch"], M["two"], M["sizes"]))
         noses.append((fn["nose_area"], fn["nose2"][2])); vo.append((v["amp"], v["abd"], v["soft"]))

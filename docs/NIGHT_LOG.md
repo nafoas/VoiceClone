@@ -876,6 +876,17 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   a 75 ms steady hum.
 - **Also:** the worker restart stopped run 2 at generation 308 (state saved).
 
+### 2026-12-15 00:16 UTC: evolution 2: his clip in every regard (ROADMAP "THE METHOD NOW, revised")
+- **Built:** `identity.py`, eight families measured directly against his clip, each with a tolerance:
+  spectrogram, bands, loudness, hum, purity, mouth resonances and glides, joins, his s.
+- **Checked before use:**
+  - his clip scores 0;
+  - 1 % nudges move the total by 0.08 (the s's peak and the join speed were smoothed for this);
+  - the hard-D version is caught (its second n 11 dB off his spectrogram, joins too abrupt).
+- **Built:** `evolve2.py`, each sound with a start and an end shape (his glides), 318 numbers, population 32, fresh
+  from the textbook gestures.
+- **Started** 00:44 UTC (out/evolve/phrase1id_*).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
