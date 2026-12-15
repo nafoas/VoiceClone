@@ -12,8 +12,8 @@ How it works (beside the main evolution, evolve2.py, which keeps going on its ow
  1. WATCH   the main run's log. Progress has slowed when its best improved by less than SLOW (1 %) over the last
             WINDOW (50) generations.
  2. DIAGNOSE  from the log and from his clip: each family of his identity (identity.py) that is too far off (more than
-            twice the difference that counts as his) and not improving (less than STUCK, 3 %, better over the last 100
-            generations) is stuck; they are ranked by how far off they are. The stuck family's details are written down
+            twice the difference that counts as his) or not improving (less than STUCK, 3 %, better over the last 100
+            generations, while not yet his) is flagged; they are ranked by how far off they are. The stuck family's details are written down
             (which vowel's which resonance, which sound's which band ...). The first stuck family not yet branched for
             is the aim.
  3. DIRECTION  which way to change his anatomy. For his mouth family (his vowels' resonances): his CAPACITY
@@ -156,13 +156,15 @@ def slowed():
 
 
 def diagnose(L, fam_now):
-    """Stuck families, most far-off first: [(family, value now, improvement over the last 100 generations)]."""
+    """Da Boss: "any continually repeating areas that are too far off or not improving": a family is flagged if it is
+    too far off (more than FAR x the difference that counts as his) or not improving (less than STUCK better over the
+    last 100 generations while not yet his). Most far-off first: [(family, value now, improvement)]."""
     old = L[max(0, len(L) - 101)]
     out = []
     for f in FAMS:
         v, v0 = fam_now[f], old[f"best_{f}"]
         gain = (v0 - v) / v0 if v0 > 0 else 0.0
-        if v > FAR and gain < STUCK:
+        if v > FAR or (v > 1.0 and gain < STUCK):
             out.append((f, round(v, 3), round(gain, 4)))
     return sorted(out, key=lambda r: -r[1])
 

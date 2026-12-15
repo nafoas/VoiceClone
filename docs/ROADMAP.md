@@ -68,8 +68,8 @@ Try to harmonize the change with the smallness)."*
   - his cheek space, his nose's length and volume, his tissue's thickness.
 - **The driver** (`scripts/evolve/branch.py`), beside the main run (each on 2 of the 4 cores):
   1. *Watch:* the main run has slowed when its best improved by less than 1 % in 50 generations.
-  2. *Diagnose:* a family is stuck when it is more than twice his tolerance and less than 3 % better than 100
-     generations ago. The furthest-off stuck family is the aim, with its details written down (which vowel's which
+  2. *Diagnose:* a family is flagged when it is "too far off or not improving" (his words): more than twice his
+     tolerance, or less than 3 % better than 100 generations ago while not yet his. The furthest-off stuck family is the aim, with its details written down (which vowel's which
      resonance, which sound's which band).
   3. *Direction:* for the mouth family, his **capacity** (`scripts/evolve/capacity.py`). For an anatomy, each
      vowel point's shape is re-fitted to his F1-F3 using the tube's own resonances; what is left is what that
