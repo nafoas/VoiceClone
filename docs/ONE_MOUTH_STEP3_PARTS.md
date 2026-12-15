@@ -69,7 +69,15 @@ at once):
 - **The one miss** is draw 1, where the soft palate's wall is 2.5 times heavier than the throat's. Its hum misses by
   2.7 bars, at 1 % of frequencies (near the closed mouth's anti-resonance).
   - A fourth value, the soft palate on its own (it is the door to the nose), was then tested on that draw:
-    FOUR_TEXT
+it moves the miss to 1.9 kHz (2.6 bars at 0.3 % of frequencies), and does not remove it.
+- **Where the misses are decides it:**
+  - the three-value rung's one miss (draw 1, the hum) lies at **100-186 Hz**, below his lowest harmonic (his pitch
+    never goes under 215 Hz), so his clip has no reading there;
+  - the four-value rung's miss lies in the hum's anti-resonance near 1.9 kHz, 44 dB below its peak, where Step 1
+    found his m at the background (an upper limit only);
+  - the one-value and two-value misses spread up to 2 kHz, where his clip does see.
+  - **So the plan's rung, throat, mouth and nose each with its own wall, is enough for everything his clip can
+    detect. The soft palate does not need its own.**
 
 **The tests the plan named:**
 - *How sharp each resonance is:* the wall rungs change the resonance widths by 2-4 times, far beyond what Step 1 can
