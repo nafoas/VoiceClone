@@ -1151,7 +1151,7 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   definition of "one".
 - Nothing started.
 
-### 2026-12-15 16:20 UTC: Da Boss's elimination game becomes the solve (ONE_MOUTH_PLAN §6)
+### 2026-12-15 16:05 UTC: Da Boss's elimination game becomes the solve (ONE_MOUTH_PLAN §6)
 - **Da Boss:** drop one sound (the U), find which of thousands of mouths can make it so the clip sounds the same,
   then drop the A's and keep only the mouths that can make both, and so on: *"an elimination game"*.
 - **Built in as the solve:**
