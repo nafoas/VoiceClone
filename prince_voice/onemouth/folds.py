@@ -175,8 +175,9 @@ def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lun
     """Lumped folds (r1-r4) on the tubes.
 
     model: 1 one mass, 2 two masses, 3 body-cover.  P: parameter array (see LUMPED_KEYS).
-    Psub_t: lung push per sample; eps_t: tissue irregularity (stiffness multiplier - 1) per sample;
-    noise_t: unit noise per sample for the jet noise. flow: k_l, k_ex, t_visc, ks.
+    Psub_t: lung push per sample; eps_t[n, 0]: tissue irregularity (stiffness multiplier - 1); eps_t[n, 1]: how
+    close the folds are held (rest-gap multiplier - 1); eps_t[n, 2]: unit noise for the jet's turbulent push on the
+    folds (x P[22] x the jet's dynamic pressure); noise_t: unit noise for the jet's sound. flow: k_l, k_ex, t_visc, ks.
     Outputs: glottal flow, radiated pressure (scaled), full gap per region, displacements."""
     L = P[0]; T1 = P[1]; T2 = P[2]
     m1 = P[3]; m2 = P[4]; mb = P[5]
@@ -188,6 +189,7 @@ def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lun
     leak = P[18]                    # posterior leak, full gap (cm) over leak width
     leakw = P[19]
     jet = P[20]; Rec = P[21]        # jet noise gain, critical Reynolds number
+    turbf = P[22]                   # the jet's turbulent push on the folds, share of its dynamic pressure
     k_l = flow[0]; k_ex = flow[1]; t_visc = flow[2]; ks = flow[3]
     nreg = 1 if model == 1 else 2
     body = model >= 3
@@ -241,9 +243,10 @@ def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lun
         out_rad[n] = (Ulip - Ulip_prev) * FS
         Ulip_prev = Ulip
         # the folds' gaps
-        e = eps_t[n]
-        g1 = 2.0 * x01 + x[0, 0] + x[1, 0]
-        g2 = (2.0 * x02 + x[0, 1] + x[1, 1]) if nreg == 2 else g1
+        e = eps_t[n, 0]
+        ex = 1.0 + eps_t[n, 1]
+        g1 = 2.0 * x01 * ex + x[0, 0] + x[1, 0]
+        g2 = (2.0 * x02 * ex + x[0, 1] + x[1, 1]) if nreg == 2 else g1
         G[0, 0] = g1; G[0, 1] = g1; G[0, 2] = g2; G[0, 3] = g2
         D = 2.0 * (fRs[ns - 1] - bLe[0])
         Ut, dp = solve_glottis(G, Zz, W, D, Zs + Ze, k_l, k_ex, t_visc, ks, laws, Us)
@@ -261,8 +264,11 @@ def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lun
         out_g[n, 0] = g1; out_g[n, 1] = g2
         # pressures on the fold surfaces
         strip_pressures(G[0], Zz[0], W[0], Us[0], psub, psup, k_l, k_ex, t_visc, laws[0], pr)
-        F1 = L * T1 * 0.5 * (pr[0] + pr[1])
-        F2 = L * T2 * 0.5 * (pr[2] + pr[3]) if nreg == 2 else 0.0
+        pt = 0.0
+        if turbf > 0.0 and laws[0, 5] > 0.0:
+            pt = turbf * 0.5 * RHO * (Us[0] / laws[0, 5]) ** 2 * eps_t[n, 2]
+        F1 = L * T1 * (0.5 * (pr[0] + pr[1]) + pt)
+        F2 = L * T2 * (0.5 * (pr[2] + pr[3]) + pt) if nreg == 2 else 0.0
         for s in range(2):
             ms0 = mm[s, 0]; ms1 = mm[s, 1]; msb = mm[s, 2]
             K1 = kk[s, 0] * (1.0 + e); K2 = kk[s, 1] * (1.0 + e); KC = kk[s, 2] * (1.0 + e); KB = kk[s, 3] * (1.0 + e)
@@ -301,12 +307,12 @@ def run_lumped(nsamp, model, P, Psub_t, eps_t, noise_t, Asub, Asup, alpha, r_lun
 
 
 LUMPED_KEYS = ["L", "T1", "T2", "m1", "m2", "mb", "k1", "k2", "kc", "kb", "z1", "z2", "zb", "x01", "x02", "eta",
-               "hcol", "asym", "leak", "leakw", "jet", "Rec"]
+               "hcol", "asym", "leak", "leakw", "jet", "Rec", "turbf"]
 
 # Ishizaka & Flanagan 1972 human values (cgs) and Story & Titze 1995's body
 HUMAN = dict(L=1.4, T1=0.25, T2=0.05, m1=0.125, m2=0.025, mb=0.05, k1=80000.0, k2=8000.0, kc=25000.0, kb=100000.0,
              z1=0.1, z2=0.6, zb=0.1, x01=0.0125, x02=0.0125, eta=100.0, hcol=3.0, asym=0.0, leak=0.0, leakw=0.0,
-             jet=0.0, Rec=1200.0)
+             jet=0.0, Rec=1200.0, turbf=0.0)
 
 
 def scaled(s, **over):
@@ -343,19 +349,25 @@ def lowpass_noise(n, fc, rng):
 
 
 def simulate(model, p, ps, dur=0.30, rise=0.02, tubes=None, eps_sd=0.0, eps_fc=8.0, seed=0, flow=None,
-             alpha=0.9995, r_lung=-0.5, ps_t=None):
-    """Run a lumped rung. ps in dyn/cm^2 (10 dyn/cm^2 = 1 Pa)."""
+             alpha=0.9995, r_lung=-0.5, ps_t=None, epsx_sd=0.0):
+    """Run a lumped rung. ps in dyn/cm^2 (10 dyn/cm^2 = 1 Pa). eps_sd: stiffness wobble; epsx_sd: wobble in how
+    close the folds are held; both low-passed at eps_fc. p["turbf"]: the jet's turbulent push (white)."""
     rng = np.random.default_rng(seed)
     n = int(dur * FS)
     if ps_t is None:
         t = np.arange(n) / FS
         ps_t = ps * np.clip(t / rise, 0, 1) if rise > 0 else np.full(n, ps)
-    eps = eps_sd * lowpass_noise(n, eps_fc, rng) if eps_sd > 0 else np.zeros(n)
+    eps = np.zeros((n, 3))
+    if eps_sd > 0:
+        eps[:, 0] = eps_sd * lowpass_noise(n, eps_fc, rng)
+    if epsx_sd > 0:
+        eps[:, 1] = epsx_sd * lowpass_noise(n, eps_fc, rng)
+    eps[:, 2] = rng.standard_normal(n)
     noi = rng.standard_normal(n)
     Asub, Asup = tubes if tubes is not None else (tube(6.0, 0.33), tube(9.0, 0.5))
     fl = dict(FLOW); fl.update(flow or {})
     fa = np.array([fl["k_l"], fl["k_ex"], fl["t_visc"], fl["ks"]])
-    P = np.array([float(p[k]) for k in LUMPED_KEYS])
+    P = np.array([float(p.get(k, HUMAN[k])) for k in LUMPED_KEYS])
     U = np.zeros(n); rad = np.zeros(n); g = np.zeros((n, 2)); x = np.zeros((n, 3))
     run_lumped(n, model, P, ps_t, eps, noi, Asub, Asup, alpha, r_lung, fa, U, rad, g, x)
     return dict(U=U, rad=rad, g=g, x=x, fs=FS)
@@ -408,6 +420,9 @@ def measures(res, tail=0.12):
     S = np.abs(np.fft.rfft(seg * np.hanning(N)))
     fr = np.fft.rfftfreq(N, 1 / fs)
     ks = np.arange(1, int(min(6000, fs / 2) // f0) + 1)
+    if len(ks) < 3:                      # a "pitch" this high is not a voice
+        out["osc"] = False
+        return out
     H = np.array([S[max(0, int(round(k * f0 * N / fs)) - 2): int(round(k * f0 * N / fs)) + 3].max() for k in ks])
     Hd = 20 * np.log10(H / H[0] + 1e-300)
     out["H1_H2"] = float(-Hd[1]) if len(Hd) > 1 else np.nan
@@ -432,3 +447,18 @@ def measures(res, tail=0.12):
     out["OQ"] = float(np.median(oq)) if oq else np.nan
     out["U_ac"] = float(np.median(amps)) if len(amps) else np.nan
     return out
+
+
+def praat_jitter_shimmer(rad, fs, fmin=150, fmax=600):
+    """Jitter (local, %) and shimmer (local, dB) of the radiated sound, the way his were read (Praat cc)."""
+    import parselmouth
+    from parselmouth.praat import call
+    from scipy.signal import resample_poly
+    y = resample_poly(rad, 1, 4)
+    y = y / (np.abs(y).max() + 1e-30) * 0.5
+    snd = parselmouth.Sound(y, sampling_frequency=fs / 4)
+    pitch = call(snd, "To Pitch (cc)", 0.0025, fmin, 15, "no", 0.03, 0.45, 0.01, 0.35, 0.14, fmax)
+    pp = call([snd, pitch], "To PointProcess (cc)")
+    j = call(pp, "Get jitter (local)", 0, 0, 1 / 600, 1 / 150, 1.3)          # as Step 1 read his
+    sh = call([snd, pp], "Get shimmer (local_dB)", 0, 0, 1 / 600, 1 / 150, 1.3, 1.6)
+    return float(j * 100), float(sh)

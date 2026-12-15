@@ -103,6 +103,8 @@ def fit_job(args):
     u0 = np.array([((np.log(v0[nm]) if lg[i] else v0[nm]) - lo[i]) / (hi[i] - lo[i]) for i, nm in enumerate(names)])
     minimize(f, np.clip(u0, 0.02, 0.98), method="Nelder-Mead", options=dict(maxfev=500, adaptive=True))
     v = best[1]
+    if v is None:
+        return rung, case["name"], None, None, dict(note="never oscillated near r5's sound in 500 tries")
     res = {str(k): compare(rung_run(rung, v, case["ps"] * k), ref[k]) for k in PUSHES}
     return rung, case["name"], best[0], v, res
 
@@ -111,16 +113,21 @@ def main():
     scan = json.loads((ROOT / "out/onemouth/step3a_r5_scan.json").read_text())
     # r5 voices on his tubes with Chang et al.'s measured stiffness (scale 1 of the base shape) or the nearest,
     # oscillating with a pitch in his range if any, else the lowest
-    ok = [r for r in scan if r.get("osc") and not r["bench"]]
-    cases = []
-    for shape in ("base", "cover03", "ratio20"):
-        c = [r for r in ok if r["shape"] == shape]
-        if not c:
+    # r5 voices from the shape that passes the free rabbit test at Chang et al.'s measured stiffness (cover 0.8 mm),
+    # on his tubes, with a pitch in his range and ordinary damping
+    ok = [r for r in scan if r.get("osc") and not r["bench"] and r["shape"] == "cover08" and 215 <= r["f0"] <= 390
+          and r["zeta"] >= 0.06]
+    ok.sort(key=lambda r: (abs(r["f0"] - 300), -r["zeta"]))
+    cases, used = [], set()
+    for r in ok:
+        sig = (r["scale"], r["dx0"])
+        if sig in used:
             continue
-        c.sort(key=lambda r: (abs(np.log(r["scale"])), abs(r["f0"] - 300)))
-        r = c[0]
-        cases.append(dict(name=f"{shape}_s{r['scale']}_z{r['zeta']}_x{r['dx0']}_p{int(r['ps'])}", shape=shape,
+        used.add(sig)
+        cases.append(dict(name=f"cover08_s{r['scale']}_z{r['zeta']}_x{r['dx0']}_p{int(r['ps'])}", shape="cover08",
                           scale=r["scale"], zeta=r["zeta"], dx0=r["dx0"], ps=r["ps"], f0=r["f0"]))
+        if len(cases) == 2:
+            break
     print("cases", cases, flush=True)
     refs = [r5_ref(c) for c in cases]
     opt = json.loads((AN / "step3a_optimise.json").read_text())
@@ -131,14 +138,17 @@ def main():
         for rung in ("r1", "r2", "r3"):
             v0 = {s[0]: opt[f"{rung}_his"]["settings"][s[0]] for s in S.SPACE}
             jobs.append((rung, v0, c, ref))
-    with Pool(4) as pool:
-        res = pool.map(fit_job, jobs, chunksize=1)
     out = dict(cases=cases, r5_pushes_reached={c["name"]: {str(k): (ref[k] is not None) for k in PUSHES}
-                                                for c, ref in zip(cases, refs)}, fits={})
-    for rung, name, cost, v, r in res:
-        out["fits"][f"{rung}|{name}"] = dict(cost=round(cost, 3), by_push=r)
-        print(rung, name, round(cost, 3), r, flush=True)
-    (AN / "step3a_vs_r5.json").write_text(json.dumps(out, indent=1))
+                                                for c, ref in zip(cases, refs)},
+               r5_harmonics={c["name"]: {str(k): (dict(f0=ref[k]["f0"], dB=ref[k]["dB"].round(2).tolist())
+                                                  if ref[k] is not None else None) for k in PUSHES}
+                             for c, ref in zip(cases, refs)}, fits={})
+    with Pool(4) as pool:
+        for rung, name, cost, v, r in pool.imap_unordered(fit_job, jobs):
+            out["fits"][f"{rung}|{name}"] = dict(cost=None if cost is None else round(cost, 3), by_push=r,
+                                                 settings=v)
+            print(rung, name, cost, r, flush=True)
+            (AN / "step3a_vs_r5.json").write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

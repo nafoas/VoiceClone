@@ -39,8 +39,9 @@ SPACE = [("s", 0.2, 0.75, True), ("mass", 0.3, 3, True), ("stiff", 0.3, 3, True)
          ("x01", -0.005, 0.03, False), ("x02", -0.005, 0.03, False), ("z1", 0.05, 0.5, True), ("z2", 0.1, 1.0, True),
          ("ps", 2000, 30000, True),
          ("k_l", 0.3, 0.9, False), ("t_visc", 0.4, 1.0, False), ("ks", 1.05, 2.24, False)]
-SPACE4 = [("eps_sd", 0.001, 0.05, True), ("eps_fc", 2, 40, True), ("asym", -0.3, 0.3, False),
-          ("leak", 0.0, 0.02, False), ("jet", 1, 1000, True), ("Rec", 200, 1200, True)]
+SPACE4 = [("eps_sd", 0.001, 0.05, True), ("eps_fc", 2, 400, True), ("asym", -0.3, 0.3, False),
+          ("leak", 0.0, 0.02, False), ("jet", 1, 1000, True), ("Rec", 200, 1200, True),
+          ("epsx_sd", 0.001, 0.1, True), ("turbf", 0.001, 0.3, True)]
 RUNGS = {"r1": 1, "r2": 2, "r3": 3, "r4": 3}
 
 
@@ -65,7 +66,7 @@ def settings(rung, v, rabbit=False):
     p["z1"] = v["z1"]; p["z2"] = v["z2"]
     if rung == "r4":
         p["asym"] = v["asym"]; p["leak"] = v["leak"] * s / 0.3; p["leakw"] = 0.25 * p["L"]
-        p["jet"] = v["jet"]; p["Rec"] = v["Rec"]
+        p["jet"] = v["jet"]; p["Rec"] = v["Rec"]; p["turbf"] = v.get("turbf", 0.0)
     flow = dict(k_l=v["k_l"], k_ex=F.FLOW["k_ex"], t_visc=v["t_visc"], ks=v["ks"])
     return p, flow
 
@@ -87,13 +88,16 @@ def one(args):
     eps_sd = v.get("eps_sd", 0.0) if rung == "r4" else 0.0
     try:
         r = F.simulate(RUNGS[rung], p, v["ps"], dur=0.40, eps_sd=eps_sd, eps_fc=v.get("eps_fc", 8.0), seed=seed,
-                       flow=flow)
+                       flow=flow, epsx_sd=v.get("epsx_sd", 0.0) if rung == "r4" else 0.0)
         if not np.all(np.isfinite(r["U"])):
             return dict(osc=False, bad=True)
         m = F.measures(r, tail=0.2)
         m.pop("harm_dB", None)
         if m.get("osc"):
             m["HNR"] = hnr_praat(r["rad"][-int(0.2 * F.FS):], F.FS)
+            # jitter and shimmer read from the radiated sound with Praat, as his were (the source's kept aside)
+            m["jitter_src"], m["shimmer_src"] = m.get("jitter_pct"), m.get("shimmer_dB")
+            m["jitter_pct"], m["shimmer_dB"] = F.praat_jitter_shimmer(r["rad"][-int(0.25 * F.FS):], F.FS)
             m["open_frac"] = m["g_max"] / p["L"]
         return m
     except Exception as e:  # noqa: BLE001
@@ -235,18 +239,22 @@ def optimise(nstart=4):
             R.sort(key=lambda r: miss(r, bands, keys))
             space = SPACE + (SPACE4 if rung == "r4" else [])
             for r in R[:nstart]:
-                v0 = {s[0]: r[s[0]] for s in space}
+                v0 = {s[0]: r.get(s[0], 0.002) for s in space}
                 fixed = {}
                 if target == "rabbit":
                     fixed = dict(s=v0["s"], ps=v0["ps"])     # rabbit size and in vivo push stay as drawn
                 jobs.append((rung, v0, target, fixed))
     with Pool(4) as pool:
         res = pool.map(_opt_job, jobs, chunksize=1)
-    out = {}
+    out = json.loads((AN / "step3a_optimise.json").read_text()) if (AN / "step3a_optimise.json").exists() else {}
+    seen = set()
+    for rung, target, c, v, m in res:
+        if f"{rung}_{target}" not in seen:
+            out.pop(f"{rung}_{target}", None); seen.add(f"{rung}_{target}")
     for rung, target, c, v, m in res:
         key = f"{rung}_{target}"
         if key not in out or c < out[key]["miss"]:
-            out[key] = dict(miss=round(float(c), 4), settings={k: round(x, 5) for k, x in v.items()},
+            out[key] = dict(miss=round(float(c), 4), settings={k: float(f"{x:.9g}") for k, x in v.items()},
                             measures={k: (round(x, 4) if isinstance(x, float) else x) for k, x in m.items()})
         print(key, round(c, 4), {k: round(m.get(k, np.nan), 3) for k in {"his": SRC, "rabbit": RAB, "his_all": list(HIS)}[target]}, flush=True)
     (AN / "step3a_optimise.json").write_text(json.dumps(out, indent=1))
@@ -259,14 +267,17 @@ def optimise_all():
     R = [r for r in rows if r["rung"] == "r4" and not r.get("rabbit") and r.get("osc")]
     R.sort(key=lambda r: miss(r, HIS, list(HIS)))
     space = SPACE + SPACE4
-    starts = [prev["r4_his"]["settings"]] + [{s[0]: r[s[0]] for s in space} for r in R[:3]]
+    starts = [dict(prev["r4_his"]["settings"]), dict(prev["r4_his"]["settings"])] + [{s[0]: r.get(s[0], 0.01) for s in space} for r in R[:2]]
+    starts[0].update(turbf=0.7, epsx_sd=0.002, eps_fc=8.0); starts[1].update(turbf=0.05, epsx_sd=0.04, eps_fc=200.0)
+    for v in starts:
+        v.setdefault("turbf", 0.01); v.setdefault("epsx_sd", 0.002)
     jobs = [("r4", {s[0]: v[s[0]] for s in space}, "his_all", {}) for v in starts]
     with Pool(4) as pool:
         res = pool.map(_opt_job, jobs, chunksize=1)
     best = min(res, key=lambda x: x[2])
     for rung, target, c, v, m in res:
         print(rung, target, round(c, 4), {k: round(m.get(k, np.nan), 3) for k in HIS}, flush=True)
-    prev["r4_his_all"] = dict(miss=round(float(best[2]), 4), settings={k: round(x, 5) for k, x in best[3].items()},
+    prev["r4_his_all"] = dict(miss=round(float(best[2]), 4), settings={k: float(f"{x:.9g}") for k, x in best[3].items()},
                               measures={k: (round(x, 4) if isinstance(x, float) else x) for k, x in best[4].items()})
     (AN / "step3a_optimise.json").write_text(json.dumps(prev, indent=1))
 
@@ -275,3 +286,38 @@ if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "optimise":
     optimise(int(sys.argv[2]) if len(sys.argv) > 2 else 4)
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "optimise_all":
     optimise_all()
+
+
+def _robust_job(args):
+    key, v, seed = args
+    rng = np.random.default_rng(seed)
+    rung = key.split("_")[0]
+    target = key[len(rung) + 1:]
+    bands, keys = {"his": (HIS, SRC), "rabbit": (RABBIT, RAB), "his_all": (HIS, list(HIS))}[target]
+    w = {k: (x * np.exp(0.01 * rng.standard_normal()) if isinstance(x, float) and k not in ("rabbit",) else x)
+         for k, x in v.items()}
+    m = one((rung, w, 0))
+    return key, miss(m, bands, keys)
+
+
+def robust(n=24):
+    """Is each found match robust? Every setting nudged at random by ~1 % (n times): how often does it stay a match
+    (miss < 0.05), and the median miss."""
+    opt = json.loads((AN / "step3a_optimise.json").read_text())
+    jobs = [(k, d["settings"], i) for k, d in opt.items() if not k.startswith("robust") for i in range(n)]
+    with Pool(4) as pool:
+        res = pool.map(_robust_job, jobs, chunksize=2)
+    rob = {}
+    for k in opt:
+        if k.startswith("robust"):
+            continue
+        mm = np.array([c for kk, c in res if kk == k])
+        rob[k] = dict(found_miss=opt[k]["miss"], nudged_still_match=round(float(np.mean(mm < 0.05)), 2),
+                      nudged_median_miss=round(float(np.median(mm)), 3))
+        print(k, rob[k], flush=True)
+    opt["robustness_1pct"] = rob
+    (AN / "step3a_optimise.json").write_text(json.dumps(opt, indent=1))
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "robust":
+    robust()

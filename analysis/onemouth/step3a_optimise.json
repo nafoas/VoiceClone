@@ -298,5 +298,98 @@
    "HNR": 11.4498,
    "open_frac": 0.1137
   }
+ },
+ "r4_his_all": {
+  "miss": 0.3901,
+  "settings": {
+   "s": 0.272528883,
+   "mass": 0.781608659,
+   "stiff": 0.447225432,
+   "k2r": 0.933049846,
+   "kcr": 0.31409556,
+   "kbr": 0.764161994,
+   "mbr": 0.687711056,
+   "Tr": 0.57669646,
+   "x01": 0.0128903664,
+   "x02": 0.00832628938,
+   "z1": 0.283059211,
+   "z2": 0.152111583,
+   "ps": 2112.60116,
+   "k_l": 0.585669934,
+   "t_visc": 0.544373633,
+   "ks": 1.24245323,
+   "eps_sd": 0.0112682456,
+   "eps_fc": 8.05697959,
+   "asym": -0.153229504,
+   "leak": 0.00260808982,
+   "jet": 34.8340213,
+   "Rec": 217.673309,
+   "epsx_sd": 0.0020038936,
+   "turbf": 0.237456742
+  },
+  "measures": {
+   "osc": true,
+   "U_mean": 9.3689,
+   "g_max": 0.0398,
+   "f0": 372.9844,
+   "jitter_pct": 0.5976,
+   "H1_H2": 11.4939,
+   "slope_dB_oct": -13.1168,
+   "shimmer_dB": 0.1317,
+   "NAQ": 0.2169,
+   "OQ": 1.0,
+   "U_ac": 16.2464,
+   "HNR": 26.7588,
+   "jitter_src": 0.3538,
+   "shimmer_src": 0.0359,
+   "open_frac": 0.1044
+  }
+ },
+ "robustness_1pct": {
+  "r1_his": {
+   "found_miss": 0.0,
+   "nudged_still_match": 1.0,
+   "nudged_median_miss": 0.0
+  },
+  "r1_rabbit": {
+   "found_miss": 0.0,
+   "nudged_still_match": 0.42,
+   "nudged_median_miss": 0.407
+  },
+  "r2_his": {
+   "found_miss": 0.0,
+   "nudged_still_match": 0.25,
+   "nudged_median_miss": 0.678
+  },
+  "r2_rabbit": {
+   "found_miss": 0.0,
+   "nudged_still_match": 0.96,
+   "nudged_median_miss": 0.0
+  },
+  "r3_his": {
+   "found_miss": 0.0021,
+   "nudged_still_match": 0.12,
+   "nudged_median_miss": 1.346
+  },
+  "r3_rabbit": {
+   "found_miss": 0.0,
+   "nudged_still_match": 0.46,
+   "nudged_median_miss": 0.708
+  },
+  "r4_his": {
+   "found_miss": 0.1343,
+   "nudged_still_match": 0.0,
+   "nudged_median_miss": 0.502
+  },
+  "r4_rabbit": {
+   "found_miss": 0.0,
+   "nudged_still_match": 0.92,
+   "nudged_median_miss": 0.0
+  },
+  "r4_his_all": {
+   "found_miss": 0.3901,
+   "nudged_still_match": 0.0,
+   "nudged_median_miss": 1.169
+  }
  }
 }

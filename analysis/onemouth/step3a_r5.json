@@ -1,0 +1,425 @@
+{
+ "grid": {
+  "scale": [
+   0.25,
+   0.5,
+   1.0
+  ],
+  "zeta": [
+   0.03,
+   0.06,
+   0.1,
+   0.15
+  ],
+  "dx0": [
+   -0.002,
+   0.002,
+   0.008,
+   0.016
+  ],
+  "ps": [
+   4000,
+   7200,
+   10500,
+   20000,
+   30000
+  ],
+  "bench": [
+   false,
+   true
+  ]
+ },
+ "note": "scale 1.0 = Chang et al.'s measured stiffness (body 80, cover 10 kPa; in ratio20 the cover is 4 kPa, softer than measured)",
+ "shapes": {
+  "base": {
+   "change": {},
+   "first_modes_Hz": [
+    361.0,
+    534.0,
+    694.0,
+    727.0
+   ],
+   "tube": {
+    "oscillating": "92/240",
+    "f0_min_median_max": [
+     333,
+     751,
+     934
+    ]
+   },
+   "bench": {
+    "oscillating": "55/240",
+    "f0_min_median_max": [
+     137,
+     800,
+     1514
+    ]
+   },
+   "rabbit_test_scale0.5": {
+    "oscillating": 12,
+    "all_four": 0,
+    "each": {
+     "f0": 2,
+     "U_mean": 2,
+     "open_frac": 9,
+     "OQ": 12
+    }
+   },
+   "rabbit_test_scale1.0": {
+    "oscillating": 9,
+    "all_four": 0,
+    "each": {
+     "f0": 1,
+     "U_mean": 2,
+     "open_frac": 2,
+     "OQ": 9
+    }
+   },
+   "his_source": {
+    "each": {
+     "f0": 4,
+     "H1_H2": 7,
+     "slope_dB_oct": 13,
+     "NAQ": 5
+    },
+    "together": 0
+   }
+  },
+  "cover03": {
+   "change": {
+    "hc": 0.03
+   },
+   "first_modes_Hz": [
+    450.0,
+    664.0,
+    852.0,
+    865.0
+   ],
+   "tube": {
+    "oscillating": "76/240",
+    "f0_min_median_max": [
+     165,
+     861,
+     1141
+    ]
+   },
+   "bench": {
+    "oscillating": "25/240",
+    "f0_min_median_max": [
+     215,
+     888,
+     1407
+    ]
+   },
+   "rabbit_test_scale0.5": {
+    "oscillating": 8,
+    "all_four": 0,
+    "each": {
+     "f0": 3,
+     "U_mean": 3,
+     "open_frac": 3,
+     "OQ": 8
+    }
+   },
+   "rabbit_test_scale1.0": {
+    "oscillating": 17,
+    "all_four": 0,
+    "each": {
+     "f0": 0,
+     "U_mean": 1,
+     "open_frac": 5,
+     "OQ": 17
+    }
+   },
+   "his_source": {
+    "each": {
+     "f0": 1,
+     "H1_H2": 5,
+     "slope_dB_oct": 3,
+     "NAQ": 3
+    },
+    "together": 0
+   }
+  },
+  "cover08": {
+   "change": {
+    "hc": 0.08
+   },
+   "first_modes_Hz": [
+    282.0,
+    441.0,
+    514.0,
+    538.0
+   ],
+   "tube": {
+    "oscillating": "203/240",
+    "f0_min_median_max": [
+     130,
+     455,
+     838
+    ]
+   },
+   "bench": {
+    "oscillating": "171/240",
+    "f0_min_median_max": [
+     127,
+     430,
+     1047
+    ]
+   },
+   "rabbit_test_scale0.5": {
+    "oscillating": 46,
+    "all_four": 0,
+    "each": {
+     "f0": 26,
+     "U_mean": 14,
+     "open_frac": 6,
+     "OQ": 46
+    }
+   },
+   "rabbit_test_scale1.0": {
+    "oscillating": 37,
+    "all_four": 3,
+    "each": {
+     "f0": 36,
+     "U_mean": 14,
+     "open_frac": 15,
+     "OQ": 37
+    }
+   },
+   "his_source": {
+    "each": {
+     "f0": 66,
+     "H1_H2": 27,
+     "slope_dB_oct": 5,
+     "NAQ": 11
+    },
+    "together": 0
+   }
+  },
+  "thick15": {
+   "change": {
+    "T": 0.15
+   },
+   "first_modes_Hz": [
+    424.0,
+    608.0,
+    733.0,
+    751.0
+   ],
+   "tube": {
+    "oscillating": "203/240",
+    "f0_min_median_max": [
+     94,
+     734,
+     949
+    ]
+   },
+   "bench": {
+    "oscillating": "176/240",
+    "f0_min_median_max": [
+     118,
+     659,
+     1850
+    ]
+   },
+   "rabbit_test_scale0.5": {
+    "oscillating": 57,
+    "all_four": 4,
+    "each": {
+     "f0": 35,
+     "U_mean": 10,
+     "open_frac": 28,
+     "OQ": 57
+    }
+   },
+   "rabbit_test_scale1.0": {
+    "oscillating": 37,
+    "all_four": 0,
+    "each": {
+     "f0": 0,
+     "U_mean": 2,
+     "open_frac": 13,
+     "OQ": 37
+    }
+   },
+   "his_source": {
+    "each": {
+     "f0": 14,
+     "H1_H2": 19,
+     "slope_dB_oct": 27,
+     "NAQ": 15
+    },
+    "together": 0
+   }
+  },
+  "thin07": {
+   "change": {
+    "T": 0.07
+   },
+   "first_modes_Hz": [
+    313.0,
+    470.0,
+    638.0,
+    662.0
+   ],
+   "tube": {
+    "oscillating": "70/240",
+    "f0_min_median_max": [
+     103,
+     487,
+     1751
+    ]
+   },
+   "bench": {
+    "oscillating": "25/240",
+    "f0_min_median_max": [
+     124,
+     738,
+     1956
+    ]
+   },
+   "rabbit_test_scale0.5": {
+    "oscillating": 4,
+    "all_four": 1,
+    "each": {
+     "f0": 2,
+     "U_mean": 1,
+     "open_frac": 2,
+     "OQ": 4
+    }
+   },
+   "rabbit_test_scale1.0": {
+    "oscillating": 5,
+    "all_four": 1,
+    "each": {
+     "f0": 3,
+     "U_mean": 2,
+     "open_frac": 4,
+     "OQ": 5
+    }
+   },
+   "his_source": {
+    "each": {
+     "f0": 13,
+     "H1_H2": 4,
+     "slope_dB_oct": 6,
+     "NAQ": 0
+    },
+    "together": 0
+   }
+  },
+  "ratio20": {
+   "change": {
+    "Ec": 40000.0
+   },
+   "first_modes_Hz": [
+    281.0,
+    383.0,
+    501.0,
+    518.0
+   ],
+   "tube": {
+    "oscillating": "159/240",
+    "f0_min_median_max": [
+     96,
+     629,
+     1191
+    ]
+   },
+   "bench": {
+    "oscillating": "135/240",
+    "f0_min_median_max": [
+     109,
+     602,
+     1887
+    ]
+   },
+   "rabbit_test_scale0.5": {
+    "oscillating": 39,
+    "all_four": 4,
+    "each": {
+     "f0": 32,
+     "U_mean": 10,
+     "open_frac": 15,
+     "OQ": 39
+    }
+   },
+   "rabbit_test_scale1.0": {
+    "oscillating": 29,
+    "all_four": 0,
+    "each": {
+     "f0": 2,
+     "U_mean": 4,
+     "open_frac": 17,
+     "OQ": 29
+    }
+   },
+   "his_source": {
+    "each": {
+     "f0": 15,
+     "H1_H2": 14,
+     "slope_dB_oct": 27,
+     "NAQ": 10
+    },
+    "together": 0
+   }
+  },
+  "steep60": {
+   "change": {
+    "th_inf": 60.0
+   },
+   "first_modes_Hz": [
+    442.0,
+    602.0,
+    731.0,
+    775.0
+   ],
+   "tube": {
+    "oscillating": "207/240",
+    "f0_min_median_max": [
+     126,
+     710,
+     925
+    ]
+   },
+   "bench": {
+    "oscillating": "161/240",
+    "f0_min_median_max": [
+     86,
+     587,
+     1392
+    ]
+   },
+   "rabbit_test_scale0.5": {
+    "oscillating": 50,
+    "all_four": 5,
+    "each": {
+     "f0": 32,
+     "U_mean": 11,
+     "open_frac": 30,
+     "OQ": 50
+    }
+   },
+   "rabbit_test_scale1.0": {
+    "oscillating": 34,
+    "all_four": 0,
+    "each": {
+     "f0": 0,
+     "U_mean": 5,
+     "open_frac": 14,
+     "OQ": 34
+    }
+   },
+   "his_source": {
+    "each": {
+     "f0": 15,
+     "H1_H2": 16,
+     "slope_dB_oct": 39,
+     "NAQ": 18
+    },
+    "together": 0
+   }
+  }
+ }
+}
