@@ -123,6 +123,8 @@ sounding like the clip at this stage"*):**
     the source;
   - "one" means one: keep tightening until one is left. If that proves impossible, another objective way is worked
     out then (*"let's wait until we get to that bridge"*).
+- **The order of work, step by step: `docs/ONE_MOUTH_WORKPLAN.md`** (Da Boss 12-15: *"make a plan of which parts
+  you plan to do in order"*): Steps 0-9, each with what it builds, when it is done and when it stops for him.
 - **Not started until he says go.**
 
 **Stopped (12-15 15:42):** the evolution (generation 1112, 2.428) and the Branched Bnuy (branch 3). Both are saved

@@ -18,7 +18,8 @@ rabbit, from a physical model of his own little mouth and voice box.
 **The current plan is `docs/ROADMAP.md`, "THE METHOD NOW" (Da Boss, 12-15 evening): find the one mouth that said
 his clip. Measure the clip at the finest grain, prove which mouth it fixes (identifiability, the tube math), solve
 for that one mouth, then render and listen. The evolution and the Branched Bnuy are stopped (record only).
-The full method is `docs/ONE_MOUTH_PLAN.md`: not started until Da Boss approves it. Rules on which mouths he can
+The full method is `docs/ONE_MOUTH_PLAN.md`; the order of work, step by step, is `docs/ONE_MOUTH_WORKPLAN.md`:
+not started until Da Boss approves it. Rules on which mouths he can
 have are suspended (Da Boss 12-15): the clip decides his mouth, size included.**
 
 **Before changing anything about how he sounds, read `docs/BUILD_RULES.md`**

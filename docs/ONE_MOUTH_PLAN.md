@@ -555,6 +555,9 @@ minus. This is checked against the Fisher calculation (5.4).
 
 Each report says what was found, what failed and what is still open. No step starts before the last is done.
 
+**The step-by-step order** (what is built, when each step is done, and every stop for Da Boss) is
+`docs/ONE_MOUTH_WORKPLAN.md`.
+
 ---
 
 ## 9. Rules: what changes, what stays, and what needs Da Boss

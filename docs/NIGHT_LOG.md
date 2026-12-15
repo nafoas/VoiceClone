@@ -1224,6 +1224,16 @@ mechanical fricative models; Pont 2019 /s/ simulations. Caveat written in: measu
 where conditions match; other sizes carry over through scaling laws (Reynolds, Strouhal); outside every measured
 range it is an extrapolation, flagged in the ledger. Folds and hiss rows of 3b.3a now point here. Nothing started.
 
+**16:52 UTC: the order of work, step by step (docs/ONE_MOUTH_WORKPLAN.md).** Da Boss: "make a plan of which parts
+you plan to do in order ... fully fleshed out ... before we start." Steps 0-9: 0 get ready (tools, data access,
+starting point); 1 his clip's error bars (the yardstick); 2 can the engine resolve his size (STOP at once if it never
+settles); 3 the detail audit part by part (folds, walls, windpipe, nose, hiss, head, 3D tube; ends in the detail
+ledger, STOP); 4 the calculator (two speeds: a fast pass that only eliminates when no pulse at all could make the
+sound, and a full pass with the folds; my proposal, needs his OK); 5 calculator vs engine (STOP, may be the squeak);
+6 all measurements; 7 proof on fake recordings (STOP); 8 the elimination game (LISTEN + STOP after the ũ round);
+9 render and listen. Yardstick defined: audit rung enough below 1 error bar from full detail; game eliminates beyond
+3. Pointers added to ROADMAP, ONE_MOUTH_PLAN §8 and CLAUDE.md. Nothing started.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
