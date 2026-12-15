@@ -1028,7 +1028,7 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Branch 1's close stretch, generation 62:** total 3.108; behind the main mouth only in hum (0.03) and purity
   (0.005). Restarted on the new code from its saved state.
 
-### 2026-12-15 07:35 UTC: the main mouth broke out of its stall; branch 1 learns from the main, which is now ahead
+### 2026-12-15 07:30 UTC: the main mouth broke out of its stall; branch 1 learns from the main, which is now ahead
 - **Branch 1 learned from the main mouth** (06:45-07:10): how it says the last n, and its voice in the ɐ˞ (twice) and
   the last n. By close generation 150 it was at 2.892 and ahead of the main (3.168) everywhere.
 - **The main run's own planned stall restart** (generation 536: population 64, wider steps) broke out of its rut,
