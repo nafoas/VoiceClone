@@ -16,3 +16,6 @@ torch
 transformers
 torchaudio
 huggingface_hub
+scikit-fem
+gmsh
+meshio
