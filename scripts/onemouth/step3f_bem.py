@@ -58,7 +58,7 @@ def mesh(kind, h=0.32, hm=0.08):
         gmsh.model.mesh.clear()
     f = gmsh.model.mesh.field
     f.add("MathEval", 1)
-    f.setString(1, "F", "Sqrt((x-%.6f)^2+(y-%.6f)^2+(z-%.6f)^2)" % tuple(mouth))
+    f.setString(1, "F", "Sqrt((x-(%.6f))^2+(y-(%.6f))^2+(z-(%.6f))^2)" % tuple(float(v) for v in mouth))
     f.add("Threshold", 2); f.setNumber(2, "InField", 1)
     for k, v in dict(SizeMin=hm, SizeMax=h, DistMin=R1, DistMax=2.0).items():
         f.setNumber(2, k, v)
