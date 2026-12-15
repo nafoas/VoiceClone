@@ -892,6 +892,14 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Room, mic and noise:** measure and isolate them, and subtract them from the comparison's numbers (never from
   the clip), "only once we get there".
 
+### 2026-12-15 00:41 UTC: Da Boss on evolve2_g50.wav
+- **Verdict:** "a very mumbled, buzzy outline. Sounds like dial up internet." As predicted.
+- **Brief:** "I'll leave you to it. Work as long as you need and make time be no object."
+- **Plan:** run until it is done or at a wall. At a wall:
+  - first his expressiveness (ROADMAP);
+  - then the room, mic and noise, taken out of the comparison's numbers only;
+  - then whatever the mouth lacks.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

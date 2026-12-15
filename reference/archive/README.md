@@ -30,6 +30,9 @@ The gold standard itself is in `reference/gold/`, the source clip in
 ## evolve2_g50.wav (2026-12-15: evolution 2 at generation 50, aimed 1:1 at his clip in every regard; a progress look)
 Da Boss: "send me one at gen 50 so I know what's going on, then I will lay off until it's done."
 
+**Da Boss's verdict (12-15):** "It is a very mumbled, buzzy outline. Sounds like dial up internet. But theoretically
+this will just change with time. I'll leave you to it. Work as long as you need and make time be no object."
+
 Pieces:
 1. His clip, 0.03-1.14 s.
 2. Evolution 2's best after 50 generations (from generation 46), at his loudness.
