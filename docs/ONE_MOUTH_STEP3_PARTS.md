@@ -55,9 +55,21 @@ at once):
 
 | Region draw | one value: ũ / iː / ã / m | tube + nose: ũ / iː / ã / m | throat, mouth, nose: ũ / iː / ã / m |
 |---|---|---|---|
-THREE_ROWS
+| 0 | 0.75 / 0.68 / 0.36 / **1.98** | 0.17 / 0.33 / 0.30 / 0.53 | 0.20 / 0.26 / 0.11 / 0.43 |
+| 1 | **1.12** / 0.79 / 0.66 / **6.94** | 0.56 / 0.68 / 0.81 / **4.81** | 0.92 / 0.87 / 0.40 / **2.68** |
+| 2 | 0.72 / 0.36 / 0.18 / 0.57 | 0.37 / 0.17 / 0.21 / 0.62 | 0.34 / 0.15 / 0.17 / 0.19 |
+| 3 | **1.01** / **1.03** / 0.70 / **2.47** | 0.26 / 0.21 / 0.35 / **1.26** | 0.14 / 0.31 / 0.06 / 0.25 |
 
-THREE_TEXT
+- **One value everywhere is enough for the open vowels** (worst 0.2-1.1 bars), **but not for the hum m** (2-7 bars
+  in 3 of 4 draws).
+- **The nose needs its own value:** with one for the tube and one for the nose, the hum comes within 1.3 bars in
+  3 of 4 draws.
+- **The plan's rung (throat, mouth and nose each with its own value) fits 3 of the 4 draws within 0.43 bars for
+  every sound.**
+- **The one miss** is draw 1, where the soft palate's wall is 2.5 times heavier than the throat's. Its hum misses by
+  2.7 bars, at 1 % of frequencies (near the closed mouth's anti-resonance).
+  - A fourth value, the soft palate on its own (it is the door to the nose), was then tested on that draw:
+    FOUR_TEXT
 
 **The tests the plan named:**
 - *How sharp each resonance is:* the wall rungs change the resonance widths by 2-4 times, far beyond what Step 1 can
