@@ -1103,6 +1103,21 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **The main run slowed at generation 1055** (2.430). Branch 3 is starting on the mouth aim with knobs branch 2 did
   not use. Like both earlier branches, it is judged by the score that rewarded the squeak.
 
+### 2026-12-15 15:42 UTC: stopped at Da Boss's request: the squeak is in every version
+- **Da Boss on squeak_ab.wav:** "Can we stop? I am gonna be honest, both versions you've used have included the
+  squeak. It just sounds off."
+- **My diagnosis was wrong about the squeak.** The blur of his folds' closing makes a real hole at 0.8-5 kHz in the
+  numbers. But with the blur gone (B, D), the squeak stays. Its cause is not found: it is shared by every mouth this
+  method made (the main, both branches, all three source versions).
+- **Stopped:**
+  - the supervisor;
+  - the main evolution: generation 1112, best 2.428;
+  - branch 3: refine, generation 37, total 2.510; anatomy lips, neck, pharynx, cheek, tongue width;
+  - the hourly keep-alive (disabled, not deleted).
+- **Saved and resumable:** models/evolve/ (phrase1id_es.pkl, phrase1id_best.json, branch_1-3).
+  - To restart: `nohup setsid bash scripts/evolve/supervise.sh >> out/evolve/supervise.log 2>&1 < /dev/null &`.
+  - Nothing was adopted: his anatomy is as built.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

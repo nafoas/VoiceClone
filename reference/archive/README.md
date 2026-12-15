@@ -83,6 +83,16 @@ Made by `scripts/evolve/squeak_ab.py` (renders and measures A, B, D; `WAV=...` w
 - **D is the most voice-like of the three** (~50 %), but its n's sound wrong (~40 %).
 - **None sounds like him yet** (~85 %): the movements were evolved for the blurred source, and none were re-fitted.
 
+**Da Boss's verdict (12-15, ~15:41):** "Can we stop? I am gonna be honest, both versions you've used have included
+the squeak. It just sounds off."
+- **The main prediction was wrong.** B and D were not less squeaky.
+  - The blur is real in the numbers (the 0.8-5 kHz hole), but it is not the squeak he hears.
+  - The squeak is in A, B and D. It is also in every mouth the evolution and the branches made, whatever their
+    anatomy. Whatever makes it sits beneath all of them; it is not yet found.
+- "None sounds like him" was right.
+- **Stopped at his request** (15:42 UTC): the main evolution (generation 1112, 2.428), branch 3 (refine,
+  generation 37), the supervisor and the hourly keep-alive. All saved and resumable; nothing adopted.
+
 ## evolve2_g1000.wav (2026-12-15: evolution 2 at generation 1000; a progress look)
 Da Boss (13:43 UTC): "May I hear how he sounds at this particular moment".
 
