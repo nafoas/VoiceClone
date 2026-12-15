@@ -27,6 +27,62 @@ The gold standard itself is in `reference/gold/`, the source clip in
   tone); 1d stuttery/phlegmatic/"dying"; engine check "dial-up". **1e ladder:
   Da Boss picked step 3** (`ee_tone_approved.json`).
 
+## squeak_ab.wav (2026-12-15 14:07: why he is squeaky; an isolating A/B, diagnosis only, nothing adopted)
+Da Boss (after branches_now.wav): "It's all just squeaky ... it's like I'm hearing a squeaky door opening and the
+phonemes are an audio illusion ... Could you help figure out why?"
+
+**What the numbers show** (energy share per band, dB re the whole; the judged stretch):
+
+| Band (kHz) | His clip | A: as evolved | B: crisp closure | D: crisp, buzz top cut |
+|---|---|---|---|---|
+| 0-0.4 (his pitch) | −0.8 | −0.6 | −0.9 | −0.9 |
+| 0.4-0.8 | −10.4 | −9.6 | −8.5 | −8.4 |
+| 0.8-1.5 | −13.7 | **−21.1** | −16.9 | −16.9 |
+| 1.5-3 | −16.9 | **−26.1** | −17.0 | −17.0 |
+| 3-5 | −22.7 | **−29.5** | −24.1 | −25.0 |
+| 5-8 | −33.8 | −27.8 | **−21.5** | −30.5 |
+| 8-16 | −35.4 | −35.1 | −28.3 | −43.0 |
+
+- **A (the main mouth as evolved, generation ~1025):** 7-9 dB short of his everywhere from 0.8 to 5 kHz. That is
+  where vowels and consonants live (his mouth's first three resonances), so what is left is mostly his pitch alone:
+  nearly a pure tone sliding along his melody.
+- **Why:** the evolution set "soft" (how blurred his folds' closing is) near its 1.5 ms maximum in 7 of 10 sounds.
+  This smooths his buzz with a 1.5 ms window, a low-pass at roughly 0.6 kHz. It also holds his folds a little apart
+  in the ã, m, iː (breathy).
+- **B: identical articulation, only "soft" set to 0** (his buzz closes as crisply as recovered). The 0.8-5 kHz
+  region comes back to within 0-3 dB of his. But above 5 kHz it is 12 dB too bright, and the n's are 15 dB off.
+- **That is why the evolution blurred him.** With his buzz crisp, this mouth is far too bright on top. Blurring the
+  closure was the only lever that darkened it, and the score rewarded it (A 2.43, B 3.69). The score cannot tell
+  that it erased the vowels.
+- **D: as B, with his buzz's top above 5 kHz removed before it enters his folds.** HIS_BUZZ §2 already marks that
+  top as "not his": the recovery's mouth model has no detail there. His buzz's own flow kick has as much energy at
+  8-16 kHz as at 1-5 kHz, which a real glottal pulse does not. In D, 5-8 kHz comes to within 3 dB of his, and the
+  0.8-5 kHz region stays like his.
+- **Per sound, dB off his spectrogram (A / D):**
+  - closer in D: ã 10.2 / 6.7, ɐ˞ 7.3 / 5.7, m 3.8 / 5.9 (worse in D);
+  - worse in D: the n's 3.5, 6.1, 4.2 / 11.0, 5.8, 10.7.
+  - The articulation was evolved for the blurred source and is not re-fitted here, so B and D's totals (3.69,
+    3.54) are not a fair verdict on them.
+- **Where the cause stands:**
+  - That the blurring makes the spectrum's hole is isolated (A vs B: only "soft" changed).
+  - That the hole is the squeak Da Boss hears is for his ear.
+  - That the buzz's top is what made the crisp version too bright is isolated in the numbers (B vs D: only the
+    buzz above 5 kHz changed).
+
+Pieces (each at his loudness; identical mouth and movements, only his folds' input differs):
+1. His clip.
+2. A: the main mouth as evolved.
+3. B: his folds closing crisply ("soft" 0).
+4. D: as B, with his buzz's top (above 5 kHz) removed.
+
+Made by `scripts/evolve/squeak_ab.py` (renders and measures A, B, D; `WAV=...` writes this file).
+
+**Sealed predictions (written 14:08 UTC, before you hear it):**
+- **B and D are clearly less squeaky than A** (~70 %), and you can hear vowels in them (~55 %).
+- **B is harsh, buzzy or hissy** (~65 %): 12 dB too bright on top.
+- **D is the most voice-like of the three** (~50 %), but its n's sound wrong (~40 %).
+- **None sounds like him yet** (~85 %): the movements were evolved for the blurred source, and none were re-fitted.
+
 ## evolve2_g1000.wav (2026-12-15: evolution 2 at generation 1000; a progress look)
 Da Boss (13:43 UTC): "May I hear how he sounds at this particular moment".
 
