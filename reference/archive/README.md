@@ -27,6 +27,46 @@ The gold standard itself is in `reference/gold/`, the source clip in
   tone); 1d stuttery/phlegmatic/"dying"; engine check "dial-up". **1e ladder:
   Da Boss picked step 3** (`ee_tone_approved.json`).
 
+## evolve2_g1000.wav (2026-12-15: evolution 2 at generation 1000; a progress look)
+Da Boss (13:43 UTC): "May I hear how he sounds at this particular moment".
+
+Pieces:
+1. His clip, 0.03-1.14 s.
+2. The main mouth's best after 1000 generations, at his loudness. This is his rebuilt anatomy, unchanged: no branch
+   has been adopted (branch 1 lost to the main; branch 2 is in its last stretch, behind).
+
+How it was made: as evolve2_g50.wav, 950 generations further on. The run restarted its search twice (generations
+~534 and ~750).
+
+**Measured before you listen** (each family in multiples of its "same as him" tolerance; 1 = matches him):
+
+| Family | Generation 1000 | Generation 50 | Textbook start |
+|---|---|---|---|
+| spectrogram | 2.26 | 3.6 | 4.3 |
+| bands | 3.71 | 6.0 | 8.4 |
+| loudness | 2.89 | 4.6 | 4.9 |
+| hum | 2.77 | 4.6 | 4.8 |
+| purity | 2.47 | 2.6 | 2.9 |
+| mouth | 4.47 | 7.8 | 6.5 |
+| joins | 0.83 | 1.4 | 2.1 |
+| his s | 0.10 | 1.6 | 35 |
+
+2 of 8 are at his (the joins and the s); the total is 2.44 (generation 50: 3.94).
+- **Per sound, dB off his spectrogram (generation 50 in brackets):** n 3.4 (11.4), ã 10.2 (12.4), n 6.1 (10.6),
+  ɐ˞ 7.3 (11.0), ɹ 3.6 (10.2), m 3.8 (9.3), ũ 6.6 (10.0), n 4.1 (8.0), iː 8.8 (12.5), ɕ 7.7 (8.6).
+- **Loudness vs his:** all within 1.1 dB except the iː (−2.9) and the s (−2.1).
+- **Still out of reach** (capacity check, ROADMAP "THE BRANCHED BNUY"): the ends of his vowel space. The ũ's 2nd
+  tone is too high, the iː's too low.
+
+**Sealed predictions (written 13:44 UTC, before you hear it):**
+- **A clear step from generation 50** (~70 %): less mumbled, the phrase's shape and its murmurs (n, m) easier to
+  follow.
+- **The vowels are the weak part** (~60 %): the "a" in "Nan-" and the "ee" sound wrong (10 and 9 dB off). The
+  "ee" is duller than his, toward "ih".
+- **Still buzzy or synthetic** (~60 %), less "dial-up" than generation 50.
+- **The s is softer than his** (~50 %).
+- **It does not sound like him yet** (~85 %).
+
 ## evolve2_g50.wav (2026-12-15: evolution 2 at generation 50, aimed 1:1 at his clip in every regard; a progress look)
 Da Boss: "send me one at gen 50 so I know what's going on, then I will lay off until it's done."
 
