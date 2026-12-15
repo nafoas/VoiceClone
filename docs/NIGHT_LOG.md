@@ -993,6 +993,26 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
     above his folds;
   - smallness 0.46 doublings (mostly his head's length).
 
+### 2026-12-15 06:05 UTC: branch 1 ahead of the main mouth but not in every way; a "close the gaps" stretch
+- **Branch 1** finished re-learning at 3.036, then its refine stretch stalled.
+- **Against the main mouth** (generation 504, 3.168), lower is closer to him in every row:
+
+  | Family | Main mouth | Branch 1 |
+  |---|---|---|
+  | spectrogram | 2.85 | 2.62 |
+  | loudness | 4.14 | 3.95 |
+  | mouth | 6.63 | 5.71 |
+  | joins | 0.90 | 0.89 |
+  | bands | 4.870 | 4.889 (0.04 dB behind) |
+  | hum | 3.533 | 3.587 (0.16 dB behind) |
+  | purity | 2.602 | 2.655 (0.16 dB behind) |
+
+  Not yet "better in every way".
+- **Added a third stretch, "close"** (RULE ZERO: a search choice, said here; the adoption test is unchanged and
+  still the only gate). Its score is the plain total plus every gap behind the main mouth as it is now, aiming
+  0.02 inside.
+- **The branch was restarted on it** at refine generation 52 (resumed from its saved state).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

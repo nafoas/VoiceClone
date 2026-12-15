@@ -79,8 +79,15 @@ Try to harmonize the change with the smallness)."*
        change made the mouth family worse both ways, because his movements fit today's anatomy, so it measured
        that fit, not what a changed mouth could do. It is kept only for other families.
   4. *Branch:* its own search over those knobs (unbounded) and how he says it (all 318 numbers, from the main's
-     best). The aim counts twice. Two stretches: **re-learn** (he re-learns to say it in the changed mouth), then
-     **refine** (finer steps).
+     best). The aim counts twice. Three stretches:
+     - **re-learn:** he re-learns to say it in the changed mouth;
+     - **refine:** finer steps;
+     - **close:** aimed at the every-way test (step 6). The score is the plain total, plus every gap where the branch
+       is behind the main mouth as it is when the stretch starts: families above his tolerance, and sounds more than
+       3 dB from his. It aims 0.02 inside those numbers.
+
+       Added 12-15 because branch 1 was far ahead in total (3.036 vs 3.168) but 0.04-0.16 dB behind in bands, hum and
+       purity. Its own score, which counts the vowels twice, did not push on them.
      - **His rule is recorded, not enforced** (Da Boss 12-15: *"let it do whatever. Write down specifically what
        rules it broke, but let it do whatever. Then we examine post hoc and see if the rules need to be changed"*).
        The rule is "an improvement somewhere can't be at the expense of everything else": no other family, and no

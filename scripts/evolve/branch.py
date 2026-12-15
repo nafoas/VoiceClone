@@ -24,7 +24,10 @@ How it works (beside the main evolution, evolve2.py, which keeps going on its ow
             movements fit today's anatomy; that scan, kept for other families, says little.)
  4. BRANCH  a search of its own over those knobs (no limit on how far) and how he says the phrase (all of the main
             mouth's 318 numbers, from its best), aimed at his clip in every regard (the main's total, the aim counting
-            twice), in two stretches: RE-LEARN (he re-learns to say it in the changed mouth) and REFINE (finer steps).
+            twice), in stretches: RE-LEARN (he re-learns to say it in the changed mouth), REFINE (finer steps), and
+            CLOSE (aimed at the every-way test of step 6: the plain total plus every gap where the branch is behind the
+            main mouth as it is when the stretch starts, families above his tolerance and sounds more than 3 dB from
+            his, aiming 0.02 inside).
             Da Boss 12-15: "let it do whatever. Write down specifically what rules it broke, but let it do whatever.
             Then we examine post hoc and see if the rules need to be changed": his rule ("an improvement somewhere
             can't be at the expense of everything else": no other family, and no sound, may lose more than half of
@@ -68,7 +71,9 @@ POP = int(os.environ.get("POP", "24")); MAXGEN = int(os.environ.get("MAXGEN", "3
 # Da Boss 12-15: "let it do whatever. Write down specifically what rules it broke, but let it do whatever. Then we
 # examine post hoc and see if the rules need to be changed": no rule is enforced; every break is recorded.
 PHASES = dict(relearn=dict(art=0.02, anat=0.5, patience=40, rule=False),      # sigma: articulation (0..1), anatomy (x step)
-              refine=dict(art=0.01, anat=0.25, patience=60, rule=False))
+              refine=dict(art=0.01, anat=0.25, patience=60, rule=False),
+              close=dict(art=0.01, anat=0.25, patience=40, rule=False))   # close the gaps: aimed at the every-way test
+MARGIN = 0.02           # "close": aim this far inside the main mouth's numbers (the main keeps improving meanwhile)
 NDIR = 6                # knobs searched together for the direction
 CAP_EVALS = 240         # shape re-fits per vowel point in the capacity
 
@@ -299,6 +304,17 @@ def direction_mouth(pool, x, tag, skip=(), base_anat=None):
     return best[1], rec
 
 
+def gaps(o, om):
+    """How far o is behind the main mouth (om) where the every-way test looks (families above his tolerance, sounds more
+    than 3 dB from his, the total), aiming MARGIN inside; 0 = ahead everywhere."""
+    f, fm = o["families"], om["families"]
+    g = {k: f[k] - (max(fm[k], 1.0) - MARGIN) for k in FAMS}
+    g.update({f"{E.SOUNDS[i][0]}@{E.SOUNDS[i][1]}": (d - (max(dm, 3.0) - MARGIN)) / 3.0
+              for i, (d, dm) in enumerate(zip(o["sounds"], om["sounds"]))})
+    g["total"] = o["score"] - (om["score"] - MARGIN / 10)
+    return {k: round(v, 4) for k, v in g.items() if v > 0}
+
+
 def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
     """One stretch of a branch (CMA over [x (318, 0..1), the knobs (unbounded)]): returns its state."""
     import cma
@@ -306,16 +322,27 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
     st_path, log_path = OUT / f"{tag}_{phase}_es.pkl", OUT / f"{tag}_log.jsonl"
     own = lambda z: {k: float(v) for k, v in zip(knobs, z[n:])}
     anat_of = lambda z: A.merged(base_anat, own(z))
-    fit = lambda o: fitness(o, base, aim, rule=cfg["rule"])
     if st_path.exists():
         S = pickle.load(open(st_path, "rb")); es = S["es"]; print(f"  {tag} {phase}: resumed at generation {S['gen']}", flush=True)
+        target = S.get("target")
     else:
+        target = None
+        if phase == "close":          # the main mouth as it is now: what the every-way test will compare with
+            _, _, xm, _ = main_state(); target = pool.map(_eval, [(xm, base_anat)])[0]
         stds = [cfg["art"]] * n + [cfg["anat"] * A.STEP.get(k, np.log2(1.25)) for k in knobs]
         es = cma.CMAEvolutionStrategy(z0, 1.0, {"bounds": [[0] * n + [None] * nk, [1] * n + [None] * nk], "CMA_stds": stds,
                                                "CMA_diagonal": True, "popsize": POP, "seed": 1216, "verbose": -9})
         o0 = pool.map(_eval, [(z0[:n], anat_of(z0))])[0]
-        S = dict(gen=0, best=(fit(o0)[0], np.array(z0), o0), last_gain=0)
-        print(f"  {tag} {phase}: starts at fit {S['best'][0]:.3f}, total {o0['score'] if o0 else None}", flush=True)
+        S = dict(gen=0, best=(None, np.array(z0), o0), last_gain=0, target=target)
+    if target is None:
+        fit = lambda o: fitness(o, base, aim, rule=cfg["rule"])
+    else:                             # close the gaps: the plain total + 5 x every gap behind the main mouth
+        fit = lambda o: ((100.0, False) if o is None else
+                         (o["score"] + 5.0 * sum(gaps(o, target).values()) + SMALL * o["small"], True))
+    if S["best"][0] is None:
+        S["best"] = (fit(S["best"][2])[0], S["best"][1], S["best"][2])
+        print(f"  {tag} {phase}: starts at fit {S['best'][0]:.3f}, total {S['best'][2]['score'] if S['best'][2] else None}"
+              + (f", behind the main mouth in {gaps(S['best'][2], target)}" if target is not None else ""), flush=True)
     while S["gen"] < MAXGEN:
         t0 = time.time(); S["gen"] += 1; g = S["gen"]
         Z = es.ask(); O = pool.map(_eval, [(z[:n], anat_of(z)) for z in Z])
@@ -334,10 +361,12 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
                    rule_broken_by_best=rb, rule_broken_in_tries=dict(sorted(cnt.items(), key=lambda q: -q[1])),
                    gen_fit=round(F[k], 4), median=round(float(np.median(F)), 4), sigma=round(float(es.sigma), 4),
                    tries_breaking_rule=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in own(S["best"][1]).items()},
-                   small=round(ob["small"], 3), secs=round(time.time() - t0, 1), families={a: round(b, 3) for a, b in ob["families"].items()})
+                   small=round(ob["small"], 3), secs=round(time.time() - t0, 1), families={a: round(b, 3) for a, b in ob["families"].items()},
+                   **({"behind_main": gaps(ob, target)} if target is not None else {}))
         open(log_path, "a").write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  {tag} {phase} gen {g}: fit {rec['fit']:.3f} total {rec['total']:.3f} {aim} {rec['aim']:.2f} anatomy {rec['anatomy']} "
-              f"small {rec['small']:.2f} | rule broken by the best: {rb['broken'] or 'none'} {rec['secs']}s", flush=True)
+              f"small {rec['small']:.2f} | rule broken by the best: {rb['broken'] or 'none'}"
+              + (f" | behind the main: {rec['behind_main'] or 'nowhere'}" if target is not None else "") + f" {rec['secs']}s", flush=True)
         pickle.dump(dict(S, es=es), open(str(st_path) + ".tmp", "wb")); os.replace(str(st_path) + ".tmp", st_path)
         if g - S["last_gain"] >= cfg["patience"]:
             S["why"] = "stalled"; return S
