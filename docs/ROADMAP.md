@@ -94,6 +94,18 @@ Try to harmonize the change with the smallness)."*
      where it started, and the aim is better. **A success does not become the main mouth.** It is saved with a
      listening file (his clip, the main mouth, the branch) and an anatomy ledger in cm. Da Boss's ear and OK decide
      (BUILD_RULES §5). Then the next direction (up to 3 per aim), or the next stuck family.
+  6. *Adopt* (Da Boss 12-15: *"If the branch itself is better in every way, then apply the change. You can still send
+     it if you want, but this should ideally be an autonomous process so I don't need to be here for hours"*):
+     - **The test:** the branch is compared with the main mouth as it is now. Its total must be better, and no family
+       and no sound may be worse. A family within his tolerance, or a sound within 3 dB of his, counts as matching him
+       either way (identity.py's "the same").
+     - **If it passes, it becomes the main mouth on its own:**
+       - the main run is stopped and its state archived (`out/evolve/<MAIN>_es_before_<branch>.pkl`);
+       - the anatomy is written to `models/evolve/phrase1id_anatomy.json`, with its history;
+       - the main run restarts from the branch's best in the new anatomy;
+       - later branches build on it.
+     - **His smallness** is always measured against him as he was built.
+     - **Every branch still gets** its listening file and ledger, and adopted ones are sent to him.
 - **His capacity in today's anatomy** (re-fitted shapes, 360 tries per point): 3.14 (mouth-family units). His
   vowels' middle ground is reachable. The two ends of his vowel space are not:
   - the ũ's F2 stays 27-60 % too high (his 1.0-1.5 kHz);

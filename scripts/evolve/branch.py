@@ -35,9 +35,15 @@ How it works (beside the main evolution, evolve2.py, which keeps going on its ow
             his cheeks) are measured; growth costs a little (SMALL per doubling: a tie-breaker that prefers the smaller
             of two equally good mouths, never a wall), in the direction's search and in both stretches.
  5. JUDGE   when the branch stalls: it SUCCEEDS if its total beats the main's best, no family and no sound ends worse
-            than where it started, and the aim got better. A success is NOT made the main mouth: it is saved with a
-            listening file (his clip, the main mouth, the branch) and an anatomy ledger (before / after, in cm) for
-            Da Boss's ear and OK (BUILD_RULES §5). Then the next direction, or the next stuck family.
+            than where it started, and the aim got better. Every branch is saved with a listening file (his clip, the
+            main mouth, the branch) and an anatomy ledger (before / after, in cm).
+ 6. ADOPT   (Da Boss 12-15: "If the branch itself is better in every way, then apply the change ... this should ideally
+            be an autonomous process"): a branch that is better than the main mouth as it is NOW in every way (its
+            total, and every family and every sound no worse; a family within his tolerance, or a sound within 3 dB of
+            his, counts as matching him either way, as identity.py defines "the same") becomes the main mouth on its
+            own: the main run is stopped, its state archived, the anatomy written to models/evolve/<MAIN>_anatomy.json,
+            and the main run restarted from the branch's best in the new anatomy. Later branches build on it; his
+            smallness is always measured against him as he was built.
 
 Writes out/evolve/branch_state.json (what was tried), out/evolve/branch_<n>_* (scan, log, best, listening file) and
 models/evolve/branch_<n>_best.json. Run from the repo root: python scripts/evolve/branch.py   (it resumes on its own)
@@ -99,7 +105,7 @@ def _cap(job):
 
 
 def _eval(job):
-    """(articulation x, anatomy dict) -> (families, total, per-sound spectrogram dB, smallness) or None."""
+    """(articulation x, anatomy dict: the WHOLE anatomy) -> (families, total, per-sound spectrogram dB, smallness)."""
     x, anat = job
     try:
         A.set_anatomy(anat)
@@ -149,7 +155,9 @@ def main_state():
 
 
 def slowed():
+    """Has the main run slowed? (Only its generations since the last adopted branch count.)"""
     L = [json.loads(l) for l in open(OUT / f"{MAIN}_log.jsonl")]
+    last = max([i for i, r in enumerate(L) if r.get("adopted")] + [0]); L = L[last:]
     if len(L) < WINDOW + 1:
         return False, L
     return (L[-WINDOW - 1]["best"] - L[-1]["best"]) / L[-WINDOW - 1]["best"] < SLOW, L
@@ -194,14 +202,14 @@ def judge(o, base, main_best):
                 families_worse_than_start=worse_f, sounds_worse_than_start_db=worse_s)
 
 
-def scan(pool, x, aim, base, tag, skip=()):
+def scan(pool, x, aim, base, tag, skip=(), base_anat=None):
     jobs, keys = [], []
     for k in A.KNOBS:
         st = A.STEP.get(k, np.log2(1.25))
         for sg in (+1, -1):
             if k == "vestibule" and sg < 0:
                 continue          # none now: it can only be added
-            jobs.append((x, {k: sg * st})); keys.append((k, sg * st))
+            jobs.append((x, A.merged(base_anat, {k: sg * st}))); keys.append((k, sg * st))
     R = pool.map(_eval, jobs)
     rows = []
     for (k, v), o in zip(keys, R):
@@ -221,19 +229,24 @@ def scan(pool, x, aim, base, tag, skip=()):
     return direction, rows
 
 
-def direction_mouth(pool, x, tag, skip=()):
+def direction_mouth(pool, x, tag, skip=(), base_anat=None):
     """His capacity for his vowels: each knob alone at -2..+2 steps, then the helpful ones searched together.
     Returns (anatomy dict, record)."""
     import cma
-    rows, jobs, keys = [], [(x, {})], [("none", 0)]
+    rows, jobs, keys = [], [(x, A.merged(base_anat))], [("none", 0)]
     for k in A.KNOBS:
         if k in skip:
             continue
         for m in (-2, -1, 1, 2):
-            if k == "vestibule" and m < 0:
+            if k == "vestibule" and m < 0 and A.merged(base_anat).get("vestibule", 0.0) <= 0:
                 continue
-            jobs.append((x, {k: m * A.STEP.get(k, np.log2(1.25))})); keys.append((k, m))
-    R = pool.map(_cap, jobs); c0 = R[0]["capacity"]
+            jobs.append((x, A.merged(base_anat, {k: m * A.STEP.get(k, np.log2(1.25))}))); keys.append((k, m))
+    cache = OUT / f"{tag}_singles.pkl"
+    if cache.exists():
+        R = pickle.load(open(cache, "rb"))
+    else:
+        R = pool.map(_cap, jobs); pickle.dump(R, open(cache, "wb"))
+    c0 = R[0]["capacity"]
     for (k, m), r in zip(keys, R):
         rows.append(dict(knob=k, steps=m, **{a: (round(b, 3) if isinstance(b, float) else b) for a, b in r.items()}))
     best1 = {}
@@ -253,7 +266,7 @@ def direction_mouth(pool, x, tag, skip=()):
                key=lambda q: q[0])      # the best single knob: the joint search's first record to beat
     hist, last = [], 0
     for g in range(1, 26):
-        Z = es.ask(); RR = pool.map(_cap, [(x, dict(zip(top, z))) for z in Z])
+        Z = es.ask(); RR = pool.map(_cap, [(x, A.merged(base_anat, dict(zip(top, map(float, z))))) for z in Z])
         F = [r["capacity"] + SMALL * r["small"] for r in RR]; es.tell(Z, F); i = int(np.argmin(F))
         if F[i] < best[0] - 0.01:
             last = g
@@ -268,12 +281,13 @@ def direction_mouth(pool, x, tag, skip=()):
     return best[1], rec
 
 
-def run_phase(pool, tag, phase, z0, knobs, base, aim):
+def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
     """One stretch of a branch (CMA over [x (318, 0..1), the knobs (unbounded)]): returns its state."""
     import cma
     cfg = PHASES[phase]; n = len(z0) - len(knobs); nk = len(knobs)
     st_path, log_path = OUT / f"{tag}_{phase}_es.pkl", OUT / f"{tag}_log.jsonl"
-    anat_of = lambda z: {k: float(v) for k, v in zip(knobs, z[n:])}
+    own = lambda z: {k: float(v) for k, v in zip(knobs, z[n:])}
+    anat_of = lambda z: A.merged(base_anat, own(z))
     fit = lambda o: fitness(o, base, aim, rule=cfg["rule"])
     if st_path.exists():
         S = pickle.load(open(st_path, "rb")); es = S["es"]; print(f"  {tag} {phase}: resumed at generation {S['gen']}", flush=True)
@@ -296,7 +310,7 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim):
         ob = S["best"][2]
         rec = dict(phase=phase, gen=g, fit=round(S["best"][0], 4), total=round(ob["score"], 4), aim=round(ob["families"][aim], 3),
                    gen_fit=round(F[k], 4), median=round(float(np.median(F)), 4), sigma=round(float(es.sigma), 4),
-                   refused=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in anat_of(S["best"][1]).items()},
+                   refused=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in own(S["best"][1]).items()},
                    small=round(ob["small"], 3), secs=round(time.time() - t0, 1), families={a: round(b, 3) for a, b in ob["families"].items()})
         open(log_path, "a").write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  {tag} {phase} gen {g}: fit {rec['fit']:.3f} total {rec['total']:.3f} {aim} {rec['aim']:.2f} anatomy {rec['anatomy']} "
@@ -318,9 +332,59 @@ def listening3(ys, path):
     z = np.concatenate(out); sf.write(path, z * 0.7 / np.abs(z).max(), 48000, subtype="PCM_24")
 
 
+def every_way(o, om):
+    """Is the branch (o) better than the main mouth as it is now (om) in every way? (Da Boss 12-15.) A family within his
+    tolerance (<= 1), or a sound within 3 dB of his, matches him either way (identity.py's "the same")."""
+    wf = {k: [round(om["families"][k], 3), round(o["families"][k], 3)] for k in FAMS
+          if o["families"][k] > om["families"][k] and o["families"][k] > 1.0}
+    ws = {E.SOUNDS[i][0] + f"@{E.SOUNDS[i][1]}": [round(dm, 2), round(d, 2)]
+          for i, (d, dm) in enumerate(zip(o["sounds"], om["sounds"])) if d > dm and d > 3.0}
+    return dict(total=[round(om["score"], 4), round(o["score"], 4)], families_worse_than_main=wf, sounds_worse_than_main_db=ws,
+                better_in_every_way=bool(o["score"] < om["score"] and not wf and not ws))
+
+
+def adopt(state, b, x, anat_full, ob, y):
+    """The branch becomes the main mouth (Da Boss 12-15: "If the branch itself is better in every way, then apply the
+    change"): stop the main run, archive its state, write the anatomy, restart the main run from the branch's best."""
+    import cma, shutil, subprocess
+    tag = b["tag"]
+    subprocess.run(["pkill", "-f", "scripts/evolve/evolve2.py"])
+    for _ in range(60):
+        if subprocess.run(["pgrep", "-f", "scripts/evolve/evolve2.py"], capture_output=True).returncode != 0:
+            break
+        time.sleep(1)
+    st = OUT / f"{MAIN}_es.pkl"
+    shutil.copy(st, OUT / f"{MAIN}_es_before_{tag}.pkl")
+    S = pickle.load(open(st, "rb"))
+    path = A.adopted_path(MAIN)
+    hist = json.load(open(path))["history"] if path.exists() else []
+    hist.append(dict(branch=tag, aim=b["aim"], knobs=b["result"]["anatomy"], main_generation=S["gen"],
+                     main_total_before=round(S["best"][0], 4), total_after=round(ob["score"], 4),
+                     when=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())))
+    json.dump(dict(anatomy={k: round(v, 6) for k, v in anat_full.items()}, history=hist,
+                   sizes=b["result"]["ledger"]["after"]), open(path, "w"), indent=1, ensure_ascii=False)
+    es = cma.CMAEvolutionStrategy(np.clip(x, 0.0, 1.0), 0.03, {"bounds": [0, 1], "popsize": 32, "CMA_diagonal": True,
+                                                                "seed": 1215 + 100 * len(hist), "verbose": -9})
+    S.update(best=(ob["score"], np.array(x), dict(families=ob["families"], score=ob["score"])), last_gain=S["gen"],
+             restarts=0, pop=32, es=es, adopted=tag)
+    pickle.dump(S, open(str(st) + ".tmp", "wb")); os.replace(str(st) + ".tmp", st)
+    np.save(OUT / f"{MAIN}_best.npy", y)
+    json.dump(dict(gen=S["gen"], score=ob["score"], families=ob["families"], anatomy=anat_full, adopted=tag, **E2.readable(x)),
+              open(OUT / f"{MAIN}_best.json", "w"), indent=1, ensure_ascii=False)
+    open(OUT / f"{MAIN}_log.jsonl", "a").write(json.dumps(dict(gen=S["gen"], adopted=tag, best=round(ob["score"], 4),
+                                                              **{f"best_{a}": round(v, 3) for a, v in ob["families"].items()})) + "\n")
+    env = dict(os.environ, RESUME="1", TAG=MAIN, WORKERS=os.environ.get("MAIN_WORKERS", "2"))
+    subprocess.Popen([sys.executable, str(ROOT / "scripts/evolve/evolve2.py")], cwd=ROOT, env=env, start_new_session=True,
+                     stdout=open(OUT / f"{MAIN}_run.log", "a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    state.setdefault("adoptions", []).append(dict(branch=tag, main_generation=S["gen"], anatomy=anat_full))
+    print(f"  ADOPTED {tag}: the main mouth is now this anatomy {anat_full}; main run restarted from the branch's best "
+          f"({ob['score']:.3f})", flush=True)
+
+
 def main():
     st_file = OUT / "branch_state.json"
-    state = json.load(open(st_file)) if st_file.exists() else dict(branches=[])
+    state = json.load(open(st_file)) if st_file.exists() else dict(branches=[], adoptions=[])
+    save = lambda: json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
     with Pool(WORKERS, initializer=_init) as pool:
         while True:
             open_b = [b for b in state["branches"] if b.get("result") is None]
@@ -332,66 +396,74 @@ def main():
                     time.sleep(120); continue
                 gen, best, x, fam = main_state()
                 stuck = diagnose(L, fam)
-                done = lambda f: [bb for bb in state["branches"] if bb["aim"] == f]
-                aims = [s for s in stuck if len(done(s[0])) < 3 and not any((bb.get("result") or {}).get("success") for bb in done(s[0]))]
+                epoch = len(state.get("adoptions", []))
+                done = lambda f: [bb for bb in state["branches"] if bb["aim"] == f and bb.get("epoch", 0) == epoch]
+                aims = [q for q in stuck if len(done(q[0])) < 3]
                 if not aims:
-                    print(f"no stuck family left to branch for (stuck: {stuck}); waiting", flush=True)
+                    print(f"no flagged family left to branch for (flagged: {stuck}); waiting", flush=True)
                     time.sleep(600); continue
                 aim = aims[0][0]; nb = len(state["branches"]) + 1; tag = f"branch_{nb}"
-                print(f"main run slowed at generation {gen} (best {best:.3f}); stuck: {stuck}; aim: {aim}", flush=True)
-                base = pool.map(_eval, [(x, {})])[0]
-                detail = pool.map(_detail, [(x, {})])[0]
+                base_anat = A.load_adopted(MAIN)
+                print(f"main run slowed at generation {gen} (best {best:.3f}); flagged: {stuck}; aim: {aim}; "
+                      f"his anatomy now: {base_anat or 'as built'}", flush=True)
+                base = pool.map(_eval, [(x, base_anat)])[0]
+                detail = pool.map(_detail, [(x, base_anat)])[0]
                 used = {k for bb in done(aim) for k in bb["knobs"]}      # each new branch for the same aim: a new direction
                 if aim == "mouth":
-                    anat0, drec = direction_mouth(pool, x, tag, skip=used)
+                    anat0, drec = direction_mouth(pool, x, tag, skip=used, base_anat=base_anat)
                     json.dump(drec, open(OUT / f"{tag}_direction.json", "w"), indent=1, ensure_ascii=False)
                 else:
-                    direction, _ = scan(pool, x, aim, base, tag, skip=used)
-                    anat0 = {k: 0.0 for k, _, _ in direction[:4]}; drec = dict(scan=direction)
+                    direction, _ = scan(pool, x, aim, base, tag, skip=used, base_anat=base_anat)
+                    anat0 = {k: 0.0 for k, _, _ in direction[:4]}
                 knobs = list(anat0)
                 print(f"  {tag}: direction for {aim}: {anat0}", flush=True)
                 if not knobs:
-                    state["branches"].append(dict(n=nb, aim=aim, knobs=[], result=dict(success=False, note="no part of his anatomy moves it"),
-                                                  main_gen=gen)); json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
-                    continue
-                b = dict(n=nb, tag=tag, aim=aim, knobs=knobs, direction=anat0, main_gen=gen, main_best=best,
-                         stuck=stuck, start=dict(families=base["families"], score=base["score"], sounds=base["sounds"],
-                                                 small=base["small"]), detail=detail, phases={}, result=None)
+                    state["branches"].append(dict(n=nb, tag=tag, aim=aim, knobs=[], epoch=epoch, main_gen=gen,
+                                                  result=dict(success=False, note="no part of his anatomy moves it")))
+                    save(); continue
+                b = dict(n=nb, tag=tag, aim=aim, knobs=knobs, direction=anat0, base_anatomy=base_anat, epoch=epoch,
+                         main_gen=gen, main_best=best, flagged=stuck,
+                         start=dict(families=base["families"], score=base["score"], sounds=base["sounds"], small=base["small"]),
+                         detail=detail, phases={}, result=None)
                 np.save(OUT / f"{tag}_x0.npy", x)
-                state["branches"].append(b); json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
-            tag, aim, knobs = b["tag"], b["aim"], b["knobs"]
-            x0 = np.load(OUT / f"{tag}_x0.npy"); base = dict(b["start"])
+                state["branches"].append(b); save()
+            tag, aim, knobs, base_anat = b["tag"], b["aim"], b["knobs"], b.get("base_anatomy", {})
+            x0 = np.load(OUT / f"{tag}_x0.npy"); base = dict(b["start"]); n = len(x0)
             z = np.r_[x0, [b["direction"][k] for k in knobs]]
             for phase in PHASES:                     # re-learn, then protect (each resumes from its own saved state)
                 if phase in b["phases"]:
                     z = np.load(OUT / f"{tag}_{phase}_z.npy"); continue
-                S = run_phase(pool, tag, phase, z, knobs, base, aim)
+                S = run_phase(pool, tag, phase, z, knobs, base, aim, base_anat)
                 z = np.array(S["best"][1]); np.save(OUT / f"{tag}_{phase}_z.npy", z)
                 ob = S["best"][2]
                 b["phases"][phase] = dict(stopped=S["why"], generations=S["gen"], total=ob["score"], aim=ob["families"][aim],
-                                          families=ob["families"], anatomy={k: float(v) for k, v in zip(knobs, z[len(x0):])})
-                json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
+                                          families=ob["families"], anatomy={k: float(v) for k, v in zip(knobs, z[n:])})
+                save()
             why = "; ".join(f"{p_}: {v['stopped']} after {v['generations']}" for p_, v in b["phases"].items())
-            S = dict(gen=sum(v["generations"] for v in b["phases"].values()), best=(None, z, pool.map(_eval, [(z[:len(x0)], {k: float(v) for k, v in zip(knobs, z[len(x0):])})])[0]))
-            n = len(x0); zb = S["best"][1]; anat = {k: float(v) for k, v in zip(knobs, zb[n:])}
-            ob = S["best"][2]; _, mbest, xm, _ = main_state()
-            verdict = judge(ob, base, mbest)
+            own = {k: float(v) for k, v in zip(knobs, z[n:])}; full = A.merged(base_anat, own)
+            ob = pool.map(_eval, [(z[:n], full)])[0]
+            _, mbest, xm, _ = main_state()
+            om = pool.map(_eval, [(xm, base_anat)])[0]          # the main mouth as it is now (its anatomy: base_anat)
+            verdict = judge(ob, base, mbest); ev = every_way(ob, om)
             success = verdict["beats_main"] and not verdict["families_worse_than_start"] and \
                 not verdict["sounds_worse_than_start_db"] and ob["families"][aim] < base["families"][aim]
-            ledger = dict(before=A_describe(pool, {}), after=A_describe(pool, anat))
-            y_main = pool.map(_render, [(xm, {})])[0]; y_b = pool.map(_render, [(zb[:n], anat)])[0]
+            ledger = dict(before=A_describe(pool, base_anat), after=A_describe(pool, full), as_built=A_describe(pool, {}))
+            y_main = pool.map(_render, [(xm, base_anat)])[0]; y_b = pool.map(_render, [(z[:n], full)])[0]
             np.save(OUT / f"{tag}_best.npy", y_b)
             listening3([y_main, y_b], OUT / f"{tag}_his_main_branch.wav")
-            rec = dict(stopped=why, generations=S["gen"], anatomy={k: round(v, 4) for k, v in anat.items()},
-                       anatomy_x={k: (f"{v:+.1f} mm" if k in A.MM else f"x{2 ** v:.2f}") for k, v in anat.items()},
+            rec = dict(stopped=why, generations=sum(v["generations"] for v in b["phases"].values()),
+                       anatomy={k: round(v, 4) for k, v in own.items()},
+                       anatomy_x={k: (f"{v:+.1f} mm" if k in A.MM else f"x{2 ** v:.2f}") for k, v in own.items()},
                        ledger=ledger, families=ob["families"], aim_from_to=[base["families"][aim], ob["families"][aim]],
-                       small=ob["small"], success=bool(success), **verdict)
-            b["result"] = rec
-            json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
+                       small=ob["small"], success=bool(success), every_way=ev, adopted=bool(ev["better_in_every_way"]), **verdict)
+            b["result"] = rec; save()
             (ROOT / "models/evolve").mkdir(exist_ok=True)
-            json.dump(dict(rec, aim=aim, knobs=knobs, start=base, **E2.readable(zb[:n])),
+            json.dump(dict(rec, aim=aim, knobs=knobs, base_anatomy=base_anat, start=base, **E2.readable(z[:n])),
                       open(ROOT / f"models/evolve/{tag}_best.json", "w"), indent=1, ensure_ascii=False)
-            print(f"  {tag} done ({why}): {'SUCCESS' if success else 'no success'} {json.dumps(rec, ensure_ascii=False)}", flush=True)
+            print(f"  {tag} done ({why}): {'SUCCESS' if success else 'no success'}; better than the main in every way: "
+                  f"{ev['better_in_every_way']} {json.dumps(rec, ensure_ascii=False)}", flush=True)
+            if ev["better_in_every_way"]:
+                adopt(state, b, z[:n], full, ob, y_b); save()
 
 
 def _describe_job(anat):

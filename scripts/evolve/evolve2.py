@@ -25,11 +25,21 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/evolve"))
 import evolve1 as E      # noqa: E402  (the mouth, the voice, the sounds, the textbook gestures, the listening file)
+import anatomy as A      # noqa: E402  (the anatomy adopted from Branched Bnuys, if any)
 
 OUT = E.OUT; TAG = os.environ.get("TAG", "phrase1id")
 SOUNDS, GENE, LO, HI = E.SOUNDS, E.GENE, E.LO, E.HI
 NS, NG, NB = E.NS, E.NG, E.NB
 DIM = 2 * NS * NG + 2 * NB
+
+
+def _init_worker():
+    """His mouth, with the anatomy adopted from branches (models/evolve/<TAG>_anatomy.json); without that file the
+    mouth is exactly as built."""
+    M = E._load(); a = A.load_adopted(TAG)
+    if a:
+        A.install(M["B"], M["P"]); A.set_anatomy(a)
+    return M
 
 
 def decode(x):
@@ -89,18 +99,19 @@ def main():
     st_path, log_path = OUT / f"{TAG}_es.pkl", OUT / f"{TAG}_log.jsonl"
     if os.environ.get("RESUME") == "1" and st_path.exists():
         S = pickle.load(open(st_path, "rb")); es = S["es"]
-        print(f"resumed at generation {S['gen']}, best {S['best'][0]:.3f}", flush=True)
+        print(f"resumed at generation {S['gen']}, best {S['best'][0]:.3f}"
+              + (f", adopted anatomy {A.load_adopted(TAG)}" if A.load_adopted(TAG) else ""), flush=True)
     else:
         x0 = x_seed()
         es = cma.CMAEvolutionStrategy(x0, 0.2, {"bounds": [0, 1], "popsize": pop, "CMA_diagonal": True, "seed": 1215, "verbose": -9})
         S = dict(gen=0, best=(np.inf, x0, None), last_gain=0, restarts=0, pop=pop)
         log_path.unlink(missing_ok=True)
-        with Pool(1, initializer=E._load) as p1:
+        with Pool(1, initializer=_init_worker) as p1:
             y0 = p1.map(render, [x0])[0]
         o0 = J.compare(y0); S["best"] = (o0["score"], x0, o0)
         print(f"generation 0 (the textbook start): {o0['score']:.3f} " + " ".join(f"{k} {v:.2f}" for k, v in o0["families"].items()), flush=True)
         E.listening(y0, OUT / f"{TAG}_g0000.wav"); np.save(OUT / f"{TAG}_best.npy", y0)
-    with Pool(int(os.environ.get("WORKERS", "4")), initializer=E._load) as pool:
+    with Pool(int(os.environ.get("WORKERS", "4")), initializer=_init_worker) as pool:
         while S["gen"] < maxgen:
             t0 = time.time(); S["gen"] += 1; g = S["gen"]
             X = es.ask(); Y = pool.map(render, X)

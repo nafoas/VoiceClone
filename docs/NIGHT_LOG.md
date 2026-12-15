@@ -940,6 +940,32 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   - articulation steps 0.02 when re-learning, 0.01 when protecting.
 - **Restarted** 01:58 UTC; the main run keeps going on its 2 cores.
 
+### 2026-12-15 02:08 UTC: Da Boss: adopt a branch on its own when it is better in every way
+- "If the branch itself is better in every way, then apply the change. You can still send it if you want, but this
+  should ideally be an autonomous process so I don't need to be here for hours."
+- **Built** (ROADMAP "THE BRANCHED BNUY" step 6):
+  - the every-way test against the main mouth as it is now: total better, no family and no sound worse; a family
+    within his tolerance, or a sound within 3 dB of his, counts as matching him either way;
+  - on a pass, the main run is stopped, its state archived, the anatomy written to
+    models/evolve/phrase1id_anatomy.json, and the main run restarted from the branch's best in the new anatomy
+    (evolve2 now builds its workers on the adopted anatomy; without that file the mouth is exactly as built).
+- **Checked on a copy of the main run's state:**
+  - the test refuses a worse mouth and refuses a tie;
+  - adoption writes the anatomy, the state and the log mark;
+  - the main run resumed on the adopted anatomy and ran a generation that scored in step with it.
+- **Branch 1** (aim: his mouth). Each part alone, at its best step, brings his vowel capacity from 3.32 to:
+
+  | Change | Capacity |
+  |---|---|
+  | longer mouth (x1.25) | 2.82 |
+  | lower larynx (x1.56) | 2.94 |
+  | longer lips | 3.01 |
+  | a vestibule above his folds | 3.08 |
+  | a fuller tongue | 3.11 |
+  | a wider front | 3.17 |
+
+  They are now being searched together. The new code takes over once that search ends.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

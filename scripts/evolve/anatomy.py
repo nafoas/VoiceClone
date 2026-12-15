@@ -24,7 +24,12 @@ No knob has a limit of its own; only physics (an area or a length must stay abov
   nose_vol    his nose's volume (the passages)
   walls       his tissue's thickness (x LAMBDA: how heavy and soft his walls are)
 """
+import json
+from pathlib import Path
+
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
 
 KNOBS = ("neck", "pharynx", "mouth", "lips", "throat_w", "back_w", "front_w", "palate", "tongue", "tongue_w",
          "vestibule", "larcav", "cheek", "nose", "nose_vol", "walls")
@@ -183,3 +188,23 @@ def smallness(a):
 
 
 _SMALL = {}
+
+
+def merged(*parts):
+    """Anatomies added together (every knob is additive: log2 factors and mm); knobs at 0 left out."""
+    out = dict(DEFAULT)
+    for q in parts:
+        for k, v in (q or {}).items():
+            out[k] += float(v)
+    return {k: v for k, v in out.items() if v != 0.0}
+
+
+def adopted_path(tag):
+    return ROOT / f"models/evolve/{tag}_anatomy.json"
+
+
+def load_adopted(tag):
+    """The anatomy the main mouth uses (adopted from branches, Da Boss 12-15: "If the branch itself is better in every
+    way, then apply the change"); {} = his anatomy as built."""
+    p = adopted_path(tag)
+    return dict(json.load(open(p))["anatomy"]) if p.exists() else {}
