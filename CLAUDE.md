@@ -15,8 +15,10 @@ rabbit, from a physical model of his own little mouth and voice box.
   - It has no mouth to move or show.
   - It exists only to judge the mouth.
 
-**The current ordered plan is `docs/ROADMAP.md` ("THE PLAN NOW": Prince's Priority #1, Hummy Bnuy, first; its "THE METHOD NOW, revised", 12-15: evolve how he says it in his rebuilt mouth, generation by generation, aimed 1:1 at his clip in every measurable regard (`scripts/evolve/evolve2.py`, `identity.py`), with "THE BRANCHED BNUY" beside it: anatomy branches when progress
-slows (`branch.py`, `anatomy.py`)): follow it step by step.**
+**The current plan is `docs/ROADMAP.md`, "THE METHOD NOW" (Da Boss, 12-15 evening): find the one mouth that said
+his clip. Measure the clip at the finest grain, prove which mouth it fixes (identifiability, the tube math), solve
+for that one mouth, then render and listen. The evolution and the Branched Bnuy are stopped (record only).
+Follow it step by step; nothing is fitted before step 1 proves the clip fixes one mouth.**
 
 **Before changing anything about how he sounds, read `docs/BUILD_RULES.md`**
 (acceptable vs unacceptable changes, the ledgers, the checklist), then:

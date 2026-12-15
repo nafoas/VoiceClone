@@ -1,6 +1,6 @@
 # Roadmap: Prince's voice, from here (re-ordered 2026-12-02)
 
-The single ordered plan. **The order that counts now is "THE PLAN NOW" below**; everything after it is the
+The single ordered plan. **What counts now is "THE METHOD NOW" (12-15 evening) below, then "THE PLAN NOW"**; everything after them is the
 record of how we got here (kept, not deleted). Work top to bottom; do not skip ahead. Each step ends with its
 **done when** check and, where marked 🎧, a listening file for Da Boss before the next step starts.
 Verdicts and findings so far: `docs/VERDICTS_2026-11-24_to_12-02.md`. Baseline: `models/baseline_2026-12-02`
@@ -10,7 +10,125 @@ post-processing or per-utterance fitting; one bun; fix causes; log, archive, com
 
 ---
 
-## THE METHOD NOW, revised (Da Boss, 2026-12-15): his clip in every regard, 1:1
+## THE METHOD NOW (Da Boss, 2026-12-15 evening): find the one mouth that said it
+**Why.** After the squeak (reference/archive/README.md: squeak_ab.wav), Da Boss stopped the evolution:
+- *"We are just going in circles and have been since november ... We have bobbed around in a 'not quite him, sounds
+  squeaky and tonal' area for a month."*
+- *"I feel like we may be doing this backwards ... Instead of reconstructing the mouth from the clip, we reconstruct
+  the clip from the mouth ... we objectively figure out a method to figure out the exact mouth that could have
+  produced it. We study every piece of the spectrogram, every band, every warm hummy bnuy sound, everything he said
+  and how he said it, in the finest grain, most objective way possible ... narrow down the number of possible mouths
+  that could have said the clip, down to one ... There is a specific mouth that produced those sounds, only one
+  configuration could have done it. It exists somewhere, and it can be found. But we need to figure out a starting
+  point and a way to objectively and scientifically narrow it down."*
+- *"His mouth is only a certain way, though, and we need to figure out an objective and scientific way to narrow it
+  down to one."*
+
+**What was wrong before** (my reading, 12-15):
+- **Guess-and-check.** A mouth whose size and shape were fixed in advance was rendered through the slow full
+  engine and scored on broad averages.
+  - Every flaw in the engine or the score was baked in, and nothing said why a mouth was wrong.
+  - The search exploited what the scores missed: the recogniser's hard D (12-14), the blur that left the squeak
+    (12-15).
+- **Circular source.** His buzz was recovered by dividing an *assumed* mouth out of the clip, then sent through a
+  different mouth.
+- **The foundation was never shown to sound organic.** The first engine check was "dial-up"; every version since
+  (anatomy, branches, three source versions) has the squeak.
+- **The first inversion (11-19, docs/INVERSION_FINDINGS.md) was not this.**
+  - It read shapes with tools that ignore the walls' losses and the nose (Wakita's lossless tube, SPARC's human
+    readings).
+  - It never tested whether its answers were the only ones.
+  - A fit was then allowed to override what it read.
+
+**The principle: one mouth, proven, like a GPS fix.** No single satellite says where you are; enough of them, each
+measuring something different, give exactly one position with a stated accuracy. Here each of his sounds is a
+satellite: each one measures different parts of his mouth. That the clip fixes his mouth to one is *calculated*
+before anything is fitted, not hoped for afterwards. The one honest limit:
+- the clip pins down everything that changes the sound;
+- what makes no difference to the sound, it cannot pin down. For example, below a few kHz a round and an oval
+  cross-section of equal area sound the same.
+
+Such things are listed as such. They do not affect his voice. For seeing him (Step 10), his 3D model decides them.
+
+**The unknowns:**
+- **His anatomy, shared by every sound:**
+  - lengths: larynx and neck, throat, mouth, lips;
+  - the walls' softness;
+  - the nose's length, volume and nostrils;
+  - the side spaces: sinus, cheeks, the cavity above his folds.
+- **For each sound:**
+  - the width at every point along the tube (its shape);
+  - how far the soft palate is open;
+  - where and how tightly the tube is closed;
+  - his folds' pulse.
+- **Between sounds:** when and how fast each movement happens.
+
+**What measures what** (the survey plan; step 0 completes and checks it):
+
+| Unknown | Measured by | In which sounds |
+|---|---|---|
+| The whole tube's length | the spacing of all its resonances (F1..F5 and up) | his vowels: ã ɐ˞ ũ iː, and "peet teet tee"'s ee |
+| How the width changes along the tube | the full set of resonance pitches (they depend on the widths' ratios only) | every oral sound |
+| The actual widths (absolute size) | how sharp each resonance is: narrow tubes lose more to their walls; the lips' radiation | every voiced sound |
+| His mouth cavity behind a closure | the "hole" (anti-resonance) the closed mouth cuts into the nasal sound | m: closed at the lips; n: closed at the ridge |
+| The lips-to-ridge distance | the difference between the m's and the n's holes | m vs n |
+| His throat plus larynx | the whole length minus the mouth cavity | vowels and nasals together |
+| The space in front of a constriction | the pitch the noise rings at | ɕ, the p and t bursts |
+| His nose: length, volume, nostrils | the nasal resonances and holes | n, m, and the nasal vowels ã, ũ |
+| How far the soft palate is open | the strength of the nasal holes and extra resonances | ã, ũ, and every join into and out of a nasal |
+| The side spaces | the extra resonance-and-hole pairs they add (e.g. 11-19's close pairs, 1930/2270 Hz in ã and 3070/3550 Hz in ee) | wherever they appear |
+| The walls' softness | the first resonance's sharpness; the hum through a closed mouth | every voiced sound; the closures |
+| His folds' pulse | the harmonics' strengths, estimated together with the tube, never through an assumed mouth | every voiced sound |
+| Movement timing | how the resonances travel through each join | every join |
+
+**Steps** (each ends with its done-when check; nothing is fitted until step 1 is done):
+0. **The survey plan** (`docs/ONE_MOUTH.md`). Every unknown, the feature or features of the clip that measure it,
+   and the precision expected. Also whatever the clip cannot measure, and why.
+1. **Prove it fixes one mouth** (identifiability).
+   - The tube math: exact chain-matrix acoustics with the walls' losses, the nose and the side spaces (`capacity.py`'s
+     core, extended to sharpness and holes). It is first checked against the engine on the same shapes, so that the
+     physics we read with is the physics we render with.
+   - With it, compute how much every measurement moves when each unknown moves, at many plausible mouths. From that
+     and the clip's measurement noise (step 2), calculate which unknowns the measurements fix, and how precisely.
+   - Where one is left loose, the calculation names it. Find another feature or sound that measures it, and repeat.
+   - **Done when:** a table, unknown by unknown, of its value's precision (±). Every loose unknown is either
+     pinned or proven to make no difference to the sound.
+2. **Measure the clip**, all of it ("Nannarmunis ... peet teet tee"), at the finest grain the recording allows.
+   - Every 5 ms: every resonance with its sharpness, every hole, his pitch and pulse.
+   - Each with error bars from repeated estimates and from more than one method.
+   - His pitch (214-390 Hz) spaces his harmonics widely, which hides the resonances between them; the methods must
+     read across several cycles and say how sure they are.
+   - What the recording cannot give is marked: the room, the microphone and the background noise (Da Boss 12-15:
+     measured and taken out of the comparison's numbers only, never out of the clip), and above ~5 kHz.
+3. **Solve for the one mouth.** One anatomy shared by all his sounds, each sound's shape and his folds' pulse,
+   consistent with every measurement at once, with error bars.
+   - No scoring search over broad averages.
+   - The answer is the one step 1 proved the clip fixes. Nothing fitted afterwards may override it.
+4. **Render it and listen** (🎧, sealed predictions first).
+   - The mouth is proven from the clip. If it still squeaks in the engine, the fault is in the engine or in how his
+     voice enters it, not in the mouth.
+   - That is the clean test of the foundation that was never made.
+5. **Then** his way of talking (Step 7), new things (Step 8) and seeing him say it (Step 10), all from that one
+   mouth.
+
+**Unchanged:**
+- no post-processing; one anatomy, many movements;
+- the gold rebuild is the judge, never the answer (CLAUDE.md);
+- sealed predictions before any listening file;
+- his ear is final.
+
+**Open, Da Boss's call (RULE ZERO; asked 12-15):** what if the measurements say the mouth that made the clip is
+bigger than a rabbit's? The evidence so far disagrees:
+- his pitch is below what rabbit folds do (HIS_BUZZ §3);
+- the 12-15 capacity test says today's 9.7 cm tube cannot reach his "oo" or "ee";
+- the 11-19 reading said ~9 cm can account for him once side spaces are counted.
+
+Until he answers, his size is measured and reported, never adopted.
+
+**Stopped (12-15 15:42):** the evolution (generation 1112, 2.428) and the Branched Bnuy (branch 3). Both are saved
+and resumable (models/evolve/), and the hourly keep-alive is disabled. The sections below are the record.
+
+## THE METHOD BEFORE (Da Boss, 2026-12-15; stopped 12-15 15:42): his clip in every regard, 1:1
 After evolve1_stage1_g268.wav (a hard D: the recogniser had been trusted as the target), Da Boss: *"it aims for the
 clip in every regard. Not just some of them, all of them. I want you to figure out if there is any way to extract his
 little Bnuy identity from the clip. The way the little guy physically says the words ... scrap this, and attempt the
@@ -50,7 +168,7 @@ further."*
   - Does his voice (scrunch, fold tension, push) change faster inside a sound than two shapes allow?
   - Each as an A/B: more freedom for one sound or one join only, and see whether that part comes in.
 
-## THE BRANCHED BNUY (Da Boss, 2026-12-15): anatomy branches beside the main mouth
+## THE BRANCHED BNUY (Da Boss, 2026-12-15; stopped 12-15 15:42): anatomy branches beside the main mouth
 Da Boss (after pausing evolution 2 at generation 284, its mouth family stuck near 7): *"if progress temporarily slows,
 the algorithm automatically diagnoses what is wrong, if there are any continually repeating areas that are too far off
 or not improving (as with what is happening here), and then attempts to "Branch" off. It isn't the main mouth (yet) and

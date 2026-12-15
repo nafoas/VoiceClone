@@ -1118,6 +1118,23 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   - To restart: `nohup setsid bash scripts/evolve/supervise.sh >> out/evolve/supervise.log 2>&1 < /dev/null &`.
   - Nothing was adopted: his anatomy is as built.
 
+### 2026-12-15 15:57 UTC: Da Boss: the method was backwards; find the one mouth that said it
+- **Da Boss:**
+  - *"We are just going in circles and have been since november. Either we give up and accept we have been
+    incorporating serious methodological flaws, or we just stop entirely."*
+  - Asked why he doesn't want the gold rebuild, which I had wrongly offered as an option. It is editing, can only
+    say what is in the clip, and has no mouth. CLAUDE.md now states the purpose at the top so this is not lost
+    again.
+- **His idea:** reconstruct the mouth from the clip, and narrow it *"down to one"* objectively and scientifically.
+  It is now ROADMAP "THE METHOD NOW":
+  1. the survey plan (what measures what);
+  2. prove the clip fixes one mouth (identifiability, with the exact tube math checked against the engine);
+  3. measure the clip finely, with error bars;
+  4. solve for the one mouth;
+  5. render and listen. If the proven mouth still squeaks, the engine or how his voice enters it is at fault.
+- **Open (his call):** if the measurements say the mouth that made the clip is bigger than a rabbit's, does the clip
+  win?
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
