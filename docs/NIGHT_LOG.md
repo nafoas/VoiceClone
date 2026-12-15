@@ -867,6 +867,15 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Voice quality, the next problem:** speaker 0.68, age 24 (his 17.7), +10 dB at 4-8 kHz.
 - **The run continues** in the background until Da Boss's verdict.
 
+### 2026-12-15 00:08 UTC: Da Boss on evolve1_stage1_g268.wav: "nadarmunis" with a very hard D
+- **Verdict:** "I feel like you relied too much on the phoneme recognizer rather than his actual clip. Now he is just
+  saying "nadarmunis" with a very hard D. The phoneme recognizer is just wrong there. He says Nannarmunis. You are
+  trusting something blindly again, which was against the rules we set."
+- **He is right.** Stage 1's heaviest term was the recogniser's reading of his clip, which has a "d" for his second
+  n. Against his clip directly, our second n is a short shut dip and an abrupt early release (a stop), where his is
+  a 75 ms steady hum.
+- **Also:** the worker restart stopped run 2 at generation 308 (state saved).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
