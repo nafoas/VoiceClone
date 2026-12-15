@@ -70,7 +70,12 @@ def assemble(mesh, tris, tag):
     return K, M, B, area, load_glottis
 
 
-def vvtf(name, freqs_hz):
+def vvtf(name, freqs_hz, modal=True, fmodes=14000.0, nmodes=160):
+    """modal=True: the same equations solved by modal superposition (the cavity's own modes up to fmodes, with the
+    wall and lip impedances coupled in the reduced system: exact for those modes). modal=False: a direct solve per
+    frequency (slow on 61k nodes)."""
+    if modal:
+        return _vvtf_modal(name, freqs_hz, fmodes, nmodes)
     mesh, tris, tag = load(name)
     K, M, B, area, g = assemble(mesh, tris, tag)
     R = np.sqrt(area[3] / (2 * np.pi))                          # their lip radius (mm)
@@ -92,7 +97,34 @@ def vvtf(name, freqs_hz):
                      seconds=round(time.time() - t0))
 
 
-def peaks(f, mag_db, fmax=5000):
+def _vvtf_modal(name, freqs_hz, fmodes, nmodes):
+    from scipy.sparse.linalg import eigsh
+    mesh, tris, tag = load(name)
+    K, M, B, area, g = assemble(mesh, tris, tag)
+    R = np.sqrt(area[3] / (2 * np.pi))
+    pt = np.array(LIP_POINT[name])
+    ip = int(np.argmin(np.linalg.norm(mesh.p.T - pt[None, :], axis=1)))
+    t0 = time.time()
+    lam, Phi = eigsh(K.tocsc(), k=nmodes, M=M.tocsc(), sigma=-1e-5, which="LM")
+    o = np.argsort(lam); lam, Phi = lam[o], Phi[:, o]
+    kmax2 = (2 * np.pi * (fmodes / 1000.0) / C_M) ** 2
+    if lam.max() < kmax2:
+        print(f"  warning: {nmodes} modes reach only {np.sqrt(lam.max()) * C_M / 2 / np.pi * 1000:.0f} Hz", flush=True)
+    Bw = Phi.T @ (B[2] @ Phi); Bl = Phi.T @ (B[3] @ Phi); gr = Phi.T @ g; pr = Phi[ip]
+    out = []
+    for f in freqs_hz:
+        k = 2 * np.pi * (f / 1000.0) / C_M
+        ka = k * R
+        zl = (ka ** 2 + 1j * ka) / (1 + ka ** 2)
+        A = np.diag(lam - k ** 2) + 1j * k * (1 / ZWALL) * Bw + 1j * k * (1 / zl) * Bl
+        a = np.linalg.solve(A, 1j * k * gr)
+        out.append((pr @ a) / zl)
+    return np.array(out), dict(nodes=int(mesh.p.shape[1]), lip_area_mm2=round(area[3], 2), lip_radius_mm=round(R, 3),
+                               modes=int(nmodes), top_mode_Hz=round(float(np.sqrt(lam.max()) * C_M / 2 / np.pi * 1000)),
+                               seconds=round(time.time() - t0))
+
+
+def peaks(f, mag_db, fmax=8000):
     i = np.where((mag_db[1:-1] > mag_db[:-2]) & (mag_db[1:-1] > mag_db[2:]) & (f[1:-1] < fmax))[0] + 1
     return [round(float(f[j]), 1) for j in i]
 
@@ -108,7 +140,7 @@ def main():
         ref = np.loadtxt(DATA / name / f"{name}-vvtf-calculated.txt")
         mea = np.loadtxt(DATA / name / f"{name}-vvtf-measured.txt", skiprows=1)
         sel = (ref[:, 0] >= 40) & (ref[:, 0] <= 8000)
-        fr = ref[sel, 0][::8]                                       # every 8th of their 0.96 Hz grid: 7.7 Hz steps
+        fr = np.arange(50.0, 8000.1, 10.0)                          # a 10 Hz grid
         h, info = vvtf(name, np.r_[ref[1, 0], fr])
         h = np.abs(h[1:] / h[0])
         np.savez(ROOT / f"out/onemouth/step3g_{name}.npz", f=fr, h3=h)
@@ -119,6 +151,7 @@ def main():
         res[name] = dict(info, diff_dB_rms=round(float(np.sqrt(np.mean(d ** 2))), 3),
                          diff_dB_max=round(float(np.abs(d).max()), 3),
                          peaks_theirs_Hz=pr, peaks_ours_Hz=po,
+                         peak_shift_Hz_max=(max(min(abs(a - b) for b in po) for a in pr) if pr and po else None),
                          ours_vs_measured_rms_dB=round(float(np.sqrt(np.mean((odb - mdb) ** 2))), 2))
         print(name, res[name], flush=True)
         ax.plot(fr / 1000, mdb, color="#c9c9c9", lw=1.0, label="measured (their 3D-printed tract)")
