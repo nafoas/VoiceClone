@@ -520,7 +520,10 @@ def main():
                 gen, best, x, fam = main_state()
                 stuck = diagnose(L, fam)
                 epoch = len(state.get("adoptions", []))
-                done = lambda f: [bb for bb in state["branches"] if bb["aim"] == f and bb.get("epoch", 0) == epoch]
+                # branches already tried for an aim: those of this anatomy (epoch) started from a main mouth like today's
+                # (within 3 %); once the main has moved on, the same direction from it is a new experiment
+                done = lambda f: [bb for bb in state["branches"] if bb["aim"] == f and bb.get("epoch", 0) == epoch
+                                  and abs(bb.get("main_best", best) - best) <= 0.03 * best]
                 aims = [q for q in stuck if len(done(q[0])) < 3]
                 if not aims:
                     print(f"no flagged family left to branch for (flagged: {stuck}); waiting", flush=True)

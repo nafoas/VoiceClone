@@ -1052,6 +1052,22 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Changed:** the close stretch's gaps now follow the main mouth as it moves on (looked at again every 10
   generations), so a branch chases what the main mouth is now, not what it was.
 
+### 2026-12-15 08:31 UTC: branch 1 done: not adopted (the main mouth moved ahead)
+- **Branch 1** (aim: his mouth family; 538 generations: re-learn 178, refine 60, close 300):
+  - **anatomy:** mouth x1.49, lips x1.40, tongue x0.66, neck x0.65 (a higher larynx), a 3.4 mm vestibule above his
+    folds, front x1.12. His airway grows 9.68 -> 11.29 cm and his head 4.64 -> 6.89 cm (smallness 0.46 doublings);
+  - **against its start** (the main at generation 312): mouth family 6.76 -> 5.40, total 3.197 -> 2.795. His rule
+    was broken nowhere (no other family or sound lost more than half the 1.36 gained). The joins (+0.23) and his s
+    (+0.23, still within his tolerance) ended slightly worse than the start;
+  - **against the main mouth now** (generation ~640, 2.696): behind in bands (4.26 vs 4.06), loudness (3.33 vs
+    3.24), hum (3.20 vs 2.88), mouth (5.40 vs 4.95), and four sounds (first n, ɐ˞, r, m: 0.2-1.4 dB). Not better in
+    every way: not adopted;
+  - **saved:** models/evolve/branch_1_best.json, models/evolve/branch_1/, and the listening file
+    out/evolve/branch_1_his_main_branch.wav (his clip, the main mouth, branch 1). Not sent: not adopted.
+- **Changed:** a branch direction counts as tried only if it started from a main mouth like today's (within 3 %).
+  Once the main moves on, the same direction from it is a new experiment.
+- **Next:** the driver waits for the main run to slow again (it is improving: 2.788 at generation 600, 2.696 at 635).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

@@ -630,9 +630,163 @@
       "tongue": -0.8351529257346253,
       "front_w": 0.27595573952609875
      }
+    },
+    "close": {
+     "stopped": "max generations",
+     "generations": 300,
+     "total": 2.794670777093212,
+     "aim": 5.396024026001748,
+     "families": {
+      "spectrogram": 2.272707026010654,
+      "bands": 4.260291535461185,
+      "loudness": 3.3289942421842973,
+      "hum": 3.195630400962378,
+      "purity": 2.5494186555165093,
+      "mouth": 5.396024026001748,
+      "joins": 1.0951156487948406,
+      "hiss": 0.27408631551948015
+     },
+     "anatomy": {
+      "mouth": 0.5728099186073475,
+      "neck": -0.6222414234278767,
+      "lips": 0.4848664723997203,
+      "vestibule": 3.38512568193022,
+      "tongue": -0.608345234476772,
+      "front_w": 0.16810959458654157
+     }
     }
    },
-   "result": null
+   "result": {
+    "stopped": "relearn: stalled after 178; refine: stalled after 60; close: max generations after 300",
+    "generations": 538,
+    "anatomy": {
+     "mouth": 0.5728,
+     "neck": -0.6222,
+     "lips": 0.4849,
+     "vestibule": 3.3851,
+     "tongue": -0.6083,
+     "front_w": 0.1681
+    },
+    "anatomy_x": {
+     "mouth": "x1.49",
+     "neck": "x0.65",
+     "lips": "x1.40",
+     "vestibule": "+3.4 mm",
+     "tongue": "x0.66",
+     "front_w": "x1.12"
+    },
+    "ledger": {
+     "before": {
+      "airway_cm": 9.68,
+      "larynx_and_neck_cm": 3.76,
+      "head_cm": 4.64,
+      "throat_cm": 1.28,
+      "widest_mouth_mm": 9.6,
+      "widest_throat_mm": 9.6,
+      "tissue_x": 1.0,
+      "nose_cm": 4.6,
+      "nose_cm3": 1.561,
+      "cheek_cm3": 0.595
+     },
+     "after": {
+      "airway_cm": 11.29,
+      "larynx_and_neck_cm": 3.13,
+      "head_cm": 6.89,
+      "throat_cm": 1.28,
+      "widest_mouth_mm": 9.6,
+      "widest_throat_mm": 9.6,
+      "tissue_x": 1.0,
+      "nose_cm": 4.6,
+      "nose_cm3": 1.561,
+      "cheek_cm3": 0.595
+     },
+     "as_built": {
+      "airway_cm": 9.68,
+      "larynx_and_neck_cm": 3.76,
+      "head_cm": 4.64,
+      "throat_cm": 1.28,
+      "widest_mouth_mm": 9.6,
+      "widest_throat_mm": 9.6,
+      "tissue_x": 1.0,
+      "nose_cm": 4.6,
+      "nose_cm3": 1.561,
+      "cheek_cm3": 0.595
+     }
+    },
+    "families": {
+     "spectrogram": 2.272707026010654,
+     "bands": 4.260291535461185,
+     "loudness": 3.3289942421842973,
+     "hum": 3.195630400962378,
+     "purity": 2.5494186555165093,
+     "mouth": 5.396024026001748,
+     "joins": 1.0951156487948406,
+     "hiss": 0.27408631551948015
+    },
+    "aim_from_to": [
+     6.756248657961092,
+     5.396024026001748
+    ],
+    "small": 0.4647389025167336,
+    "success": false,
+    "every_way": {
+     "total": [
+      2.6963,
+      2.7947
+     ],
+     "families_worse_than_main": {
+      "bands": [
+       4.06,
+       4.26
+      ],
+      "loudness": [
+       3.243,
+       3.329
+      ],
+      "hum": [
+       2.88,
+       3.196
+      ],
+      "mouth": [
+       4.945,
+       5.396
+      ]
+     },
+     "sounds_worse_than_main_db": {
+      "n@0.05": [
+       3.3,
+       3.5
+      ],
+      "ɐ˞@0.375": [
+       7.3,
+       7.8
+      ],
+      "ɹ@0.47": [
+       4.3,
+       5.7
+      ],
+      "m@0.52": [
+       3.8,
+       4.1
+      ]
+     },
+     "better_in_every_way": false
+    },
+    "adopted": false,
+    "rule_broken": {
+     "aim_gain": 1.36,
+     "allowed": 0.68,
+     "broken": {}
+    },
+    "total": 2.7947,
+    "main_best_now": 2.6963,
+    "beats_main": false,
+    "families_worse_than_start": {
+     "joins": 0.225,
+     "hiss": 0.23
+    },
+    "sounds_worse_than_start_db": {}
+   }
   }
  ]
 }
