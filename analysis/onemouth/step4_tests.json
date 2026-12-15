@@ -1,0 +1,112 @@
+{
+ "t1_plain_tube": {
+  "max_dB_error_at_1_7_40_slices": [
+   3.437827418269272e-11,
+   2.925673100780945e-11,
+   4.132528925177287e-11
+  ],
+  "passed": true
+ },
+ "t2_two_tubes": {
+  "analytic_Hz": [
+   788.9,
+   1275.78,
+   2808.28,
+   3385.61,
+   4799.55,
+   5523.13,
+   6777.39,
+   7673.21
+  ],
+  "calculator_Hz": [
+   788.97,
+   1275.83,
+   2808.34,
+   3385.54,
+   4799.51,
+   5523.05,
+   6777.46,
+   7673.15
+  ],
+  "max_error_pct": 0.008890420950171615,
+  "passed": true
+ },
+ "t3_side_branch": {
+  "analytic_Hz": 2916.6666666666665,
+  "calculator_Hz": 2916.58,
+  "error_pct": 0.002876778281206498,
+  "passed": true
+ },
+ "t4_helmholtz": {
+  "analytic_Hz": 3216.09,
+  "calculator_Hz": 3216.02,
+  "error_pct": 0.0019452271150377128,
+  "passed": true
+ },
+ "t5_walls": {
+  "analytic_Hz": 176.695,
+  "calculator_Hz": 176.696,
+  "error_pct": 0.000593430787393367,
+  "note": "the tube's own length shifts it slightly (2 cm << a wavelength)",
+  "passed": true
+ },
+ "t6_uniform_lossy_any_grain": {
+  "max_dB_difference": 1.9672280317687281e-13,
+  "passed": true
+ },
+ "t7_engine_network_converges": {
+  "rows": [
+   {
+    "N": 40,
+    "max_dB_engine_vs_exact": 1.6758457016752937
+   },
+   {
+    "N": 80,
+    "max_dB_engine_vs_exact": 0.4113181555795862
+   },
+   {
+    "N": 160,
+    "max_dB_engine_vs_exact": 0.09887283151953241
+   },
+   {
+    "N": 320,
+    "max_dB_engine_vs_exact": 0.02276876415680995
+   }
+  ],
+  "halving_ratio": 4.34,
+  "note": "~4 = second order (error ~ 1/N^2)",
+  "passed": true
+ },
+ "t8_head": {
+  "cap_on_20cm_sphere_vs_baffled_piston_max_rel": 0.02203969537225657,
+  "far_field_vs_step3f_max_dB": 5.7664987847225565e-05,
+  "small_sphere_load_vs_free_monopole_rel": 0.00010227329076506475,
+  "passed": true,
+  "note": "a 20 cm sphere is a near-baffle above 2 kHz (ka 7-29); the leftover is its curvature"
+ },
+ "t9_airway_tree_human": {
+  "resonances_Hz": {
+   "rigid": [
+    360.0,
+    1136.0,
+    1838.0
+   ],
+   "engine_windpipe_wall": [
+    530.0,
+    1248.0,
+    1914.0
+   ],
+   "human_tract_wall": [
+    388.0,
+    1150.0,
+    1846.0
+   ]
+  },
+  "measured_human_Hz": [
+   640,
+   1400,
+   2100
+  ],
+  "note": "plausibility only: the tree's walls move its first resonance by up to +170 Hz, so the airway walls are part of the windpipe's unknowns"
+ }
+}

@@ -1,0 +1,564 @@
+"""One mouth Step 4: the calculator, built to the detail ledger (docs/ONE_MOUTH_DETAIL.md).
+
+From one mouth (his anatomy, and one sound's tube shape) to the sound at the microphone, exactly, in the frequency
+domain. It holds every part the ledger asks for:
+- his tube: slices of any grain from the folds to the lips;
+- side spaces anywhere: a neck and a cavity (beside the larynx, under the tongue, the cheek, the sinuses), and
+  chambers behind them;
+- his nose: the shared duct above the soft palate, then two passages (the septum), each to its own nostril;
+- yielding walls (mass, loss and stiffness per cm2 of wall), with separate values wherever they are given;
+- the air's friction and heat loss at the walls: the engine's [bun] law (Sondhi & Schroeter's sqrt(s) loss, x
+  sqrt(ref / area)), or Kirchhoff's boundary layer for the airway tree;
+- below the folds, the airway tree (Weibel's symmetric tree as its equivalent tube) ending in the lungs;
+- his head: a rigid sphere (its load on each opening, and the sound heard at the microphone's angle), or the
+  engine's piston in an infinite wall;
+- the folds as a source with the glottis's own impedance between the windpipe and the tube (the folds' coupling
+  to both, linearized), or as an ideal flow source.
+
+Two grains of physics, one network:
+- mode "exact": each slice a uniform lossy line (its chain matrix: exact for a stepped tube);
+- mode "engine": VocalTractLab's own lumped network (TdsModel: one node per section with its air's compliance, its
+  walls and its heat loss; each section's inertance and friction half on each side; a section feeding two
+  branches shares its half; side spaces as neck + cavity), solved in the frequency domain. Step 5 uses it to tell
+  the engine's lumping from its time stepping.
+
+The network is a tree of nodes joined by two-ports; any point can be the source. Units cgs, e^{jwt}.
+
+    from prince_voice.onemouth import calc
+    net = calc.Tract(anatomy, shape, f).build()
+    H = net.voiced()["H"]          # sound at the microphone per unit of the folds' flow
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+RHO, C, MU = 1.14e-3, 3.5e4, 1.86e-4      # the engine's air (Constants.h): g/cm3, cm/s, dyn s/cm2
+GAMMA, PRANDTL = 1.4, 0.71
+SIDE_WALL = (0.0, 6500.0, 100000.0)        # the engine's walls of every side space (Tube.cpp)
+HUMAN_WALL = (2.4, 5000.0, 100000.0)       # the engine's standard wall (Tube.cpp)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the network: a tree of nodes joined by symmetric two-ports
+# ---------------------------------------------------------------------------------------------------------------
+class Net:
+    """Nodes (each with a shunt admittance to the outside) joined by two-ports [P1;U1] = K [P2;U2], K = [[A,B],[C,A]]
+    (every element here is symmetric). An exit is a node whose shunt is a radiation load: the flow into it is the
+    flow that leaves him there. Wall flows (the volume the yielding walls move) are tracked for the sound the walls
+    give off."""
+
+    def __init__(self, w):
+        self.w = np.asarray(w, float)
+        self.F = len(self.w)
+        self.adj: list[list[tuple[int, int]]] = []
+        self.Y: list = []            # node shunt admittance (F,) or 0.0
+        self.Yw: list = []           # the wall's part of it (radiating walls only), or 0.0
+        self.e_n: list[tuple[int, int]] = []
+        self.e_K: list = []          # (A, B, C) arrays
+        self.e_wf: list = []         # the wall's share of the edge's own shunt flow (radiating walls only), or None
+        self.exits: dict[str, int] = {}
+        self.tags: dict[str, int] = {}
+
+    def node(self, Y=0.0, Yw=0.0, tag=None):
+        self.adj.append([]); self.Y.append(Y); self.Yw.append(Yw)
+        if tag is not None:
+            self.tags[tag] = len(self.Y) - 1
+        return len(self.Y) - 1
+
+    def add_shunt(self, n, Y, Yw=0.0):
+        self.Y[n] = self.Y[n] + Y; self.Yw[n] = self.Yw[n] + Yw
+
+    def edge(self, n1, n2, A, B, Cm, wf=None):
+        e = len(self.e_n)
+        self.e_n.append((n1, n2)); self.e_K.append((A, B, Cm)); self.e_wf.append(wf)
+        self.adj[n1].append((e, n2)); self.adj[n2].append((e, n1))
+        return e
+
+    def series(self, n1, n2, Z):
+        one = np.ones(self.F, complex)
+        return self.edge(n1, n2, one, Z * one, np.zeros(self.F, complex))
+
+    # ---- solving ----------------------------------------------------------------------------------------------
+    def _order(self, root, skip_edge):
+        """Nodes reachable from root without skip_edge, parents first: list of (node, parent edge, parent)."""
+        out = [(root, -1, -1)]; seen = {root}; i = 0
+        while i < len(out):
+            n = out[i][0]; i += 1
+            for e, m in self.adj[n]:
+                if e == skip_edge or m in seen:
+                    continue
+                seen.add(m); out.append((m, e, n))
+        return out
+
+    def admittance(self, root, skip_edge=-1):
+        """Admittance looking into the part of the tree on root's side (without skip_edge), and the pass's state."""
+        order = self._order(root, skip_edge)
+        Yn = {n: (np.zeros(self.F, complex) + self.Y[n]) for n, _, _ in order}
+        Yin = {}
+        for n, e, p in reversed(order):
+            if e < 0:
+                continue
+            A, B, Cm = self.e_K[e]
+            yl = Yn[n]
+            Yin[e] = (Cm + A * yl) / (A + B * yl)
+            Yn[p] = Yn[p] + Yin[e]
+        return Yn[root], (order, Yn, Yin)
+
+    def propagate(self, state, U0):
+        """Push a flow U0 into the root of a solved part: node pressures, exit flows, the walls' flow."""
+        order, Yn, Yin = state
+        root = order[0][0]
+        P = {root: U0 / Yn[root]}
+        wall = np.zeros(self.F, complex) + self.Yw[root] * P[root]
+        for n, e, p in order[1:]:
+            A, B, Cm = self.e_K[e]
+            P[n] = P[p] / (A + B * Yn[n])
+            wf = self.e_wf[e]
+            if wf is not None:   # the edge's own shunt flow = what enters it - what leaves it
+                wall = wall + wf * (Yin[e] * P[p] - Yn[n] * P[n])
+            yw = self.Yw[n]
+            if not np.isscalar(yw) or yw != 0.0:
+                wall = wall + yw * P[n]
+        flows = {k: self.Y[x] * P[x] for k, x in self.exits.items() if x in P}
+        return P, flows, wall
+
+    def gap_solve(self, edge, Ps):
+        """A pressure source Ps in series inside `edge` (a series element: its own impedance stays in the loop).
+        Returns the loop flow and both sides' propagation (side 1: edge's first node, flow pushed out of it = -U)."""
+        n1, n2 = self.e_n[edge]
+        Y1, s1 = self.admittance(n1, edge)
+        Y2, s2 = self.admittance(n2, edge)
+        Zs = self.e_K[edge][1]
+        U = Ps / (Zs + 1.0 / Y1 + 1.0 / Y2)
+        return U, self.propagate(s1, -U), self.propagate(s2, U)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the head: radiation loads and the sound at the microphone
+# ---------------------------------------------------------------------------------------------------------------
+def piston_load(area, w):
+    """The engine's piston in an infinite wall (Flanagan): R parallel L (acoustic impedance)."""
+    area = max(float(area), 1e-4)
+    Rr = 128 * RHO * C / (9 * np.pi ** 2 * area)
+    Lr = 8 * RHO / (3 * np.pi * np.sqrt(np.pi * area))
+    jwL = 1j * w * Lr
+    return jwL * Rr / (Rr + jwL)
+
+
+def baffled_piston_exact(area, w):
+    """Textbook: a rigid circular piston in an infinite wall (Rayleigh; Bessel J1 and Struve H1)."""
+    from scipy.special import j1, struve
+    a = np.sqrt(area / np.pi); x = 2 * w / C * a
+    x = np.maximum(x, 1e-9)
+    return RHO * C / area * ((1 - 2 * j1(x) / x) + 1j * 2 * struve(1, x) / x)
+
+
+def _h2_logs(nmax, x):
+    """Outgoing spherical Hankel functions (e^{jwt}: h2 = j - i y): log h_n(x) and h_n'(x)/h_n(x), n = 0..nmax,
+    by the stable upward ratio recurrence. x: (F,)."""
+    x = np.asarray(x, float)
+    h0 = 1j * np.exp(-1j * x) / x
+    h1 = np.exp(-1j * x) * (1j / x ** 2 - 1.0 / x)
+    logh = np.empty((nmax + 1, len(x)), complex); dr = np.empty_like(logh)
+    logh[0] = np.log(h0)
+    q = h1 / h0                                   # h_n / h_{n-1}
+    for n in range(1, nmax + 1):
+        if n > 1:
+            q = (2 * n - 1) / x - 1.0 / q
+        logh[n] = logh[n - 1] + np.log(q)
+    # h_n' = h_{n-1} - (n+1)/x h_n  ->  h_n'/h_n = 1/q_n - (n+1)/x ; for n = 0: h_0' = -h_1
+    dr[0] = -h1 / h0
+    q = h1 / h0
+    for n in range(1, nmax + 1):
+        if n > 1:
+            q = (2 * n - 1) / x - 1.0 / q
+        dr[n] = 1.0 / q - (n + 1) / x
+    return logh, dr
+
+
+def _legendre_all(nmax, c):
+    P = np.empty(nmax + 2); P[0] = 1.0; P[1] = c
+    for n in range(1, nmax + 1):
+        P[n + 1] = ((2 * n + 1) * c * P[n] - n * P[n - 1]) / (n + 1)
+    return P
+
+
+def _cap_terms(area, a):
+    """A cap of `area` on a sphere of radius a: its half-angle's cosine, and I_n = int_{x0}^1 P_n."""
+    x0 = 1.0 - area / (2 * np.pi * a * a)
+    th0 = np.arccos(np.clip(x0, -1, 1))
+    nmax = int(min(3000, max(60, 40.0 / max(th0, 1e-3))))
+    P = _legendre_all(nmax + 1, x0)
+    n = np.arange(nmax + 1)
+    In = np.empty(nmax + 1); In[0] = 1.0 - x0
+    In[1:] = (P[0:nmax] - P[2:nmax + 2]) / (2 * n[1:] + 1)
+    return x0, nmax, In
+
+
+def sphere_cap_load(area, a, w):
+    """Acoustic impedance of a cap of `area` (uniform normal velocity) on a rigid sphere of radius a (Morse &
+    Ingard 7.2): Z = (2 pi a^2 / A^2) sum_n (2n+1)/2 I_n^2 z_n, z_n = -j rho c h_n(ka) / h_n'(ka)."""
+    x0, nmax, In = _cap_terms(area, a)
+    k = w / C
+    _, dr = _h2_logs(nmax, k * a)
+    zn = -1j * RHO * C / dr
+    n = np.arange(nmax + 1)[:, None]
+    return 2 * np.pi * a * a / area ** 2 * np.sum((2 * n + 1) / 2 * In[:, None] ** 2 * zn, axis=0)
+
+
+def sphere_far(area, a, w, theta_deg, nmax=None):
+    """Far-field sound of a cap on a rigid sphere at angle theta from the cap's axis, over a free monopole of the
+    same flow (-> 1 at low frequency; the e^{-jkr}/r of the path removed)."""
+    x0, nm, In = _cap_terms(area, a)
+    k = w / C; x = k * a
+    nmax = int(min(nm, np.max(x) + 60)) if nmax is None else nmax
+    logh, dr = _h2_logs(nmax, x)
+    n = np.arange(nmax + 1)
+    P = _legendre_all(nmax + 1, np.cos(np.radians(theta_deg)))[: nmax + 1]
+    un = (2 * n + 1) * In[: nmax + 1] * (2 * np.pi * a * a / area)   # 4 pi (u_n/u0) / area x a^2: (2n+1) for a point
+    # 1/h_n' = exp(-log h_n) / (h_n'/h_n)
+    inv_hp = np.exp(-logh) / dr
+    jn1 = (1j) ** (n + 1)
+    s = np.sum((-jn1 * un * P)[:, None] * inv_hp, axis=0)
+    return s / x ** 2
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the parts
+# ---------------------------------------------------------------------------------------------------------------
+@dataclass
+class Pipe:
+    """A run of slices from the end where it joins (or the folds) to its far end."""
+    A: np.ndarray
+    L: np.ndarray
+    wall: tuple | None = None        # (M, B, K) per cm2 of wall: scalars or per-slice arrays; None = rigid
+    loss: str = "bun"                # "bun" (the engine's [bun] law), "kirchhoff" (boundary layer), "none"
+    lining: float = 1.0              # x the loss (a folded lining's extra surface)
+    rloss: np.ndarray | None = None  # kirchhoff: the radius of the real branches (a tree's), per slice
+    visc: bool = True                # the engine's steady friction (Poiseuille), half per side of each section
+    end: str = "closed"              # "radiate", "closed", "matched", "open" (p = 0: textbook tests)
+    damping: float = 0.0             # nostril damping: x rho c / A in series with the radiation load
+    radiating_walls: bool = False    # its walls' motion is heard (the engine: pharynx and mouth)
+    name: str = ""
+    kids: list = field(default_factory=list)   # (x cm from the joining end, Pipe or Side)
+
+
+@dataclass
+class Side:
+    """A side space: a neck (inertance and friction) into a cavity (its air's compliance and its walls)."""
+    neck_A: float
+    neck_L: float
+    V: float
+    surface: float = 1.0             # x a sphere's surface (a labyrinth's folds)
+    loss: float = 1.0                # x the neck's friction
+    wall: tuple = SIDE_WALL
+    name: str = ""
+    kids: list = field(default_factory=list)   # chambers behind it: (0.0, Side)
+
+
+@dataclass
+class Losses:
+    q: float = 4.0                   # Sondhi & Schroeter's loss constant (rad/s); the engine's [bun] q
+    ref_area: float = 3.0            # cm2: q x sqrt(ref / A) as the tube narrows (0: off)
+    slit: float = 0.01               # cm: below this half-axis a section's steady friction is a slit's (engine)
+    sqrt_s: str = "exact"            # "exact" or "engine" (the engine's sum of first-order terms)
+
+
+def _sqrt_s_engine(w):
+    p, c = _SQRT_TERMS[0] if _SQRT_TERMS[0] is not None else _fit_sqrt()
+    s = 1j * w[None, :]
+    return np.sum(c[:, None] * s / (s + p[:, None]), axis=0)
+
+
+_SQRT_TERMS = [None]
+
+
+def _fit_sqrt(n=10, f_lo=20.0, f_hi=40000.0):
+    """The engine's fit (vtl_tube.sqrt_s_terms): sqrt(s) ~ sum_k c_k s / (s + p_k)."""
+    from scipy.optimize import nnls
+    p = 2 * np.pi * np.geomspace(f_lo, f_hi, n)
+    w = 2 * np.pi * np.geomspace(30.0, 16000.0, 400); s = 1j * w
+    T = s[:, None] / (s[:, None] + p[None, :]); y = np.sqrt(s)
+    W = 1.0 / np.abs(y)[:, None]
+    c, _ = nnls(np.r_[(T * W).real, (T * W).imag], np.r_[(y[:, None] * W).real[:, 0], (y[:, None] * W).imag[:, 0]])
+    _SQRT_TERMS[0] = (p, c)
+    return p, c
+
+
+class Builder:
+    """Lays pipes and side spaces into a Net, at the chosen grain of physics."""
+
+    def __init__(self, w, mode="exact", losses: Losses | None = None, head=None):
+        self.net = Net(w); self.w = self.net.w; self.mode = mode
+        self.loss = losses or Losses()
+        self.head = head or dict(kind="baffle")
+        self.sjw = np.sqrt(1j * self.w) if self.loss.sqrt_s == "exact" else _sqrt_s_engine(self.w)
+
+    # ---- per-slice physics ------------------------------------------------------------------------------------
+    def _slices(self, p: Pipe):
+        A = np.maximum(np.asarray(p.A, float), 1e-4); L = np.asarray(p.L, float); S = len(A)
+        w = self.w[None, :]
+        r = np.sqrt(A / np.pi)
+        a = np.maximum(r, self.loss.slit); b = A / (np.pi * a)
+        Rhalf = 2 * MU * L * (a * a + b * b) / (np.pi * a ** 3 * b ** 3) if p.visc else np.zeros(S)
+        if p.loss == "bun":
+            q = self.loss.q * (np.sqrt(self.loss.ref_area / A) if self.loss.ref_area > 0 else 1.0)
+            kz = RHO / A * np.sqrt(q) * p.lining                      # series, per cm, x sqrt(s)
+            ky = A / (RHO * C * C) * np.sqrt(q) * p.lining            # shunt, per cm, x sqrt(s)
+        elif p.loss == "kirchhoff":
+            rl = np.asarray(p.rloss if p.rloss is not None else r, float)
+            kz = RHO / A * (2 / rl) * np.sqrt(MU / RHO) * p.lining
+            ky = A / (RHO * C * C) * (GAMMA - 1) * (2 / rl) * np.sqrt(MU / (RHO * PRANDTL)) * p.lining
+        else:
+            kz = ky = np.zeros(S)
+        circ = 2 * np.sqrt(np.pi * A)
+        if p.wall is not None:
+            M, B, K = (np.broadcast_to(np.asarray(v, float), (S,)) for v in p.wall)
+            # wall admittance per cm of tube: circ / (jw M + B + K / jw)
+            yw = circ[:, None] / (1j * w * M[:, None] + B[:, None] + K[:, None] / (1j * w))
+        else:
+            yw = np.zeros((S, self.net.F), complex)
+        return A, L, Rhalf, kz, ky, yw
+
+    # ---- pipes ----------------------------------------------------------------------------------------------
+    def pipe(self, p: Pipe, n0, parent_K=0.0):
+        """Lay pipe p from node n0 (where it joins). Returns nothing; registers exits and children."""
+        A, L, Rh, kz, ky, yw = self._slices(p)
+        S = len(A)
+        kids = sorted(p.kids, key=lambda t: t[0])
+        if self.mode == "exact":
+            self._pipe_exact(p, n0, A, L, Rh, kz, ky, yw, kids)
+        else:
+            self._pipe_engine(p, n0, A, L, Rh, kz, ky, yw, kids, parent_K)
+
+    def _line(self, n1, n2, A, l, Rh, kz, ky, yw, radiating):
+        """One uniform lossy line of length l between n1 and n2 (its rows already per cm)."""
+        w = self.w
+        z = 1j * w * RHO / A + 2 * Rh / max(l, 1e-12) * (l > 0) + kz * self.sjw
+        y = 1j * w * A / (RHO * C * C) + yw + ky * self.sjw
+        g = np.sqrt(z * y); Z0 = np.sqrt(z / y)
+        x = g * l
+        ch, sh = np.cosh(x), np.sinh(x)
+        wf = (yw / y) if radiating else None
+        return self.net.edge(n1, n2, ch, Z0 * sh, sh / Z0, wf)
+
+    def _pipe_exact(self, p, n0, A, L, Rh, kz, ky, yw, kids):
+        x_edges = np.r_[0.0, np.cumsum(L)]
+        cur = n0; ki = 0
+        for s in range(len(A)):
+            x0, x1 = x_edges[s], x_edges[s + 1]
+            pos = x0
+            # cut this slice at every child's place inside it
+            while ki < len(kids) and kids[ki][0] < x1:
+                xk = max(kids[ki][0], pos)
+                if xk > pos + 1e-12:
+                    frac = (xk - pos) / L[s]
+                    nn = self.net.node()
+                    self._line(cur, nn, A[s], xk - pos, Rh[s] * frac, kz[s], ky[s], yw[s], p.radiating_walls)
+                    cur = nn; pos = xk
+                self._child(kids[ki][1], cur, parent_K=0.0)
+                ki += 1
+            nn = self.net.node()
+            frac = (x1 - pos) / L[s]
+            self._line(cur, nn, A[s], x1 - pos, Rh[s] * frac, kz[s], ky[s], yw[s], p.radiating_walls)
+            cur = nn
+        while ki < len(kids):                 # children at (or past) the far end
+            self._child(kids[ki][1], cur, parent_K=0.0); ki += 1
+        self._end(p, cur, A[-1], 0.0, 0.0)
+
+    def _pipe_engine(self, p, n0, A, L, Rh, kz, ky, yw, kids, parent_K):
+        """VocalTractLab's network: node per section (C + walls + heat loss), half-section L and R to each side; the
+        bun loss of a current is (K_from + K_to) / 2 sqrt(s); a section feeding two branches shares its half."""
+        w = self.w; S = len(A)
+        Lh = RHO * 0.5 * L / A
+        Kb = kz * L                               # the engine's K (rho len / A sqrt(q_eff) lining)
+        Cn = A * L / (RHO * C * C)
+        surf = 2 * np.sqrt(np.pi * A) * L
+        # where each child joins: the section whose middle is nearest (the engine's place)
+        mids = np.cumsum(L) - 0.5 * L
+        at = {}
+        for xk, ch in kids:
+            at.setdefault(int(np.argmin(np.abs(mids - xk))), []).append(ch)
+        nodes = []
+        for s in range(S):
+            Y = 1j * w * Cn[s] + ky[s] * L[s] * self.sjw
+            Ywl = yw[s] * L[s]                    # = 1/(jw M/S + B/S + K/(jw S)) with S = circ len
+            nodes.append(self.net.node(Y + Ywl, Ywl if p.radiating_walls else 0.0))
+        # into the first section, from where the pipe joins
+        self.net.series(n0, nodes[0], 1j * w * Lh[0] + Rh[0] + 0.5 * (parent_K + Kb[0]) * self.sjw)
+        for s in range(S):
+            common = 1j * w * Lh[s] + Rh[s]
+            if s in at:                           # a junction after this section's half
+                J = self.net.node()
+                self.net.series(nodes[s], J, common * np.ones(len(w)))
+                for ch in at[s]:
+                    self._child(ch, J, parent_K=Kb[s])
+                src, pre = J, 0.0
+            else:
+                src, pre = nodes[s], common
+            if s + 1 < S:
+                self.net.series(src, nodes[s + 1], pre + 1j * w * Lh[s + 1] + Rh[s + 1]
+                                + 0.5 * (Kb[s] + Kb[s + 1]) * self.sjw)
+            else:
+                self._end(p, src, A[s], pre, 0.0)
+
+    def _end(self, p, n, area, Zpre, _):
+        w = self.w
+        if p.end == "closed":
+            return
+        if p.end == "open":                       # ideal open end, p = 0 (textbook tests)
+            x = self.net.node(np.full(len(w), 1e12 + 0j))
+            self.net.series(n, x, Zpre * np.ones(len(w)) if not np.isscalar(Zpre) or Zpre != 0 else np.zeros(len(w), complex))
+            self.net.exits[p.name or f"exit{len(self.net.exits)}"] = x
+            return
+        if p.end == "matched":
+            Zl = RHO * C / area
+            if np.isscalar(Zpre) and Zpre == 0.0:
+                self.net.add_shunt(n, 1.0 / Zl * np.ones(len(w)))
+            else:
+                x = self.net.node(); self.net.series(n, x, Zpre); self.net.add_shunt(x, 1.0 / Zl * np.ones(len(w)))
+            return
+        # radiate
+        kind = self.head.get("kind", "baffle")
+        if kind == "sphere":
+            Zl = sphere_cap_load(area, self.head["a"], w)
+        elif kind == "baffle_exact":
+            Zl = baffled_piston_exact(area, w)
+        else:
+            Zl = piston_load(area, w)
+        Zd = RHO * C / area * p.damping
+        # the exit: a node whose shunt is (series part + load); the flow into it is the flow that leaves him
+        x = self.net.node(1.0 / (Zl + Zd + Zpre))
+        self.net.series(n, x, np.zeros(len(w), complex))
+        self.net.exits[p.name or f"exit{len(self.net.exits)}"] = x
+
+    def _child(self, ch, n, parent_K):
+        if isinstance(ch, Pipe):
+            self.pipe(ch, n, parent_K)
+        else:
+            self.side(ch, n, parent_K)
+
+    def side(self, s: Side, n, parent_K=0.0):
+        w = self.w
+        L = RHO * s.neck_L / s.neck_A
+        R = 8.0 * MU * np.pi * s.neck_L / s.neck_A ** 2 * s.loss
+        Cc = s.V / (RHO * C * C)
+        surf = 4 * np.pi * (3 * s.V / (4 * np.pi)) ** (2 / 3) * s.surface
+        M, B, K = s.wall
+        Zw = 1j * w * M / surf + B / surf + K / (1j * w * surf)
+        cav = self.net.node(1j * w * Cc + 1.0 / Zw)
+        self.net.series(n, cav, 1j * w * L + R + 0.5 * parent_K * self.sjw)
+        for _, k in s.kids:
+            self.side(k, cav, 0.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the airway tree
+# ---------------------------------------------------------------------------------------------------------------
+# Weibel (1963) model A: generation -> (diameter cm, length cm), human
+WEIBEL = [(1.8, 12.0), (1.22, 4.76), (0.83, 1.90), (0.56, 0.76), (0.45, 1.27), (0.35, 1.07), (0.28, 0.90),
+          (0.23, 0.76), (0.186, 0.64), (0.154, 0.54), (0.130, 0.46), (0.109, 0.39), (0.095, 0.33), (0.082, 0.27),
+          (0.074, 0.23), (0.066, 0.20), (0.060, 0.165)]
+
+
+def airway_tree(length0=6.0, area0=0.33, loss=1.0, dx=0.2, wall=None):
+    """Weibel's symmetric tree, scaled so its windpipe is length0 x area0, as its equivalent tube (all branches
+    alike: plane waves see exactly this), from the folds down, ending matched in the lungs. Losses: Kirchhoff's
+    boundary layer from each generation's own branch radius, x loss."""
+    sl = length0 / WEIBEL[0][1]; sa = area0 / (np.pi * WEIBEL[0][0] ** 2 / 4)
+    A, L, R = [], [], []
+    for z, (d, l) in enumerate(WEIBEL):
+        n = max(1, int(round(l * sl / dx)))
+        A += [2 ** z * np.pi * d ** 2 / 4 * sa] * n; L += [l * sl / n] * n; R += [d / 2 * np.sqrt(sa)] * n
+    return Pipe(np.array(A), np.array(L), wall=wall, loss="kirchhoff", lining=loss, rloss=np.array(R),
+                visc=False, end="matched", name="lungs")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the glottis
+# ---------------------------------------------------------------------------------------------------------------
+def glottal_impedance(w, area, flow, depth=0.3, length=1.0):
+    """The open glottis, linearized about its mean opening (area cm2) and flow (cm3/s): the kinetic loss's slope
+    rho U / A^2, a slit's friction 12 mu d l^2 / A^3, and the air's inertance rho d / A."""
+    return RHO * flow / area ** 2 + 12 * MU * depth * length ** 2 / area ** 3 + 1j * w * RHO * depth / area
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# one mouth saying one sound
+# ---------------------------------------------------------------------------------------------------------------
+class Tract:
+    """His tube (folds to lips) with everything joined to it, and the windpipe below the folds.
+
+    tube: Pipe from the folds to the lips (end="radiate"); its kids hold the nose (a Pipe) and side spaces.
+    sub: Pipe below the folds (the airway tree), or None (an ideal flow source: nothing below matters).
+    Zg: the glottis's impedance (F,) or None (ideal flow source).
+    head: dict(kind="baffle" | "baffle_exact" | "sphere", a=cm, theta=deg (the microphone), offsets={exit: deg}).
+    walls_heard: the yielding walls' motion is part of the sound (the engine's [bun] wall radiation)."""
+
+    def __init__(self, tube: Pipe, f, sub: Pipe | None = None, Zg=None, mode="exact", losses=None, head=None):
+        self.f = np.asarray(f, float); self.w = 2 * np.pi * np.maximum(self.f, 1e-3)
+        self.tube, self.sub, self.Zg, self.mode = tube, sub, Zg, mode
+        self.losses = losses or Losses(); self.head = head or dict(kind="baffle")
+
+    def build(self):
+        b = Builder(self.w, self.mode, self.losses, self.head)
+        net = b.net
+        gs = net.node(tag="below"); ga = net.node(tag="above")
+        Zg = self.Zg if self.Zg is not None else np.full(len(self.w), 1e30 + 0j)
+        self.glottis = net.series(gs, ga, Zg)
+        b.pipe(self.tube, ga)
+        if self.sub is not None:
+            b.pipe(self.sub, gs)
+        self.net = net; self.builder = b
+        return self
+
+    def _heard(self, flows, wall):
+        """Sum the openings' flows (and the walls') as heard at the microphone: jw x flow x the head's factor."""
+        h = self.head; kind = h.get("kind", "baffle"); w = self.w
+        tot = np.zeros(len(w), complex)
+        for name, U in flows.items():
+            D = 1.0
+            if kind == "sphere":
+                th = h.get("theta", 0.0) + h.get("offsets", {}).get(name, 0.0)
+                D = sphere_far(self._exit_area(name), h["a"], w, th)
+            tot = tot + D * U
+        if wall is not None:
+            D = 1.0
+            if kind == "sphere":
+                D = sphere_far(0.01, h["a"], w, h.get("theta", 0.0) + h.get("offsets", {}).get("walls", 0.0))
+            tot = tot + D * wall
+        return 1j * w * tot
+
+    def _exit_area(self, name):
+        def find(p):
+            if isinstance(p, Pipe):
+                if p.name == name:
+                    return float(np.asarray(p.A)[-1])
+                for _, k in p.kids:
+                    r = find(k)
+                    if r is not None:
+                        return r
+            return None
+        return find(self.tube) or 0.1
+
+    def voiced(self):
+        """The folds' source flow U_s in (Norton: U_s with Zg across it): the flow through the glottis U_g, and the
+        sound H at the microphone, both per unit U_s; and H_tube, the sound per unit U_g (the tube alone)."""
+        net = self.net
+        n1, n2 = net.e_n[self.glottis]
+        Y_above, s_above = net.admittance(n2, self.glottis)
+        if self.sub is not None:
+            Y_below, _ = net.admittance(n1, self.glottis)
+            Zb = 1.0 / Y_below
+        else:
+            Zb = 0.0
+        Za = 1.0 / Y_above
+        if self.Zg is None:
+            Ug = np.ones(len(self.w), complex)
+        else:
+            Ug = self.Zg / (self.Zg + Za + Zb)
+        P, flows, wall = net.propagate(s_above, np.ones(len(self.w), complex))
+        Ht = self._heard(flows, wall)
+        return dict(H=Ht * Ug, H_tube=Ht, Ug=Ug, Z_above=Za, Z_below=Zb, flows=flows, wall=wall)
