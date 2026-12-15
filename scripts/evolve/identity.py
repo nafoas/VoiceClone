@@ -144,10 +144,11 @@ class Identity:
         return out
 
     # --- comparing -------------------------------------------------------------------------------------------------
-    def compare(self, y):
+    def compare(self, y, m=None):
+        """m: this render's measure(), if already made (the same numbers, measured once)."""
         if not np.all(np.isfinite(y)) or np.sqrt(np.mean(y ** 2)) < 1e-12:
             return None
-        m, h = self.measure(y), self.his
+        m, h = (self.measure(y) if m is None else m), self.his
         fam = {}
         floor = h["mel"].max() - 60
         d = np.abs(np.maximum(m["mel"], floor) - np.maximum(h["mel"], floor)).mean(1)
@@ -177,9 +178,9 @@ class Identity:
         soft = lambda v: v if v <= 5 else 5 * (1 + np.log(v / 5))   # far beyond his (x5 the tolerance): compressed,
         return dict(families=fam, score=float(np.mean([soft(v) for v in fam.values()])))   # so one family can't drown the rest
 
-    def per_sound(self, y):
+    def per_sound(self, y, m=None):
         """For reports: each sound's spectrogram distance (dB) and loudness difference (dB) vs his."""
-        m, h = self.measure(y), self.his; floor = h["mel"].max() - 60
+        m, h = (self.measure(y) if m is None else m), self.his; floor = h["mel"].max() - 60
         d = np.abs(np.maximum(m["mel"], floor) - np.maximum(h["mel"], floor)).mean(1)
         L, Lh = m["loud"] - m["loud"].max(), h["loud"] - h["loud"].max()
         out = []

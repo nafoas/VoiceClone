@@ -100,7 +100,7 @@ def main():
         o0 = J.compare(y0); S["best"] = (o0["score"], x0, o0)
         print(f"generation 0 (the textbook start): {o0['score']:.3f} " + " ".join(f"{k} {v:.2f}" for k, v in o0["families"].items()), flush=True)
         E.listening(y0, OUT / f"{TAG}_g0000.wav"); np.save(OUT / f"{TAG}_best.npy", y0)
-    with Pool(4, initializer=E._load) as pool:
+    with Pool(int(os.environ.get("WORKERS", "4")), initializer=E._load) as pool:
         while S["gen"] < maxgen:
             t0 = time.time(); S["gen"] += 1; g = S["gen"]
             X = es.ask(); Y = pool.map(render, X)

@@ -900,6 +900,24 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   - then the room, mic and noise, taken out of the comparison's numbers only;
   - then whatever the mouth lacks.
 
+### 2026-12-15 01:37 UTC: Da Boss pauses evolution 2: the Branched Bnuy
+- **Paused** at generation 284 (best 3.210, its state saved). The mouth family has stayed near 7 since generation 1.
+- **His idea, "Branched Bnuy":** when progress slows, diagnose what keeps being too far off, and branch off to see if
+  an anatomical change in some direction helps, while the main mouth keeps going. No limit on how far the anatomy
+  changes. His rule: no improvement at the expense of everything else. And he stays small, harmonised rather than
+  forced (ROADMAP "THE BRANCHED BNUY").
+
+### 2026-12-15 01:48 UTC: the Branched Bnuy built and started
+- **The main run resumed** (01:40) on 2 cores: about 31 s per generation, up from 17 s.
+- **Built:**
+  - `anatomy.py`: 16 anatomy knobs. At 0 the tube is identical over 200 random shapes, the difference exactly 0.
+  - `branch.py`: watch, diagnose, scan, branch and judge.
+- **Checked:** the branch's start scores 3.196575, the same as the main's best, and the render is the same sample for
+  sample.
+- **First diagnosis (main at generation 297):** the aim is the mouth (6.76). Our F3 is too high in the four back
+  vowels and the r, F2 mostly too high, and the iː's F2 too low.
+- **Started** 01:48 UTC (out/evolve/branch_run.log).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

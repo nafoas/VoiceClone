@@ -50,6 +50,44 @@ further."*
   - Does his voice (scrunch, fold tension, push) change faster inside a sound than two shapes allow?
   - Each as an A/B: more freedom for one sound or one join only, and see whether that part comes in.
 
+## THE BRANCHED BNUY (Da Boss, 2026-12-15): anatomy branches beside the main mouth
+Da Boss (after pausing evolution 2 at generation 284, its mouth family stuck near 7): *"if progress temporarily slows,
+the algorithm automatically diagnoses what is wrong, if there are any continually repeating areas that are too far off
+or not improving (as with what is happening here), and then attempts to "Branch" off. It isn't the main mouth (yet) and
+the main mouth is still going, it's just that this Branched Bnuy attempts to see if an anatomical change in a certain
+direction could help him achieve this, with no rules as to how far the anatomy can be changed. The only rule is the one
+I previously wrote, that an improvement somewhere can't be at the expense of everything else, and, of course, that he
+stays small (within reason, don't forcibly block out changes just to keep him small, just keep his smallness in mind.
+Try to harmonize the change with the smallness)."*
+- **His anatomy as knobs** (`scripts/evolve/anatomy.py`): 16 of them. With every knob at 0 the mouth is exactly
+  today's (checked: the same samples). No knob has a limit of its own.
+  - lengths: his neck (how low the larynx sits), throat, mouth, lips;
+  - widths: throat, the back of the mouth, the front;
+  - shape: the palate's arch, the tongue's hump (height and breadth);
+  - his larynx: a vestibule above the folds, the laryngeal cavity;
+  - his cheek space, his nose's length and volume, his tissue's thickness.
+- **The driver** (`scripts/evolve/branch.py`), beside the main run (each on 2 of the 4 cores):
+  1. *Watch:* the main run has slowed when its best improved by less than 1 % in 50 generations.
+  2. *Diagnose:* a family is stuck when it is more than twice his tolerance and less than 3 % better than 100
+     generations ago. The furthest-off stuck family is the aim, with its details written down (which vowel's which
+     resonance, which sound's which band).
+  3. *Scan:* every knob one step each way, with the main mouth's best way of saying it. The (up to 4) knobs that
+     move the aim toward his clip are the branch's direction.
+  4. *Branch:* its own search over those knobs (unbounded) and how he says it (all 318 numbers, from the main's best,
+     so he re-learns to say it in the changed mouth). The aim counts twice.
+     - **His rule:** a try where any other family, or any sound, loses more than half of what the aim gains is refused.
+     - **His smallness:** his outer sizes are measured (head length and width, how low the larynx sits in his neck,
+       nose, cheeks). Growth costs a little: 0.05 per doubling, a tie-breaker, never a wall.
+  5. *Judge:* a branch succeeds if, when it stalls, it beats the main's best, no family and no sound ends worse than
+     where it started, and the aim is better. **A success does not become the main mouth.** It is saved with a
+     listening file (his clip, the main mouth, the branch) and an anatomy ledger in cm. Da Boss's ear and OK decide
+     (BUILD_RULES §5). Then the next direction (up to 3 per aim), or the next stuck family.
+- **First diagnosis (generation 297):** stuck are mouth 6.76, loudness 4.19, hum 3.56, spectrogram 2.88, purity 2.58.
+  The aim is the mouth:
+  - F3 is 21-69 % too high in ã, ɐ˞, ɹ and ũ;
+  - F2 is 15-65 % too high in most of them;
+  - the iː's F2 is 42-51 % too low (ours ~2.0 kHz, his ~3.3).
+
 ## THE METHOD BEFORE (Da Boss, 2026-12-14; revised 12-15): evolve how he says it, with his clip as the goal
 After hummy1_phrase.wav ("What exactly am I listening to? It doesn't sound right at all."), Da Boss:
 *"How about you abandon the previous month's stuff entirely. This is a new mouth where he says things a different way.
