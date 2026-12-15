@@ -1272,6 +1272,27 @@ sound, and a full pass with the folds; my proposal, needs his OK); 5 calculator 
   2.4-42 at other pushes. **Ledger: folds = r5 + the turbulent push; the fold's shape is an unknown the clip decides.**
   Report: docs/ONE_MOUTH_STEP3A.md. Continuing to 3b (walls).
 
+**21:30-22:20 UTC: One mouth Step 3b-3f, in progress (walls, head, hiss done; windpipe, nose, 3D tube running).**
+Report: docs/ONE_MOUTH_STEP3_PARTS.md.
+- Walls (3b), the stopped model's ũ, iː, ã, m at 176.4 kHz:
+  - rigid walls are 5-19 error bars off, and even reasonable soft walls differ by 2-7 bars, so the wall values are
+    unknowns for the clip.
+  - Fitted against 4 draws of separate values per region: one value everywhere fits the vowels but not the hum (2-7
+    bars); tube + nose gets closer; **throat, mouth and nose each with its own value fits every sound within 0.43
+    bars in 3 of 4 draws**.
+  - The one miss left lies below his lowest harmonic (100-186 Hz), where the clip has no reading. Giving the soft
+    palate its own value moves the miss into the hum's anti-resonance at 1.9 kHz, where his m is at the background.
+  - Measured human walls (Ishizaka et al. 1975) behave as one mass-spring-loss, which is what each engine region is:
+    the stand-in for the layered top rung (no rabbit wall data).
+- Head (3f): the infinite wall is 2-3 bars off above 2 kHz. A sphere his head's size is needed: size known to ±30 %
+  is enough; the microphone's angle is an unknown (60-90° moves it 1.3-2.1 bars; flagged: it tilts like the folds'
+  fall, an identifiability question for Step 5). Near field: within 0.43 bars at 10 cm. The 3D head solver
+  (bempp-cl) matches the textbook sphere within 0.017 dB; the rabbit-shaped stand-in head is next.
+- Hiss (3e): the engine's fixed human noise corners (5, 1.5, 0.5 kHz) are 3-14 bars off the size-scaled rule in the
+  clip's own ɕ, t, p bands at any size he could be: the hiss rule must scale with him (a [bun] option, Step 4).
+  Measured-effects sources (Shadle, Pont 2019) not available as numbers: the free-corner low-pass is the stand-in.
+- The fold simulators got a per-slice windpipe loss (for the airway tree); old runs bit-identical (checked).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
