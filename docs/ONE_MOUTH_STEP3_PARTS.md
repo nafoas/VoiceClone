@@ -205,6 +205,43 @@ through them. It adds its own resonances and holes, and it changes the folds' pu
 
 ---
 
+## 3d. His nose and sinuses
+
+**How it was tested** (`scripts/onemouth/step3d_nose.py`):
+- the stopped model's nasal sounds (n, ã, m, ũ), at 176.4 kHz, with their mouth shapes, walls and nostril scrunch
+  unchanged;
+- the nose built at each rung **from the same measured rabbit nose** the stopped model used: Corley's CT-measured
+  rabbit nasal airway scaled to his weight, Bakici 2020's sinuses, and Xi 2019's olfactory dead end:
+  - n1: one round passage holding both sides' air;
+  - n2: two passages (the septum), as measured;
+  - n3: n2 plus the labyrinth: the lining's true folded surface, and the olfactory dead ends;
+  - n4: n3 plus the sinuses (maxillary, each as two chambers; dorsal conchal). This is the stopped model's whole
+    nose; the test reproduces its sounds within 0.24 dB.
+- Every rung keeps his cheek pocket off the mouth, which is not part of the nose.
+  - (A first run removed it by mistake: it shares the engine's pocket slots with the nose's side chambers. Caught
+    because ã's mouth resonances moved, and rerun.)
+- **Full detail** (the scanned rabbit nasal cavity with every turbinate, solved in 3D) is not available here. n4,
+  built from the measured volumes, surfaces and openings, is the stand-in, named as one.
+
+**Result 1: each step changes the nasal sounds beyond his error bars.** Worst gap from one rung to the next, in bars
+(share of frequencies beyond 1 bar):
+
+| Sound | n1 → n2 (septum) | n2 → n3 (labyrinth) | n3 → n4 (sinuses) |
+|---|---|---|---|
+| n | 4.3 (7 %) | 7.0 (19 %) | 5.8 (23 %) |
+| m | 1.9 (10 %) | 7.7 (13 %) | 5.8 (63 %) |
+| ũ | 3.6 (7 %) | 7.2 (18 %) | 5.9 (23 %) |
+| ã | 1.4 (3 %) | 1.7 (6 %) | 1.2 (2 %) |
+
+- The nasal consonants and ũ feel every part of the nose; ã (a small opening into the nose) hardly does.
+- The labyrinth (the folded lining's loss) and the sinuses each move them 6-8 bars.
+
+Picture: `analysis/onemouth/step3d_nose.png`.
+
+NOSE_FIT
+
+---
+
 ## 3e. The hiss
 
 **What makes his hiss:** air rushing through a narrow gap hits an obstacle (the teeth for ɕ and t; the lips for p) and
