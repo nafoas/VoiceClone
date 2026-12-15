@@ -26,8 +26,8 @@ How it works (beside the main evolution, evolve2.py, which keeps going on its ow
             mouth's 318 numbers, from its best), aimed at his clip in every regard (the main's total, the aim counting
             twice), in stretches: RE-LEARN (he re-learns to say it in the changed mouth), REFINE (finer steps), and
             CLOSE (aimed at the every-way test of step 6: the plain total plus every gap where the branch is behind the
-            main mouth as it is when the stretch starts, families above his tolerance and sounds more than 3 dB from
-            his, aiming 0.02 inside).
+            main mouth as it is now (looked at again every LEARN_EVERY generations, as the main moves on), families
+            above his tolerance and sounds more than 3 dB from his, aiming 0.02 inside).
             Learning from the main mouth (Da Boss 12-15: "allow it to see what the main mouth does. Don't enforce it"):
             each generation 2 borrowed tries (the branch's best with one thing the main mouth does better: a sound's
             whole way of being said, a sound's voice, the voice everywhere, the timing of the joins, or its whole way of
@@ -384,21 +384,26 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
                                                "CMA_diagonal": True, "popsize": POP, "seed": 1216, "verbose": -9})
         o0 = pool.map(_eval, [(z0[:n], anat_of(z0))])[0]
         S = dict(gen=0, best=(None, np.array(z0), o0), last_gain=0, target=target)
+    S["target"] = target
     if target is None:
         fit = lambda o: fitness(o, base, aim, rule=cfg["rule"])
-    else:                             # close the gaps: the plain total + 5 x every gap behind the main mouth
+    else:                             # close the gaps: the plain total + 5 x every gap behind the main mouth (as it is now)
         fit = lambda o: ((100.0, False) if o is None else
-                         (o["score"] + 5.0 * sum(gaps(o, target).values()) + SMALL * o["small"], True))
+                         (o["score"] + 5.0 * sum(gaps(o, S["target"]).values()) + SMALL * o["small"], True))
     if S["best"][0] is None:
         S["best"] = (fit(S["best"][2])[0], S["best"][1], S["best"][2])
         print(f"  {tag} {phase}: starts at fit {S['best'][0]:.3f}, total {S['best'][2]['score'] if S['best'][2] else None}"
               + (f", behind the main mouth in {gaps(S['best'][2], target)}" if target is not None else ""), flush=True)
     Lr = S.setdefault("learn", dict(at=-LEARN_EVERY, xm=None, list=[], i=0, taken=[]))
+    Lr["at"] = -LEARN_EVERY           # (re)started: look at the main mouth now
     while S["gen"] < MAXGEN:
         t0 = time.time(); S["gen"] += 1; g = S["gen"]
         if g - Lr["at"] >= LEARN_EVERY:            # look at the main mouth again (it keeps evolving)
             _, _, xm, _ = main_state(); om = pool.map(_eval, [(xm, base_anat)])[0]
             Lr.update(at=g, xm=np.array(xm), list=borrow_list(S["best"][2], om) if om and S["best"][2] else [], i=0)
+            if target is not None and om is not None:   # close: the gaps follow the main mouth as it moves on
+                S["target"] = target = om
+                S["best"] = (fit(S["best"][2])[0], S["best"][1], S["best"][2])
         H = [Lr["list"][(Lr["i"] + j) % len(Lr["list"])] for j in range(min(LEARN, len(Lr["list"])))]
         Lr["i"] += len(H); ZH = [borrowed(S["best"][1], Lr["xm"], gr) for gr in H]
         Z = es.ask(); O = pool.map(_eval, [(z[:n], anat_of(z)) for z in list(Z) + ZH])
@@ -426,7 +431,7 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
                    gen_fit=round(F[k], 4), median=round(float(np.median(F)), 4), sigma=round(float(es.sigma), 4),
                    tries_breaking_rule=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in own(S["best"][1]).items()},
                    small=round(ob["small"], 3), secs=round(time.time() - t0, 1), families={a: round(b, 3) for a, b in ob["families"].items()},
-                   **({"behind_main": gaps(ob, target)} if target is not None else {}),
+                   **({"behind_main": gaps(ob, S["target"])} if target is not None else {}),
                    learned_from_main=took, borrowed_tries=[borrow_label(gr) for gr in H])
         open(log_path, "a").write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  {tag} {phase} gen {g}: fit {rec['fit']:.3f} total {rec['total']:.3f} {aim} {rec['aim']:.2f} anatomy {rec['anatomy']} "
