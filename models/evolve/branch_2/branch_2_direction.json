@@ -1,0 +1,617 @@
+{
+ "capacity_now": {
+  "capacity": 3.1414580331981163,
+  "F1": 6.4,
+  "F2": 24.4,
+  "F3": 10.2,
+  "small": 0.0
+ },
+ "singles": [
+  {
+   "knob": "none",
+   "steps": 0,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "neck",
+   "steps": -2,
+   "capacity": 3.873,
+   "F1": 12.1,
+   "F2": 28.1,
+   "F3": 13.7,
+   "small": 0.0
+  },
+  {
+   "knob": "neck",
+   "steps": -1,
+   "capacity": 3.572,
+   "F1": 10.0,
+   "F2": 27.5,
+   "F3": 9.9,
+   "small": 0.0
+  },
+  {
+   "knob": "neck",
+   "steps": 1,
+   "capacity": 3.112,
+   "F1": 9.7,
+   "F2": 23.3,
+   "F3": 9.4,
+   "small": 0.227
+  },
+  {
+   "knob": "neck",
+   "steps": 2,
+   "capacity": 3.135,
+   "F1": 9.7,
+   "F2": 22.9,
+   "F3": 10.9,
+   "small": 0.471
+  },
+  {
+   "knob": "pharynx",
+   "steps": -2,
+   "capacity": 3.619,
+   "F1": 10.7,
+   "F2": 27.1,
+   "F3": 11.6,
+   "small": 0.0
+  },
+  {
+   "knob": "pharynx",
+   "steps": -1,
+   "capacity": 3.468,
+   "F1": 5.3,
+   "F2": 27.3,
+   "F3": 11.4,
+   "small": 0.0
+  },
+  {
+   "knob": "pharynx",
+   "steps": 1,
+   "capacity": 3.113,
+   "F1": 4.4,
+   "F2": 24.4,
+   "F3": 10.7,
+   "small": 0.076
+  },
+  {
+   "knob": "pharynx",
+   "steps": 2,
+   "capacity": 3.17,
+   "F1": 9.4,
+   "F2": 24.3,
+   "F3": 8.6,
+   "small": 0.166
+  },
+  {
+   "knob": "mouth",
+   "steps": -2,
+   "capacity": 4.444,
+   "F1": 13.7,
+   "F2": 30.8,
+   "F3": 18.6,
+   "small": 0.0
+  },
+  {
+   "knob": "mouth",
+   "steps": -1,
+   "capacity": 4.087,
+   "F1": 13.3,
+   "F2": 28.1,
+   "F3": 16.9,
+   "small": 0.0
+  },
+  {
+   "knob": "mouth",
+   "steps": 1,
+   "capacity": 2.881,
+   "F1": 4.5,
+   "F2": 24.1,
+   "F3": 4.7,
+   "small": 0.25
+  },
+  {
+   "knob": "mouth",
+   "steps": 2,
+   "capacity": 2.81,
+   "F1": 9.8,
+   "F2": 21.9,
+   "F3": 4.0,
+   "small": 0.512
+  },
+  {
+   "knob": "lips",
+   "steps": -2,
+   "capacity": 3.366,
+   "F1": 10.3,
+   "F2": 24.9,
+   "F3": 11.1,
+   "small": 0.0
+  },
+  {
+   "knob": "lips",
+   "steps": -1,
+   "capacity": 3.241,
+   "F1": 5.6,
+   "F2": 24.6,
+   "F3": 12.3,
+   "small": 0.0
+  },
+  {
+   "knob": "lips",
+   "steps": 1,
+   "capacity": 3.338,
+   "F1": 8.6,
+   "F2": 25.2,
+   "F3": 11.2,
+   "small": 0.01
+  },
+  {
+   "knob": "lips",
+   "steps": 2,
+   "capacity": 3.148,
+   "F1": 9.0,
+   "F2": 24.1,
+   "F3": 9.0,
+   "small": 0.022
+  },
+  {
+   "knob": "throat_w",
+   "steps": -2,
+   "capacity": 3.368,
+   "F1": 12.1,
+   "F2": 24.1,
+   "F3": 11.2,
+   "small": 0.0
+  },
+  {
+   "knob": "throat_w",
+   "steps": -1,
+   "capacity": 3.378,
+   "F1": 10.8,
+   "F2": 24.9,
+   "F3": 10.9,
+   "small": 0.0
+  },
+  {
+   "knob": "throat_w",
+   "steps": 1,
+   "capacity": 3.388,
+   "F1": 10.1,
+   "F2": 25.2,
+   "F3": 11.1,
+   "small": 0.322
+  },
+  {
+   "knob": "throat_w",
+   "steps": 2,
+   "capacity": 3.601,
+   "F1": 8.0,
+   "F2": 27.3,
+   "F3": 12.8,
+   "small": 0.644
+  },
+  {
+   "knob": "back_w",
+   "steps": -2,
+   "capacity": 3.409,
+   "F1": 11.7,
+   "F2": 26.1,
+   "F3": 7.4,
+   "small": 0.0
+  },
+  {
+   "knob": "back_w",
+   "steps": -1,
+   "capacity": 3.086,
+   "F1": 9.1,
+   "F2": 23.7,
+   "F3": 8.3,
+   "small": 0.0
+  },
+  {
+   "knob": "back_w",
+   "steps": 1,
+   "capacity": 3.354,
+   "F1": 8.0,
+   "F2": 25.1,
+   "F3": 12.2,
+   "small": 0.322
+  },
+  {
+   "knob": "back_w",
+   "steps": 2,
+   "capacity": 3.28,
+   "F1": 5.4,
+   "F2": 24.1,
+   "F3": 14.0,
+   "small": 0.644
+  },
+  {
+   "knob": "front_w",
+   "steps": -2,
+   "capacity": 3.388,
+   "F1": 4.3,
+   "F2": 25.3,
+   "F3": 14.2,
+   "small": 0.0
+  },
+  {
+   "knob": "front_w",
+   "steps": -1,
+   "capacity": 3.294,
+   "F1": 8.8,
+   "F2": 24.2,
+   "F3": 12.2,
+   "small": 0.0
+  },
+  {
+   "knob": "front_w",
+   "steps": 1,
+   "capacity": 3.04,
+   "F1": 4.7,
+   "F2": 23.7,
+   "F3": 10.5,
+   "small": 0.0
+  },
+  {
+   "knob": "front_w",
+   "steps": 2,
+   "capacity": 3.223,
+   "F1": 6.7,
+   "F2": 25.7,
+   "F3": 8.7,
+   "small": 0.222
+  },
+  {
+   "knob": "palate",
+   "steps": -2,
+   "capacity": 6.001,
+   "F1": 38.2,
+   "F2": 31.8,
+   "F3": 15.1,
+   "small": 0.0
+  },
+  {
+   "knob": "palate",
+   "steps": -1,
+   "capacity": 3.822,
+   "F1": 16.2,
+   "F2": 25.6,
+   "F3": 13.4,
+   "small": 0.0
+  },
+  {
+   "knob": "palate",
+   "steps": 1,
+   "capacity": 3.316,
+   "F1": 9.7,
+   "F2": 24.1,
+   "F3": 12.2,
+   "small": 0.0
+  },
+  {
+   "knob": "palate",
+   "steps": 2,
+   "capacity": 3.552,
+   "F1": 9.2,
+   "F2": 26.3,
+   "F3": 13.0,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue",
+   "steps": -2,
+   "capacity": 3.597,
+   "F1": 10.0,
+   "F2": 25.8,
+   "F3": 14.4,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue",
+   "steps": -1,
+   "capacity": 3.495,
+   "F1": 9.5,
+   "F2": 25.0,
+   "F3": 14.2,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue",
+   "steps": 1,
+   "capacity": 3.227,
+   "F1": 9.1,
+   "F2": 24.2,
+   "F3": 10.5,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue",
+   "steps": 2,
+   "capacity": 3.82,
+   "F1": 19.4,
+   "F2": 24.9,
+   "F3": 9.9,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue_w",
+   "steps": -2,
+   "capacity": 3.413,
+   "F1": 11.2,
+   "F2": 25.1,
+   "F3": 10.8,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue_w",
+   "steps": -1,
+   "capacity": 3.475,
+   "F1": 11.7,
+   "F2": 25.7,
+   "F3": 10.4,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue_w",
+   "steps": 1,
+   "capacity": 3.266,
+   "F1": 6.2,
+   "F2": 24.7,
+   "F3": 12.2,
+   "small": 0.0
+  },
+  {
+   "knob": "tongue_w",
+   "steps": 2,
+   "capacity": 3.229,
+   "F1": 5.8,
+   "F2": 23.9,
+   "F3": 13.3,
+   "small": 0.0
+  },
+  {
+   "knob": "vestibule",
+   "steps": 1,
+   "capacity": 3.247,
+   "F1": 8.9,
+   "F2": 23.7,
+   "F3": 12.3,
+   "small": 0.118
+  },
+  {
+   "knob": "vestibule",
+   "steps": 2,
+   "capacity": 3.106,
+   "F1": 5.2,
+   "F2": 24.0,
+   "F3": 10.9,
+   "small": 0.227
+  },
+  {
+   "knob": "larcav",
+   "steps": -2,
+   "capacity": 4.035,
+   "F1": 11.7,
+   "F2": 28.2,
+   "F3": 17.0,
+   "small": 0.0
+  },
+  {
+   "knob": "larcav",
+   "steps": -1,
+   "capacity": 3.619,
+   "F1": 9.5,
+   "F2": 26.3,
+   "F3": 14.2,
+   "small": 0.0
+  },
+  {
+   "knob": "larcav",
+   "steps": 1,
+   "capacity": 3.065,
+   "F1": 4.9,
+   "F2": 23.5,
+   "F3": 11.4,
+   "small": 0.107
+  },
+  {
+   "knob": "larcav",
+   "steps": 2,
+   "capacity": 3.596,
+   "F1": 4.6,
+   "F2": 26.2,
+   "F3": 16.2,
+   "small": 0.233
+  },
+  {
+   "knob": "cheek",
+   "steps": -2,
+   "capacity": 3.139,
+   "F1": 8.6,
+   "F2": 23.0,
+   "F3": 11.7,
+   "small": 0.0
+  },
+  {
+   "knob": "cheek",
+   "steps": -1,
+   "capacity": 3.178,
+   "F1": 5.7,
+   "F2": 24.4,
+   "F3": 11.5,
+   "small": 0.0
+  },
+  {
+   "knob": "cheek",
+   "steps": 1,
+   "capacity": 3.343,
+   "F1": 8.7,
+   "F2": 25.3,
+   "F3": 11.0,
+   "small": 0.107
+  },
+  {
+   "knob": "cheek",
+   "steps": 2,
+   "capacity": 3.338,
+   "F1": 9.1,
+   "F2": 24.5,
+   "F3": 12.4,
+   "small": 0.215
+  },
+  {
+   "knob": "nose",
+   "steps": -2,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "nose",
+   "steps": -1,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "nose",
+   "steps": 1,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.322
+  },
+  {
+   "knob": "nose",
+   "steps": 2,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.644
+  },
+  {
+   "knob": "nose_vol",
+   "steps": -2,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "nose_vol",
+   "steps": -1,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "nose_vol",
+   "steps": 1,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.107
+  },
+  {
+   "knob": "nose_vol",
+   "steps": 2,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.215
+  },
+  {
+   "knob": "walls",
+   "steps": -2,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "walls",
+   "steps": -1,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "walls",
+   "steps": 1,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  },
+  {
+   "knob": "walls",
+   "steps": 2,
+   "capacity": 3.141,
+   "F1": 6.4,
+   "F2": 24.4,
+   "F3": 10.2,
+   "small": 0.0
+  }
+ ],
+ "helpful": [
+  "mouth",
+  "front_w",
+  "larcav",
+  "back_w",
+  "vestibule"
+ ],
+ "joint": {
+  "anatomy": {
+   "mouth": 0.5536905757032453,
+   "front_w": 0.4726827890192527,
+   "larcav": -0.10172940342059386,
+   "back_w": -0.35057971615086797,
+   "vestibule": 1.898191939460485
+  },
+  "result": {
+   "capacity": 2.642407155771677,
+   "F1": 7.4,
+   "F2": 20.9,
+   "F3": 5.8,
+   "small": 0.523510480126859
+  },
+  "history": [
+   2.835,
+   2.749,
+   2.749,
+   2.716,
+   2.716,
+   2.714,
+   2.714,
+   2.669,
+   2.669,
+   2.669,
+   2.669,
+   2.669,
+   2.669,
+   2.669
+  ]
+ }
+}
