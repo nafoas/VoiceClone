@@ -40,6 +40,15 @@ further."*
 - **The room, the mic, the noise** (Da Boss 12-15, later, "only once we get there"): measure the room's echo, the
   microphone and the background noise in his clip, and take them out of the comparison's numbers so they don't count
   against him. *"Don't change the actual clip itself or remove it from the clip."*
+- **At a wall, check his expressiveness first** (Da Boss 12-15: *"are we sure that each sound only getting two shapes
+  is a fine enough grain? If we hit a wall ... maybe we should see if we aren't letting him be as expressive as he
+  should be"*):
+  - Where does the leftover difference sit inside each sound? If it is in the middle of his longer sounds (ã 145 ms,
+    first n 105 ms, iː 200 ms), a curve that a straight start-to-end glide can't follow, give that sound more shapes.
+  - Are the movements between sounds too plain? They have one speed and a symmetric ease in and out. His may lead,
+    lag or overshoot.
+  - Does his voice (scrunch, fold tension, push) change faster inside a sound than two shapes allow?
+  - Each as an A/B: more freedom for one sound or one join only, and see whether that part comes in.
 
 ## THE METHOD BEFORE (Da Boss, 2026-12-14; revised 12-15): evolve how he says it, with his clip as the goal
 After hummy1_phrase.wav ("What exactly am I listening to? It doesn't sound right at all."), Da Boss:
