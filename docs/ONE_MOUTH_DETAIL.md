@@ -5,6 +5,22 @@ WORKPLAN Step 3i (ONE_MOUTH_PLAN 3b.4), 2026-12-15. For every part of him it rec
 - what was a stand-in;
 - what lies outside every measured range.
 
+**In plain words:** almost every part of him matters to his sound, more than his clip's error bars allow a shortcut:
+- his folds need real 3D tissue and the air's turbulent push (that is where "alive" comes from);
+- below the folds, a branching airway tree;
+- in his nose, both passages, the folded lining and the sinuses;
+- around his mouth, his head;
+- in his mouth, its side pockets.
+
+Only the walls and the head can be simpler than full detail:
+- three wall values (throat, mouth, nose) are enough for what his clip can hear;
+- a sphere is enough for his head.
+
+What each part's sizes are is left for his clip to decide.
+
+**This is a STOP point in the workplan.** Per Da Boss's instruction to keep working, it is treated as a REPORT point:
+it is reported when he asks, and the work goes on to Step 4.
+
 **The calculator (Step 4) is built to this ledger.** If a round of the elimination game later fails everywhere, this
 is the first place to look for the missing detail.
 
@@ -99,6 +115,10 @@ Each item is a [bun] engine option; the default build renders bit-identically.
 2. The hiss rule scaled to his size: noise corners × 1/size, area thresholds × size².
 3. The head: the sphere's radiation filter in place of the infinite wall, with the microphone's angle as a setting.
 4. The folds: r5 (3D tissue) coupled to the tube. In the fold simulator it is already coupled to plain tubes.
+5. More side-pocket slots: the cheek, the sinuses' chambers and the dorsal conchal sinuses already fill most of them,
+   and the tube's side branches (beside the larynx, under the tongue, between the teeth) need their own.
+- Already in the engine: walls per region (throat, mouth, nose), the full measured nose, side pockets, and the
+  176.4 kHz grain.
 
 ## Outside every measured range (flagged)
 - One corner of the folds' Strouhal range (highest pitch, thickest fold, least flow): 0.117, above the quasi-steady
