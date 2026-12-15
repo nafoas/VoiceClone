@@ -81,49 +81,38 @@ Such things are listed as such. They do not affect his voice. For seeing him (St
 | His folds' pulse | the harmonics' strengths, estimated together with the tube, never through an assumed mouth | every voiced sound |
 | Movement timing | how the resonances travel through each join | every join |
 
-**Steps** (each ends with its done-when check; nothing is fitted until step 1 is done):
-0. **The survey plan** (`docs/ONE_MOUTH.md`). Every unknown, the feature or features of the clip that measure it,
-   and the precision expected. Also whatever the clip cannot measure, and why.
-1. **Prove it fixes one mouth** (identifiability).
-   - The tube math: exact chain-matrix acoustics with the walls' losses, the nose and the side spaces (`capacity.py`'s
-     core, extended to sharpness and holes). It is first checked against the engine on the same shapes, so that the
-     physics we read with is the physics we render with.
-   - With it, compute how much every measurement moves when each unknown moves, at many plausible mouths. From that
-     and the clip's measurement noise (step 2), calculate which unknowns the measurements fix, and how precisely.
-   - Where one is left loose, the calculation names it. Find another feature or sound that measures it, and repeat.
-   - **Done when:** a table, unknown by unknown, of its value's precision (±). Every loose unknown is either
-     pinned or proven to make no difference to the sound.
-2. **Measure the clip**, all of it ("Nannarmunis ... peet teet tee"), at the finest grain the recording allows.
-   - Every 5 ms: every resonance with its sharpness, every hole, his pitch and pulse.
-   - Each with error bars from repeated estimates and from more than one method.
-   - His pitch (214-390 Hz) spaces his harmonics widely, which hides the resonances between them; the methods must
-     read across several cycles and say how sure they are.
-   - What the recording cannot give is marked: the room, the microphone and the background noise (Da Boss 12-15:
-     measured and taken out of the comparison's numbers only, never out of the clip), and above ~5 kHz.
-3. **Solve for the one mouth.** One anatomy shared by all his sounds, each sound's shape and his folds' pulse,
-   consistent with every measurement at once, with error bars.
-   - No scoring search over broad averages.
-   - The answer is the one step 1 proved the clip fixes. Nothing fitted afterwards may override it.
-4. **Render it and listen** (🎧, sealed predictions first).
-   - The mouth is proven from the clip. If it still squeaks in the engine, the fault is in the engine or in how his
-     voice enters it, not in the mouth.
-   - That is the clean test of the foundation that was never made.
-5. **Then** his way of talking (Step 7), new things (Step 8) and seeing him say it (Step 10), all from that one
-   mouth.
+**The full plan: `docs/ONE_MOUTH_PLAN.md`** (Da Boss 12-15: *"fully flesh out the plan before we start, to avoid
+flinging in a random direction ... figure out exactly how we plan to objectively convert a sound to an anatomical
+configuration"*). **Not started until he approves it.** In short:
+- **The calculator:** for any mouth, it predicts exactly what the recording would contain: his folds' pulse, his
+  tube, his nose and side spaces, the room, the microphone and the noise.
+- **The measurements:** the recording's raw facts, every harmonic of every cycle and every noise band, each with an
+  error bar. Not summary numbers.
+- **The proof first:**
+  - On fake recordings of known mouths (rabbit, child, adult, odd), the whole procedure must find the true mouth
+    blind, within its own error bars.
+  - It must name what it cannot pin down.
+  - Only then is his clip solved.
+- **The order** (each step is done, and reported, before the next):
+  - A. his OK;
+  - B. the calculator;
+  - C. the calculator checked against the engine. This may find the squeak.
+  - D. the measurements;
+  - E. the proof;
+  - F. his clip solved;
+  - G. rendered and heard.
 
-**Unchanged:**
-- no post-processing; one anatomy, many movements;
-- the gold rebuild is the judge, never the answer (CLAUDE.md);
-- sealed predictions before any listening file;
-- his ear is final.
-
-**Open, Da Boss's call (RULE ZERO; asked 12-15):** what if the measurements say the mouth that made the clip is
-bigger than a rabbit's? The evidence so far disagrees:
-- his pitch is below what rabbit folds do (HIS_BUZZ §3);
-- the 12-15 capacity test says today's 9.7 cm tube cannot reach his "oo" or "ee";
-- the 11-19 reading said ~9 cm can account for him once side spaces are counted.
-
-Until he answers, his size is measured and reported, never adopted.
+**Rules (Da Boss 12-15: *"abandon all the rules determining what mouths he can and can't have. I prefer him
+sounding like the clip at this stage"*):**
+- **Dropped:** he is small, bun biology, his one adaptation, the ±15 % limits, the smallness cost. The clip decides
+  his mouth, size included.
+- **Kept:** physics, no post-processing, his ear as the final judge, sealed predictions, the gold rebuild as judge
+  only.
+- **Asked, awaiting his answer** (ONE_MOUTH_PLAN §9):
+  - keep one anatomy for every sound?
+  - solve his folds' pulse together with his mouth, replacing the recovered buzz?
+  - the definition of "one": every mouth within the error bars sounds the same as the recording, to within its
+    noise?
 
 **Stopped (12-15 15:42):** the evolution (generation 1112, 2.428) and the Branched Bnuy (branch 3). Both are saved
 and resumable (models/evolve/), and the hourly keep-alive is disabled. The sections below are the record.

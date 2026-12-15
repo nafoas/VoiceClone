@@ -1,5 +1,13 @@
 # Building Prince's voice: what changes are allowed
 
+> **SUSPENDED (Da Boss, 2026-12-15): every rule on which mouths he can have.** *"I do feel like we should abandon
+> all the rules determining what mouths he can and can't have. I prefer him sounding like the clip at this stage."*
+> - Suspended: rule 0 (he is small), bun biology (4), his one adaptation, the ±15 % limits and their approvals
+>   (§5), the smallness cost. The clip decides his mouth, size included.
+> - Still in force: physics (3), no post-processing (2), his ear, sealed predictions, the gold as judge only.
+> - One anatomy for every sound (5) and his recovered buzz as the source (2b) are open questions to him
+>   (`docs/ONE_MOUTH_PLAN.md` §9).
+
 > **RULE ZERO (Da Boss): "from now on, if you deviate from my idea, I need you to
 > actually tell me that first."** When Da Boss gives an approach and it fails or
 > I want to do something else, STOP and say so plainly, *before* doing it: what

@@ -1135,6 +1135,22 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **Open (his call):** if the measurements say the mouth that made the clip is bigger than a rabbit's, does the clip
   win?
 
+### 2026-12-15 16:02 UTC: the full plan written (docs/ONE_MOUTH_PLAN.md); rules on his mouth suspended
+- **Da Boss:**
+  - *"We should fully flesh out the plan before we start ... figure out exactly how we plan to objectively convert a
+    sound to an anatomical configuration."*
+  - *"Abandon all the rules determining what mouths he can and can't have. I prefer him sounding like the clip at
+    this stage."* (BUILD_RULES: suspended.)
+- **The plan:**
+  - a calculator from any mouth to the recording;
+  - the recording's raw facts with error bars;
+  - a proof on fake recordings of known mouths that the procedure finds the one true mouth blind;
+  - only then his clip; then render and listen.
+  - The calculator is checked against the engine first, which may find the squeak.
+- **Three questions to him** (§9): one anatomy for every sound; his pulse solved together with his mouth; the
+  definition of "one".
+- Nothing started.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

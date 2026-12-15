@@ -1,0 +1,381 @@
+# The one mouth: how a sound is turned into the mouth that made it (the full plan)
+
+Da Boss (2026-12-15):
+- *"Instead of reconstructing the mouth from the clip, we reconstruct the clip from the mouth ... narrow down the
+  number of possible mouths that could have said the clip, down to one ... It exists somewhere, and it can be
+  found."*
+- *"His mouth is only a certain way, though, and we need to figure out an objective and scientific way to narrow it
+  down to one."*
+- *"We should fully flesh out the plan before we start, to avoid flinging in a random direction with only marginal
+  planning. We should figure out exactly how we plan to objectively convert a sound to an anatomical
+  configuration."*
+- *"I do feel like we should abandon all the rules determining what mouths he can and can't have. I prefer him
+  sounding like the clip at this stage."*
+
+**Status:** a plan only. Nothing here is started until Da Boss approves it. It is the detail behind ROADMAP "THE
+METHOD NOW".
+
+---
+
+## 1. The problem, stated exactly
+
+What reached the microphone was made by a chain of things, every one of them unknown:
+
+```
+his lungs -> his folds' pulse -> his tube (throat, mouth, lips; nose; side spaces) -> out of lips and nostrils
+          -> the room -> the microphone -> the recording (+ background noise)
+```
+
+- **The data:** the recording, 2.5 s, 48 kHz.
+  - "Nannarmunis" (10 sounds) and "pee tee tee" (9 more segments).
+  - A silent pause at 1.12-1.46 s.
+- **The unknowns:** everything in that chain.
+  - **His anatomy, one for every sound:** the lengths and widths of his tube, his nose and its side spaces, and
+    how soft his walls are.
+  - **Each sound's shape:** the width at every point along the tube, how far the soft palate is open, and where and
+    how tightly the tube is closed.
+  - **The movements:** the timing of every movement between sounds.
+  - **His folds' pulse:** its shape and strength, cycle by cycle.
+  - **The room and microphone:** one fixed filter for the whole clip, plus the room's echo.
+  - **The background noise.**
+
+**What "one mouth" means, objectively.** A mouth is *the* answer when two things hold:
+- every mouth that fits the recording within its own noise is that mouth, give or take error bars;
+- every mouth inside those error bars would make a recording the real one cannot tell apart from it.
+
+This is the strongest statement any measurement can make. It is the same sense in which a GPS fix is "one
+position".
+
+The method is a calculator plus a proof:
+1. **The calculator** predicts, for any mouth, exactly what the recording would contain (section 3).
+2. **The search** finds which mouths make the prediction match the recording within its noise (section 6).
+3. **The proof** is done before the real clip is touched, on fake recordings of mouths we know (section 5). It
+   shows that the procedure always finds the one true mouth, and states how precisely. Uniqueness is proven, not
+   hoped for.
+
+---
+
+## 2. Why this can narrow it to one (and where it might not)
+
+The classic difficulty, known since the 1960s-70s (Mermelstein 1967; Atal, Chang, Mathews & Tukey 1978): many
+different tubes share the same first three resonances. Every method that read only F1-F3 found a whole family of
+mouths. That includes our capacity test of 12-15 and Wakita's method of 11-19.
+
+Two old results show the way out. Schroeder 1967, and Gopinath & Sondhi 1970, showed that a tube's shape *is*
+fixed uniquely once enough independent acoustic facts are known about it, such as its resonances under two different
+end conditions. The plan is built to collect enough independent facts. These are the satellites:
+
+| Fact in the recording | What it pins down | Where |
+|---|---|---|
+| **All the resonances**, F1 up to ~6 kHz, not just three | the shape along the tube. Each resonance weighs the widths at different places. | every voiced sound |
+| **The spacing of the resonances** | the tube's total length (formant dispersion; Fitch 1997) | the vowels: ã ɐ˞ ũ and four iː |
+| **How sharp each resonance is** (its bandwidth) | the *actual* widths. Resonance pitches depend only on how widths compare; narrow tubes lose more energy to their walls (Sondhi & Schroeter 1987). | every voiced sound |
+| **The holes (anti-resonances)** in nasal sounds | the closed mouth cavity's length. In the m it is closed at the lips, in each n at the ridge; the difference is the lips-to-ridge distance. This is Schroeder's "second end condition", in his own sounds. | m, three n's |
+| **The nose's resonances and holes** | the nose's length, volume and nostrils; how far the soft palate is open | n, m, ã, ũ |
+| **Extra resonance-and-hole pairs** | the side spaces (sinus, cheeks, the cavity above his folds, pockets beside the larynx) | wherever they show |
+| **The ringing of hiss and bursts** | the length of the space in front of the constriction | ɕ, the p and t bursts |
+| **The same vowel at different pitches** | the same iː shape heard four times: at 264, 390, 350 and 331 Hz. Each pitch samples the shape's spectrum at different frequencies, so together they fill it in. | iː (×4) |
+| **Pitch glides within a sound** | the same: a gliding pitch sweeps the harmonics across the spectrum | n (344→249 Hz), ũ (237→266 Hz), p (352→366 Hz) |
+| **The movements between sounds** | one anatomy has to glide from each shape to the next in real time. This rules out mouths that could fake a single sound. | every join |
+| **The quiet stretches and the pause** | the background noise; the room's echo (how sound dies away after each ending) | 1.12-1.46 s, the fades |
+
+**Why one anatomy narrows it so much.** A single sound has dozens of unknowns. But the 19 segments share one
+anatomy, so every sound measures the same lengths, nose and walls again from a different shape. The anatomy is
+over-determined, many times over.
+
+**Where it might not narrow** (each one tested in section 5):
+- **His folds' pulse versus his tube.** Both shape how fast the harmonics fall. They are separated because the
+  pulse is one voice whose shape changes slowly, while the tube changes with every sound.
+- **The room and microphone versus his tube.** Both filter everything. They are separated because the room and
+  microphone stay fixed for the whole clip while the tube moves.
+- **Wall softness versus size.** Both widen resonances, but they do it differently: wall losses act mostly on the
+  low resonances, wall-friction losses mostly on the high ones.
+- **Anything that does not change the sound at all.** For example, whether a cross-section is round or oval (equal
+  area) below ~5 kHz. The clip cannot decide these. They are listed as such, and for seeing him (ROADMAP Step 10),
+  his 3D model decides them.
+
+---
+
+## 3. The calculator (the forward model): from a mouth to the recording
+
+**3.1 The mouth as numbers. Any mouth is allowed** (Da Boss: no rules on which mouths he can have).
+- **His tube:** a chain of short slices from his folds to his lips, each with a width (area) and a length. The
+  slices must be fine enough not to matter: 1-2 mm, checked by halving them.
+- **His nose:** a branch joining at the soft palate, with its own slices out to both nostrils, plus the side spaces
+  hanging off it (the sinus chambers).
+- **Side spaces anywhere** (the cavity above his folds, pockets beside the larynx, cheeks): each is a small tube or
+  bulb joined at a point.
+- **His walls:** how heavy, stiff and lossy his tissue is (one set of numbers for the whole mouth, unless the
+  clip asks for more).
+- **What the search adjusts.**
+  - Each sound's tube is described by its width at K points along the tube, joined smoothly.
+  - K starts small and grows only while the clip keeps supporting more detail (5.3). So the grain is the finest
+    the clip can support, and no finer.
+  - The lengths of the stretches between those points belong to the anatomy and are shared by every sound.
+
+**3.2 The physics: sound through the tube** (exact, in the frequency domain).
+- Each slice is a short lossy pipe (a chain matrix), with:
+  - air friction and heat loss at the walls, scaled to each slice's real size;
+  - soft, yielding walls (Sondhi & Schroeter 1987).
+- Lips and nostrils radiate. Branches and side spaces join as parallel paths.
+- The result is the tube's exact response at every frequency: every resonance, its sharpness and every hole
+  together.
+- `prince_voice/mouth.py` already does most of this (chain matrices, Sondhi & Schroeter losses, a nose branch,
+  radiation). It needs:
+  - side spaces at any point;
+  - losses scaled to the real size everywhere;
+  - two nostrils.
+- It is fast: a full response takes about a millisecond, so millions of mouths can be tried on our 4 cores.
+
+**3.3 His folds' pulse.**
+- One pulse shape per cycle, from a standard glottal-flow model: the Liljencrants-Fant (LF) model, four numbers
+  per cycle (Fant, Liljencrants & Lin 1985).
+  - Its numbers change slowly through the phrase, and the cycle lengths are measured from the clip (4.1).
+  - A small breath-noise level is included.
+- If the LF shape cannot match the clip, a freer pulse shape is allowed, held smooth.
+- **This replaces the recovered buzz as the source (RULE ZERO, flagged in section 9).** His pulse is solved
+  together with his mouth instead of being recovered by dividing an assumed mouth out of the clip. It is still his
+  own voice, read from his clip; it is just read properly.
+
+**3.4 The room and the microphone.**
+- One smooth filter for the whole clip.
+- A short echo, measured from how each ending dies away.
+- Background noise, measured from the pause.
+
+These belong to the recording, not to him. They are solved as part of the prediction, so they never count against
+him, and the clip itself is never changed (Da Boss 12-15).
+
+**3.5 What the calculator outputs.** For every short stretch of the recording:
+- the predicted strength and timing of every harmonic of his pitch (voiced parts);
+- the predicted noise spectrum (hiss and bursts).
+
+That is exactly the form the measurements take (section 4), so the two can be compared point by point.
+
+**3.6 Proving that the calculator is the engine's physics** (before anything else). The mouth that is found will be
+played through the engine (VocalTractLab's time-domain simulation, our [bun] build). So the calculator and the
+engine must agree.
+- For hundreds of random tubes (small, large, odd), measure the engine's response directly: send a click or noise
+  through its time-domain simulation of that exact tube. Compare it with the calculator's.
+- **Done when:** they agree within 1 dB and 2 % in every resonance and hole up to 8 kHz, with sharpness within
+  10 %. Or the disagreement is found and explained.
+- **This may also find the squeak.** If the engine's resonances at his size are sharper, or ring differently from
+  the physics, that is a cause no mouth could ever fix. It would have to be fixed in the engine.
+
+---
+
+## 4. Reading the recording (the measurements, each with an error bar)
+
+The comparison is made with the recording's own raw facts: every harmonic of every cycle. It is not made with
+summary numbers like "formants" or "bands" computed from it. Summary numbers carry their own estimation errors, and
+the old scores were gamed precisely because they were summaries. Formant readings are used only as a first guess
+and a sanity check.
+
+**4.1 His cycles.**
+- When each of his folds' cycles begins (the moment of closing), cycle by cycle, through every voiced part.
+- Found by two independent methods: Praat's point process, and a glottal-closure detector on the waveform.
+- Where the two disagree, the error bar says so.
+- This gives his pitch, its glides and his jitter: measured, not modelled.
+
+**4.2 The harmonics.**
+- For each stretch of 2-3 cycles: the strength and phase of every harmonic of his pitch, up to ~8 kHz.
+- These are the raw samples of what his mouth did to his pulse.
+- His high pitch spaces them 215-390 Hz apart, so one stretch only sees the spectrum's outline at those points.
+  The glides and the four iː's at four pitches fill in between (section 2).
+
+**4.3 Error bars.**
+- **Background noise level:** from the pause, at every frequency.
+- **Cycle-to-cycle variation:** neighbouring cycles of a steady sound should match; how much they don't is how
+  sure each harmonic is.
+- Each harmonic's weight in the comparison is set by its own error bar. Faint harmonics near the noise floor count
+  little; strong, steady ones count a lot.
+
+**4.4 Hiss and bursts** (ɕ, p, t). Averaged noise spectra over each, with error bars from how much they vary.
+
+**4.5 What the recording cannot tell us, marked as such:**
+- above ~8 kHz: faint, at the noise floor;
+- the exact 3D shape at equal areas;
+- anything the pause shows is the room's rather than his.
+
+---
+
+## 5. The proof, before the real clip: does it always find the one true mouth?
+
+This is the heart of the plan: an objective test of the method itself. We build fake recordings from mouths we
+know, hide the answer, and check that the procedure gets it back.
+
+**5.1 Fake recordings.**
+- **The mouths:**
+  - a rabbit-sized bun mouth;
+  - a child-sized and an adult-sized human tract;
+  - several deliberately odd shapes.
+- **What they say:**
+  - his exact phrase: the same 19 segments, his timing, his pitch track and his jitter;
+  - an LF pulse;
+  - a plausible room and microphone;
+  - background noise at his clip's level.
+- **Made twice:** once by the calculator, and once by the engine (time domain). Inverting the engine's version
+  tests whether a small mismatch between them misleads the answer.
+
+**5.2 Blind recovery.** Run the whole procedure (sections 4 and 6) on each fake recording without the answer. It
+passes when:
+- the recovered mouth matches the true one within its own stated error bars, in at least 95 % of cases. That is
+  the test that the error bars are honest.
+- it never confidently returns a wrong mouth.
+
+**5.3 How fine the grain can be.**
+- Add detail (more width points K, separate wall properties per region, more side spaces) one step at a time.
+- Keep a step only if it predicts cycles it was *not* fitted on better than before. Some cycles are held back for
+  this (cross-validation).
+- Detail the clip cannot support only fits noise, and this test refuses it. "The finest grain possible" is decided
+  by this test, not by us.
+
+**5.4 Uniqueness, two ways.**
+- **Near the answer (identifiability):**
+  - How much each measurement moves when each unknown moves, weighed by the measurement's error bar. Formally, the
+    Fisher information.
+  - Its weakest directions are exactly the combinations of unknowns the clip cannot separate, and they are named.
+  - The same calculation gives each unknown's best possible error bar (the Cramér-Rao bound).
+  - Profile likelihoods (Raue et al. 2009) check the same thing without assuming the answer is nearby.
+- **Far from the answer (no look-alike mouths):**
+  - Start the search from hundreds of very different mouths: tiny, huge, odd.
+  - If everything that fits within the noise lands on the same mouth, it is one.
+  - If two different mouths fit equally well, we find which sound or fact would tell them apart, and add it. If
+    nothing in the clip can, it is reported as a real ambiguity, with both candidates.
+
+**5.5 The known confounds, each tested on purpose** (section 2): pulse versus tube, room versus tube, wall softness
+versus size, nose versus side spaces, tube length versus overall scale.
+
+**Done when:**
+- every unknown has a proven error bar, or is proven to make no difference to the sound;
+- blind recovery passes on every kind of fake mouth;
+- the result is written up in plain words for Da Boss before the real clip is solved.
+
+---
+
+## 6. Solving his clip
+
+**6.1 Start wide.** Hundreds of starting mouths across every size (tube length 4-20 cm), every shape and nose. No
+rules on what he may be.
+
+**6.2 Solve in stages, each one checked before the next:**
+1. **The steady middles of his vowels and nasals.** This gives the anatomy and the shapes, and the most
+   information per unknown.
+2. **The joins.** Add the movements and their timing; the anatomy must still hold.
+3. **The hiss and bursts.** Add the constrictions and the space in front of them.
+
+At each stage the comparison is every harmonic and noise band against the calculator, each weighed by its error bar.
+
+**6.3 The answer, with its error bars.** Every number of the mouth, plus or minus. This comes from the Fisher
+calculation, and from sampling the mouths that fit (MCMC), which also shows any look-alikes.
+
+**6.4 Checks on the answer:**
+- **What is left over looks like noise.** No pattern the mouth failed to explain.
+- **Cycles held back are predicted.**
+- **The four iː's, at four different pitches, come out as the same iː shape.** This is a free test: nothing forces
+  them to agree.
+- **The size,** whatever it comes out as, is reported with its error bar.
+
+**6.5 Nothing is adopted silently.** The mouth, its numbers and its size go to Da Boss first.
+
+---
+
+## 7. From the one mouth to his voice
+
+1. **Play it through the engine:**
+   - the solved anatomy;
+   - the solved shapes and timing;
+   - his folds' pulse cycle by cycle.
+
+   No fitting, no post-processing.
+2. **Listen** (🎧, sealed predictions first).
+3. **If it still squeaks:**
+   - the mouth is the one the clip proves, and the engine agrees with the calculator (3.6);
+   - so the cause narrows to how his folds and his tube interact while sounding, or to the pulse model;
+   - each is then tested with an isolating A/B.
+
+   This is the clean test of the foundation that was never made.
+4. **Then** his way of talking, new things and seeing him say it (ROADMAP Steps 7, 8, 10), all from this one mouth.
+
+---
+
+## 8. The order of work, and when each part is done
+
+| # | Work | Done when |
+|---|---|---|
+| A | **Da Boss approves this plan** | his OK, with his answers to section 9 |
+| B | The calculator completed (3.1-3.5) | the same tube gives the same answer at half the slice length; every part tested alone |
+| C | The calculator checked against the engine (3.6) | they agree (1 dB, 2 %, 10 % sharpness, to 8 kHz), or the disagreement is explained. **Reported to Da Boss either way** (it may be the squeak). |
+| D | The measurements (section 4) | every cycle, harmonic and noise band, each with its error bar, and the plots |
+| E | The proof on fake recordings (section 5) | blind recovery passes; every unknown has an error bar or is proven not to matter. **Reported before step F.** |
+| F | His clip solved (section 6) | the one mouth, its error bars, its size, and the checks in 6.4. **Reported; nothing adopted.** |
+| G | Rendered and heard (section 7) | Da Boss's ear |
+
+Each report says what was found, what failed and what is still open. No step starts before the last is done.
+
+---
+
+## 9. Rules: what changes, what stays, and what needs Da Boss
+
+**Dropped (Da Boss 12-15: "abandon all the rules determining what mouths he can and can't have. I prefer him
+sounding like the clip at this stage"):**
+- he is small (rule 0);
+- rooted in bun biology;
+- his one adaptation;
+- the ±15 % limits and the approvals for anatomy beyond them (BUILD_RULES §5);
+- the smallness cost.
+
+The clip decides his mouth.
+
+**Kept, because they make it a mouth rather than a recording:**
+- **Physics.** The mouth must be a physically valid tube: sound leaves through real openings, with no numerical
+  tricks.
+- **No post-processing.** Nothing done to the sound after the mouth; nothing from the clip in the output.
+- **Judging:** his ear is final; sealed predictions come before any listening file; the gold rebuild judges,
+  never answers.
+
+**Needs Da Boss's answer before step B (RULE ZERO):**
+1. **One anatomy for every sound.** Kept in this plan. It is what makes it *one* mouth that can say new things, and
+   it is the main thing that narrows the answer to one. But it is a rule about which mouths he can have, so it is
+   his call.
+2. **His folds' pulse solved together with his mouth** (3.3), replacing the recovered buzz. The recovered buzz was
+   read through an assumed mouth, which is circular. This reads his voice and his mouth from the clip at the same
+   time.
+3. **What counts as "one".** The plan's definition: every mouth within the error bars sounds the same as the
+   recording, to within the recording's own noise (section 1). Anything stricter cannot be measured from one clip.
+
+---
+
+## 10. What could make it fail (said now, not discovered later)
+
+- **The clip may simply not hold enough.** 2.5 s, one take, a high voice, a room. Some parts of his mouth may come
+  out with wide error bars. The plan reports exactly which ones, rather than guessing them.
+- **The engine and the physics may disagree** (3.6). Then the mouth found by physics would not sound right in the
+  engine until the engine is fixed. Better to know that first.
+- **A real mouth is 3D.** Above ~5 kHz, sound moves across the tube as well as along it, which no slice model
+  captures. His clip is faint up there, so it matters little, but those frequencies are weighed less.
+- **Look-alike mouths may survive.** If two different mouths make the clip equally well, the proof says so plainly.
+  The choice then needs a new fact (perhaps something Da Boss knows about him), not a guess.
+
+---
+
+## References (for the method)
+- Fant, G. (1960). *Acoustic Theory of Speech Production.*
+- Mermelstein, P. (1967). Determination of the vocal-tract shape from measured formant frequencies. *JASA.*
+- Schroeder, M. R. (1967). Determination of the geometry of the human vocal tract by acoustic measurements. *JASA.*
+- Gopinath, B. & Sondhi, M. M. (1970). Determination of the shape of the human vocal tract from acoustical
+  measurements. *Bell System Technical Journal.*
+- Wakita, H. (1973). Direct estimation of the vocal tract shape by inverse filtering of acoustic speech waveforms.
+  *IEEE Trans. Audio Electroacoust.*
+- Atal, B. S., Chang, J. J., Mathews, M. V. & Tukey, J. W. (1978). Inversion of articulatory-to-acoustic
+  transformation in the vocal tract by a computer-sorting technique. *JASA.*
+- Wong, D., Markel, J. & Gray, A. (1979). Least squares glottal inverse filtering from the acoustic speech
+  waveform. *IEEE TASSP.*
+- Fant, G., Liljencrants, J. & Lin, Q. (1985). A four-parameter model of glottal flow. *STL-QPSR.*
+- Sondhi, M. M. & Schroeter, J. (1987). A hybrid time-frequency domain articulatory speech synthesizer. *IEEE
+  TASSP.*
+- Fitch, W. T. (1997). Vocal tract length and formant frequency dispersion correlate with body size in rhesus
+  macaques. *JASA.*
+- Story, B. H. & Titze, I. R. (1998). Parameterization of vocal tract area functions by empirical orthogonal modes.
+  *J. Phonetics.*
+- Raue, A. et al. (2009). Structural and practical identifiability analysis of partially observed dynamical models
+  by exploiting the profile likelihood. *Bioinformatics.*
