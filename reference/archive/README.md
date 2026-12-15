@@ -27,6 +27,46 @@ The gold standard itself is in `reference/gold/`, the source clip in
   tone); 1d stuttery/phlegmatic/"dying"; engine check "dial-up". **1e ladder:
   Da Boss picked step 3** (`ee_tone_approved.json`).
 
+## evolve2_g50.wav (2026-12-15: evolution 2 at generation 50, aimed 1:1 at his clip in every regard; a progress look)
+Da Boss: "send me one at gen 50 so I know what's going on, then I will lay off until it's done."
+
+Pieces:
+1. His clip, 0.03-1.14 s.
+2. Evolution 2's best after 50 generations (from generation 46), at his loudness.
+
+How it was made (`scripts/evolve/evolve2.py`, `identity.py`; ROADMAP "THE METHOD NOW, revised"):
+- His rebuilt bun mouth. Each sound has a start and an end shape, plus the movements between sounds.
+- Fresh from textbook gestures.
+- Judged only against his clip, in eight families. No listener-models.
+- Nothing is done after his mouth and head.
+
+**Measured before you listen** (each family in multiples of its "same as him" tolerance; 1 = matches him; the
+textbook start in brackets):
+
+| Family | Generation 50 | Textbook start |
+|---|---|---|
+| spectrogram | 3.6 | 4.3 |
+| bands | 6.0 | 8.4 |
+| loudness | 4.6 | 4.9 |
+| hum | 4.6 | 4.8 |
+| purity | 2.6 | 2.9 |
+| mouth | 7.8 | 6.5 |
+| joins | 1.4 | 2.1 |
+| his s | 1.6 | 35 |
+
+None is at his yet (0 of 8).
+- **Per sound:** 8-12.5 dB off his spectrogram.
+- **Loudness vs his:** the ã +4.5 dB, the ũ −5 dB, the last n −7 dB.
+
+**Sealed predictions (written 00:31 UTC, before you hear it):**
+- **Not words yet:** a mumbled, buzzy approximation of the phrase's rhythm (~70 %). It is 50 generations into
+  what took ~270 last time.
+- **Still too bright or hissy on top** (~65 %).
+- **No hard D:** its joins are already close to his (1.4), so the sounds melt into each other. If anything, too
+  mushy (~60 %).
+- **The s at the end is a soft hiss,** close to his (~60 %).
+- **It does not sound like him yet** (~90 %).
+
 ## evolve1_stage1_g268.wav (2026-12-14: the evolution's stage 1 done: his phonemes, "Nannarmunis" with its s)
 Da Boss: "Keep working until he says the right phonemes at least ... let me hear it once it is entirely done."
 
