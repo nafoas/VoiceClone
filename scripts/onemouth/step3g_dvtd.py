@@ -81,9 +81,9 @@ def vvtf(name, freqs_hz):
     for f in freqs_hz:
         k = 2 * np.pi * (f / 1000.0) / C_M                        # 1/mm
         ka = k * R
-        zl = (ka ** 2 + 1j * ka) / (1 + ka ** 2)                    # lips, in units of rho c (theirs, e^{-iwt} form)
-        # e^{-i w t}: dp/dn = i k rho c p / Z  ->  K - k^2 M - i k (1/Z) B
-        A = (K - k ** 2 * M - 1j * k * (1 / ZWALL) * B[2] - 1j * k * (1 / zl) * B[3]).tocsc()
+        zl = (ka ** 2 + 1j * ka) / (1 + ka ** 2)                    # lips, in units of rho c (their wedge impedance)
+        # e^{+jwt} (theirs): dp/dn = -j k rho c p / Z on an impedance boundary  ->  K - k^2 M + j k (rho c / Z) B
+        A = (K - k ** 2 * M + 1j * k * (1 / ZWALL) * B[2] + 1j * k * (1 / zl) * B[3]).tocsc()
         rhs = 1j * k * g                                          # unit inward velocity at the glottis (scale drops out)
         p = sla.spsolve(A, rhs)
         out.append(p[ip] / zl)
@@ -111,6 +111,7 @@ def main():
         fr = ref[sel, 0][::8]                                       # every 8th of their 0.96 Hz grid: 7.7 Hz steps
         h, info = vvtf(name, np.r_[ref[1, 0], fr])
         h = np.abs(h[1:] / h[0])
+        np.savez(ROOT / f"out/onemouth/step3g_{name}.npz", f=fr, h3=h)
         rdb = 20 * np.log10(np.interp(fr, ref[:, 0], ref[:, 1])); odb = 20 * np.log10(h)
         mdb = 20 * np.log10(np.interp(fr, mea[:, 0], mea[:, 1]))
         d = odb - rdb
@@ -131,4 +132,87 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    {"main": main, "part2": part2}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
+
+
+# ---------------------------------------------------------------- part 2: 1D slices against 3D, at his size
+def area_function(name, nbins=48):
+    """The tract's 1D area function by the potential-flow method (exact at low frequency: the same volume and the
+    same flow resistance per slice): solve Laplace with phi 0 at the glottis, 1 at the lips; slice by phi.
+    Returns slice lengths (mm), areas (mm^2), wall area per slice (mm^2)."""
+    import skfem as fe
+    mesh, tris, tag = load(name)
+    K, M, B, area, g = assemble(mesh, tris, tag)
+    n = mesh.p.shape[1]
+    glot = np.unique(tris[tag == 1]); lips = np.unique(tris[tag == 3])
+    D = np.r_[glot, lips]
+    x = np.zeros(n); x[lips] = 1.0
+    phi = fe.solve(*fe.condense(K, np.zeros(n), x=x, D=D))
+    P = mesh.p.T; T = mesh.t.T
+    v0 = P[T[:, 0]]
+    J = np.stack([P[T[:, 1]] - v0, P[T[:, 2]] - v0, P[T[:, 3]] - v0], axis=1)     # (E, 3, 3) rows = edges
+    vol = np.abs(np.linalg.det(J)) / 6
+    dphi = np.stack([phi[T[:, 1]] - phi[T[:, 0]], phi[T[:, 2]] - phi[T[:, 0]], phi[T[:, 3]] - phi[T[:, 0]]], axis=1)
+    grad = np.linalg.solve(J, dphi[..., None])[..., 0]
+    I = float(np.sum(vol * np.sum(grad ** 2, axis=1)))          # total "current" for a unit potential drop
+    pm = phi[T].mean(axis=1)
+    edges = np.linspace(0, 1, nbins + 1)
+    b = np.clip(np.digitize(pm, edges) - 1, 0, nbins - 1)
+    Vb = np.bincount(b, weights=vol, minlength=nbins)
+    Cb = np.bincount(b, weights=vol * np.sum(grad ** 2, axis=1), minlength=nbins)   # = I * dphi_b, exactly
+    # per slice: volume V = A dl, and its share of the current C = I^2 dl / A (resistance dl/A = dphi/I, C = I dphi)
+    A = np.sqrt(Vb / (Cb / I ** 2))
+    L = np.sqrt(Vb * (Cb / I ** 2))
+    W = tris[tag == 2]
+    wa = 0.5 * np.linalg.norm(np.cross(P[W[:, 1]] - P[W[:, 0]], P[W[:, 2]] - P[W[:, 0]]), axis=1)
+    wb = np.clip(np.digitize(phi[W].mean(axis=1), edges) - 1, 0, nbins - 1)
+    S = np.bincount(wb, weights=wa, minlength=nbins)
+    return L, A, S, area
+
+
+def vvtf_1d(L, A, S, lip_area, freqs_hz):
+    """Plane waves through the slices (lossless air), the same wall impedance (500 rho c, on each slice's wall area)
+    and the same lip impedance as the 3D model. Volume velocity at the lips over the glottis's, normalised at the
+    lowest frequency."""
+    R = np.sqrt(lip_area / (2 * np.pi))
+    out = []
+    for f in freqs_hz:
+        k = 2 * np.pi * (f / 1000.0) / C_M
+        Kc = np.eye(2, dtype=complex)
+        for l, a, s in zip(L, A, S):
+            # a short tube (plane waves) with a shunt wall admittance: [p;U] in rho c units
+            ch, sh = np.cos(k * l), np.sin(k * l)
+            T = np.array([[ch, 1j * sh / a], [1j * a * sh, ch]])
+            Y = 1j * 0.0 + s / ZWALL                              # wall: U = p * area / Z
+            Kc = Kc @ T @ np.array([[1, 0], [Y, 1]])
+        ka = k * R
+        zl = (ka ** 2 + 1j * ka) / (1 + ka ** 2) / lip_area       # acoustic impedance at the lips
+        # [p_g; U_g] = Kc [p_l; U_l], p_l = zl U_l
+        Ug = Kc[1, 0] * zl + Kc[1, 1]
+        out.append(1.0 / Ug)
+    return np.array(out)
+
+
+def part2():
+    import step2_engine_grain as S2
+    ebm, ebv = S2.errbar_curve()
+    res = {}
+    for name in LIP_POINT:
+        z = np.load(ROOT / f"out/onemouth/step3g_{name}.npz")
+        fr, h3 = z["f"], z["h3"]
+        L, A, S, area = area_function(name)
+        h1 = np.abs(vvtf_1d(L, A, S, area[3], np.r_[1.0, fr]))
+        h1 = h1[1:] / h1[0]
+        d = 20 * np.log10(h1) - 20 * np.log10(h3)
+        out = dict(length_mm=round(float(L.sum()), 1), volume_mm3=round(float(np.sum(L * A)), 0))
+        for s in (0.5, 0.6, 0.7, 0.8):
+            fh = fr / s                                            # the same tract at his size s
+            sel = (fh >= 100) & (fh <= 8000)
+            b = np.abs(d[sel]) / np.interp(fh[sel], ebm, ebv)
+            out[f"size_{s}"] = dict(worst_bars=round(float(b.max()), 2), share_beyond_1=round(float(np.mean(b > 1)), 3),
+                                    first_beyond_Hz=(round(float(fh[sel][np.argmax(b > 1)])) if np.any(b > 1) else None))
+        out["human_size"] = dict(max_dB_below_4kHz=round(float(np.abs(d[fr <= 4000]).max()), 2),
+                                 max_dB_4_8kHz=round(float(np.abs(d[(fr > 4000) & (fr <= 8000)]).max()), 2))
+        res[name] = out
+        print(name, out, flush=True)
+    (OUT / "step3g_1d_vs_3d.json").write_text(json.dumps(res, indent=1))

@@ -3,7 +3,11 @@
 Da Boss (2026-12-15): *"I believe it is time, but first make a plan of which parts you plan to do in order. I want
 this to be a fully fleshed out plan before we start."*
 
-**Status (12-15 16:51): written. Nothing started until Da Boss says go.**
+**Status (12-15 22:01): started 16:54 on Da Boss's go** (*"go ahead and start ... work until either I run out of
+credits or I come back and ask for a progress report"*). His STOP points are treated as REPORT points: the work goes
+on, and each is reported when he asks. Listening (Step 8) still waits for his ear.
+- Done: Steps 0, 1 and 2, and 3a (the folds).
+- In progress: 3b-3h. Reports: `docs/ONE_MOUTH_STEP1.md`, `_STEP2.md`, `_STEP3A.md`, `_STEP3_PARTS.md`.
 
 The method is `docs/ONE_MOUTH_PLAN.md`. This file is the order I will carry it out in. For each step it gives:
 - what the step is for;

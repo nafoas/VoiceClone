@@ -1,0 +1,173 @@
+# Step 3b-3h report: his walls, windpipe, nose, hiss, head and 3D tube: how much detail each needs
+
+WORKPLAN Steps 3b-3h, 2026-12-15 from 21:30 UTC. The folds (3a) have their own report: `docs/ONE_MOUTH_STEP3A.md`.
+
+**The recipe is the same for every part (WORKPLAN Step 3):**
+- climb the ladder of rungs, each on a small stand-alone model;
+- the top rung is full detail where it can be had, and a named stand-in where it cannot;
+- **the yardstick:**
+  - a rung is enough if it stays within 1 of his error bars of the rung above it, everywhere up to 8 kHz;
+  - and the rung below must be unable to make the property at any of its settings before the rung above is needed.
+- **His error bars** are Step 1's, per frequency band: 0.3 dB at 250 Hz rising to about 3.2 dB at 3-5 kHz
+  (`analysis/onemouth/step2_engine_grain.json`).
+- **The engine** is the 176.4 kHz build Step 2 chose.
+
+---
+
+## 3b. His walls
+
+**What walls do:** soft walls give a little under the sound's pressure. That takes energy out of every resonance
+(broadening it) and lifts the lowest ones. The stopped model used Sondhi & Schroeter's yielding wall, with a fitted
+factor per region.
+
+**How it was tested** (`scripts/onemouth/step3b_walls.py`, `step3b_fit.py`):
+- the stopped model's four steady sounds (ũ, iː, ã and the hum m), shapes unchanged;
+- each one's response to a short puff of air, in the 176.4 kHz engine, under each wall rung:
+  - rigid;
+  - one yielding wall everywhere: the engine's human values (vtl_human), and Sondhi & Schroeter's human values
+    (ss_human);
+  - separate values per region: 16 random draws, each region's mass, damping and stiffness set to between ⅓ and 3
+    times the stopped model's (larynx, throat, soft palate, mouth, gums, lips, nose).
+- **The deciding test** (can the rung below make it?): for 4 of the region draws, an optimizer searched for one set of
+  wall values that reproduces all four sounds at once (one anatomy for every sound):
+  - one value everywhere;
+  - one for the tube and one for the nose;
+  - the plan's rung: one each for the throat, the mouth and the nose.
+
+**Result 1: walls matter far beyond his error bars.** Each rung against the stopped model's walls:
+
+| Sound | rigid: share beyond 1 bar / worst (bars) | vtl_human | ss_human | region draws (median) |
+|---|---|---|---|---|
+| ũ | 26 % / 18.6 | 5 % / 7.5 | 5 % / 5.4 | 7 % / 5.2 |
+| iː | 17 % / 5.1 | 6 % / 5.6 | 5 % / 5.6 | 6 % / 5.1 |
+| ã | 14 % / 4.7 | 5 % / 2.2 | 5 % / 3.0 | 5 % / 2.8 |
+| m | 30 % / 7.7 | 8 % / 5.6 | 12 % / 4.5 | 11 % / 5.2 |
+
+- Rigid walls sharpen every resonance 2-4 times (ũ's first: 78 Hz wide instead of 339 Hz) and add 10-17 dB peaks.
+  **Rigid is not enough.**
+- Even the reasonable soft walls differ from each other by 2-7 bars at the resonances. **The wall values are
+  unknowns the clip must decide** (in Step 7's game), not something to take from humans.
+
+Picture: `analysis/onemouth/step3b_walls.png`.
+
+**Result 2: how many separate wall values?** Best fit to each region draw, worst gap in bars (all four sounds fitted
+at once):
+
+| Region draw | one value: ũ / iː / ã / m | tube + nose: ũ / iː / ã / m | throat, mouth, nose: ũ / iː / ã / m |
+|---|---|---|---|
+THREE_ROWS
+
+THREE_TEXT
+
+**The tests the plan named:**
+- *How sharp each resonance is:* the wall rungs change the resonance widths by 2-4 times, far beyond what Step 1 can
+  tell apart. So the clip will fix the wall values well (to be proved in Step 5).
+- *The hum through a closed mouth (m):* the hardest sound for the walls. It is the one that needs the nose's own value.
+- *Against full detail:*
+  - the full-detail rungs (layered lining, muscle and bone, with thicknesses from scans) cannot be built: there are no
+    rabbit wall-tissue measurements or scans of his walls;
+  - **the stand-in evidence:** measured human walls (Ishizaka, French & Flanagan 1975, direct measurements on the
+    cheek and neck) are described by one mass, one stiffness and one loss at speech frequencies. That is exactly
+    what each region of the engine's wall is. So a layered wall should look like one of the engine's walls, with its
+    own values.
+  - Named as a stand-in in the ledger.
+
+**The engine's own damping kept apart** (as the plan asked): with rigid walls, the 176.4 kHz engine's resonances
+are 78-165 Hz wide. That is only the radiation and the air's friction. Step 2 showed the time step itself adds none.
+
+---
+
+## 3f. His head
+
+**What the head does:** sound leaves his mouth and spreads around his head. The stopped model treated the mouth as
+a hole in an infinite wall, which sends all the sound forward. A real head is small:
+- at low pitches the sound wraps round it into the whole space;
+- at high ones the head acts like a wall.
+
+So the head tilts the sound up by several dB, above a frequency set by its size.
+
+**How it was tested** (`scripts/onemouth/step3f_head.py`, `step3f_bem.py`):
+- **r0:** a piston in an infinite wall (the stopped model).
+- **r1:** the mouth on a rigid sphere his head's size (radius 2.25 cm; also 1.5 and 3 cm), from the textbook series
+  (Morse & Ingard). Heard at 0-90° off straight ahead: where the microphone was is not known.
+- **r2, full detail:** a 3D head solved in 3D (boundary elements, bempp-cl).
+  - No scan of Prince's head exists; Da Boss's own 3D model will be used when it exists.
+  - Until then, a rabbit-shaped stand-in tests whether shape beyond a sphere matters: a long, round head, a snout
+    and two upright ears.
+  - The 3D solver was first checked against the sphere's textbook answer.
+- Compared after matching the overall level (100-2000 Hz), since the clip's absolute level is unknown.
+
+**Result 1: the infinite wall is not enough.** The sphere against the infinite wall:
+
+| Head radius | Angle | Max (dB) | Share beyond 1 bar | Worst (bars) |
+|---|---|---|---|---|
+| 2.25 cm | 0° | 4.7 | 64 % | 2.1 |
+| 2.25 cm | 30° | 4.5 | 50 % | 2.0 |
+| 2.25 cm | 60° | 3.8 | 30 % | 1.7 |
+| 2.25 cm | 90° | 1.9 | 0 % | 0.8 |
+| 1.5 cm | 0° | 4.5 | 47 % | 2.0 |
+| 3.0 cm | 0° | 4.4 | 64 % | 3.0 |
+
+- The head lifts everything above about 2 kHz by 2-5 dB. That is up to 3 error bars, over half the band.
+- **The head's size:** 1.5 against 2.25 cm stays within 0.94 bars; 3 cm against 2.25 cm is 1.7 bars at worst. So his
+  head's size only needs to be known to about ±30 %.
+- **The microphone's angle:**
+  - 0° and 30° are the same (0.43 bars);
+  - 60° is 1.3 bars from straight ahead, and 90° is 2.1 bars.
+  - So the angle is an unknown the clip decides, like the room.
+  - **Flag for Step 5:** it tilts the top of the spectrum, which the folds' own fall can also do. Whether the clip
+    can tell them apart is an identifiability question for Step 5.
+- **A close microphone does not change this:** at 10 cm, within 0.43 bars of the far-away answer (0.15 at 30 cm).
+  So far-field radiation is enough.
+- **This is his head's physics, not post-processing.** The head is part of him; the formula comes from physics, not
+  from the clip. The microphone's angle is a recording condition, like the room.
+
+![head](../analysis/onemouth/step3f_head.png)
+
+HEAD3D_TEXT
+
+---
+
+## 3e. The hiss
+
+**What makes his hiss:** air rushing through a narrow gap hits an obstacle (the teeth for ɕ and t; the lips for p) and
+turns turbulent. The engine's rule, read from its source code (TdsModel::calcNoiseSources):
+- the source is noise at the obstacle, as strong as airspeed³ × √area (Stevens);
+- its spectrum is set by a low-pass with a **fixed corner:** 5 kHz for ɕ-type hiss at the teeth, 1.5 kHz for t
+  bursts and 0.5 kHz for p bursts;
+- its gain is cut below 0.15 cm² and above 0.5 cm² of opening. These are fixed, human-sized areas.
+
+**The rescaled rung (the scaling laws):**
+- turbulence noise's spectrum scales as airspeed over width (the Strouhal number);
+- at the same push the airspeed is the same, while every width is his size times a human's;
+- so every corner moves up by 1/size, and the area thresholds move by size².
+
+**The test** (`scripts/onemouth/step3e_hiss.py`): the two rungs share the tube and the place, so they differ only by
+their source. Measured in the clip's own hiss bands (Step 1: 7 bands, 0-16 kHz, each read to ±0.8-1.8 dB), each band
+relative to the loudest (the clip's overall level is unknown).
+
+| Sound | His size 0.5 | 0.65 | 0.8 (the stopped model's) |
+|---|---|---|---|
+| ɕ (corner 5 kHz → 5/size) | 9.5 bars, 5 of 7 bands beyond 1 | 6.2, 5 bands | 3.2, 3 bands |
+| t (1.5 kHz) | 8.1, 4 bands | 5.3, 4 bands | 2.8, 3 bands |
+| p (0.5 kHz) | 13.6, 6 bands | 8.4, 6 bands | 4.3, 6 bands |
+
+- **The human hiss rule is not enough, at any size he could be.** Even at the stopped model's size (0.8), it is 3-4
+  error bars off in most bands.
+- The fixed area thresholds also cost his hiss 4-12 dB of level against the rescaled rule (for size 0.8 to 0.5).
+- **Rung chosen:** the rule rescaled to his size:
+  - corners × 1/size, thresholds × size²;
+  - the corner and strength stay unknowns the clip's ɕ, t and p decide (Step 7).
+  - This needs a [bun] engine option (Step 4); the default build will stay bit-identical.
+- **Full detail** (measured noise sources: Shadle's obstacle measurements, Pont et al. 2019's 3D sibilants) is not
+  available here as numbers that can be used. One search found only qualitative accounts.
+  - The low-pass family with a free corner is the stand-in, named as one.
+  - **Flag:** whether a low-pass shape can match the clip's 7 hiss bands at all is tested in Step 7. If it cannot,
+    the source shape needs the measured-effects rung.
+
+
+## 3h. His habits (his shapes over time)
+
+As planned, this is not anatomy and is not settled here. Da Boss asked whether two shapes per sound is a fine enough
+grain. That is decided in Step 7 by cross-validation (plan 5.3): extra shapes are kept only if they predict held-back
+cycles of the clip better. Recorded in the ledger as "decided in Step 7".
