@@ -35,6 +35,11 @@ further."*
   between them, plus the movements between sounds (318 numbers). Fresh from the textbook gestures.
 - **"Done":** every family within its tolerance and Da Boss hearing him.
 - **"A wall":** stalled after two restarts. Then we report which families won't come in, and why.
+- **Da Boss (12-15):** *"No post processing. We are creating a mouth that sounds like he does, not an input/output
+  machine."*
+- **The room, the mic, the noise** (Da Boss 12-15, later, "only once we get there"): measure the room's echo, the
+  microphone and the background noise in his clip, and take them out of the comparison's numbers so they don't count
+  against him. *"Don't change the actual clip itself or remove it from the clip."*
 
 ## THE METHOD BEFORE (Da Boss, 2026-12-14; revised 12-15): evolve how he says it, with his clip as the goal
 After hummy1_phrase.wav ("What exactly am I listening to? It doesn't sound right at all."), Da Boss:

@@ -887,6 +887,11 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   from the textbook gestures.
 - **Started** 00:16 UTC (out/evolve/phrase1id_*).
 
+### 2026-12-15 00:22 UTC: Da Boss on evolution 2's caveats
+- "No post processing. We are creating a mouth that sounds like he does, not an input/output machine."
+- **Room, mic and noise:** measure and isolate them, and subtract them from the comparison's numbers (never from
+  the clip), "only once we get there".
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
