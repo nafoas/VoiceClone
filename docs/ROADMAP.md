@@ -766,6 +766,15 @@ Plan:
 ## Step 8. New things in his voice
 Words and phrases outside the clip; check them against the Step-4 grid's "him" qualities and Da Boss's ear.
 
+## Step 10. Seeing him say it (later; Da Boss 12-15)
+Da Boss is building a physical 3D model of Prince in a separate project. *"Whenever that's done, and whenever this is
+done, maybe we can work on visualizing his mouth, and actually representing him saying it. But this comes first
+obviously."*
+- When both are ready: drive his model's mouth from the same movements that make his voice here (the evolved
+  shapes per sound and the movements between them). Then what you see and what you hear come from one mouth.
+- What exists now: `scripts/evolve/show_mouth.py` (his mouth's side view, the engine's tube and the spectrograms;
+  still and slow film).
+
 ## Step 9. The room (later; Da Boss: "you could just make it so he constantly speaks in a room")
 A fixed room as part of his world (his call whether and which); until then his output stays dry and the
 room is only accounted for when comparing against his recording.
