@@ -109,6 +109,8 @@ Try to harmonize the change with the smallness)."*
        - later branches build on it.
      - **His smallness** is always measured against him as he was built.
      - **Every branch still gets** its listening file and ledger, and adopted ones are sent to him.
+- **Unattended:** `scripts/evolve/supervise.sh` restarts the branch driver, or the main run, if either dies; each
+  resumes from its saved state. A main run that ended on its own (a wall) is left for the branches.
 - **Later, if branches are not enough: reverse-engineer his anatomy from the clip** (Da Boss 12-15: *"devise a
   process which is able to directly reverse engineer the clip into anatomy ... figure out what exact anatomical
   tweaks produce what sounds, down to the finest grain possible, and then directly reverse engineer and work out
