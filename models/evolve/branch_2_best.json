@@ -1,0 +1,599 @@
+{
+ "stopped": "relearn: stalled after 161; refine: stalled after 156; close: stalled after 178",
+ "generations": 495,
+ "anatomy": {
+  "mouth": -0.0129,
+  "front_w": -0.1971,
+  "larcav": -0.1117,
+  "back_w": -0.7734,
+  "vestibule": -6.0053
+ },
+ "anatomy_x": {
+  "mouth": "x0.99",
+  "front_w": "x0.87",
+  "larcav": "x0.93",
+  "back_w": "x0.59",
+  "vestibule": "-6.0 mm"
+ },
+ "ledger": {
+  "before": {
+   "airway_cm": 9.68,
+   "larynx_and_neck_cm": 3.76,
+   "head_cm": 4.64,
+   "throat_cm": 1.28,
+   "widest_mouth_mm": 9.6,
+   "widest_throat_mm": 9.6,
+   "tissue_x": 1.0,
+   "nose_cm": 4.6,
+   "nose_cm3": 1.561,
+   "cheek_cm3": 0.595
+  },
+  "after": {
+   "airway_cm": 9.55,
+   "larynx_and_neck_cm": 3.67,
+   "head_cm": 4.6,
+   "throat_cm": 1.28,
+   "widest_mouth_mm": 6.3,
+   "widest_throat_mm": 9.6,
+   "tissue_x": 1.0,
+   "nose_cm": 4.6,
+   "nose_cm3": 1.561,
+   "cheek_cm3": 0.595
+  },
+  "as_built": {
+   "airway_cm": 9.68,
+   "larynx_and_neck_cm": 3.76,
+   "head_cm": 4.64,
+   "throat_cm": 1.28,
+   "widest_mouth_mm": 9.6,
+   "widest_throat_mm": 9.6,
+   "tissue_x": 1.0,
+   "nose_cm": 4.6,
+   "nose_cm3": 1.561,
+   "cheek_cm3": 0.595
+  }
+ },
+ "families": {
+  "spectrogram": 2.2149338982964903,
+  "bands": 3.5992795005553426,
+  "loudness": 2.871732111332569,
+  "hum": 2.8214413060236865,
+  "purity": 2.537303570694054,
+  "mouth": 4.388642022525866,
+  "joins": 0.9241983851586658,
+  "hiss": 0.10610526046629842
+ },
+ "aim_from_to": [
+  4.480694807721439,
+  4.388642022525866
+ ],
+ "small": 0.0,
+ "success": false,
+ "every_way": {
+  "total": [
+   2.43,
+   2.433
+  ],
+  "families_worse_than_main": {
+   "hum": [
+    2.769,
+    2.821
+   ],
+   "purity": [
+    2.464,
+    2.537
+   ]
+  },
+  "sounds_worse_than_main_db": {},
+  "better_in_every_way": false
+ },
+ "adopted": false,
+ "rule_broken": {
+  "aim_gain": 0.092,
+  "allowed": 0.046,
+  "broken": {}
+ },
+ "total": 2.433,
+ "main_best_now": 2.43,
+ "beats_main": false,
+ "families_worse_than_start": {
+  "hum": 0.005,
+  "purity": 0.041,
+  "joins": 0.012
+ },
+ "sounds_worse_than_start_db": {},
+ "aim": "mouth",
+ "knobs": [
+  "mouth",
+  "front_w",
+  "larcav",
+  "back_w",
+  "vestibule"
+ ],
+ "base_anatomy": {},
+ "start": {
+  "families": {
+   "spectrogram": 2.2716443254124843,
+   "bands": 3.749497951990444,
+   "loudness": 2.9193221397193914,
+   "hum": 2.8162916088564507,
+   "purity": 2.4965325588205607,
+   "mouth": 4.480694807721439,
+   "joins": 0.9121883342134571,
+   "hiss": 0.10785383344489478
+  },
+  "score": 2.4692531950223904,
+  "sounds": [
+   3.5,
+   10.3,
+   6.1,
+   7.4,
+   3.7,
+   3.8,
+   6.6,
+   4.0,
+   8.8,
+   7.7
+  ],
+  "small": 0.0
+ },
+ "sounds": [
+  {
+   "sound": "n",
+   "at": [
+    0.05,
+    0.155
+   ],
+   "start": {
+    "jaw": 0.0,
+    "body": -0.1817,
+    "front": 0.8829,
+    "tip": 0.3247,
+    "root": -0.8251,
+    "lips": 0.9314,
+    "round": 0.0352,
+    "velum": 0.8207,
+    "larynx": 0.5004,
+    "folds": 0.1965,
+    "sides": 0.0116,
+    "lg_scrunch": -2.301,
+    "amp": 0.0008,
+    "abd": 0.0002,
+    "soft": 1.4797
+   },
+   "end": {
+    "jaw": 0.4744,
+    "body": 0.0507,
+    "front": 0.7369,
+    "tip": 0.5655,
+    "root": 0.8602,
+    "lips": 0.6704,
+    "round": 0.1144,
+    "velum": 0.9996,
+    "larynx": 0.1284,
+    "folds": 0.0687,
+    "sides": 0.896,
+    "lg_scrunch": -1.0628,
+    "amp": 0.9073,
+    "abd": 0.0,
+    "soft": 1.448
+   }
+  },
+  {
+   "sound": "ã",
+   "at": [
+    0.155,
+    0.3
+   ],
+   "start": {
+    "jaw": 1.0,
+    "body": 0.0686,
+    "front": 0.6777,
+    "tip": 0.118,
+    "root": -0.3541,
+    "lips": 0.451,
+    "round": 0.8937,
+    "velum": 0.0027,
+    "larynx": 0.2402,
+    "folds": 0.4061,
+    "sides": 0.9087,
+    "lg_scrunch": -1.5285,
+    "amp": 0.979,
+    "abd": 0.0143,
+    "soft": 0.0924
+   },
+   "end": {
+    "jaw": 0.8118,
+    "body": 0.7649,
+    "front": 0.3778,
+    "tip": 0.0985,
+    "root": -0.8217,
+    "lips": 0.2682,
+    "round": 0.6026,
+    "velum": 0.0946,
+    "larynx": 0.3734,
+    "folds": 0.004,
+    "sides": 0.9992,
+    "lg_scrunch": -0.0509,
+    "amp": 0.6275,
+    "abd": 0.0022,
+    "soft": 0.8405
+   }
+  },
+  {
+   "sound": "n",
+   "at": [
+    0.3,
+    0.375
+   ],
+   "start": {
+    "jaw": 0.3244,
+    "body": -0.3539,
+    "front": 0.0068,
+    "tip": 0.469,
+    "root": 0.4609,
+    "lips": 0.2281,
+    "round": 0.0565,
+    "velum": 0.9934,
+    "larynx": 0.5233,
+    "folds": 0.16,
+    "sides": 0.8204,
+    "lg_scrunch": -0.5857,
+    "amp": 0.682,
+    "abd": 0.003,
+    "soft": 0.0186
+   },
+   "end": {
+    "jaw": 0.1098,
+    "body": 0.0849,
+    "front": 0.8117,
+    "tip": 0.9488,
+    "root": -0.0855,
+    "lips": 0.4128,
+    "round": 0.3278,
+    "velum": 0.982,
+    "larynx": 0.371,
+    "folds": 0.0124,
+    "sides": 0.9477,
+    "lg_scrunch": -0.1882,
+    "amp": 0.8274,
+    "abd": 0.0002,
+    "soft": 1.3749
+   }
+  },
+  {
+   "sound": "ɐ˞",
+   "at": [
+    0.375,
+    0.47
+   ],
+   "start": {
+    "jaw": 0.402,
+    "body": 0.4094,
+    "front": 0.4745,
+    "tip": 0.9937,
+    "root": 0.0909,
+    "lips": 0.7351,
+    "round": 0.0092,
+    "velum": 0.1598,
+    "larynx": 0.0175,
+    "folds": 0.909,
+    "sides": 0.8878,
+    "lg_scrunch": -0.1774,
+    "amp": 0.3103,
+    "abd": 0.004,
+    "soft": 0.2015
+   },
+   "end": {
+    "jaw": 0.4293,
+    "body": 0.9449,
+    "front": 0.1312,
+    "tip": 0.07,
+    "root": -0.4975,
+    "lips": 0.4541,
+    "round": 0.5711,
+    "velum": 0.3102,
+    "larynx": 0.1008,
+    "folds": 0.0395,
+    "sides": 0.1614,
+    "lg_scrunch": -0.0118,
+    "amp": 0.4841,
+    "abd": 0.0,
+    "soft": 0.4487
+   }
+  },
+  {
+   "sound": "ɹ",
+   "at": [
+    0.47,
+    0.52
+   ],
+   "start": {
+    "jaw": 0.378,
+    "body": 0.9984,
+    "front": 0.0911,
+    "tip": 0.3613,
+    "root": -0.243,
+    "lips": 0.2786,
+    "round": 0.5486,
+    "velum": 0.1931,
+    "larynx": 0.4753,
+    "folds": 0.4312,
+    "sides": 0.3303,
+    "lg_scrunch": -0.0323,
+    "amp": 0.6456,
+    "abd": 0.0097,
+    "soft": 1.14
+   },
+   "end": {
+    "jaw": 0.5712,
+    "body": 0.969,
+    "front": 0.7072,
+    "tip": 0.3301,
+    "root": 0.1295,
+    "lips": 0.0092,
+    "round": 0.582,
+    "velum": 0.9627,
+    "larynx": 0.3446,
+    "folds": 0.3441,
+    "sides": 0.6717,
+    "lg_scrunch": -1.5504,
+    "amp": 0.7447,
+    "abd": 0.0,
+    "soft": 1.0957
+   }
+  },
+  {
+   "sound": "m",
+   "at": [
+    0.52,
+    0.61
+   ],
+   "start": {
+    "jaw": 0.0003,
+    "body": -0.7154,
+    "front": 0.1364,
+    "tip": 0.0324,
+    "root": 0.0829,
+    "lips": 0.2241,
+    "round": 0.3056,
+    "velum": 0.8678,
+    "larynx": 0.2587,
+    "folds": 0.7412,
+    "sides": 0.9858,
+    "lg_scrunch": -0.0064,
+    "amp": 1.4654,
+    "abd": 0.0157,
+    "soft": 1.4888
+   },
+   "end": {
+    "jaw": 0.2204,
+    "body": -1.0,
+    "front": 0.4976,
+    "tip": 0.6867,
+    "root": 0.4942,
+    "lips": 0.0009,
+    "round": 0.3234,
+    "velum": 0.6999,
+    "larynx": 0.1685,
+    "folds": 0.4513,
+    "sides": 0.9988,
+    "lg_scrunch": -0.2599,
+    "amp": 1.2467,
+    "abd": 0.0002,
+    "soft": 1.0486
+   }
+  },
+  {
+   "sound": "ũ",
+   "at": [
+    0.61,
+    0.73
+   ],
+   "start": {
+    "jaw": 0.44,
+    "body": 0.1891,
+    "front": 0.407,
+    "tip": 0.1182,
+    "root": 0.2612,
+    "lips": 0.0811,
+    "round": 0.0103,
+    "velum": 0.3722,
+    "larynx": 0.4748,
+    "folds": 0.0549,
+    "sides": 0.6492,
+    "lg_scrunch": -2.0131,
+    "amp": 0.7667,
+    "abd": 0.0006,
+    "soft": 1.3219
+   },
+   "end": {
+    "jaw": 0.3809,
+    "body": 0.4851,
+    "front": 0.6697,
+    "tip": 0.4914,
+    "root": -0.988,
+    "lips": 0.2918,
+    "round": 0.7212,
+    "velum": 0.87,
+    "larynx": 0.4418,
+    "folds": 0.0214,
+    "sides": 0.8813,
+    "lg_scrunch": -0.977,
+    "amp": 0.7445,
+    "abd": 0.0,
+    "soft": 1.2797
+   }
+  },
+  {
+   "sound": "n",
+   "at": [
+    0.73,
+    0.79
+   ],
+   "start": {
+    "jaw": 0.0191,
+    "body": -0.0426,
+    "front": 0.4344,
+    "tip": 0.8082,
+    "root": 0.6196,
+    "lips": 0.1059,
+    "round": 0.2937,
+    "velum": 0.7048,
+    "larynx": 0.4022,
+    "folds": 0.7937,
+    "sides": 0.9345,
+    "lg_scrunch": -0.0136,
+    "amp": 1.4557,
+    "abd": 0.0039,
+    "soft": 1.4395
+   },
+   "end": {
+    "jaw": 0.1616,
+    "body": -0.7231,
+    "front": 0.2061,
+    "tip": 0.4736,
+    "root": 0.9445,
+    "lips": 0.8133,
+    "round": 0.2456,
+    "velum": 0.7162,
+    "larynx": 0.2072,
+    "folds": 0.3866,
+    "sides": 0.9849,
+    "lg_scrunch": -0.2661,
+    "amp": 0.6796,
+    "abd": 0.0002,
+    "soft": 1.3004
+   }
+  },
+  {
+   "sound": "iː",
+   "at": [
+    0.79,
+    0.99
+   ],
+   "start": {
+    "jaw": 0.2505,
+    "body": 0.7323,
+    "front": 0.64,
+    "tip": 0.1968,
+    "root": 0.003,
+    "lips": 0.3613,
+    "round": 0.3229,
+    "velum": 0.4329,
+    "larynx": 0.036,
+    "folds": 0.0026,
+    "sides": 0.1477,
+    "lg_scrunch": -0.7918,
+    "amp": 1.0927,
+    "abd": 0.0136,
+    "soft": 0.8794
+   },
+   "end": {
+    "jaw": 0.3493,
+    "body": -0.4852,
+    "front": 0.8323,
+    "tip": 0.2621,
+    "root": -0.2496,
+    "lips": 0.0755,
+    "round": 0.1872,
+    "velum": 0.8628,
+    "larynx": 0.1168,
+    "folds": 0.1862,
+    "sides": 0.9324,
+    "lg_scrunch": -0.0335,
+    "amp": 1.333,
+    "abd": 0.0163,
+    "soft": 1.4971
+   }
+  },
+  {
+   "sound": "ɕ",
+   "at": [
+    1.02,
+    1.11
+   ],
+   "start": {
+    "jaw": 0.4672,
+    "body": 0.9995,
+    "front": 0.5042,
+    "tip": 0.0412,
+    "root": -0.2944,
+    "lips": 0.0235,
+    "round": 0.1747,
+    "velum": 0.1515,
+    "larynx": 0.158,
+    "folds": 0.2309,
+    "sides": 0.5714,
+    "lg_scrunch": -1.5909,
+    "amp": 0.4781,
+    "abd": 0.0403,
+    "soft": 0.7219
+   },
+   "end": {
+    "jaw": 0.4715,
+    "body": 0.9998,
+    "front": 0.8003,
+    "tip": 0.0202,
+    "root": -0.5376,
+    "lips": 0.2485,
+    "round": 0.6168,
+    "velum": 0.6616,
+    "larynx": 0.2762,
+    "folds": 0.001,
+    "sides": 0.8642,
+    "lg_scrunch": -1.1541,
+    "amp": 0.0035,
+    "abd": 0.0478,
+    "soft": 1.1518
+   }
+  }
+ ],
+ "moves": [
+  {
+   "between": "n>ã",
+   "off_ms": 4.4,
+   "dur_ms": 13.0
+  },
+  {
+   "between": "ã>n",
+   "off_ms": -18.5,
+   "dur_ms": 13.7
+  },
+  {
+   "between": "n>ɐ˞",
+   "off_ms": -13.6,
+   "dur_ms": 34.6
+  },
+  {
+   "between": "ɐ˞>ɹ",
+   "off_ms": -27.3,
+   "dur_ms": 77.1
+  },
+  {
+   "between": "ɹ>m",
+   "off_ms": 15.8,
+   "dur_ms": 38.8
+  },
+  {
+   "between": "m>ũ",
+   "off_ms": 7.6,
+   "dur_ms": 19.1
+  },
+  {
+   "between": "ũ>n",
+   "off_ms": 4.6,
+   "dur_ms": 6.9
+  },
+  {
+   "between": "n>iː",
+   "off_ms": 29.5,
+   "dur_ms": 11.0
+  },
+  {
+   "between": "iː>ɕ",
+   "off_ms": -5.0,
+   "dur_ms": 51.0
+  }
+ ]
+}

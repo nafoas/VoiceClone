@@ -1068,6 +1068,41 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   Once the main moves on, the same direction from it is a new experiment.
 - **Next:** the driver waits for the main run to slow again (it is improving: 2.788 at generation 600, 2.696 at 635).
 
+### 2026-12-15 13:43-14:20 UTC: Da Boss listens: "squeaky ... not like an organic being"; why (squeak_ab)
+- **evolve2_g1000.wav** (the main mouth at generation 1000, total 2.44, 2 of 8 families at his): "He sounds
+  squeaky and very much unnatural and not like an actual organic being is saying it."
+- **branches_now.wav** (his clip, the main, branch 1, branch 2): "It's all just squeaky ... it's like I'm hearing a
+  squeaky door opening and the phonemes are an audio illusion ... Could you help figure out why?"
+- **Why** (`scripts/evolve/squeak_ab.py`, reference/archive/squeak_ab.wav/.png; diagnosis only):
+  - The evolution set "soft" (the blur of his folds' closing) near its 1.5 ms maximum in 7 of 10 sounds.
+  - That leaves 0.8-5 kHz, where his vowels' and consonants' resonances are, 7-9 dB short of his: nearly a pure
+    tone on his melody.
+  - Isolated: with only "soft" set to 0 (B), the region returns to within 0-3 dB of his. But the top (5-8 kHz) is
+    then 12 dB too bright and the n's are 15 dB off.
+  - So the score rewarded the blur (2.43 vs 3.69): it was the only lever that darkened the top. The score cannot
+    see that it erased the vowels.
+  - The too-bright top comes mostly from his recovered buzz above 5 kHz, which HIS_BUZZ §2 marks "not his". With
+    that removed as well (D), 5-8 kHz is within 3 dB of his and the vowel region stays.
+- **Waiting for his ear on squeak_ab.wav.** The fix would change his source and the score: his call (RULE ZERO). Both
+  runs keep going unchanged until then.
+
+### 2026-12-15 14:38 UTC: branch 2 done: not adopted (level with the main, behind in hum and purity)
+- **Branch 2** (aim: his mouth family; 495 generations: re-learn 161, refine 156, close 178).
+- **Anatomy:** the back of the mouth x0.59 narrower, its front x0.87, the space behind his lips 6.0 mm shallower,
+  the larynx cavity x0.93, mouth length x0.99.
+  - Widest point of the mouth 9.6 -> 6.3 mm; airway 9.68 -> 9.55 cm.
+  - No bigger anywhere (smallness 0).
+- **Against its start:** mouth family 4.48 -> 4.39. His rule was broken nowhere. Hum, purity and joins are
+  0.005-0.04 worse than the start.
+- **Against the main mouth now** (generation ~1055, 2.430): total 2.433. It is ahead in the spectrogram, bands,
+  loudness and mouth, but behind in hum (2.82 vs 2.77) and purity (2.54 vs 2.46). Not better in every way: not
+  adopted.
+- **Saved:** models/evolve/branch_2_best.json and models/evolve/branch_2/. Its listening file
+  (out/evolve/branch_2_his_main_branch.wav) was not sent; Da Boss heard it as piece 4 of branches_now.wav (all
+  squeaky).
+- **The main run slowed at generation 1055** (2.430). Branch 3 is starting on the mouth aim with knobs branch 2 did
+  not use. Like both earlier branches, it is judged by the score that rewarded the squeak.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
