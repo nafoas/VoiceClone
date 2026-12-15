@@ -109,6 +109,32 @@ def fit_job(args):
     return rung, case["name"], best[0], v, res
 
 
+def strong():
+    """The same fits, harder: six starts per rung and case, from the wide search's settings nearest r5's pitch."""
+    prev = json.loads((AN / "step3a_vs_r5.json").read_text())
+    cases = prev["cases"]
+    rows = json.loads((ROOT / "out/onemouth/step3a_search.json").read_text())
+    refs = [r5_ref(c) for c in cases]
+    jobs = []
+    for c, ref in zip(cases, refs):
+        if ref[1.0] is None:
+            continue
+        for rung in ("r1", "r2", "r3"):
+            R = [r for r in rows if r["rung"] == rung and not r.get("rabbit") and r.get("osc")]
+            R.sort(key=lambda r: abs(np.log(r["f0"] / ref[1.0]["f0"])))
+            for r in R[:6]:
+                jobs.append((rung, {s_[0]: r[s_[0]] for s_ in S.SPACE}, c, ref))
+    best = {}
+    with Pool(4) as pool:
+        for rung, name, cost, v, r in pool.imap_unordered(fit_job, jobs):
+            k = f"{rung}|{name}"
+            print(k, cost, r.get("1.0"), flush=True)
+            if cost is not None and (k not in best or cost < best[k]["cost"]):
+                best[k] = dict(cost=round(cost, 3), by_push=r, settings=v)
+            prev["fits_strong"] = best
+            (AN / "step3a_vs_r5.json").write_text(json.dumps(prev, indent=1))
+
+
 def main():
     scan = json.loads((ROOT / "out/onemouth/step3a_r5_scan.json").read_text())
     # r5 voices on his tubes with Chang et al.'s measured stiffness (scale 1 of the base shape) or the nearest,
@@ -152,4 +178,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "strong":
+        strong()
+    else:
+        main()

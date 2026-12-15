@@ -1255,6 +1255,23 @@ sound, and a full pass with the folds; my proposal, needs his OK); 5 calculator 
 - Cost: 3.1 times slower. All one-mouth engine work now uses the 176.4 kHz build; whether to change the default
   is left to Step 5's A/B. Report: docs/ONE_MOUTH_STEP2.md. A REPORT point; continuing to Step 3a (his folds).
 
+**17:40-21:30 UTC: One mouth Step 3a: his folds need the top rung (3D tissue).** (The machine restarted at
+18:32; work resumed at 21:02, after Da Boss's "sorry, continue".)
+- Airflow's measured effects built first: a two-effect law fitted to the M5 glottis flows (6 % rms at 0.1-0.8 mm
+  gaps; textbook constants 10 %, 34 % at the smallest gaps). His size is inside M5's Reynolds, gap/depth and
+  (but one corner) Strouhal ranges.
+- One simulator, the same tubes (exact, 176.4 kHz), the same law for every rung. r1 one mass, r2 two masses, r3
+  body-cover, r4 + irregularity, r5 3D finite-element tissue with Chang et al.'s measured rabbit stiffness.
+  9,000-run search, optimizer, 1 % robustness check.
+- His source shape (pitch, H1-H2, fall, NAQ): every lumped rung can make it (r1 robustly, r2/r3 on a knife edge).
+  Free rabbit test: r1-r4 pass; r5 passes at measured stiffness only with a 0.8 mm cover (Chang: ~1 mm).
+- Straight-tones test: every deterministic rung makes straight tones. His irregularity needs a fast cause: the jet's
+  turbulent push on the folds gives his jitter and shimmer (r4 and r5); a slow tissue wobble cannot (shimmer
+  <= 0.03 dB).
+- Against full detail: fitted to r5's sound, the best lumped rung is 1.5 error bars rms away (worst harmonic 2.6), and
+  2.4-42 at other pushes. **Ledger: folds = r5 + the turbulent push; the fold's shape is an unknown the clip decides.**
+  Report: docs/ONE_MOUTH_STEP3A.md. Continuing to 3b (walls).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

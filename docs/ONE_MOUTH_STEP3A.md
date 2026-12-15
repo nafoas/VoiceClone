@@ -92,7 +92,8 @@ Jitter, shimmer and purity are read from the rung's radiated sound with Praat, t
 
 **Is the rung's pulse as irregular as his?**
 
-- **r1, r2, r3 (and r5) are deterministic.** In their steady state jitter is under 0.1 % and shimmer near 0 dB.
+- **r1, r2, r3, and r5 without the jet's turbulence, are deterministic.** In their steady state jitter is under
+  0.1 % and shimmer near 0 dB.
   They make the straight tones, at every setting that matches his source shape. **They fail this test.**
 - **r4 with a slow tissue wobble alone** (stiffness drifting at 2-40 Hz): its jitter can reach his, but shimmer stays
   at or below 0.03 dB against his 0.2-0.7. **Fails.**
@@ -111,10 +112,69 @@ Jitter, shimmer and purity are read from the rung's radiated sound with Praat, t
   what a turbulent push on the folds gives, and what a slow tissue drift cannot give. So the irregularity in his
   folds belongs to the airflow's effects (the jet's turbulence), not to a slow wobble of the tissue.
 
+- **r5 with the same turbulent push** (its strength set to the jet's dynamic pressure):
+  - jitter 0.41 %, shimmer 0.31 dB: inside his ranges;
+  - purity 23 dB (his 25-34; a slightly weaker push gives about 27);
+  - its source shape unchanged. The irregularity rides on top of the vibration without reshaping it.
+
 ## 4. The difference from full detail (r5), in his error bars
 
-(filled in below when the fits finish)
+**The test:**
+- Two r5 voices at his pitch (about 300 Hz), from the cover depth that passed the rabbit test, on his tubes.
+- Each lumped rung's settings were fitted to reproduce r5's sound: pitch, and every harmonic's level up to 8 kHz,
+  weighted by his error bar at that frequency.
+- Six starts per rung, taken from the wide search, of 500 tries each.
+- Then the fitted rung was run unchanged at 0.7 and 1.4 times the push, beside r5 at the same pushes. A rung that is
+  only tuned to one sound, and is not the same mechanism, shows up there.
 
-## What this means (the ledger entry for the folds)
+| Rung | At the push it was fitted to | At pushes it was not fitted to | Harmonics beyond 1 error bar |
+|---|---|---|---|
+| r1 one mass | 2.0 error bars rms (worst 4.9) | 2.8-42 rms (worst 6-99) | 52-100 % |
+| r2 two masses | 2.4 rms (worst 5.2) | 3.2-5.1 rms (worst 8-13); one push gives no voice | 64-96 % |
+| r3 body-cover | **1.5 rms** (worst 2.6) | 2.4-4.0 rms (worst 6-12); one push gives no voice | 50-77 % |
 
-(below)
+**No lumped rung comes within 1 error bar of the full-detail folds, even at the push it was fitted to.** Away from
+that push they drift by 2-42 error bars, and some stop vibrating. Pitch is matched to 0.1 %, so the gap is in the
+tone.
+- So the lumped models do not make the same sound by the same mechanism.
+- More fitting could narrow the gap at the fitted push. It cannot remove the drift at the other pushes, and his
+  phrase runs over many pushes and pitches.
+
+## What this means: the ledger entry for the folds
+
+**His folds need the top rung: r5.**
+- **The folds:** 3D body-and-cover tissue, solved for its own vibration modes.
+- **The airflow:** the M5-measured effects (losses, friction, where the jet leaves the wall), strip by strip along the
+  fold.
+- **The irregularity:** the jet's turbulent push on the fold surface.
+- **The cost:**
+  - about 1.5 s of computing per second of sound;
+  - 30 s to mesh and solve each new fold shape.
+
+  That is affordable for the calculator's full pass (Step 4) and the game. The fast pass needs no folds.
+
+**Why:**
+- every lower rung differs from it by 1.5-42 error bars (test 4);
+- the deterministic rungs make straight tones (test 3);
+- the fold's shape matters (the cover depth decided the rabbit test, 2).
+
+**The fold's shape is one of the unknowns the clip decides.** That is cover depth, medial thickness, the underside's
+slope and stiffness, inside the rabbit ranges and with his size free. It is not fixed here.
+
+**Named limits:**
+1. r5 is the best stand-in, not true full detail:
+   - its tissue is linear (Chang et al. used finite strain, the next rung up, not yet built);
+   - its shape is a simple section, not a scan;
+   - its air is 1D per strip, with the measured effects (Da Boss's top rung for airflow).
+2. A single r5 setting with all seven of his properties at once has not been shown yet. Shape and irregularity were
+   each matched, but not by the same setting. That is the game's job (Step 8), not this audit's.
+3. Where the turbulent push acts on the fold surface is spread over the jet's region. Its measured distribution was
+   not available.
+4. A rung earned its place on these tests: his source shape and steadiness (HIS_BUZZ, Step 1) and the rabbit numbers.
+   The engine's own glottis models (two-mass, triangular) were not tested here. They are lumped rungs like r2, so the
+   same result is expected; Step 5 checks the engine.
+
+**For the squeak:** the straight-tones failure is real and has a named cause. Without fast irregularity every fold
+model is a perfectly repeating pulse, at every setting that matches his source shape. The cure the physics points to
+is the jet's turbulent push, not a slow wobble. It fits Da Boss's "not an organic being". The stopped model's folds were
+an opening played back (r0), so they never felt the air at all. This is a cause by test, not yet heard. It goes to a listening A/B only with sealed predictions.

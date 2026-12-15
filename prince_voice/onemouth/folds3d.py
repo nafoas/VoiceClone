@@ -163,7 +163,7 @@ def build(g=None, verbose=False):
 
 @njit(cache=True)
 def _run3d(nsamp, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, Psub_t, Asub, Asup, alpha, r_lung, flow,
-           out_U, out_rad, out_g, out_q0):
+           out_U, out_rad, out_g, out_q0, turbf, noise):
     nm = w2.shape[0]
     ns, K, _ = PhiX.shape
     k_l = flow[0]; k_ex = flow[1]; t_visc = flow[2]; ks = flow[3]
@@ -218,8 +218,11 @@ def _run3d(nsamp, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, Psub_t, Asub
         out_U[n] = Ut; out_g[n] = gopen     # the widest strip's narrowest gap: > 0 means open
         for j in range(ns):
             F.strip_pressures(G[j], Zz[j], W[j], Us[j], psub, psup, k_l, k_ex, t_visc, laws[j], prow)
+            pt = 0.0
+            if turbf > 0.0 and laws[j, 5] > 0.0:      # the jet's turbulent push, each strip its own
+                pt = turbf * 0.5 * RHO * (Us[j] / laws[j, 5]) ** 2 * noise[n, j]
             for k in range(K):
-                pk = prow[k]
+                pk = prow[k] + (pt if k >= int(laws[j, 2]) - 1 and k <= int(laws[j, 3]) else 0.0)
                 if G[j, k] < 0.0:
                     pk += kc * (-0.5 * G[j, k])        # contact: the folds push each other apart
                 pr[j, k] = pk
@@ -236,7 +239,7 @@ def _run3d(nsamp, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, Psub_t, Asub
 
 
 def run(model, ps, dur=0.3, rise=0.02, tubes=None, flow=None, alpha=0.9995, r_lung=-0.5, zeta=None, ps_t=None,
-        fmax=None, stiff_scale=1.0, dx0=0.0):
+        fmax=None, stiff_scale=1.0, dx0=0.0, turbf=0.0, seed=0):
     """stiff_scale: both layers' stiffness x this (the modes keep their shapes, frequencies x sqrt); dx0: the rest
     half-gap moved by this (cm; the modes do not depend on it)."""
     g = model["g"]
@@ -250,8 +253,9 @@ def run(model, ps, dur=0.3, rise=0.02, tubes=None, flow=None, alpha=0.9995, r_lu
     sel = np.arange(len(model["freqs"])) if fmax is None else np.where(model["freqs"] <= fmax)[0]
     w2 = stiff_scale * (2 * np.pi * model["freqs"][sel]) ** 2
     U = np.zeros(n); rad = np.zeros(n); gm = np.zeros(n); q0 = np.zeros(n)
+    noise = np.random.default_rng(seed).standard_normal((n, model["PhiX"].shape[0]))
     _run3d(n, w2, g["zeta"] if zeta is None else zeta, np.ascontiguousarray(model["PhiX"][:, :, sel]),
            np.ascontiguousarray(model["PhiZ"][:, :, sel]), np.ascontiguousarray(model["Fgrid"][sel]),
            np.ascontiguousarray(model["ftop"][sel]), model["gx"] + dx0, model["gz"], model["w"], g["kc"], ps_t, Asub, Asup,
-           alpha, r_lung, fa, U, rad, gm, q0)
+           alpha, r_lung, fa, U, rad, gm, q0, float(turbf), noise)
     return dict(U=U, rad=rad, g=np.c_[gm, gm], fs=F.FS, q0=q0)
