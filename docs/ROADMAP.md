@@ -93,6 +93,12 @@ configuration"*). **Not started until he approves it.** In short:
     blind, within its own error bars.
   - It must name what it cannot pin down.
   - Only then is his clip solved.
+- **The solve is Da Boss's elimination game** (12-15):
+  - Start with thousands of candidate mouths.
+  - Drop one of his sounds (the ũ first) and let each candidate make it.
+  - Keep only the mouths whose version cannot be told from his, then the next sound, the ã, and so on.
+  - Survivors spawn nearby candidates in waves. Each round is recorded in an elimination ledger.
+  - Da Boss hears an ABX check after the first round.
 - **The order** (each step is done, and reported, before the next):
   - A. his OK;
   - B. the calculator;

@@ -1151,6 +1151,18 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   definition of "one".
 - Nothing started.
 
+### 2026-12-15 16:20 UTC: Da Boss's elimination game becomes the solve (ONE_MOUTH_PLAN §6)
+- **Da Boss:** drop one sound (the U), find which of thousands of mouths can make it so the clip sounds the same,
+  then drop the A's and keep only the mouths that can make both, and so on: *"an elimination game"*.
+- **Built in as the solve:**
+  - Candidates are anatomies, each finding its own best shape for each sound.
+  - The objective test of "sounds the same" uses the recording's error bars with a 3-sigma margin.
+  - Survivors spawn nearby candidates in waves (history matching).
+  - An elimination ledger; an ABX listening check after the first round.
+  - The first round doubles as the first test of the foundation (the squeak).
+  - The order is ũ, iː, ã, ɐ˞ ɹ, m n, ɕ p t, the joins, the whole clip; replayed in another order as a check.
+- Nothing started.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

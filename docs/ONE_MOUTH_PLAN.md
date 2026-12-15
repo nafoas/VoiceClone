@@ -48,7 +48,8 @@ position".
 
 The method is a calculator plus a proof:
 1. **The calculator** predicts, for any mouth, exactly what the recording would contain (section 3).
-2. **The search** finds which mouths make the prediction match the recording within its noise (section 6).
+2. **The elimination game** (Da Boss's): replace his sounds one by one with each candidate mouth's, and keep
+   only the mouths whose version cannot be told from his (section 6).
 3. **The proof** is done before the real clip is touched, on fake recordings of mouths we know (section 5). It
    shows that the procedure always finds the one true mouth, and states how precisely. Uniqueness is proven, not
    hoped for.
@@ -216,10 +217,12 @@ know, hide the answer, and check that the procedure gets it back.
 - **Made twice:** once by the calculator, and once by the engine (time domain). Inverting the engine's version
   tests whether a small mismatch between them misleads the answer.
 
-**5.2 Blind recovery.** Run the whole procedure (sections 4 and 6) on each fake recording without the answer. It
-passes when:
+**5.2 Blind recovery.** Play the whole elimination game (sections 4 and 6) on each fake recording without the
+answer. It passes when:
 - the recovered mouth matches the true one within its own stated error bars, in at least 95 % of cases. That is
   the test that the error bars are honest.
+- the true mouth survives every round (the safety margin is right);
+- the survivors narrow to it;
 - it never confidently returns a wrong mouth.
 
 **5.3 How fine the grain can be.**
@@ -252,30 +255,86 @@ versus size, nose versus side spaces, tube length versus overall scale.
 
 ---
 
-## 6. Solving his clip
+## 6. Solving his clip: Da Boss's elimination game
 
-**6.1 Start wide.** Hundreds of starting mouths across every size (tube length 4-20 cm), every shape and nose. No
-rules on what he may be.
+Da Boss (2026-12-15): *"We drop a vowel. A single vowel. Like the U. And then we figure out exactly what number of
+mouth configurations can make that U sound, and you keep working until the clip without the U, that just has the U
+sound coming from the mouth, sounds the same as the clip with the U. Then we slowly do that for more aspects with the
+clip. We drop the A's. We narrow down the mouths that were able to make the U with mouths that were able to make both
+the U's and the A's ... And we treat it like an elimination game ... We might start with thousands of mouths and
+narrow it down."*
 
-**6.2 Solve in stages, each one checked before the next:**
-1. **The steady middles of his vowels and nasals.** This gives the anatomy and the shapes, and the most
-   information per unknown.
-2. **The joins.** Add the movements and their timing; the anatomy must still hold.
-3. **The hiss and bursts.** Add the constrictions and the space in front of them.
+This is how his clip is solved. In science it is called *history matching* (Craig et al. 1997; Vernon et al.
+2010). Climate and galaxy models are narrowed this way: they are ruled out in waves against the data, and what
+survives is what the data allow. The calculator, the measurements with error bars and the proof (sections 3-5)
+are what make each round objective.
 
-At each stage the comparison is every harmonic and noise band against the calculator, each weighed by its error bar.
+**6.1 The players.**
+- **Thousands of candidate anatomies to start,** spread across every size (tube length 4-20 cm), every proportion,
+  nose and set of side spaces. No rules on what he may be.
+- A candidate is an anatomy: the mouth itself, shared by every sound. Each sound is a *shape* of that mouth.
+- So for each candidate and each sound, the candidate gets to find its best shape for that sound (a quick inner
+  search with the calculator). It is eliminated only if *no* shape of it can make the sound.
+- This is how "mouths that could make both the U's and the A's" is judged: one anatomy, two shapes.
 
-**6.3 The answer, with its error bars.** Every number of the mouth, plus or minus. This comes from the Fisher
-calculation, and from sampling the mouths that fit (MCMC), which also shows any look-alikes.
+**6.2 One round** (one sound, e.g. the ũ):
+1. **Drop it.** Cut his ũ out of the clip.
+2. **Each surviving candidate makes its own ũ:** its best ũ shape, his folds' pulse at that moment, the joins into
+   the m before and the n after.
+3. **Compare.** Does the clip with the candidate's ũ in place of his sound the same as the original?
+   - **Objectively:** every harmonic and noise band of the replaced stretch must fall within the recording's own
+     error bars (section 4).
+   - There is a safety margin (history matching's 3 standard deviations), so the true mouth is never thrown out by
+     bad luck. The proof (section 5) checks the margin is right.
+4. **Eliminate** every candidate that cannot. Keep the rest.
+5. **Refill.** Survivors spawn new candidates close to them, so the game gets finer without needing millions of
+   mouths at the start. These are the "waves". Every new candidate must also pass every round already played.
+6. **Record** how many survived, which ones, and what killed the rest, in the elimination ledger
+   (`docs/ONE_MOUTH_LEDGER.md`). Da Boss can follow the game round by round.
 
-**6.4 Checks on the answer:**
+**6.3 Listening checks** (his ear, not just the numbers).
+- After the first round, and at milestones, Da Boss hears an ABX test: the original clip, and the clip with that
+  sound replaced by the best surviving mouth. Can he tell which is which?
+- If he can, while the numbers say "the same", the numbers are wrong. We find what he hears before going on. This
+  stops the numbers and his ear drifting apart again.
+- **To be fair, the replaced sound passes through the same room and microphone as the rest of the clip** (measured
+  in section 4). This happens only inside the test clip: a measuring instrument, never his voice (Da Boss 12-15:
+  room and mic only in the comparison).
+- **The first round is also the first test of the foundation.** The candidate's ũ is played through the engine. If
+  it squeaks against his real ũ, we know at once, on one sound, before anything else is built.
+
+**6.4 The order of rounds** (most telling first):
+1. **ũ** (Da Boss's pick, and the right one): the hummy u. It is the sound today's mouth could not reach
+   (capacity, 12-15), so it should eliminate the most.
+2. **iː**, all four. One shape at four pitches is the strongest single test.
+3. **ã**.
+4. **ɐ˞, ɹ**.
+5. **m, then the three n's.** These pin the nose and the mouth's length behind each closure.
+6. **ɕ, then the p and t bursts.**
+7. **The joins:** whole stretches with their movements, then whole words.
+8. **The whole clip,** every sound from the mouth.
+
+The game is replayed once in a different order: the survivors must be the same, or the order mattered and we find
+out why.
+
+**6.5 How the game can end:**
+- **One mouth survives** (within error bars): that is the answer, with its numbers and size.
+- **A few look-alikes survive:** the ledger shows they agree on everything played. We look for the fact that tells
+  them apart (section 5.4). If nothing in the clip can, both are reported.
+- **No mouth survives:** the round that killed the last ones shows exactly what the calculator or engine is missing.
+  For example, if every mouth dies at the ũ because none can hum like him, the cause is named by the sound itself.
+  That is a diagnosis we never had.
+
+**6.6 The answer, with its error bars.** The survivors are the answer's spread: every number of the mouth, plus or
+minus. This is checked against the Fisher calculation (5.4).
+
+**6.7 Checks on the answer:**
 - **What is left over looks like noise.** No pattern the mouth failed to explain.
 - **Cycles held back are predicted.**
-- **The four iː's, at four different pitches, come out as the same iː shape.** This is a free test: nothing forces
-  them to agree.
-- **The size,** whatever it comes out as, is reported with its error bar.
+- **The four iː's come out as the same iː shape.**
+- **The size,** whatever it is, is reported with its error bar.
 
-**6.5 Nothing is adopted silently.** The mouth, its numbers and its size go to Da Boss first.
+**6.8 Nothing is adopted silently.** The survivors, their numbers and their size go to Da Boss first.
 
 ---
 
@@ -307,7 +366,7 @@ calculation, and from sampling the mouths that fit (MCMC), which also shows any 
 | C | The calculator checked against the engine (3.6) | they agree (1 dB, 2 %, 10 % sharpness, to 8 kHz), or the disagreement is explained. **Reported to Da Boss either way** (it may be the squeak). |
 | D | The measurements (section 4) | every cycle, harmonic and noise band, each with its error bar, and the plots |
 | E | The proof on fake recordings (section 5) | blind recovery passes; every unknown has an error bar or is proven not to matter. **Reported before step F.** |
-| F | His clip solved (section 6) | the one mouth, its error bars, its size, and the checks in 6.4. **Reported; nothing adopted.** |
+| F | His clip solved: the elimination game (section 6) | round by round in the ledger, with an ABX listening check after the first round (6.3). Ends with the survivors, their error bars, their size and the checks in 6.7. **Reported; nothing adopted.** |
 | G | Rendered and heard (section 7) | Da Boss's ear |
 
 Each report says what was found, what failed and what is still open. No step starts before the last is done.
@@ -334,9 +393,8 @@ The clip decides his mouth.
   never answers.
 
 **Needs Da Boss's answer before step B (RULE ZERO):**
-1. **One anatomy for every sound.** Kept in this plan. It is what makes it *one* mouth that can say new things, and
-   it is the main thing that narrows the answer to one. But it is a rule about which mouths he can have, so it is
-   his call.
+1. **One anatomy for every sound.** Kept, as I read your elimination game: the mouths that make "both the U's and
+   the A's" are one mouth with two shapes. Correct me if you meant otherwise.
 2. **His folds' pulse solved together with his mouth** (3.3), replacing the recovered buzz. The recovered buzz was
    read through an assumed mouth, which is circular. This reads his voice and his mouth from the clip at the same
    time.
@@ -377,5 +435,10 @@ The clip decides his mouth.
   macaques. *JASA.*
 - Story, B. H. & Titze, I. R. (1998). Parameterization of vocal tract area functions by empirical orthogonal modes.
   *J. Phonetics.*
+- Craig, P. S., Goldstein, M., Seheult, A. H. & Smith, J. A. (1997). Pressure matching for hydrocarbon reservoirs: a
+  case study in the use of Bayes linear strategies for large computer experiments. *Case Studies in Bayesian
+  Statistics III* (history matching).
+- Vernon, I., Goldstein, M. & Bower, R. G. (2010). Galaxy formation: a Bayesian uncertainty analysis. *Bayesian
+  Analysis* (history matching in waves).
 - Raue, A. et al. (2009). Structural and practical identifiability analysis of partially observed dynamical models
   by exploiting the profile likelihood. *Bioinformatics.*
