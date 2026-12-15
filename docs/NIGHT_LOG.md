@@ -1293,7 +1293,51 @@ Report: docs/ONE_MOUTH_STEP3_PARTS.md.
   Measured-effects sources (Shadle, Pont 2019) not available as numbers: the free-corner low-pass is the stand-in.
 - The fold simulators got a per-slice windpipe loss (for the airway tree); old runs bit-identical (checked).
 
+**22:20-23:15 UTC: One mouth Step 3 done: the detail ledger (docs/ONE_MOUTH_DETAIL.md).** A STOP point, treated
+as a REPORT point per Da Boss; going on to Step 4.
+- Windpipe (3c): each step (none, tube, airway tree, soft tree) moves his harmonics 6-22 bars and his folds' own
+  pulse (H1-H2 5-9 dB). A plain tube with all its values free stays 1.3-6.1 bars from the tree. Rung: the tree.
+- Nose (3d): each step (septum, labyrinth, sinuses) moves n, m, ũ 4-8 bars (ã under 1.8). A first run wrongly
+  dropped his cheek pocket in the simpler rungs (shared pocket slots); caught by ã's mouth resonances moving, and
+  rerun. No simpler nose with its own values free comes within 1.9-6 bars. Rung: the full measured nose. Risk: the
+  3D nose rung untested.
+- Head (3f): a rabbit-shaped 3D head (snout, ears) is within 1.25 bars of the sphere (0.57 with the angle free).
+  Rung: the sphere, angle unknown.
+- 3D tube (3g): our 3D solver reproduces the Dresden dataset's published answers (0.45-0.6 dB rms, resonances within
+  0-30 Hz); a modal solve made it fast (5 min a tract). The plain 1D tube matches F1-F3 within 0-3 % but misses the
+  side branches' resonances (2.6 kHz up at human size; 3.3-5 kHz at his). Rung: 1D slices with side branches. Gap:
+  1D+branches against 3D not yet tested.
+- The ledger: every part matters beyond his error bars except that three wall values and a sphere head are enough.
+  Unknowns left for the clip: fold shape and stiffness, wall values, airway size and loss, nose and sinus sizes,
+  hiss corner, microphone angle, side-branch sizes, his size. Identifiability flags for Step 5: microphone angle vs
+  the folds' fall; windpipe vs folds; walls vs nose losses.
+
 ## Morning report (draft; updated as the night goes on)
+
+### 12-15 night: the one mouth (newest; start here)
+
+**Where it stands:** Steps 0-3 of docs/ONE_MOUTH_WORKPLAN.md are done, on your "go ahead and start". Nothing to listen
+to yet: listening comes at Step 8.
+1. **Step 1, his clip's yardstick:** every harmonic of every 3 cycles has an error bar (0.3 dB at 250 Hz, about 3 dB
+   at 3-5 kHz).
+2. **Step 2:** the engine needs a 4× finer time step for a mouth his size (it was bending his resonances by up to
+   7 %).
+3. **Step 3, the detail audit:**
+   - **The folds** need real 3D tissue plus the air's turbulent push on them. Every simpler fold model makes
+     "straight up tones" at every setting: the squeak's likely cause, by test, not yet heard.
+   - **Below the folds:** a branching airway tree.
+   - **The nose:** both passages, its folded lining and the sinuses.
+   - **Around his mouth:** his head (a sphere is enough).
+   - **In his mouth:** its side pockets.
+   - **The walls:** three values are enough (throat, mouth, nose).
+   - **The hiss** must scale with his size.
+   - The ledger with all its evidence: docs/ONE_MOUTH_DETAIL.md.
+4. **Next, Step 4:** the calculator, built to that ledger.
+
+**Your call, when you're back:** Step 3 was a STOP point. I treated it as a report, as you asked, and kept going.
+
+### Earlier (12-08 and before)
+
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
 by your ear yet (rule 8). His baseline (models/trial_fixN_mouth.json) is untouched; everything new is a labelled
