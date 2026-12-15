@@ -1234,6 +1234,15 @@ sound, and a full pass with the folds; my proposal, needs his OK); 5 calculator 
 9 render and listen. Yardstick defined: audit rung enough below 1 error bar from full detail; game eliminates beyond
 3. Pointers added to ROADMAP, ONE_MOUTH_PLAN §8 and CLAUDE.md. Nothing started.
 
+**16:54-17:23 UTC: One mouth Steps 0 and 1 (Da Boss: "go ahead and start ... work until ...").**
+- Step 0: scikit-fem, gmsh, meshio installed; textbook checks pass (box 0.011 %, cylinder 0.001 % / 0.34 %). DVTD
+  downloaded (1.13 GB) and verified; its FE setup read (c 345, rho 1.18, wedge lip impedance, wall 500 rho c).
+  Rabbit larynx numbers gathered (Döllinger 2018: F0 315-858 Hz, PTP 707 Pa, fold ~4.1 mm). docs/ONE_MOUTH_DATA.md.
+- Step 1: the measuring tool passed its fake-recording test only after two fixes it forced (10 dB floor rule;
+  jitter by waveform matching, not SEDREAMS). 96.0 % of readings within 2 error bars. His clip: jitter 0.2-0.5 % in
+  every steady sound (the plan's "0.9-2 %" was too high); vowels hold harmonics to 4.5-8 kHz, nasals and fades
+  little above 2 kHz. Report: docs/ONE_MOUTH_STEP1.md.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
