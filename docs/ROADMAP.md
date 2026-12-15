@@ -83,8 +83,8 @@ Such things are listed as such. They do not affect his voice. For seeing him (St
 
 **The full plan: `docs/ONE_MOUTH_PLAN.md`** (Da Boss 12-15: *"fully flesh out the plan before we start, to avoid
 flinging in a random direction ... figure out exactly how we plan to objectively convert a sound to an anatomical
-configuration"*). **Approved 12-15 ("The rest sounds good"), apart from two questions he is thinking over (his
-voice; what counts as "one"). Not started until he answers.** In short:
+configuration"*). **Approved 12-15 ("The rest sounds good"), his three questions answered (below). Not started until he says go.** In
+short:
 - **The calculator:** for any mouth, it predicts exactly what the recording would contain: his folds' pulse, his
   tube, his nose and side spaces, the room, the microphone and the noise.
 - **The measurements:** the recording's raw facts, every harmonic of every cycle and every noise band, each with an
@@ -115,11 +115,13 @@ sounding like the clip at this stage"*):**
   his mouth, size included.
 - **Kept:** physics, no post-processing, his ear as the final judge, sealed predictions, the gold rebuild as judge
   only.
-- **Asked, awaiting his answer** (ONE_MOUTH_PLAN §9):
-  - keep one anatomy for every sound?
-  - solve his folds' pulse together with his mouth, replacing the recovered buzz?
-  - the definition of "one": every mouth within the error bars sounds the same as the recording, to within its
-    noise?
+- **Answered (12-15, ONE_MOUTH_PLAN §9):**
+  - one anatomy for every sound;
+  - his folds are part of the mouth being recovered (*"just part of it"*), and the recovered buzz is retired as
+    the source;
+  - "one" means one: keep tightening until one is left. If that proves impossible, another objective way is worked
+    out then (*"let's wait until we get to that bridge"*).
+- **Not started until he says go.**
 
 **Stopped (12-15 15:42):** the evolution (generation 1112, 2.428) and the Branched Bnuy (branch 3). Both are saved
 and resumable (models/evolve/), and the hourly keep-alive is disabled. The sections below are the record.

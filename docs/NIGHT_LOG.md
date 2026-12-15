@@ -1174,6 +1174,18 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
 - **"The rest sounds good."** He is thinking over his voice (solved with his mouth?) and what counts as "one".
   Nothing started.
 
+### 2026-12-15 16:11 UTC: Da Boss answers: his folds are part of the mouth; "one" means one
+- **His folds:** *"we treat the folds recovery as being part of his little mouth recovery ... reconstructing the
+  number of possible folds that could do it."*
+  - His folds (size, weight, stiffness, rest gap) are part of every candidate.
+  - In each sound, what his folds do is part of its shape.
+  - The recovered buzz is retired as the source.
+  - Flagged: model folds once sounded like "straight up tones" (11-30). In the game, folds that cannot make his
+    pulse are eliminated like any mouth.
+- **"One":** *"when we are down to one, that's it ... if that's not possible, we figure out some other way ...
+  let's wait until we get to that bridge."*
+- **The plan is complete** (ONE_MOUTH_PLAN). Not started until he says go.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

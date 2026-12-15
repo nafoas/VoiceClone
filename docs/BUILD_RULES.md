@@ -5,8 +5,10 @@
 > - Suspended: rule 0 (he is small), bun biology (4), his one adaptation, the ±15 % limits and their approvals
 >   (§5), the smallness cost. The clip decides his mouth, size included.
 > - Still in force: physics (3), no post-processing (2), his ear, sealed predictions, the gold as judge only.
-> - One anatomy for every sound (5) and his recovered buzz as the source (2b) are open questions to him
->   (`docs/ONE_MOUTH_PLAN.md` §9).
+> - Answered (12-15):
+>   - one anatomy for every sound (5) stays;
+>   - his recovered buzz as the source (2b) is **retired**. His folds are recovered from the clip as part of his
+>     mouth: *"it's just part of it"* (`docs/ONE_MOUTH_PLAN.md` §3.3, §9).
 
 > **RULE ZERO (Da Boss): "from now on, if you deviate from my idea, I need you to
 > actually tell me that first."** When Da Boss gives an approach and it fails or

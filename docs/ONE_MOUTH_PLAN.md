@@ -14,8 +14,8 @@ Da Boss (2026-12-15):
 
 **Status (12-15 16:07):**
 - Da Boss: *"The rest sounds good."*
-- Two questions he is thinking over (§9): his voice solved with his mouth, and what counts as "one".
-- Nothing is started until he answers.
+- §9 answered: his folds are part of the mouth being recovered; "one" means one.
+- Nothing is started until he says go.
 
 This is the detail behind ROADMAP "THE METHOD NOW".
 
@@ -39,7 +39,8 @@ his lungs -> his folds' pulse -> his tube (throat, mouth, lips; nose; side space
   - **Each sound's shape:** the width at every point along the tube, how far the soft palate is open, and where and
     how tightly the tube is closed.
   - **The movements:** the timing of every movement between sounds.
-  - **His folds' pulse:** its shape and strength, cycle by cycle.
+  - **His folds** (part of the mouth: 3.3): their size, weight, stiffness and rest gap, and in each sound how
+    stretched and how tightly held they are and how hard his lungs push.
   - **The room and microphone:** one fixed filter for the whole clip, plus the room's echo.
   - **The background noise.**
 
@@ -81,6 +82,8 @@ end conditions. The plan is built to collect enough independent facts. These are
 | **The ringing of hiss and bursts** | the length of the space in front of the constriction | ɕ, the p and t bursts |
 | **The same vowel at different pitches** | the same iː shape heard four times: at 264, 390, 350 and 331 Hz. Each pitch samples the shape's spectrum at different frequencies, so together they fill it in. | iː (×4) |
 | **Pitch glides within a sound** | the same: a gliding pitch sweeps the harmonics across the spectrum | n (344→249 Hz), ũ (237→266 Hz), p (352→366 Hz) |
+| **How the harmonics fall, the first harmonic's strength, the closed part of each cycle** | his folds: how softly they close, how long they stay open | every voiced sound |
+| **His melody and its cycle-to-cycle irregularity; how his voice starts and stops** | his folds: their weight, stiffness and tension, and how his lungs push | every voiced sound; the opening hum; the fades |
 | **The movements between sounds** | one anatomy has to glide from each shape to the next in real time. This rules out mouths that could fake a single sound. | every join |
 | **The quiet stretches and the pause** | the background noise; the room's echo (how sound dies away after each ending) | 1.12-1.46 s, the fades |
 
@@ -132,15 +135,34 @@ over-determined, many times over.
   - two nostrils.
 - It is fast: a full response takes about a millisecond, so millions of mouths can be tried on our 4 cores.
 
-**3.3 His folds' pulse.**
-- One pulse shape per cycle, from a standard glottal-flow model: the Liljencrants-Fant (LF) model, four numbers
-  per cycle (Fant, Liljencrants & Lin 1985).
-  - Its numbers change slowly through the phrase, and the cycle lengths are measured from the clip (4.1).
-  - A small breath-noise level is included.
-- If the LF shape cannot match the clip, a freer pulse shape is allowed, held smooth.
-- **This replaces the recovered buzz as the source (RULE ZERO, flagged in section 9).** His pulse is solved
-  together with his mouth instead of being recovered by dividing an assumed mouth out of the clip. It is still his
-  own voice, read from his clip; it is just read properly.
+**3.3 His folds: part of the mouth being recovered** (Da Boss 12-15: *"we treat the folds recovery as being part of
+his little mouth recovery. Like, it's just part of it. Part of him pronouncing the U, for example, is whether it is
+his own little voice and folds that did it. Part of it is just reconstructing the number of possible folds that
+could do it."*)
+- **His folds are part of every candidate,** like his tube. There is one set of folds for every sound:
+  - their length and thickness;
+  - how heavy and how stiff they are;
+  - how far apart they rest;
+  - how their two sides meet.
+- **What his folds do in each sound** is part of that sound's shape, like the tongue and lips:
+  - how stretched they are (his pitch);
+  - how tightly they are held together (closed, or breathy);
+  - how hard his lungs push (loudness).
+- **The physics:** the folds vibrate with his tube attached, and the tube pushes back on them. His pulse comes out
+  of his folds and his mouth together, as it did in him.
+  - Starting points: the established fold models, the two-mass model (Ishizaka & Flanagan 1972) and VocalTractLab's
+    own glottis models, which the engine can play.
+  - Like the tube, the fold model is checked against the engine (3.6).
+- **What the folds must reproduce:**
+  - his melody, cycle by cycle (4.1), and his cycle-to-cycle irregularity, which is what made his buzz sound alive
+    (HIS_BUZZ §3);
+  - his pulse's softness: the strong first harmonic and steep fall, his hum;
+  - how his voice starts and stops, e.g. the phrase's opening hum.
+- **The recovered buzz is retired as the source.** It was read by dividing an assumed mouth out of the clip, which is
+  circular. Now his folds are recovered from the clip together with his mouth.
+- **Said now, not discovered later:** on 11-30, self-vibrating model folds sounded like "straight up tones"
+  (HIS_BUZZ §4). In the game, folds that cannot make his real pulse are eliminated like any mouth. If no fold model
+  can make it, the round where they all fail names what is missing.
 
 **3.4 The room, the microphone and the noise: subtracted from the numbers, never from the clip.**
 Da Boss (12-15): *"What if we just subtracted the noise from the clip? Like, don't actually subtract it from the
@@ -221,7 +243,7 @@ This is the heart of the plan: an objective test of the method itself. We build 
 know, hide the answer, and check that the procedure gets it back.
 
 **5.1 Fake recordings.**
-- **The mouths:**
+- **The mouths, with folds:**
   - a rabbit-sized bun mouth;
   - a child-sized and an adult-sized human tract;
   - several deliberately odd shapes.
@@ -288,14 +310,16 @@ are what make each round objective.
 **6.1 The players.**
 - **Thousands of candidate anatomies to start,** spread across every size (tube length 4-20 cm), every proportion,
   nose and set of side spaces. No rules on what he may be.
-- A candidate is an anatomy: the mouth itself, shared by every sound. Each sound is a *shape* of that mouth.
+- A candidate is an anatomy: the mouth itself **and his folds** (3.3), shared by every sound. Each sound is a
+  *shape* of that mouth, including what his folds do in it.
 - So for each candidate and each sound, the candidate gets to find its best shape for that sound (a quick inner
-  search with the calculator). It is eliminated only if *no* shape of it can make the sound.
+  search with the calculator). It is eliminated only if *no* shape of it can make the sound: neither its mouth
+  nor its folds can be set to make it.
 - This is how "mouths that could make both the U's and the A's" is judged: one anatomy, two shapes.
 
 **6.2 One round** (one sound, e.g. the ũ):
 1. **Drop it.** Cut his ũ out of the clip.
-2. **Each surviving candidate makes its own ũ:** its best ũ shape, his folds' pulse at that moment, the joins into
+2. **Each surviving candidate makes its own ũ:** its best ũ shape, its own folds vibrating in it, the joins into
    the m before and the n after.
 3. **Compare.** Does the clip with the candidate's ũ in place of his sound the same as the original?
    - **Objectively:** every harmonic and noise band of the replaced stretch must fall within the recording's own
@@ -380,7 +404,7 @@ minus. This is checked against the Fisher calculation (5.4).
 | # | Work | Done when |
 |---|---|---|
 | A | **Da Boss approves this plan** | his OK, with his answers to section 9 |
-| B | The calculator completed (3.1-3.5) | the same tube gives the same answer at half the slice length; every part tested alone |
+| B | The calculator completed (3.1-3.5), his folds included | the same tube gives the same answer at half the slice length; every part tested alone |
 | C | The calculator checked against the engine (3.6) | they agree (1 dB, 2 %, 10 % sharpness, to 8 kHz), or the disagreement is explained. **Reported to Da Boss either way** (it may be the squeak). |
 | D | The measurements (section 4) | every cycle, harmonic and noise band, each with its error bar, and the plots |
 | E | The proof on fake recordings (section 5) | blind recovery passes; every unknown has an error bar or is proven not to matter. **Reported before step F.** |
@@ -410,14 +434,16 @@ The clip decides his mouth.
 - **Judging:** his ear is final; sealed predictions come before any listening file; the gold rebuild judges,
   never answers.
 
-**Needs Da Boss's answer before step B (RULE ZERO; 1 answered, 2 and 3 he is thinking over, 12-15):**
-1. **One anatomy for every sound.** Kept, as I read your elimination game: the mouths that make "both the U's and
-   the A's" are one mouth with two shapes. Correct me if you meant otherwise.
-2. **His folds' pulse solved together with his mouth** (3.3), replacing the recovered buzz. The recovered buzz was
-   read through an assumed mouth, which is circular. This reads his voice and his mouth from the clip at the same
-   time.
-3. **What counts as "one".** The plan's definition: every mouth within the error bars sounds the same as the
-   recording, to within the recording's own noise (section 1). Anything stricter cannot be measured from one clip.
+**Answered by Da Boss (12-15):**
+1. **One anatomy for every sound:** kept. In his elimination game, the mouths that make "both the U's and the A's"
+   are one mouth with two shapes.
+2. **His folds:** *"we treat the folds recovery as being part of his little mouth recovery ... reconstructing the
+   number of possible folds that could do it."* His folds are part of every candidate (3.3), and the recovered
+   buzz is retired as the source.
+3. **What counts as "one":** *"it is when we are down to one, that's it. I'd imagine we just keep tightening it until
+   we get to one, and if that's not possible, we figure out some other way to objectively figure it out. But let's
+   wait until we get to that bridge to cross it."* The game runs until one candidate is left. If it cannot get
+   there, that is reported, and a further objective way is worked out then, with him.
 
 ---
 
@@ -458,5 +484,7 @@ The clip decides his mouth.
   Statistics III* (history matching).
 - Vernon, I., Goldstein, M. & Bower, R. G. (2010). Galaxy formation: a Bayesian uncertainty analysis. *Bayesian
   Analysis* (history matching in waves).
+- Ishizaka, K. & Flanagan, J. L. (1972). Synthesis of voiced sounds from a two-mass model of the vocal cords. *Bell
+  System Technical Journal.*
 - Raue, A. et al. (2009). Structural and practical identifiability analysis of partially observed dynamical models
   by exploiting the profile likelihood. *Bioinformatics.*
