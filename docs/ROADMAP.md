@@ -71,17 +71,36 @@ Try to harmonize the change with the smallness)."*
   2. *Diagnose:* a family is stuck when it is more than twice his tolerance and less than 3 % better than 100
      generations ago. The furthest-off stuck family is the aim, with its details written down (which vowel's which
      resonance, which sound's which band).
-  3. *Scan:* every knob one step each way, with the main mouth's best way of saying it. The (up to 4) knobs that
-     move the aim toward his clip are the branch's direction.
-  4. *Branch:* its own search over those knobs (unbounded) and how he says it (all 318 numbers, from the main's best,
-     so he re-learns to say it in the changed mouth). The aim counts twice.
-     - **His rule:** a try where any other family, or any sound, loses more than half of what the aim gains is refused.
+  3. *Direction:* for the mouth family, his **capacity** (`scripts/evolve/capacity.py`). For an anatomy, each
+     vowel point's shape is re-fitted to his F1-F3 using the tube's own resonances; what is left is what that
+     anatomy cannot do. Every knob is tried at -2, -1, +1, +2 steps, then the helpful ones (up to 6) are searched
+     together, with his smallness. The anatomy found is the branch's direction.
+     - Why not the first scan (12-15 01:48)? It moved one knob with his way of saying it held fixed. Nearly every
+       change made the mouth family worse both ways, because his movements fit today's anatomy, so it measured
+       that fit, not what a changed mouth could do. It is kept only for other families.
+  4. *Branch:* its own search over those knobs (unbounded) and how he says it (all 318 numbers, from the main's
+     best). The aim counts twice. Two stretches:
+     - **Re-learn:** from the direction's anatomy he re-learns to say it in the changed mouth. A changed mouth
+       first speaks worse everywhere, so his rule is not applied to this path.
+     - **Protect:** from there, every try is held to his rule. A try where any other family, or any sound, loses
+       more than half of what the aim gains is refused.
+     - **His rule decides what a branch brings back** (step 5). Branch 1 first tried to hold every try to it from
+       the start, where nothing has gained yet so no loss is allowed. It refused all 24 tries in each of its first
+       4 generations and could not move.
      - **His smallness:** his outer sizes are measured (head length and width, how low the larynx sits in his neck,
-       nose, cheeks). Growth costs a little: 0.05 per doubling, a tie-breaker, never a wall.
+       nose, cheeks). Growth costs a little: 0.05 per doubling, a tie-breaker, never a wall. It counts in the
+       direction search and in both stretches.
   5. *Judge:* a branch succeeds if, when it stalls, it beats the main's best, no family and no sound ends worse than
      where it started, and the aim is better. **A success does not become the main mouth.** It is saved with a
      listening file (his clip, the main mouth, the branch) and an anatomy ledger in cm. Da Boss's ear and OK decide
      (BUILD_RULES §5). Then the next direction (up to 3 per aim), or the next stuck family.
+- **His capacity in today's anatomy** (re-fitted shapes, 360 tries per point): 3.14 (mouth-family units). His
+  vowels' middle ground is reachable. The two ends of his vowel space are not:
+  - the ũ's F2 stays 27-60 % too high (his 1.0-1.5 kHz);
+  - the iː's F2 stays 18-27 % too low (his 3.1-3.35 kHz).
+
+  His F2 spans more than this tube can make. A lower larynx (neck x1.56) brings the capacity to 2.80, helping the ũ
+  but hurting the iː.
 - **First diagnosis (generation 297):** stuck are mouth 6.76, loudness 4.19, hum 3.56, spectrogram 2.88, purity 2.58.
   The aim is the mouth:
   - F3 is 21-69 % too high in ã, ɐ˞, ɹ and ũ;

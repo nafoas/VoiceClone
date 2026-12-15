@@ -16,18 +16,24 @@ How it works (beside the main evolution, evolve2.py, which keeps going on its ow
             generations) is stuck; they are ranked by how far off they are. The stuck family's details are written down
             (which vowel's which resonance, which sound's which band ...). The first stuck family not yet branched for
             is the aim.
- 3. SCAN    every part of his anatomy (anatomy.py, 16 knobs), one step each way, with the main mouth's best way of
-            saying it: which parts, changed which way, move the aim toward his clip. The best few (up to 4) are this
-            branch's DIRECTION.
- 4. BRANCH  a search of its own: those parts of his anatomy (no limit on how far) and how he says the phrase (all of
-            the main mouth's 318 numbers, from its best, so he can re-learn to say it in the changed mouth), aimed at his
-            clip in every regard (the main's total, the aim counting twice), under his rule:
-              - "an improvement somewhere can't be at the expense of everything else": no other family, and no sound
-                (its spectrogram distance), may lose more than half of what the aim gains (a try that does is
-                refused);
-              - "he stays small": his outer sizes (head length and width, how far down his neck the larynx sits, his
-                nose, his cheeks) are measured; growth costs a little (SMALL per doubling: a tie-breaker that prefers the
-                smaller of two equally good mouths, never a wall).
+ 3. DIRECTION  which way to change his anatomy. For his mouth family (his vowels' resonances): his CAPACITY
+            (capacity.py): for an anatomy, each vowel point's shape is re-fitted to his F1-F3 and what is left is what
+            this anatomy cannot do. Every knob is tried at -2, -1, +1, +2 steps; the knobs that raise his capacity are
+            then searched together (with his smallness), and the anatomy found is the branch's direction. (12-15 lesson:
+            moving one knob with his way of saying it held fixed makes nearly everything worse both ways, because his
+            movements fit today's anatomy; that scan, kept for other families, says little.)
+ 4. BRANCH  a search of its own over those knobs (no limit on how far) and how he says the phrase (all of the main
+            mouth's 318 numbers, from its best), aimed at his clip in every regard (the main's total, the aim counting
+            twice), in two stretches:
+              - RE-LEARN: from the direction's anatomy, he re-learns to say it in the changed mouth (a changed mouth
+                first speaks worse everywhere; his rule is not applied to this path, only to what the branch brings
+                back);
+              - PROTECT: from there, every try is held to his rule: "an improvement somewhere can't be at the expense
+                of everything else": no other family, and no sound (its spectrogram distance), may lose more than half
+                of what the aim gains (a try that does is refused).
+            "He stays small": his outer sizes (head length and width, how far down his neck the larynx sits, his nose,
+            his cheeks) are measured; growth costs a little (SMALL per doubling: a tie-breaker that prefers the smaller
+            of two equally good mouths, never a wall), in the direction's search and in both stretches.
  5. JUDGE   when the branch stalls: it SUCCEEDS if its total beats the main's best, no family and no sound ends worse
             than where it started, and the aim got better. A success is NOT made the main mouth: it is saved with a
             listening file (his clip, the main mouth, the branch) and an anatomy ledger (before / after, in cm) for
@@ -47,13 +53,18 @@ sys.path.insert(0, str(ROOT / "scripts/evolve"))
 import evolve1 as E      # noqa: E402
 import evolve2 as E2     # noqa: E402
 import anatomy as A      # noqa: E402
+import capacity as K     # noqa: E402
 
 OUT = E.OUT; MAIN = os.environ.get("MAIN", "phrase1id")
 WORKERS = int(os.environ.get("WORKERS", "2"))
 SLOW, WINDOW, STUCK, FAR = 0.01, 50, 0.03, 2.0
 SMALL = 0.05            # per doubling of an outer size
-POP = int(os.environ.get("POP", "24")); PATIENCE = int(os.environ.get("PATIENCE", "60")); MAXGEN = int(os.environ.get("MAXGEN", "400"))
-NDIR = 4
+POP = int(os.environ.get("POP", "24")); MAXGEN = int(os.environ.get("MAXGEN", "300"))
+PHASES = dict(relearn=dict(art=0.02, anat=0.5, patience=40, rule=False),      # sigma: articulation (0..1), anatomy (x step)
+              protect=dict(art=0.01, anat=0.25, patience=60, rule=True))
+NDIR = 6                # knobs searched together for the direction
+CAP_EVALS = 240         # shape re-fits per vowel point in the capacity
+
 FAMS = ("spectrogram", "bands", "loudness", "hum", "purity", "mouth", "joins", "hiss")
 OCT = [125 * 2 ** k for k in range(8)]
 
@@ -65,7 +76,26 @@ _W = {}
 def _init():
     import identity as I
     M = E._load(); A.install(M["B"], M["P"]); A.set_desc_args(M["sh"], 1.0, M["two"], M["sizes"])
-    _W["J"] = I.Identity([(l, s, e) for l, s, e in E.SOUNDS], E.WIN)
+    _W["J"] = I.Identity([(l, s, e) for l, s, e in E.SOUNDS], E.WIN); _W["M"] = M
+
+
+def _points(x):
+    """His way of saying it (x): the shape at each vowel point (start / middle / end of each vowel and the r)."""
+    import identity as I
+    at = E2.at_fn(x); out = []
+    for lab, s, e in E.SOUNDS:
+        if lab in I.VOWELS:
+            d = e - s; out += [at(s + 0.2 * d), at(s + 0.5 * d), at(e - 0.2 * d)]
+    return out
+
+
+def _cap(job):
+    """(x, anatomy) -> his capacity for his vowels in this anatomy (re-fitted shapes; capacity.py)."""
+    x, anat = job; M = _W["M"]
+    A.set_anatomy(anat)
+    c, Ep = K.capacity(M["B"], M["D"], M["P"], _W["J"].his["form"], _points(x), CAP_EVALS)
+    rms = lambda q: round(float(np.sqrt(np.mean(q ** 2))), 1)
+    return dict(capacity=c, F1=rms(Ep[:, 0]), F2=rms(Ep[:, 1]), F3=rms(Ep[:, 2]), small=A.smallness(anat))
 
 
 def _eval(job):
@@ -141,8 +171,8 @@ def soft(v):
     return v if v <= 5 else 5 * (1 + np.log(v / 5))
 
 
-def fitness(o, base, aim):
-    """The branch's own score: the total (the aim counting twice), his rule, his smallness."""
+def fitness(o, base, aim, rule=True):
+    """The branch's own score: the total (the aim counting twice), his rule (rule=True), his smallness."""
     if o is None:
         return 100.0, False
     f, f0 = o["families"], base["families"]
@@ -151,7 +181,7 @@ def fitness(o, base, aim):
     over = sum(max(0.0, (f[k] - f0[k]) - allowed) for k in FAMS if k != aim)
     over += sum(max(0.0, (d - d0) / 3.0 - allowed) for d, d0 in zip(o["sounds"], base["sounds"]))   # dB -> spectrogram units
     total = (sum(soft(f[k]) for k in FAMS) + soft(f[aim])) / (len(FAMS) + 1)
-    return total + 1.0 * over + SMALL * o["small"], over == 0.0
+    return total + (1.0 * over if rule else 0.0) + SMALL * o["small"], over == 0.0
 
 
 def judge(o, base, main_best):
@@ -189,41 +219,90 @@ def scan(pool, x, aim, base, tag, skip=()):
     return direction, rows
 
 
-def run_branch(pool, tag, x0, knobs, aim, base, steps):
-    """CMA over [x (318, bounded 0..1), the knobs (unbounded)]; returns (best record, stop reason)."""
+def direction_mouth(pool, x, tag, skip=()):
+    """His capacity for his vowels: each knob alone at -2..+2 steps, then the helpful ones searched together.
+    Returns (anatomy dict, record)."""
     import cma
-    st_path, log_path = OUT / f"{tag}_es.pkl", OUT / f"{tag}_log.jsonl"
-    n = len(x0); nk = len(knobs)
+    rows, jobs, keys = [], [(x, {})], [("none", 0)]
+    for k in A.KNOBS:
+        if k in skip:
+            continue
+        for m in (-2, -1, 1, 2):
+            if k == "vestibule" and m < 0:
+                continue
+            jobs.append((x, {k: m * A.STEP.get(k, np.log2(1.25))})); keys.append((k, m))
+    R = pool.map(_cap, jobs); c0 = R[0]["capacity"]
+    for (k, m), r in zip(keys, R):
+        rows.append(dict(knob=k, steps=m, **{a: (round(b, 3) if isinstance(b, float) else b) for a, b in r.items()}))
+    best1 = {}
+    for (k, m), r in zip(keys[1:], R[1:]):
+        if r["capacity"] < c0 - 0.03 and (k not in best1 or r["capacity"] < best1[k][1]):
+            best1[k] = (m * A.STEP.get(k, np.log2(1.25)), r["capacity"], r)
+    top = sorted(best1, key=lambda k: best1[k][1])[:NDIR]
+    rec = dict(capacity_now=R[0], singles=rows, helpful=top)
+    print(f"  {tag}: his capacity for his vowels now {c0:.2f} (F1 {R[0]['F1']}%, F2 {R[0]['F2']}%, F3 {R[0]['F3']}%); "
+          f"helpful alone: {[(k, round(best1[k][0], 2), round(best1[k][1], 2)) for k in top]}", flush=True)
+    if not top:
+        return {}, rec
+    st = np.array([A.STEP.get(k, np.log2(1.25)) for k in top])
+    z0 = 0.5 * np.array([best1[k][0] for k in top])
+    es = cma.CMAEvolutionStrategy(z0, 1.0, {"CMA_stds": list(st), "popsize": 8, "seed": 1217, "verbose": -9})
+    best = min(((best1[k][2]["capacity"] + SMALL * best1[k][2]["small"], {k: best1[k][0]}, best1[k][2]) for k in top),
+               key=lambda q: q[0])      # the best single knob: the joint search's first record to beat
+    hist, last = [], 0
+    for g in range(1, 26):
+        Z = es.ask(); RR = pool.map(_cap, [(x, dict(zip(top, z))) for z in Z])
+        F = [r["capacity"] + SMALL * r["small"] for r in RR]; es.tell(Z, F); i = int(np.argmin(F))
+        if F[i] < best[0] - 0.01:
+            last = g
+        if F[i] < best[0]:
+            best = (F[i], dict(zip(top, map(float, Z[i]))), RR[i])
+        hist.append(round(best[0], 3))
+        print(f"  {tag} direction gen {g}: capacity {best[2]['capacity']:.2f} (F1 {best[2]['F1']}%, F2 {best[2]['F2']}%, "
+              f"F3 {best[2]['F3']}%) small {best[2]['small']:.2f} anatomy {{{', '.join(f'{a}: {b:.2f}' for a, b in best[1].items())}}}", flush=True)
+        if g - last >= 6:
+            break
+    rec.update(joint=dict(anatomy=best[1], result=best[2], history=hist))
+    return best[1], rec
+
+
+def run_phase(pool, tag, phase, z0, knobs, base, aim):
+    """One stretch of a branch (CMA over [x (318, 0..1), the knobs (unbounded)]): returns its state."""
+    import cma
+    cfg = PHASES[phase]; n = len(z0) - len(knobs); nk = len(knobs)
+    st_path, log_path = OUT / f"{tag}_{phase}_es.pkl", OUT / f"{tag}_log.jsonl"
     anat_of = lambda z: {k: float(v) for k, v in zip(knobs, z[n:])}
+    fit = lambda o: fitness(o, base, aim, rule=cfg["rule"])
     if st_path.exists():
-        S = pickle.load(open(st_path, "rb")); es = S["es"]; print(f"  {tag}: resumed at generation {S['gen']}", flush=True)
+        S = pickle.load(open(st_path, "rb")); es = S["es"]; print(f"  {tag} {phase}: resumed at generation {S['gen']}", flush=True)
     else:
-        z0 = np.r_[x0, np.zeros(nk)]                      # the main mouth's best, exactly
-        stds = [0.03] * n + [steps[k] for k in knobs]
+        stds = [cfg["art"]] * n + [cfg["anat"] * A.STEP.get(k, np.log2(1.25)) for k in knobs]
         es = cma.CMAEvolutionStrategy(z0, 1.0, {"bounds": [[0] * n + [None] * nk, [1] * n + [None] * nk], "CMA_stds": stds,
                                                "CMA_diagonal": True, "popsize": POP, "seed": 1216, "verbose": -9})
-        S = dict(gen=0, best=(fitness(base, base, aim)[0], z0, base), last_gain=0)
+        o0 = pool.map(_eval, [(z0[:n], anat_of(z0))])[0]
+        S = dict(gen=0, best=(fit(o0)[0], np.array(z0), o0), last_gain=0)
+        print(f"  {tag} {phase}: starts at fit {S['best'][0]:.3f}, total {o0['score'] if o0 else None}", flush=True)
     while S["gen"] < MAXGEN:
         t0 = time.time(); S["gen"] += 1; g = S["gen"]
         Z = es.ask(); O = pool.map(_eval, [(z[:n], anat_of(z)) for z in Z])
-        FK = [fitness(o, base, aim) for o in O]; F = [a for a, _ in FK]
+        FK = [fit(o) for o in O]; F = [a for a, _ in FK]
         es.tell(Z, F); k = int(np.argmin(F))
         if F[k] < S["best"][0] * (1 - 0.002):
             S["last_gain"] = g
         if F[k] < S["best"][0]:
             S["best"] = (F[k], np.array(Z[k]), O[k])
         ob = S["best"][2]
-        rec = dict(gen=g, fit=round(S["best"][0], 4), total=round(ob["score"], 4), aim=round(ob["families"][aim], 3),
+        rec = dict(phase=phase, gen=g, fit=round(S["best"][0], 4), total=round(ob["score"], 4), aim=round(ob["families"][aim], 3),
                    gen_fit=round(F[k], 4), median=round(float(np.median(F)), 4), sigma=round(float(es.sigma), 4),
                    refused=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in anat_of(S["best"][1]).items()},
                    small=round(ob["small"], 3), secs=round(time.time() - t0, 1), families={a: round(b, 3) for a, b in ob["families"].items()})
         open(log_path, "a").write(json.dumps(rec, ensure_ascii=False) + "\n")
-        print(f"  {tag} gen {g}: fit {rec['fit']:.3f} total {rec['total']:.3f} {aim} {rec['aim']:.2f} anatomy {rec['anatomy']} "
+        print(f"  {tag} {phase} gen {g}: fit {rec['fit']:.3f} total {rec['total']:.3f} {aim} {rec['aim']:.2f} anatomy {rec['anatomy']} "
               f"small {rec['small']:.2f} refused {rec['refused']}/{len(F)} {rec['secs']}s", flush=True)
         pickle.dump(dict(S, es=es), open(str(st_path) + ".tmp", "wb")); os.replace(str(st_path) + ".tmp", st_path)
-        if g - S["last_gain"] >= PATIENCE:
-            return S, "stalled"
-    return S, "max generations"
+        if g - S["last_gain"] >= cfg["patience"]:
+            S["why"] = "stalled"; return S
+    S["why"] = "max generations"; return S
 
 
 def listening3(ys, path):
@@ -261,22 +340,37 @@ def main():
                 base = pool.map(_eval, [(x, {})])[0]
                 detail = pool.map(_detail, [(x, {})])[0]
                 used = {k for bb in done(aim) for k in bb["knobs"]}      # each new branch for the same aim: a new direction
-                direction, _ = scan(pool, x, aim, base, tag, skip=used)
-                knobs = [k for k, _, _ in direction]
-                print(f"  {tag}: scan's direction for {aim}: {direction}", flush=True)
+                if aim == "mouth":
+                    anat0, drec = direction_mouth(pool, x, tag, skip=used)
+                    json.dump(drec, open(OUT / f"{tag}_direction.json", "w"), indent=1, ensure_ascii=False)
+                else:
+                    direction, _ = scan(pool, x, aim, base, tag, skip=used)
+                    anat0 = {k: 0.0 for k, _, _ in direction[:4]}; drec = dict(scan=direction)
+                knobs = list(anat0)
+                print(f"  {tag}: direction for {aim}: {anat0}", flush=True)
                 if not knobs:
-                    state["branches"].append(dict(n=nb, aim=aim, knobs=[], result="no part of his anatomy moves it (scan)",
+                    state["branches"].append(dict(n=nb, aim=aim, knobs=[], result=dict(success=False, note="no part of his anatomy moves it"),
                                                   main_gen=gen)); json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
                     continue
-                b = dict(n=nb, tag=tag, aim=aim, knobs=knobs, direction=direction, main_gen=gen, main_best=best,
+                b = dict(n=nb, tag=tag, aim=aim, knobs=knobs, direction=anat0, main_gen=gen, main_best=best,
                          stuck=stuck, start=dict(families=base["families"], score=base["score"], sounds=base["sounds"],
-                                                 small=base["small"]), detail=detail, result=None)
+                                                 small=base["small"]), detail=detail, phases={}, result=None)
                 np.save(OUT / f"{tag}_x0.npy", x)
                 state["branches"].append(b); json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
             tag, aim, knobs = b["tag"], b["aim"], b["knobs"]
             x0 = np.load(OUT / f"{tag}_x0.npy"); base = dict(b["start"])
-            steps = {k: A.STEP.get(k, np.log2(1.25)) for k in knobs}
-            S, why = run_branch(pool, tag, x0, knobs, aim, base, steps)
+            z = np.r_[x0, [b["direction"][k] for k in knobs]]
+            for phase in PHASES:                     # re-learn, then protect (each resumes from its own saved state)
+                if phase in b["phases"]:
+                    z = np.load(OUT / f"{tag}_{phase}_z.npy"); continue
+                S = run_phase(pool, tag, phase, z, knobs, base, aim)
+                z = np.array(S["best"][1]); np.save(OUT / f"{tag}_{phase}_z.npy", z)
+                ob = S["best"][2]
+                b["phases"][phase] = dict(stopped=S["why"], generations=S["gen"], total=ob["score"], aim=ob["families"][aim],
+                                          families=ob["families"], anatomy={k: float(v) for k, v in zip(knobs, z[len(x0):])})
+                json.dump(state, open(st_file, "w"), indent=1, ensure_ascii=False)
+            why = "; ".join(f"{p_}: {v['stopped']} after {v['generations']}" for p_, v in b["phases"].items())
+            S = dict(gen=sum(v["generations"] for v in b["phases"].values()), best=(None, z, pool.map(_eval, [(z[:len(x0)], {k: float(v) for k, v in zip(knobs, z[len(x0):])})])[0]))
             n = len(x0); zb = S["best"][1]; anat = {k: float(v) for k, v in zip(knobs, zb[n:])}
             ob = S["best"][2]; _, mbest, xm, _ = main_state()
             verdict = judge(ob, base, mbest)

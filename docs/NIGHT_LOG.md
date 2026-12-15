@@ -918,6 +918,28 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   vowels and the r, F2 mostly too high, and the iː's F2 too low.
 - **Started** 01:48 UTC (out/evolve/branch_run.log).
 
+### 2026-12-15 01:58 UTC: the Branched Bnuy redesigned (v2) and restarted
+- **Branch 1 could not move.** It refused all 24 tries in each of its first 4 generations. His rule was applied to
+  every try from the start, where nothing has gained yet, so no loss was allowed. Its articulation steps (0.03) were
+  also 4x the main run's converged step (0.007). Stopped; its record is in out/evolve/branch_trial0/.
+- **The first scan said little.** Moving one knob with his way of saying it held fixed made the mouth family worse
+  both ways for nearly every knob. His movements fit today's anatomy; only a longer mouth helped (-0.11).
+- **His capacity** (`capacity.py`): re-fit each vowel point's shape to his F1-F3 using the tube's own resonances, and
+  see what is left. Today's anatomy: 3.14.
+  - The ends of his vowel space can't be reached: the ũ's F2 stays 27-60 % too high and the iː's 18-27 % too low.
+  - The tube's own F2 and F3 barely change between our current vowels (F2 2.1-2.5 kHz, F3 3.9-4.0 kHz).
+  - The rendered sound's Burg F3 (4.3-5.7 kHz) does not match the tube's F3, so part of the mouth family's number is
+    the spectrum or the tracker, not the shape.
+- **v2 (RULE ZERO, said here for Da Boss):**
+  - the direction comes from his capacity: every knob at +-1 and +-2 steps, then the helpful ones together, with
+    his smallness;
+  - a branch first re-learns to speak in the changed mouth without his rule (a changed mouth first speaks worse
+    everywhere), then protects with his rule on every try;
+  - his rule decides what a branch brings back: it must beat the main, no family or sound may end worse than the
+    start, and the aim must be better;
+  - articulation steps 0.02 when re-learning, 0.01 when protecting.
+- **Restarted** 01:58 UTC; the main run keeps going on its 2 cores.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
