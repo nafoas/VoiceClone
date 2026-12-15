@@ -1013,7 +1013,7 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   0.02 inside.
 - **The branch was restarted on it** at refine generation 52 (resumed from its saved state).
 
-### 2026-12-15 06:48 UTC: Da Boss: the branch may learn from the main mouth, not as a target
+### 2026-12-15 06:30 UTC: Da Boss: the branch may learn from the main mouth, not as a target
 - "Add in a feature that allows the branch to learn from the main mouth if the main mouth does something better, but
   don't make it a rigid target. Just allow it to see what the main mouth does. Don't enforce it though."
 - **Built** (ROADMAP step 4):
