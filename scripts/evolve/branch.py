@@ -496,7 +496,7 @@ def adopt(state, b, x, anat_full, ob, y):
               open(OUT / f"{MAIN}_best.json", "w"), indent=1, ensure_ascii=False)
     open(OUT / f"{MAIN}_log.jsonl", "a").write(json.dumps(dict(gen=S["gen"], adopted=tag, best=round(ob["score"], 4),
                                                               **{f"best_{a}": round(v, 3) for a, v in ob["families"].items()})) + "\n")
-    env = dict(os.environ, RESUME="1", TAG=MAIN, WORKERS=os.environ.get("MAIN_WORKERS", "2"))
+    env = dict(os.environ, RESUME="1", TAG=MAIN, WORKERS=os.environ.get("MAIN_WORKERS", "4"))
     subprocess.Popen([sys.executable, str(ROOT / "scripts/evolve/evolve2.py")], cwd=ROOT, env=env, start_new_session=True,
                      stdout=open(OUT / f"{MAIN}_run.log", "a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
     state.setdefault("adoptions", []).append(dict(branch=tag, main_generation=S["gen"], anatomy=anat_full))

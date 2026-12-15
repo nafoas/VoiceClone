@@ -21,7 +21,7 @@ while true; do
     miss=$((miss + 1))
     if [ $miss -ge 2 ]; then
       echo "$(date -u +%H:%M) evolve2.py not running: restarting (RESUME=1)"
-      RESUME=1 WORKERS=2 nohup setsid python scripts/evolve/evolve2.py >> out/evolve/phrase1id_run.log 2>&1 < /dev/null &
+      RESUME=1 WORKERS=4 nohup setsid python scripts/evolve/evolve2.py >> out/evolve/phrase1id_run.log 2>&1 < /dev/null &
       miss=0
     fi
   fi
