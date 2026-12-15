@@ -164,8 +164,6 @@ def main():
     (OUT / "step3g_dvtd.json").write_text(json.dumps(res, indent=1))
 
 
-if __name__ == "__main__":
-    {"main": main, "part2": part2}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
 
 
 # ---------------------------------------------------------------- part 2: 1D slices against 3D, at his size
@@ -249,3 +247,7 @@ def part2():
         res[name] = out
         print(name, out, flush=True)
     (OUT / "step3g_1d_vs_3d.json").write_text(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    {"main": main, "part2": part2}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
