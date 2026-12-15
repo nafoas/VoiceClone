@@ -980,6 +980,19 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   - generation 18: total 3.250 (its anatomy: mouth x1.36, neck x0.80, lips x1.13, a 2 mm vestibule, tongue x0.89).
   - The rule is broken by the joins (+0.32), the second n (+0.9 dB), the r (+0.4 dB) and the m (+1.4 dB).
 
+### 2026-12-15 05:25 UTC: a worker restart stopped both runs; resumed; an hourly keep-alive
+- **The restart** (about 03:30) stopped the main run (generation 465, 3.179), branch 1 (re-learning, generation 163,
+  3.036) and the supervisor. About two hours of compute were lost. Every saved state was intact; both resumed
+  exactly there at 05:25.
+- **An hourly scheduled check-in for this session** (from 06:27 UTC) restarts the supervisor if needed, reports
+  progress and adoptions, and saves the state to models/evolve/. It survives container restarts, which the
+  supervisor alone does not.
+- **Branch 1 so far** (re-learning; the main mouth 3.179, its mouth family 6.72):
+  - total 3.036; mouth family 5.71; his rule broken by none;
+  - anatomy: mouth x1.48, lips x1.30, neck x0.66 (a higher larynx), tongue x0.54, front x1.19, a 3.5 mm vestibule
+    above his folds;
+  - smallness 0.46 doublings (mostly his head's length).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
