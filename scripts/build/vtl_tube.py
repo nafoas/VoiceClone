@@ -27,7 +27,7 @@ def _installed_path():
 
 
 _which = os.environ.get("VTL_LIB", "ours" if _OURS.exists() else "installed")
-LIB_PATH = _OURS if _which == "ours" else _installed_path()
+LIB_PATH = _OURS if _which == "ours" else Path(_which) if _which.endswith(".so") else _installed_path()   # or a variant's path
 _LIB = ctypes.CDLL(str(LIB_PATH))
 _D = ctypes.POINTER(ctypes.c_double); _I = ctypes.POINTER(ctypes.c_int)
 _LIB.vtlInitialize.argtypes = [ctypes.c_char_p]; _LIB.vtlInitialize.restype = ctypes.c_int
@@ -62,7 +62,13 @@ if hasattr(_LIB, "vtlSetWalls"):
 
 def set_walls(mass, resistance, stiffness, nose=HUMAN_WALL):
     """Wall tissue of the 40 tube sections (glottis to lips) and of the nose, per cm2 of wall (our build)."""
-    arr = [np.ascontiguousarray(np.broadcast_to(np.asarray(v, np.float64), (40,))) for v in (mass, resistance, stiffness)]
+    nt = globals().get("NT", 40)   # 40 in the engine as used; a finer-sliced engine variant (Step 2) has more
+    def _fit(v):
+        v = np.asarray(v, np.float64)
+        if v.size == 40 and nt != 40:   # 40 slices' values on a finer engine: each slice's value on its sub-slices
+            v = np.repeat(v, nt // 40)
+        return np.ascontiguousarray(np.broadcast_to(v, (nt,)))
+    arr = [_fit(v) for v in (mass, resistance, stiffness)]
     WALLS[0] = (arr, tuple(float(v) for v in nose))
     if _LIB.vtlSetWalls(*[a.ctypes.data_as(_D) for a in arr], *WALLS[0][1]) != 0:
         raise RuntimeError("vtlSetWalls failed")

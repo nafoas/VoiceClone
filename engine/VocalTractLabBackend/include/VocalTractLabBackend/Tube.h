@@ -67,8 +67,15 @@ public:
 
   static const int NUM_TRACHEA_SECTIONS  = 23;    // 1 cm per section = 23 cm in total
   static const int NUM_GLOTTIS_SECTIONS  = 2;
-  static const int NUM_PHARYNX_SECTIONS  = 16;
-  static const int NUM_MOUTH_SECTIONS    = 24;
+  // [bun] Overridable when the engine is built, only for the resolution test (ONE_MOUTH_WORKPLAN Step 2); default 16 + 24.
+#ifndef BUN_PHARYNX_SECTIONS
+#define BUN_PHARYNX_SECTIONS 16
+#endif
+#ifndef BUN_MOUTH_SECTIONS
+#define BUN_MOUTH_SECTIONS 24
+#endif
+  static const int NUM_PHARYNX_SECTIONS  = BUN_PHARYNX_SECTIONS;
+  static const int NUM_MOUTH_SECTIONS    = BUN_MOUTH_SECTIONS;
   static const int NUM_PHARYNX_MOUTH_SECTIONS = NUM_PHARYNX_SECTIONS + NUM_MOUTH_SECTIONS;
   static const int NUM_NOSE_SECTIONS     = 19;
   static const int NUM_SINUS_SECTIONS    = 4;

@@ -40,7 +40,11 @@ const double CRITICAL_REYNOLDS_NUMBER = 1800.0;
 // Constants for the synthesis.
 // ****************************************************************************
 
-const int SAMPLING_RATE = 44100;
+// [bun] Overridable when the engine is built, only for the resolution test (ONE_MOUTH_WORKPLAN Step 2); default 44100.
+#ifndef BUN_SAMPLING_RATE
+#define BUN_SAMPLING_RATE 44100
+#endif
+const int SAMPLING_RATE = BUN_SAMPLING_RATE;
 const double SYNTHETIC_SPEECH_BANDWIDTH_HZ = 12000.0;
 
 #endif

@@ -1243,6 +1243,18 @@ sound, and a full pass with the folds; my proposal, needs his OK); 5 calculator 
   every steady sound (the plan's "0.9-2 %" was too high); vowels hold harmonics to 4.5-8 kHz, nasals and fades
   little above 2 kHz. Report: docs/ONE_MOUTH_STEP1.md.
 
+**17:23-17:35 UTC: One mouth Step 2: can the engine resolve his size? Yes, at 4 times finer time steps.**
+- Seven versions of the engine, which differ only in grain (time step 44.1 / 88.2 / 176.4 / 352.8 kHz; 40 or 80
+  slices). The grain is now a [bun] build option; the normal build renders bit-identically (checked).
+- The engine as used pulls every resonance flat, more the higher it is: 0.7 % at 2 kHz, 2.8 % at 4.2 kHz, 5.5 % at
+  6 kHz, 7 % at 7 kHz. This matches the textbook trapezoid-rule warp exactly. It puts 25-43 % of frequencies beyond
+  1 of his error bars.
+- At 176.4 kHz: 0.9-1.9 dB from the reference, 0 % beyond. 40 slices are enough. Side pockets must be placed to the
+  millimetre (half a slice moves the sound 3-4 dB).
+- Resonance widths are not sharpened by the coarse step, so by this test it is not the squeak.
+- Cost: 3.1 times slower. All one-mouth engine work now uses the 176.4 kHz build; whether to change the default
+  is left to Step 5's A/B. Report: docs/ONE_MOUTH_STEP2.md. A REPORT point; continuing to Step 3a (his folds).
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved
