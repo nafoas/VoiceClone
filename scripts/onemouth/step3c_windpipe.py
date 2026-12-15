@@ -12,7 +12,9 @@ Full detail (a measured rabbit airway impedance) is not available: the tree is t
 The folds: r1, r2, r4 at his settings (Step 3a) and r5 (3D, the 0.8 mm cover) without the turbulent push, so the
 harmonics are clean. The judge: every radiated harmonic's level (re the first) up to 8 kHz, in his error bars.
 
-    python scripts/onemouth/step3c_windpipe.py -> analysis/onemouth/step3c_windpipe.json
+    python scripts/onemouth/step3c_windpipe.py      -> analysis/onemouth/step3c_windpipe.json
+    python scripts/onemouth/step3c_windpipe.py fit  -> analysis/onemouth/step3c_windpipe_fit.json  (can a plain tube,
+        its length, width, lung reflection and loss free, stand in for the tree? same folds, same settings)
 """
 import json
 import os
@@ -110,4 +112,50 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    {"main": main, "fit": fit}[sys.argv[1] if len(sys.argv) > 1 else "main"]()
+
+
+# ---------------------------------------------------------------- the deciding test: can a plain tube stand in?
+def _fit_job(args):
+    fold, target = args
+    from scipy.optimize import minimize
+    R = rungs()[target]
+    d = json.loads((AN / "step3a_optimise.json").read_text())[f"{fold}_his"]["settings"]
+    p, flow = S.settings(fold, d); p["turbf"] = 0.0
+    mouth = F.tube(9.0, 0.5)
+    ref = VR.harm(F.simulate(S.RUNGS[fold], p, d["ps"], dur=0.35, flow=flow, tubes=(R["Asub"], mouth),
+                             r_lung=R["r_lung"], alpha_sub=R["alpha_sub"]))
+    hist = []
+
+    def unpack(u):
+        L = float(np.clip(np.exp(u[0]), 1.0, 30.0)); A = float(np.clip(np.exp(u[1]), 0.05, 3.0))
+        r = float(np.tanh(u[2])); al = float(1 - np.clip(np.exp(u[3]), 1e-5, 0.05))
+        return L, A, r, al
+
+    def cost(u):
+        L, A, r, al = unpack(u)
+        h = VR.harm(F.simulate(S.RUNGS[fold], p, d["ps"], dur=0.35, flow=flow, tubes=(F.tube(L, A), mouth), r_lung=r,
+                               alpha_sub=np.full(F.tube(L, A).shape[0], al)))
+        c = VR.compare(h, ref)
+        v = 1e3 if not c.get("ok") else c["rms_bars"] ** 2 + (c["f0_gap_pct"] / 1.0) ** 2 * 0.1
+        hist.append((v, u.copy(), c))
+        return v
+    best = None
+    for u0 in ([np.log(6.0), np.log(0.33), np.arctanh(-0.5), np.log(5e-4)],
+               [np.log(12.0), np.log(0.6), np.arctanh(-0.2), np.log(3e-3)],
+               [np.log(4.0), np.log(0.2), np.arctanh(0.0), np.log(1e-2)]):
+        minimize(cost, np.array(u0), method="Nelder-Mead", options=dict(maxfev=120, xatol=0.01, fatol=1e-3))
+    v, u, c = min(hist, key=lambda h: h[0])
+    L, A, r, al = unpack(u)
+    return fold, target, dict(best_tube=dict(length_cm=round(L, 2), area_cm2=round(A, 3), lung_reflection=round(r, 3),
+                                             loss_per_slice=round(1 - al, 5)), gap=c)
+
+
+def fit():
+    jobs = [(f, t) for f in ("r1", "r2", "r4") for t in ("tree", "tree_soft")]
+    with Pool(4) as pool:
+        res = pool.map(_fit_job, jobs)
+    out = {f"{f} -> {t}": r for f, t, r in res}
+    for k, v in out.items():
+        print(k, v, flush=True)
+    (AN / "step3c_windpipe_fit.json").write_text(json.dumps(out, indent=1))
