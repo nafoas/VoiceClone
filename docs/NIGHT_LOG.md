@@ -1163,6 +1163,17 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   - The order is ũ, iː, ã, ɐ˞ ɹ, m n, ɕ p t, the joins, the whole clip; replayed in another order as a check.
 - Nothing started.
 
+### 2026-12-15 16:07 UTC: the noise, room and mic come out of the numbers only; the plan approved but for two questions
+- **Da Boss:** *"subtract it from your calculations of how close it is ... don't actually subtract it from the
+  physical clip that is played."*
+- Written into ONE_MOUTH_PLAN 3.4 and 6.3:
+  - the noise, room and microphone are taken out of his numbers;
+  - the clip stays as recorded, and nothing is added to a mouth's sound.
+- **Measured:** his sounds are 43-47 dB above the background (ɕ 30 dB). In the ũ above 1.5 kHz they are only
+  10-21 dB above it.
+- **"The rest sounds good."** He is thinking over his voice (solved with his mouth?) and what counts as "one".
+  Nothing started.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

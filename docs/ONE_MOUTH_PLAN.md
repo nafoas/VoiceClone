@@ -12,8 +12,12 @@ Da Boss (2026-12-15):
 - *"I do feel like we should abandon all the rules determining what mouths he can and can't have. I prefer him
   sounding like the clip at this stage."*
 
-**Status:** a plan only. Nothing here is started until Da Boss approves it. It is the detail behind ROADMAP "THE
-METHOD NOW".
+**Status (12-15 16:07):**
+- Da Boss: *"The rest sounds good."*
+- Two questions he is thinking over (§9): his voice solved with his mouth, and what counts as "one".
+- Nothing is started until he answers.
+
+This is the detail behind ROADMAP "THE METHOD NOW".
 
 ---
 
@@ -138,13 +142,25 @@ over-determined, many times over.
   together with his mouth instead of being recovered by dividing an assumed mouth out of the clip. It is still his
   own voice, read from his clip; it is just read properly.
 
-**3.4 The room and the microphone.**
-- One smooth filter for the whole clip.
-- A short echo, measured from how each ending dies away.
-- Background noise, measured from the pause.
-
-These belong to the recording, not to him. They are solved as part of the prediction, so they never count against
-him, and the clip itself is never changed (Da Boss 12-15).
+**3.4 The room, the microphone and the noise: subtracted from the numbers, never from the clip.**
+Da Boss (12-15): *"What if we just subtracted the noise from the clip? Like, don't actually subtract it from the
+physical clip that is played, I'm afraid that might cause problems. Just subtract it from your calculations of how
+close it is, so it doesn't matter."*
+- Measured once, from the clip:
+  - the background noise, from the pause (1.15-1.44 s);
+  - the room's short echo, from how each ending dies away;
+  - the microphone's tone, one smooth filter for the whole clip. This is the hardest to measure from one clip
+    (section 2), so the proof (5.5) checks it.
+- **Taken out of the clip's numbers only.** Before his measurements are compared with a mouth's, the noise's
+  strength is subtracted and the room's and microphone's tone is divided out.
+- **Never applied to the clip, and never added to a mouth's sound.** The clip that is played stays exactly as
+  recorded. Each candidate mouth's sound is compared as it comes out of the mouth.
+- Where the noise is nearly as strong as his voice, the subtraction is uncertain, and that harmonic's error bar
+  grows so it counts less (4.3).
+- **How much it matters, measured 12-15:**
+  - His sounds are 43-47 dB above the background (the ɕ 30 dB), so overall it is small.
+  - But in the ũ, from 1.5 kHz up, his voice is only 10-21 dB above it. There, the subtraction matters to the
+    numbers.
 
 **3.5 What the calculator outputs.** For every short stretch of the recording:
 - the predicted strength and timing of every harmonic of his pitch (voiced parts);
@@ -286,7 +302,8 @@ are what make each round objective.
      error bars (section 4).
    - There is a safety margin (history matching's 3 standard deviations), so the true mouth is never thrown out by
      bad luck. The proof (section 5) checks the margin is right.
-4. **Eliminate** every candidate that cannot. Keep the rest.
+4. **Eliminate** every candidate that cannot. Keep the rest. (His numbers here are the clip's with the noise,
+   room and microphone taken out: 3.4.)
 5. **Refill.** Survivors spawn new candidates close to them, so the game gets finer without needing millions of
    mouths at the start. These are the "waves". Every new candidate must also pass every round already played.
 6. **Record** how many survived, which ones, and what killed the rest, in the elimination ledger
@@ -297,9 +314,10 @@ are what make each round objective.
   sound replaced by the best surviving mouth. Can he tell which is which?
 - If he can, while the numbers say "the same", the numbers are wrong. We find what he hears before going on. This
   stops the numbers and his ear drifting apart again.
-- **To be fair, the replaced sound passes through the same room and microphone as the rest of the clip** (measured
-  in section 4). This happens only inside the test clip: a measuring instrument, never his voice (Da Boss 12-15:
-  room and mic only in the comparison).
+- **The replaced sound is played as the mouth made it.** Nothing is added to it, and his clip is not changed (3.4).
+  The background is 43-47 dB below his voice, so its absence during the replaced sound should not be audible. If
+  Da Boss can tell the swap by the background or the room rather than by Prince's voice, that is noted and does
+  not count against the mouth.
 - **The first round is also the first test of the foundation.** The candidate's ũ is played through the engine. If
   it squeaks against his real ũ, we know at once, on one sound, before anything else is built.
 
@@ -392,7 +410,7 @@ The clip decides his mouth.
 - **Judging:** his ear is final; sealed predictions come before any listening file; the gold rebuild judges,
   never answers.
 
-**Needs Da Boss's answer before step B (RULE ZERO):**
+**Needs Da Boss's answer before step B (RULE ZERO; 1 answered, 2 and 3 he is thinking over, 12-15):**
 1. **One anatomy for every sound.** Kept, as I read your elimination game: the mouths that make "both the U's and
    the A's" are one mouth with two shapes. Correct me if you meant otherwise.
 2. **His folds' pulse solved together with his mouth** (3.3), replacing the recovered buzz. The recovered buzz was

@@ -83,7 +83,8 @@ Such things are listed as such. They do not affect his voice. For seeing him (St
 
 **The full plan: `docs/ONE_MOUTH_PLAN.md`** (Da Boss 12-15: *"fully flesh out the plan before we start, to avoid
 flinging in a random direction ... figure out exactly how we plan to objectively convert a sound to an anatomical
-configuration"*). **Not started until he approves it.** In short:
+configuration"*). **Approved 12-15 ("The rest sounds good"), apart from two questions he is thinking over (his
+voice; what counts as "one"). Not started until he answers.** In short:
 - **The calculator:** for any mouth, it predicts exactly what the recording would contain: his folds' pulse, his
   tube, his nose and side spaces, the room, the microphone and the noise.
 - **The measurements:** the recording's raw facts, every harmonic of every cycle and every noise band, each with an
