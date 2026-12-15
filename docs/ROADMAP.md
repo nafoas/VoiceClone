@@ -88,6 +88,19 @@ Try to harmonize the change with the smallness)."*
 
        Added 12-15 because branch 1 was far ahead in total (3.036 vs 3.168) but 0.04-0.16 dB behind in bands, hum and
        purity. Its own score, which counts the vowels twice, did not push on them.
+     - **Learning from the main mouth** (Da Boss 12-15: *"allows the branch to learn from the main mouth if the main
+       mouth does something better, but don't make it a rigid target. Just allow it to see what the main mouth does.
+       Don't enforce it though"*). Each generation, 2 borrowed tries are rendered in the branch's own mouth beside its
+       population. Each is the branch's best with one thing taken from the main mouth's best, where the main does
+       better:
+       - a sound's whole way of being said;
+       - a sound's voice;
+       - the voice everywhere;
+       - the timing of the joins;
+       - its whole way of saying it.
+
+       A borrowed try is taken only if it beats the branch's best; the log says what was learned. They are not given
+       to the search's own update, which would either shrink them away or be thrown off by them.
      - **His rule is recorded, not enforced** (Da Boss 12-15: *"let it do whatever. Write down specifically what
        rules it broke, but let it do whatever. Then we examine post hoc and see if the rules need to be changed"*).
        The rule is "an improvement somewhere can't be at the expense of everything else": no other family, and no

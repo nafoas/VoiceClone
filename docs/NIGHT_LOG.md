@@ -1013,6 +1013,21 @@ Numbers advisory; nothing heard; nothing adopted (the baseline is untouched).
   0.02 inside.
 - **The branch was restarted on it** at refine generation 52 (resumed from its saved state).
 
+### 2026-12-15 06:48 UTC: Da Boss: the branch may learn from the main mouth, not as a target
+- "Add in a feature that allows the branch to learn from the main mouth if the main mouth does something better, but
+  don't make it a rigid target. Just allow it to see what the main mouth does. Don't enforce it though."
+- **Built** (ROADMAP step 4):
+  - every 10 generations the branch looks at the main mouth's best and lists what it does better;
+  - each generation 2 borrowed tries from that list are rendered in the branch's own mouth beside its population;
+  - one is taken only if it beats the branch's best, and the log says what was learned.
+- **Checked:**
+  - a borrowed try changes exactly the genes it names and keeps the branch's anatomy;
+  - fed straight into the search as a candidate, it is either shrunk back to the search's centre (vanishes) or, if
+    forced, throws off the search's step size; so borrowed tries are evaluated beside the search instead;
+  - a two-generation test ran.
+- **Branch 1's close stretch, generation 62:** total 3.108; behind the main mouth only in hum (0.03) and purity
+  (0.005). Restarted on the new code from its saved state.
+
 ## Morning report (draft; updated as the night goes on)
 **Your last verdict on the target:** every n and m is still heard as L ("La La Lillies"), in every version since
 November. Your verdict on footing1.wav (the ladder) is pending. Nothing has been heard since, so nothing has moved

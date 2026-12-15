@@ -28,6 +28,11 @@ How it works (beside the main evolution, evolve2.py, which keeps going on its ow
             CLOSE (aimed at the every-way test of step 6: the plain total plus every gap where the branch is behind the
             main mouth as it is when the stretch starts, families above his tolerance and sounds more than 3 dB from
             his, aiming 0.02 inside).
+            Learning from the main mouth (Da Boss 12-15: "allow it to see what the main mouth does. Don't enforce it"):
+            each generation 2 borrowed tries (the branch's best with one thing the main mouth does better: a sound's
+            whole way of being said, a sound's voice, the voice everywhere, the timing of the joins, or its whole way of
+            saying it) are rendered in the branch's own mouth beside the population; one is taken only if it beats the
+            branch's best, and the log says what was learned.
             Da Boss 12-15: "let it do whatever. Write down specifically what rules it broke, but let it do whatever.
             Then we examine post hoc and see if the rules need to be changed": his rule ("an improvement somewhere
             can't be at the expense of everything else": no other family, and no sound, may lose more than half of
@@ -74,6 +79,12 @@ PHASES = dict(relearn=dict(art=0.02, anat=0.5, patience=40, rule=False),      # 
               refine=dict(art=0.01, anat=0.25, patience=60, rule=False),
               close=dict(art=0.01, anat=0.25, patience=40, rule=False))   # close the gaps: aimed at the every-way test
 MARGIN = 0.02           # "close": aim this far inside the main mouth's numbers (the main keeps improving meanwhile)
+# Da Boss 12-15: "allows the branch to learn from the main mouth if the main mouth does something better, but don't make
+# it a rigid target. Just allow it to see what the main mouth does. Don't enforce it though": each generation LEARN
+# borrowed tries (the branch's best with one thing taken from the main mouth's best, where the main does better) are
+# rendered beside the population in the branch's own mouth; one is taken only if it beats the branch's best.
+LEARN, LEARN_EVERY = 2, 10        # borrowed tries per generation; how often (generations) the main is looked at again
+VOICE = ("amp", "abd", "soft")
 NDIR = 6                # knobs searched together for the direction
 CAP_EVALS = 240         # shape re-fits per vowel point in the capacity
 
@@ -315,6 +326,45 @@ def gaps(o, om):
     return {k: round(v, 4) for k, v in g.items() if v > 0}
 
 
+def borrow_list(ob, om):
+    """What the main mouth (om) does better than the branch (ob), as things a branch could borrow: a sound's whole way
+    of being said, a sound's voice (how hard / how apart / how softly the folds), the voice everywhere (if the main's
+    hum, purity or loudness is better), the timing of every join (if its joins are), and its whole way of saying it."""
+    G = []
+    for diff, i in sorted((om["sounds"][i] - ob["sounds"][i], i) for i in range(E.NS)):
+        if diff < 0:
+            G += [("sound", i), ("voice", i)]
+    f, fm = ob["families"], om["families"]
+    if any(fm[k] < f[k] for k in ("hum", "purity", "loudness")):
+        G.append(("voice", "all"))
+    if fm["joins"] < f["joins"]:
+        G.append(("moves", "all"))
+    G.append(("all", "all"))
+    return G
+
+
+def borrow_label(gr):
+    kind, i = gr
+    who = "every sound" if i == "all" else f"{E.SOUNDS[i][0]}@{E.SOUNDS[i][1]}"
+    return dict(sound=f"how the main says {who}", voice=f"the main's voice in {who}", moves="the main's timing of every join",
+                all="the main's whole way of saying it")[kind]
+
+
+def borrowed(zb, xm, gr):
+    """The branch's best (zb: articulation + its anatomy) with one thing (gr) taken from the main's best (xm)."""
+    kind, i = gr; z = np.array(zb, float); NS, NG = E.NS, E.NG
+    if kind == "all":
+        idx = range(len(xm))
+    elif kind == "moves":
+        idx = range(2 * NS * NG, len(xm))
+    else:
+        sounds = range(NS) if i == "all" else [i]
+        genes = range(NG) if kind == "sound" else [E.GENE.index(g) for g in VOICE]
+        idx = [(2 * q + e) * NG + j for q in sounds for e in (0, 1) for j in genes]
+    idx = list(idx); z[idx] = np.asarray(xm)[idx]
+    return z
+
+
 def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
     """One stretch of a branch (CMA over [x (318, 0..1), the knobs (unbounded)]): returns its state."""
     import cma
@@ -343,15 +393,29 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
         S["best"] = (fit(S["best"][2])[0], S["best"][1], S["best"][2])
         print(f"  {tag} {phase}: starts at fit {S['best'][0]:.3f}, total {S['best'][2]['score'] if S['best'][2] else None}"
               + (f", behind the main mouth in {gaps(S['best'][2], target)}" if target is not None else ""), flush=True)
+    Lr = S.setdefault("learn", dict(at=-LEARN_EVERY, xm=None, list=[], i=0, taken=[]))
     while S["gen"] < MAXGEN:
         t0 = time.time(); S["gen"] += 1; g = S["gen"]
-        Z = es.ask(); O = pool.map(_eval, [(z[:n], anat_of(z)) for z in Z])
+        if g - Lr["at"] >= LEARN_EVERY:            # look at the main mouth again (it keeps evolving)
+            _, _, xm, _ = main_state(); om = pool.map(_eval, [(xm, base_anat)])[0]
+            Lr.update(at=g, xm=np.array(xm), list=borrow_list(S["best"][2], om) if om and S["best"][2] else [], i=0)
+        H = [Lr["list"][(Lr["i"] + j) % len(Lr["list"])] for j in range(min(LEARN, len(Lr["list"])))]
+        Lr["i"] += len(H); ZH = [borrowed(S["best"][1], Lr["xm"], gr) for gr in H]
+        Z = es.ask(); O = pool.map(_eval, [(z[:n], anat_of(z)) for z in list(Z) + ZH])
         FK = [fit(o) for o in O]; F = [a for a, _ in FK]
-        es.tell(Z, F); k = int(np.argmin(F))
+        es.tell(Z, F[:len(Z)]); k = int(np.argmin(F))
+        took = None
         if F[k] < S["best"][0] * (1 - 0.002):
             S["last_gain"] = g
         if F[k] < S["best"][0]:
-            S["best"] = (F[k], np.array(Z[k]), O[k])
+            zk = np.array(Z[k]) if k < len(Z) else ZH[k - len(Z)]
+            S["best"] = (F[k], zk, O[k])
+            if k >= len(Z):                         # a borrowed try beat the branch's best: it takes it and goes on from it
+                took = borrow_label(H[k - len(Z)]); Lr["taken"].append(dict(gen=g, what=took, fit=round(F[k], 4)))
+                stds = [cfg["art"]] * n + [cfg["anat"] * A.STEP.get(q, np.log2(1.25)) for q in knobs]
+                es = cma.CMAEvolutionStrategy(zk, es.sigma, {"bounds": [[0] * n + [None] * nk, [1] * n + [None] * nk],
+                                                             "CMA_stds": stds, "CMA_diagonal": True, "popsize": POP,
+                                                             "seed": 1216 + g, "verbose": -9})
         ob = S["best"][2]
         rb = broken(ob, base, aim); cnt = {}
         for o in O:
@@ -362,11 +426,13 @@ def run_phase(pool, tag, phase, z0, knobs, base, aim, base_anat=None):
                    gen_fit=round(F[k], 4), median=round(float(np.median(F)), 4), sigma=round(float(es.sigma), 4),
                    tries_breaking_rule=int(sum(not ok for _, ok in FK)), anatomy={a: round(b, 3) for a, b in own(S["best"][1]).items()},
                    small=round(ob["small"], 3), secs=round(time.time() - t0, 1), families={a: round(b, 3) for a, b in ob["families"].items()},
-                   **({"behind_main": gaps(ob, target)} if target is not None else {}))
+                   **({"behind_main": gaps(ob, target)} if target is not None else {}),
+                   learned_from_main=took, borrowed_tries=[borrow_label(gr) for gr in H])
         open(log_path, "a").write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(f"  {tag} {phase} gen {g}: fit {rec['fit']:.3f} total {rec['total']:.3f} {aim} {rec['aim']:.2f} anatomy {rec['anatomy']} "
               f"small {rec['small']:.2f} | rule broken by the best: {rb['broken'] or 'none'}"
-              + (f" | behind the main: {rec['behind_main'] or 'nowhere'}" if target is not None else "") + f" {rec['secs']}s", flush=True)
+              + (f" | behind the main: {rec['behind_main'] or 'nowhere'}" if target is not None else "")
+              + (f" | LEARNED from the main: {took}" if took else "") + f" {rec['secs']}s", flush=True)
         pickle.dump(dict(S, es=es), open(str(st_path) + ".tmp", "wb")); os.replace(str(st_path) + ".tmp", st_path)
         if g - S["last_gain"] >= cfg["patience"]:
             S["why"] = "stalled"; return S
