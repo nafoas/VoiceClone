@@ -184,3 +184,8 @@ Not parts of his mouth. Each is an unknown of the recording that the game carrie
   (finer only fits noise), a mouth with detail on 16 regions gets 12. Too fine a grain lets the noise move the size
   about 1 %; with fine detail, half the cycles admit look-alike mouths (size 1-2 % off) that the held-back half
   exposes. Wall regions, side spaces and shapes per sound are still to be tested the same way.
+- **No look-alike of another size or length, but the search needs the game.** 200 blind starting mouths (size
+  4-20 cm, length and everything else random) found no mouth of another size or length that fits as well; the
+  best really different one is +737 worse. But a downhill fit found the true mouth from 1 start in 200, and only
+  starts within ~10 % of its size got near: **the game must keep candidates spread over every size and length,
+  and narrow them in rounds.**

@@ -1,6 +1,6 @@
 # Step 7 report: the proof on fake recordings
 
-WORKPLAN Step 7, 2026-12-16 06:25-__:__ UTC. A STOP in the workplan; reported here as Da Boss asked, and the work
+WORKPLAN Step 7, 2026-12-16 06:25-11:26 UTC. A STOP in the workplan; reported here as Da Boss asked, and the work
 goes on to what does not need his call.
 
 **Code:**
@@ -233,9 +233,72 @@ Each fake changes ONE thing; the mouth is then fitted from the truth with the sa
   0.17 %.
 - The dip is lopsided: smaller sizes cost less than bigger ones.
 
-## 7.4 Far from the answer: very different starting mouths
+## 7.4 Far from the answer: very different starting mouths (`step7_multistart.json`)
 
-(PENDING: step7_multistart.json.)
+**The test:**
+- The same fake as the profile (the known mouth, tube 9.7 cm, noise from his error bars), and the tube's length free
+  as its own unknown.
+- 113 unknowns, all fitted together.
+- 200 starts, none of which knows the answer:
+  - size anywhere from 4 to 20 cm (the game's spread);
+  - length 20 % shorter to 25 % longer than the size says;
+  - random widths for every sound, random walls, nose, nostrils, sinuses, velum and microphone;
+  - a random pulse for every stretch.
+- Each start walks downhill, at most 120 steps (`scipy` least squares, trust region).
+- Each end is sorted by its misfit against the true mouth's (2075):
+  - **true mouth:** inside the joint 95 % region (+139 for 113 unknowns);
+  - **near miss:** within +200 (what a reading could notice), same size and length within 3 error bars;
+  - **look-alike:** within +200 but a different size or length;
+  - **worse:** +200 or more.
+
+**Results:**
+
+| End | Starts | Which |
+|---|---|---|
+| true mouth | 1 | seed 6: +18, size −0.42 %, length −0.50 % |
+| near miss | 1 | seed 24: +192, size −0.15 %, length −1.10 % |
+| look-alike | **0** | |
+| worse | 198 | the next best +207 to +444, all within 2 % of the true size and 3 % of the length |
+
+- **No start ended at a different mouth that fits as well.** Every end within +500 has the true size to within
+  2 % and the true length to within 3 %.
+- **The best end at a really different mouth is +737 worse:** seed 71, the whole head 19 % smaller and the mouth's
+  tube 27 % longer for that size, so about the same tube length (+3 %) with narrower widths, a smaller nose and
+  smaller sinuses. The clip tells it apart easily.
+- Every other end 5 % or more off in size or length is worse still.
+
+**Where the starts ended, by starting size** (size relative to the true mouth):
+
+| Start size | Starts | Ended within +200 | Ended with the size within 1 % | Median misfit at the end |
+|---|---|---|---|---|
+| ×0.4-0.7 | 33 | 0 | 0 | +3451 |
+| ×0.7-0.9 | 25 | 0 | 0 | +1839 |
+| **×0.9-1.1** | 24 | **2** | **9** | +1523 |
+| ×1.1-1.4 | 33 | 0 | 0 | +3232 |
+| ×1.4-2.1 | 85 | 0 | 0 | +5224 |
+
+- **Only starts within about 10 % of the true size reached it.** No start farther out ended within 1 % of the
+  size.
+- Even from near the right size, most starts stalled: 22 of the 24 ended more than +200 worse, and 17 more than
+  +700 (up to +7000), held there by their random widths, walls or velum.
+- 116 of the 200 starts stopped at a low point of their own (a local minimum); 84 used up their 120 steps while
+  still moving.
+
+**What it says:**
+1. **No look-alike mouth was found.** Two different searches agree:
+   - the profile, which fitted every size from 4 to 20 cm;
+   - these 200 blind starts.
+
+   Neither found a mouth of another size or length that fits his kind of clip as well as the true one.
+2. **But a fit that only walks downhill from one start does not find the true mouth.** The misfit landscape has
+   many low points. A start must already be close in size (within ~10 %) and then also lucky in its widths.
+   - This is the same thing 7.3 found with fine detail.
+   - **The game's many spread-out candidates, and its rounds, are what get there,** not one fit.
+3. **Limits:**
+   - 120 steps each, so some ends were still moving.
+   - One fake, at one size, with the calculator (not the engine).
+   - A look-alike could hide where no start landed. The profile covers the size; the widths are covered only by
+     these starts.
 
 ## 7.3 The finest grain (`step7_grain.json`)
 
@@ -309,4 +372,11 @@ Together they ask the same question as blind recovery: does a mouth other than t
    or they will look surer than they are.
 4. **The margin must allow for the room** if his clip has one 15-20 dB below (the true mouth's misfit +25-80 %).
    This is the error-bar widening flagged in Step 6. It is Da Boss's call.
-5. (PENDING: the search, from the profile and the many starts; the grain, from 7.3.)
+5. **The search needs the whole game, not one fit.**
+   - A downhill fit reaches the true mouth only from within about 10 % of its size, and then not always: in the
+     many-starts test, 1 of 200 starts.
+   - So the game must keep many candidates spread over every size, and its rounds must narrow them. One fit cannot.
+   - Its candidates should differ in length as well as size (item 2).
+6. **The grain is chosen by held-back cycles,** before the size is read (7.3).
+   - Start at 4 regions per sound and go finer only while the held-back misfit falls.
+   - Too fine lets the noise move the size by about 1 %.

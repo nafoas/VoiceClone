@@ -1390,8 +1390,8 @@ docs/ONE_MOUTH_STEP6.md. Going on to Step 7.
 - Lost: one hour. The first room run stalled (4 workers each with multithreaded maths on 4 cores). It was rerun with
   one thread per worker: 1 minute per fake.
 
-**12-16 06:25 to 07:37 UTC (continuing): One mouth Step 7: the proof on fake recordings.** A STOP point, reported:
-docs/ONE_MOUTH_STEP7.md. The many-starts test is still running.
+**12-16 06:25 to 11:26 UTC: One mouth Step 7: the proof on fake recordings.** A STOP point, reported:
+docs/ONE_MOUTH_STEP7.md.
 - **Near the answer** (Fisher information, 112 unknowns, his 2153 harmonics):
   - his clip pins the size to 0.17 % (0.33 % with the tube's length free as well);
   - the vowels' widths to 0.6-6 dB; the m's inside not at all (its lips are shut).
@@ -1413,15 +1413,25 @@ docs/ONE_MOUTH_STEP7.md. The many-starts test is still running.
   miss.
 - **The grain:** held-back cycles choose it correctly on fakes. With fine detail, half the cycles admit
   look-alikes (size 1-2 % off) that the other half exposes, and a fit that only walks downhill can stall at them.
-- Lost: about 20 minutes to a bug (the shapes' order differed between worker processes, so the error bars were
-  matched to the wrong unknowns). Fixed; the affected run was redone.
+- **200 blind starting mouths** (size 4-20 cm, the tube's length, every width, wall, nose and pulse random; 113
+  unknowns):
+  - **no look-alike:** no start ended at a mouth of another size or length that fits as well. Every end within
+    +500 has the true size within 2 % and the length within 3 %; the best really different mouth is +737 worse.
+  - **But a downhill fit rarely finds the true mouth:** 1 of 200 did, and only starts within ~10 % of the true
+    size got near. The game's spread of candidates and its rounds are needed; one fit is not enough.
+- Lost:
+  - about 20 minutes to a bug (the shapes' order differed between worker processes, so the error bars were matched
+    to the wrong unknowns). Fixed; the affected run was redone.
+  - about 1¼ hours to a memory leak (a cache of the head's sound grew without bound; 8 starts crawled at 2-4 GB
+    each). Fixed by bounding the cache; those 8 starts were rerun.
+  - a few minutes to the summary's writer crashing half-way (numbers of the wrong type); the file was repaired
+    with all 200 starts intact, and the writer now writes the file whole.
 
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
 
-**Where it stands:** Steps 0-6 of docs/ONE_MOUTH_WORKPLAN.md are done and Step 7 nearly, on your "go ahead and
-start". Nothing to listen to yet: listening comes at Step 8, which needs the game (and your call on its fast pass).
+**Where it stands:** Steps 0-7 of docs/ONE_MOUTH_WORKPLAN.md are done, on your "go ahead and start". Nothing to listen to yet: listening comes at Step 8, which needs the game (and your call on its fast pass).
 1. **Step 1, his clip's yardstick:** every harmonic of every 3 cycles has an error bar (0.3 dB at 250 Hz, about 3 dB
    at 3-5 kHz).
 2. **Step 2:** the engine needs a 4× finer time step for a mouth his size (it was bending his resonances by up to
@@ -1451,8 +1461,11 @@ start". Nothing to listen to yet: listening comes at Step 8, which needs the gam
    - Any room is at least ~15 dB below his voice; its exact strength can't be measured from this clip.
    - How each sound starts, stops and joins the next, and the hiss and bursts, are all measured.
    - The fake recordings for Step 7 must carry the codec, a room and his background, as his clip does.
-7. **Step 7, the proof on fake recordings** (docs/ONE_MOUTH_STEP7.md; the many-starts test still running):
+7. **Step 7, the proof on fake recordings** (docs/ONE_MOUTH_STEP7.md):
    - On fakes, his clip's numbers give back the mouth that made them, size included (one dip over 4-20 cm).
+   - **No look-alike mouth:** 200 blind starting mouths found none of another size or length that fits as well.
+   - **But one downhill fit is not enough to find it** (1 of 200 did): the game's many candidates and rounds are
+     needed.
    - **Two things the game must do:** make each join (the consonants are pinned only there), and carry the tube's
      length as its own unknown.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).

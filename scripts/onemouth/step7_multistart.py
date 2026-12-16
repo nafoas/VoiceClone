@@ -209,6 +209,8 @@ def summary():
     pinned = [n for n in names if n.startswith("c:") and 8.686 * cr[n] < 3.0]
     from scipy.stats import chi2 as _chi2
     joint95 = float(_chi2.ppf(0.95, len(names)))
+    lim_size = 300 * float(cr["g:scale"])                      # 3 error bars, in %
+    lim_len = 300 * float(cr["g:length"]) if "g:length" in cr else 1e9
     xr = dict(zip(names, ref["x_end"]))
     out = []
     for r in rows:
@@ -216,8 +218,8 @@ def summary():
             continue
         x = dict(zip(r["names"], r["x_end"]))
         d = r["chi2_end"] - ref["chi2_end"]
-        size = 100 * (np.exp(x["g:scale"] - xr["g:scale"]) - 1)
-        length = 100 * (np.exp(x.get("g:length", 0) - xr.get("g:length", 0)) - 1)
+        size = float(100 * (np.exp(x["g:scale"] - xr["g:scale"]) - 1))
+        length = float(100 * (np.exp(x.get("g:length", 0) - xr.get("g:length", 0)) - 1))
         wbad = int(sum(abs(x[n] - xr[n]) / cr[n] > 3 for n in pinned))
         wrms = float(8.686 * np.sqrt(np.mean([(x[n] - xr[n]) ** 2 for n in pinned])))
         # the true mouth: inside its own joint 95 % region (all unknowns together: misfit within chi2_p(0.95) of
@@ -227,7 +229,7 @@ def summary():
         if d <= joint95:
             cls = "true mouth"
         elif d < 200:
-            cls = "look-alike" if (abs(size) > 1.0 or abs(length) > 1.0) else "near miss"
+            cls = "look-alike" if (abs(size) > lim_size or abs(length) > lim_len) else "near miss"
         else:
             cls = "worse"
         out.append(dict(seed=r["seed"], start_size=r["scale_start"], delta_chi2=d, size_pct=size, length_pct=length,
@@ -243,9 +245,11 @@ def summary():
                                         median_delta=float(np.median([o["delta_chi2"] for o in sel])),
                                         hit_step_cap=sum(not o["stalled"] for o in sel))
     D["summary"] = dict(reference_chi2=ref["chi2_end"], values=ref["values"], unknowns=len(names),
+                        another_mouth_beyond_pct=dict(size=lim_size, length=lim_len),
                         joint_95_region=joint95, pinned_width_unknowns=len(pinned), counts=counts,
                         by_start_size=by_start, rows=out)
-    json.dump(D, open(path, "w"), indent=1, ensure_ascii=False)
+    text = json.dumps(D, indent=1, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+    open(path, "w").write(text)                       # written whole, so a failure cannot leave half a file
     print(json.dumps(counts), "joint 95 % region:", round(joint95))
     print(json.dumps(by_start))
     for o in sorted(out, key=lambda q: q["delta_chi2"])[:15]:
