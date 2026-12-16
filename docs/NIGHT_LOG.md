@@ -1468,7 +1468,7 @@ eliminated.
 - Lost: one run of the search, to two flaws of my own (rejected tries overwrote the folds' warm state; pitch
   tuned only to 0.1 %). Fixed and rerun; the first run is kept (`step7_inner_search_first.json`).
 
-**12-16 14:27 to 15:25 UTC: could an emulator stand in for the full pass? And the elimination rule's exact form**
+**12-16 14:27 to 15:22 UTC: could an emulator stand in for the full pass? And the elimination rule's exact form**
 (docs/ONE_MOUTH_STEP7.md, 7.2). Evidence for Da Boss's calls; nothing judged with it.
 - A Gaussian-process emulator of the ũ's levels over the 12 inner-search unknowns, trained on 300 full-pass runs
   (40 minutes): it misses the full pass by 1.5 error bars rms (median 0.5) and states 1.0-1.1.
