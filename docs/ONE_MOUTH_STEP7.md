@@ -1,6 +1,6 @@
 # Step 7 report: the proof on fake recordings
 
-WORKPLAN Step 7, 2026-12-16 06:00-__:__ UTC. A STOP in the workplan; reported here as Da Boss asked, and the work
+WORKPLAN Step 7, 2026-12-16 06:25-__:__ UTC. A STOP in the workplan; reported here as Da Boss asked, and the work
 goes on to what does not need his call.
 
 **Code:**
@@ -283,7 +283,20 @@ width grain was run in this pass.
 
 ## 7.2 Blind recovery and the game
 
-(PENDING.)
+**Not run yet: it needs the game.** The workplan's 7.2 plays the whole elimination game on each fake with the
+answer hidden, and the game does not exist yet. Its fast pass waits on Da Boss's call (Step 4 report, section 6).
+
+**What stands in for it here:**
+- the size profile: every size from 4 to 20 cm, the answer not used beyond the starting shapes;
+- the many starting mouths, none of which knows the answer.
+
+Together they ask the same question as blind recovery: does a mouth other than the true one fit as well?
+
+**Still to come when the game exists:**
+- blind recovery on several fakes (bun-sized, child- and adult-sized, odd shapes), each made twice, by the
+  calculator and by the engine;
+- the 95 % check that the stated error bars are honest;
+- the margin check through the whole game, with the room and codec.
 
 ## What Step 7 asks of the game (Step 8)
 
