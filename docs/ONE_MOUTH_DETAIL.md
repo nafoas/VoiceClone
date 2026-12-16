@@ -180,3 +180,7 @@ Not parts of his mouth. Each is an unknown of the recording that the game carrie
 - **A room 15-20 dB below shows as misfit rather than moving the mouth.** It raises the true mouth's misfit by
   25-80 %, which the margin must allow for (Da Boss's call on widening the error bars).
 - **Wall softness vs size and nose vs side spaces are not confounds** on fakes: each change comes back alone.
+- **The width grain is chosen by held-back cycles, and it works on fakes:** a plain mouth gets the coarsest grain
+  (finer only fits noise), a mouth with detail on 16 regions gets 12. Too fine a grain lets the noise move the size
+  about 1 %; with fine detail, half the cycles admit look-alike mouths (size 1-2 % off) that the held-back half
+  exposes. Wall regions, side spaces and shapes per sound are still to be tested the same way.

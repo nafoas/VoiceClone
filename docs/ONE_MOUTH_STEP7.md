@@ -207,9 +207,49 @@ Each fake changes ONE thing; the mouth is then fitted from the truth with the sa
 
 (PENDING: step7_multistart.json.)
 
-## 7.3 The finest grain
+## 7.3 The finest grain (`step7_grain.json`)
 
-(PENDING: step7_grain.json.)
+**The test:**
+- Two known mouths:
+  - **"detailed":** each sound's width moved by random bumps on 16 regions, 25 % rms (detail the template lacks);
+  - **"plain":** the template itself.
+- His frames are split into two sets that share no cycle: every 6th frame from the first (1112 values, for
+  fitting) and every 6th from the fourth (1041 values, held back).
+- The mouth is fitted with 4 to 24 width regions per sound, starting from the template; everything else is free.
+- Each fit then predicts the held-back cycles. **The grain kept is the one that predicts them best.**
+
+**Misfit on the held-back cycles** (the true mouth's own is 1033 on both; lower is better):
+
+| Regions per sound | Detailed mouth: held back | Size read | Plain mouth: held back | Size read |
+|---|---|---|---|---|
+| 4 | 1982 | +1.6 % | **1111** | +0.15 % |
+| 6 | 1445 | +0.4 % | 1152 | 0.0 % |
+| 8 | 1419 | +0.2 % | 1226 | +0.2 % |
+| 12 | **1372** | +1.1 % | 1269 | −1.0 % |
+| 16 | 1421 | +2.3 % | 1287 | −0.9 % |
+| 24 | 1425 | +1.9 % | 1345 | −1.0 % |
+
+**What it says:**
+1. **The held-back cycles choose the grain the right way:**
+   - For the plain mouth, the coarsest grain wins: finer grain only fits noise. On the fitted half the misfit falls
+     (949 → 902) while the held-back misfit rises (1111 → 1345). **The test refuses detail that isn't there.**
+   - For the detailed mouth, 12 regions wins: close to its true 16.
+2. **But on the detailed mouth no fit found the true mouth.**
+   - Each fit settled at a mouth that matches the fitted half nearly as well as the truth (1043-1081 against
+     1033: too close for a reading to notice), but predicts the held-back half far worse (1372-1982 against 1033).
+     Its size is 0.2-2.3 % off.
+   - With fine detail and half the cycles, **there are look-alike mouths, and the held-back cycles expose
+     them.** That is why the plan referees with held-back cycles.
+   - These fits started from the template, 25 % away in width. Like the starts far from the answer (7.4), a fit
+     that only walks downhill from one start gets stuck. The game's many spread-out candidates are needed.
+3. **Too fine a grain lets the noise move the size.** On the plain mouth with 12 or more regions, the fit started
+   at the true mouth drifted to a size 1 % off by fitting noise.
+   - So the size is pinned to a few tenths of a percent only at the right grain. Too fine (or a look-alike) costs
+     1-2 %.
+   - The grain must be chosen by held-back cycles before the size is read.
+
+**Not yet tested here:** wall regions, side spaces and shapes per sound (one at a time, the same way). Only the
+width grain was run in this pass.
 
 ## 7.2 Blind recovery and the game
 
