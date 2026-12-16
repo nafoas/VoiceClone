@@ -1452,11 +1452,29 @@ section 7.5b). Within Step 7 (the workplan's fakes are "each with folds"); no ne
 - **Warm starts:** a candidate's folds started from a neighbour's settled state match a cold run to 0.003 error
   bars after 0.2 s. The full pass then costs 0.5-0.8 s per frame, about 5× less.
 
+**12-16 13:30 to 14:30 UTC: Step 7.2, a first piece: the game's inner search with the real folds, on the ũ**
+(docs/ONE_MOUTH_STEP7.md, 7.2). On a folds-made fake of the known mouth's ũ; nothing touches his clip, nothing is
+eliminated.
+- The inner search moves the ũ's widths, velum and the folds' push, rest gap and damping (each frame's stiffness
+  gives his pitch to 0.02 %); every try is the full pass, warm-started.
+- **The widths are found downhill** (from 1.7 dB off: 0.94 per value, as good as the truth).
+- **The folds' settings are not:** from settings 20 % off, the search bends the widths up to 5 dB to compensate
+  and stalls at 6-7 per value (17-23 % of values beyond 3 bars). A game using it would throw out the true mouth.
+  So the inner search must spread its tries over the folds' settings.
+- A mouth 8 % too big reaches 2.0 per value on the ũ alone: one sound does not pin the size; the later rounds
+  must.
+- **Cost:** 4-10 minutes per sound per fold setting, so the game as written would take weeks here. Options
+  (smaller game; emulators, as history matching normally uses; a faster full pass) are Da Boss's call.
+- Lost: one run of the search, to two flaws of my own (rejected tries overwrote the folds' warm state; pitch
+  tuned only to 0.1 %). Fixed and rerun; the first run is kept (`step7_inner_search_first.json`).
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
 
-**Where it stands:** Steps 0-7 of docs/ONE_MOUTH_WORKPLAN.md are done, on your "go ahead and start". Nothing to listen to yet: listening comes at Step 8, which needs the game (and your call on its fast pass).
+**Where it stands:** Steps 0-7 of docs/ONE_MOUTH_WORKPLAN.md are done, on your "go ahead and start", and Step 7
+went on with his real folds in place of the textbook pulse (7.5b) and a first test of the game's inner search
+(7.2). The game itself waits on your calls below. Nothing to listen to yet: listening comes at Step 8, which needs the game (and your call on its fast pass).
 1. **Step 1, his clip's yardstick:** every harmonic of every 3 cycles has an error bar (0.3 dB at 250 Hz, about 3 dB
    at 3-5 kHz).
 2. **Step 2:** the engine needs a 4× finer time step for a mouth his size (it was bending his resonances by up to
@@ -1502,6 +1520,12 @@ section 7.5b). Within Step 7 (the workplan's fakes are "each with folds"); no ne
      claimed). Uniqueness with the folds must be shown by blind recovery, the game's own way.
    - The full pass can start each candidate's folds from a neighbour's settled state: ~5× cheaper, the same
      answer to 0.003 error bars.
+9. **Step 7.2, a first piece: the game's inner search with the real folds, on the ũ:**
+   - it finds a candidate's ũ widths downhill, but not its folds' settings: from folds' settings 20 % off it
+     settles on a false match and **would throw out the true mouth**. It must spread its tries over the folds'
+     settings;
+   - one sound alone does not pin the size (a mouth 8 % too big nearly passes the ũ), as the plan expects;
+   - **at 4-10 minutes per sound per fold setting, the game as written would take weeks on this machine.**
    - **Two things the game must do:** make each join (the consonants are pinned only there), and carry the tube's
      length as its own unknown.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
@@ -1520,6 +1544,14 @@ section 7.5b). Within Step 7 (the workplan's fakes are "each with folds"); no ne
     built and exact), checked against the full pass on fakes, its measured error added to its margin.
 
   Nothing is used until you say which.
+- **The game's size (new, Step 7.2's first piece):** with the folds in it, the game as written would take weeks
+  here. The options:
+  - (a) a smaller game: fewer candidates, placed where earlier rounds leave room;
+  - (b) emulators, as history matching normally uses: a statistical stand-in for the full pass, trained on a
+    few hundred runs, its own uncertainty added to the margin, every survivor rechecked by the full pass;
+  - (c) a faster full pass (harmonic balance of the folds and flow together).
+
+  Which, if any?
 - The fixed engine (Step 5 report): 160 sections, and the sinus and pocket walls at their stated stiffness. Not used
   for his renders until you say yes.
 

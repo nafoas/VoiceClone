@@ -499,6 +499,47 @@ answer hidden, and the game does not exist yet. Its fast pass waits on Da Boss's
 
 Together they ask the same question as blind recovery: does a mouth other than the true one fit as well?
 
+**A first piece of it, with the real folds: the game's inner search on the ũ** (`step7_inner_search.py`;
+`step7_inner_search.json`, `step7_inner_search_basin.json`; added after the report).
+
+The plan (6.1) gives each candidate "a quick inner search" for its best shape of each sound, its own folds
+vibrating in it. Since 7.5b, that search must move the folds against every shape it tries.
+
+**The fake:** the known mouth's ũ (11 frames, 177 values), the folds settled and tuned to his pitch at each frame,
+his noise. Re-evaluated by the search's own machinery, the truth scores 1.00 per value.
+
+**The search:**
+- it moves the ũ's 8 width regions, the velum, and the folds' push, rest gap and damping; each frame's stiffness is
+  whatever gives his pitch (to 0.02 %);
+- every try is the full pass at every frame, the folds started from the last accepted try's settled state;
+- downhill (least squares), slopes from coarse steps.
+
+| Candidate, start | per value at the start | at the end | beyond 3 bars | time |
+|---|---|---|---|---|
+| true anatomy, widths 0.9 dB off | 1.49 | **1.18** | 0.6 % | 4 min |
+| true anatomy, widths 1.7 dB off | 2.05 | **0.94** | 0 % | 10 min |
+| true anatomy, folds' settings off (push ×1.2, rest gap +0.002 cm, damping ×1.2) | 11.0 | **6.91** | 23 % | 8 min |
+| true anatomy, both off (widths 2.6 dB) | 10.1 | **5.96** | 17 % | 7 min |
+| wrong anatomy, size ×1.08, from the truth's ũ | 3.0 | 1.96 | 2.8 % | 10 min |
+
+**What it says:**
+1. **The widths are found downhill** from at least 1.7 dB off.
+2. **The folds' settings are not.** From folds' settings that were off, the search bent the widths by up to 5 dB to
+   compensate and never moved the push back (it stayed ×1.2). This is the pulse-versus-tube confound again, now with
+   real folds: a false dip where the folds and the tube make up for each other. A game using this search would
+   **throw out the true mouth.**
+   - So the inner search must spread its tries over the folds' settings (push, rest gap, damping) and fit the
+     widths downhill inside each. That multiplies its cost by the number of fold settings tried.
+3. **One sound does not pin the size.** A mouth 8 % too big reached 1.96 per value with 2.8 % of its values beyond
+   3 bars. On the ũ alone it might well survive. The later rounds (every sound sharing one anatomy and one set of
+   folds) must remove it. That is the plan's design, and the reason for its rounds.
+4. **Cost:** 4-10 minutes per search of one sound on 4 cores, 1200-3400 full-pass runs. Multiplied by a spread of
+   fold settings and by thousands of candidates, the game as written would take weeks on this machine.
+   - Emulators are the usual remedy in history matching (Vernon et al. 2010): a statistical stand-in for the
+     simulator, trained on a few hundred runs, with its own uncertainty added to the margin.
+   - Adding one would change how the game judges, so it is **Da Boss's call** ("What Step 7 asks of the game",
+     item 10).
+
 **Still to come when the game exists:**
 - blind recovery on several fakes (bun-sized, child- and adult-sized, odd shapes), each made twice, by the
   calculator and by the engine;
@@ -540,3 +581,11 @@ Together they ask the same question as blind recovery: does a mouth other than t
    (7.5b item 6).
 9. **A candidate's sound can be a spread.** Where its folds do not settle (as these folds on the template's ɹ and
    ɐ˞), its own frame-to-frame variation must be added to his error bars.
+10. **The inner search must spread its tries over the folds' settings** (7.2, the inner search): a downhill search
+    finds the widths but not the folds' push, rest gap and damping, and from wrong ones it throws out the true
+    mouth. With the full pass that costs 4-10 minutes per sound per fold setting tried, so the game as written
+    would take weeks on this machine. **The options, for Da Boss's call:**
+    - (a) a smaller game: fewer candidates, chosen where the rounds already played leave room;
+    - (b) emulators, as history matching normally uses: a statistical stand-in for the full pass, trained on a few
+      hundred runs, its own uncertainty added to the margin, every survivor rechecked by the full pass;
+    - (c) a faster full pass (harmonic balance of the folds and the flow together, item 7 (b)).
