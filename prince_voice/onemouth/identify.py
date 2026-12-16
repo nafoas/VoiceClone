@@ -83,6 +83,9 @@ def lf_flow_harmonics(Rd, n):
 # a mouth as numbers
 # ---------------------------------------------------------------------------------------------------------------
 SHARED = ["scale", "wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V", "mic_tilt"]
+# the tube's own length (log factor on the folds-to-lips lengths only; the nose, sinuses and head keep the size's
+# scaling): an unknown of its own when FREE_LENGTH (Step 7.5 found the family needs it)
+FREE_LENGTH = False
 
 
 def area_basis(n=40, K=K_REGIONS):
@@ -97,7 +100,7 @@ def area_basis(n=40, K=K_REGIONS):
 
 @dataclass
 class Theta:
-    shared: dict = field(default_factory=lambda: {k: 0.0 for k in SHARED})
+    shared: dict = field(default_factory=lambda: {k: 0.0 for k in SHARED + ["length"]})
     shapes: dict = field(default_factory=dict)      # shape label -> dict(c=array(K), velum=float)
     stretches: dict = field(default_factory=dict)   # stretch id -> dict(Rd=float, gain=float)
 
@@ -142,7 +145,7 @@ def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4, form="exact"):
     sh = th.shapes[shape]
     Bm = area_basis(len(fr["areas"]), len(sh["c"]))
     fr2 = dict(fr)
-    fr2["lengths"] = np.asarray(fr["lengths"], float) * s
+    fr2["lengths"] = np.asarray(fr["lengths"], float) * s * float(np.exp(g.get("length", 0.0)))
     fr2["areas"] = np.asarray(fr["areas"], float) * s * s * np.exp(Bm @ np.asarray(sh["c"], float))
     fr2["velum"] = max(float(sh["velum"]), 0.0) * s * s
     fn2 = copy.deepcopy(fn)
@@ -277,7 +280,7 @@ class Model:
 
 
 def param_names(th: Theta):
-    names = [f"g:{k}" for k in SHARED]
+    names = [f"g:{k}" for k in SHARED] + (["g:length"] if FREE_LENGTH else [])
     for sh, v in th.shapes.items():
         names += [f"c:{sh}:{i}" for i in range(len(v["c"]))] + [f"v:{sh}"]
     for st in th.stretches:

@@ -165,3 +165,18 @@ Not parts of his mouth. Each is an unknown of the recording that the game carrie
 - The microphone's angle against the folds' high-frequency fall: both tilt the top of the spectrum.
 - The windpipe's values against the folds' settings.
 - The wall values against the nose's losses: both damp the hum.
+
+## What Step 7 found for the game (`docs/ONE_MOUTH_STEP7.md`)
+- **The joins carry the consonants.** A frame whose 3-cycle window straddles a join hears two shapes. On an
+  engine-made fake, those frames misfit 33× their error bars, while every other frame reads back honestly. Without
+  them his vowels stay pinned, but his n's, ɹ and m are not. **The game must make each join (the mouth moving from one
+  shape to the next), or leave those frames out and accept that the consonants are then unpinned.**
+- **The tube's length is its own unknown**, apart from the overall size (which also scales the nose, sinuses and
+  head). Without it, a tube 10 % longer is read as a mouth 4 % bigger. With it, his clip still pins both (length
+  0.6 %, size 0.33 % at his template's size).
+- **The microphone's smooth tone and the pulse's shape are the real confounds.** A 3 dB colouring at 3 kHz, or a
+  sharper closure than Fant's line, is invisible and moves the size 0.5-0.6 % and the microphone tilt 7-16 bars.
+  The size stays within 0.7 % in every case tested.
+- **A room 15-20 dB below shows as misfit rather than moving the mouth.** It raises the true mouth's misfit by
+  25-80 %, which the margin must allow for (Da Boss's call on widening the error bars).
+- **Wall softness vs size and nose vs side spaces are not confounds** on fakes: each change comes back alone.

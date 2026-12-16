@@ -84,7 +84,7 @@ def _job(args):
                 size_pct=float(100 * (np.exp(thf.shared["scale"]) - 1)), width_err_db=werr)
 
 
-def main(workers=4):
+def main(workers=1):
     import multiprocessing as mp
     for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[v] = "1"

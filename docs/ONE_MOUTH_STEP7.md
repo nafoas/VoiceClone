@@ -1,0 +1,207 @@
+# Step 7 report: the proof on fake recordings
+
+WORKPLAN Step 7, 2026-12-16 06:00-__:__ UTC. A STOP in the workplan; reported here as Da Boss asked, and the work
+goes on to what does not need his call.
+
+**Code:**
+- `prince_voice/onemouth/identify.py`: a mouth as numbers, its harmonics at his pitches, the Fisher information;
+- `scripts/onemouth/step7_identify.py`: near the answer (7.4);
+- `step7_confounds.py`: the confounds on purpose (7.5);
+- `step7_engine_fake.py`: a fake made by the engine and measured by Step 1's own pipeline (7.1, 7.6);
+- `step7_profile.py`: every size of mouth (7.4, far from the answer);
+- `step7_multistart.py`: very different starting mouths (7.4, far from the answer);
+- `step7_grain.py`: the finest grain by held-back cycles (7.3).
+
+**Numbers:** `analysis/onemouth/step7_identify.json`, `step7_identify_joins_out_20ms.json`, `step7_confounds.json`,
+`step7_engine_fake.json`, `step7_profile.json`, `step7_multistart.json`, `step7_grain.json`.
+
+## What was tested, and on what
+
+**The known mouth** (the "truth" of every fake): the stopped model, Steps 2-5's template of his anatomy (tube
+9.7 cm, nose, sinuses, pockets, soft walls, his head). Each of his voiced stretches gets an LF pulse (Fant's Rd) and
+a level fitted to his clip, so the fake is loud where he is loud and bright where he is bright.
+
+**What the fit may change** (112 unknowns, the same for every test):
+- shared by all his sounds: the size (every length ×s, area ×s², volume ×s³, the head ×s), the walls' mass and
+  loss, the nose's width, the nostrils' width, the sinuses' volume, the microphone's tilt (dB per octave);
+- per sound (9 shapes; the four iː's share one): the width in 8 smooth regions from the folds to the lips, and the
+  velum;
+- per stretch (12): the pulse's Rd and its level.
+
+**What the fit sees:** his own harmonics, frame by frame (every third frame, so no two share a cycle), up to 8 kHz,
+each with Step 1's error bar: 2153 values over his 12 voiced stretches.
+
+**The pulse is LF in the proof only.** The plan says "an LF pulse" for the fakes (5.1). This does not decide the
+game's pulse family, which waits on Da Boss's call on the fast pass.
+
+## 7.4 Near the answer: how well his clip pins each number
+
+(Fisher information and Cramér-Rao bounds: the best error bar any fit could get, if the model is right.)
+
+| Shared unknown | Mouth at ×1 (9.7 cm) | ×1.5 (child's size) | ×2 (adult's size) |
+|---|---|---|---|
+| Size | 0.17 % | 0.10 % | 0.08 % |
+| Walls' mass | 12 % | 6 % | 5 % |
+| Walls' loss | 14 % | 8 % | 6 % |
+| Nose width | 6.5 % | 3 % | 2 % |
+| Nostril width | 6 % | 3 % | 3.5 % |
+| Sinus volume | 2 % | 1.7 % | 2 % |
+| Microphone tilt | 0.11 dB/octave | 0.06 | 0.05 |
+
+**Each sound's widths** (median over its 8 regions):
+- at ×1: iː 0.6 dB, ũ 1.2, ã 2.5, the n's 3.6-9.7, ɐ˞ 6, ɹ 14;
+- the m's inside is not pinned at all (hundreds of dB). The lips are shut, so only its lip region (0.8 dB) and its
+  nose show. That is physics, not a fault: no recording of an m can show the closed mouth behind the lips.
+- At ×1.5 and ×2, everything is pinned better (medians 1.4 and 1.0 dB), because a bigger tube puts more
+  resonances among his harmonics.
+
+**Each pulse's Rd:** 0.01-0.07.
+
+**The weakest directions** (what the clip cannot separate):
+1. the m's inside;
+2. then ɹ's and ɐ˞'s front-and-lips combinations;
+3. then the n's mouths behind the closure.
+
+**Named confounds** (correlations; ±1 = cannot be told apart, 0 = independent):
+
+| Confound | ×1 | ×1.5 | ×2 |
+|---|---|---|---|
+| Size vs any sound's widths | −0.33 (iː) at most | −0.49 (iː) | −0.34 (iː) |
+| Walls' softness vs size | 0.00 | +0.40 | +0.18 |
+| Nose vs side spaces | −0.01 | +0.11 | −0.24 |
+| Nostrils vs nose | −0.89 | −0.58 | −0.76 |
+| Microphone vs size | −0.65 | −0.46 | −0.34 |
+| **Pulse (Rd) vs its sound's widths** | **up to −0.81** | **up to −0.87** | **up to −0.83** |
+
+**The main confound is the pulse versus the tube.** A sound's Rd and its widths trade against each other. Each is
+still pinned, because the same mouth says other sounds with other pulses.
+
+**Caveats:** these are local, straight-line bounds. They assume the model is right, the error bars are right, and
+there is no room or codec. The rest of Step 7 tests exactly those assumptions.
+
+## 7.1 and 7.6: a fake made by the engine, measured by Step 1's own pipeline
+
+**The fake:**
+- the known mouth in Step 2's 176.4 kHz engine, each sound set up exactly as Step 5 checked it;
+- driven by an LF flow, one pulse per period of **his own** glottal closure times (his timing, pitch and jitter),
+  with 0.25 dB of shimmer;
+- his voiced stretches only, each joined to the next with a 20 ms crossfade;
+- scaled to his level, with background noise of his pause's spectrum and level.
+
+Step 1's pipeline then measured it exactly as it measured his clip: marks, frames, harmonics, error bars.
+
+**Read back at the true mouth** (the calculator in the engine's own form, which Step 5 showed matches the engine):
+
+| Frames used | Values | Misfit per value (1 = honest) | Beyond 3 error bars (0.27 % by chance) |
+|---|---|---|---|
+| all | 2816 | **12.7** | **9.8 %** |
+| more than 40 ms from a join | 964 | 1.0 | |
+| 20-40 ms from a join | 837 | 1.7 | |
+| within 20 ms of a join | 1015 | **33** | |
+| all but those within 20 ms of a join | 2178 | **0.63** | **0.23 %** |
+
+- **The joins are the whole problem.** A frame's 3-cycle window that straddles a join hears two shapes at once,
+  and a model with one steady shape per sound cannot make that.
+- The three later iː's have no join, only their own start and end. They read back at 0.6-1.0 per value with every
+  frame.
+- **Away from the joins, the error bars are honest** (a little generous: 0.63 per value), and **the 3-error-bar
+  margin keeps the true mouth** (0.23 % of values beyond 3 bars, as chance predicts).
+
+**The mouth fitted from the truth, joins left out:**
+- size +0.04 % (half its error bar);
+- every shared unknown within 1 error bar, except the walls' mass (2.9);
+- 1 of 72 widths beyond 3 bars (chance: 0.2).
+- **The engine-made, pipeline-measured fake gives back the mouth that made it.**
+
+With the joins left in, the size still came back (+0.08 %, 1.1 bars). The microphone tilt (8 bars), walls (4.6) and
+nose (4.5) were pulled off, and 32 of 72 widths were beyond 3 bars.
+
+**What this means for his clip:**
+- **Frames at the joins must either be left out or the joins must be modelled.**
+- Left out (20 ms each side): his clip keeps 1750 of 2153 values. The vowels stay pinned (at ×1: iː 0.7 dB, ã 3.4,
+  ũ 2.5, ɐ˞ 7.3). **The short consonants lose almost everything** (the n's 27-108 dB, ɹ 258 dB): their
+  information is in their joins.
+- So the game must make each sound's joins, the mouth moving from one shape to the next, as the plan's rounds
+  already say ("the joins into the m before and the n after").
+- His joins take 9-42 ms (Step 6), longer than the fake's 20 ms. They will matter more.
+
+**Two limits of this fake:**
+- **Its error bars came out half of his** (median 0.5-1.5 dB against his 1.5-2.9 dB). His cycles vary more than a
+  perfectly steady mouth with his jitter does: his mouth moves within a sound, he breathes through the folds, and
+  the codec is there. So this fake is cleaner than he is; it tests the chain, not his variability.
+- It has no room and no codec. Those are tested in 7.5, on the calculator's fakes.
+
+## 7.5 The confounds, tested on purpose
+
+Each fake changes ONE thing; the mouth is then fitted from the truth with the same noise draw:
+- "Shows" = how much worse the best fit is than with nothing changed. The misfit itself varies by about ±66 from
+  one noise draw to the next, so a rise under ~200 (3 times that) could not be noticed in a real reading.
+- Shifts are in each unknown's own error bars.
+
+| Changed | Shows | Size read | Mistaken for |
+|---|---|---|---|
+| Nothing | 0 | −0.23 % (1.4 bars) | nothing: 1 of 72 widths beyond 3 bars (chance) |
+| Walls 2× heavier | 0 | +0.05 % | recovered: the walls' mass moves 9.1 bars (its true change) |
+| Sinuses 2× bigger | +1 | +0.19 % | recovered (34 bars) |
+| Nose 1.5× wider | −1 | +0.12 % | recovered (7.9 bars) |
+| Microphone low cut (80 Hz) | 0 | 0 | nothing |
+| **Microphone: a 3 dB bump at 3 kHz** | **+61 (invisible)** | **−0.64 % (5 bars)** | microphone tilt (7 bars), 5 widths |
+| Room 20 dB below (T60 0.3 s) | +532 | +0.11 % | little: everything within 1.7 bars, 2 widths |
+| Room 15 dB below | +1654 | +0.26 % | nose (2.6 bars), 3 widths |
+| **Pulse: sharper closure (Ra ×0.5)** | **+102 (invisible)** | **−0.51 % (4.5 bars)** | **microphone tilt (16 bars)**, walls' loss (3.7) |
+| Pulse: softer closure (Ra ×2) | +620 | +0.39 % | microphone (8), nostrils (8), nose (6), sinuses (5), 12 widths |
+| Pulse: more symmetric (Rk ×1.3) | +1226 | +0.09 % | nostrils (16), walls (8), nose (7), microphone (6.5), 20 widths |
+| Pulse: slower opening (Rg ×0.85) | +5333 | −0.72 % | microphone (11), nostrils (7), 10 widths |
+| Tube 10 % longer, same widths | +1026 | **+4.2 %** | size (24 bars), microphone (16), 15 widths |
+| Tube 10 % shorter, same widths | +1308 | **−4.9 %** | size (32 bars), walls (20), microphone (18), 18 widths |
+
+**What it says:**
+1. **Inside the family, every change comes back** (walls, sinuses, nose) with the size untouched. Wall softness vs
+   size and nose vs side spaces are not confounds here.
+2. **A room 15-20 dB below shows itself** (as misfit the mouth cannot explain) and barely moves the mouth. So the
+   room is not a dangerous confound. But at his clip's possible room level (Step 6: at least ~15 dB below), **the
+   true mouth's misfit grows by 25-80 %**. The margin must allow for it, or the true mouth may be thrown out.
+   (This is the error-bar widening flagged in Step 6, still awaiting Da Boss's call.)
+3. **The microphone is a real confound.** A gentle 3 dB colouring at 3 kHz is invisible, and the mouth is read
+   0.6 % small. The microphone's smooth tilt soaks up anything spectral that is smooth.
+4. **The pulse's shape is a real confound.** A pulse off Fant's line is usually visible, but a sharper closure is
+   not. Every pulse change moves the microphone tilt (6-16 bars) and the nostrils. **The size stays within 0.4-0.7 %
+   in every case**: the size is robust; the microphone, nostrils and fine widths are not.
+5. **Tube length versus overall size: the family is missing an unknown.** A tube 10 % longer with the same widths,
+   nose and head is visible (+1026), and is read as a mouth 4 % bigger. **The game needs the tube's length as its
+   own unknown**, apart from the overall size (which also scales the nose, sinuses and head).
+   - Checked near the answer with the length added (`step7_identify_free_length.json`): his clip still separates
+     them.
+     - At ×1: length to 0.6 %, size to 0.33 % (was 0.17 % without the length). Their correlation is −0.86:
+       strong, but not 1.
+     - At ×2: length 0.15 %, size 0.12 %.
+   - Every other bound is unchanged.
+
+## 7.4 Far from the answer: every size of mouth
+
+(PENDING: step7_profile.json.)
+
+## 7.4 Far from the answer: very different starting mouths
+
+(PENDING: step7_multistart.json.)
+
+## 7.3 The finest grain
+
+(PENDING: step7_grain.json.)
+
+## 7.2 Blind recovery and the game
+
+(PENDING.)
+
+## What Step 7 asks of the game (Step 8)
+
+1. **Make the joins.** Each candidate must move from one shape to the next through each join, as the plan's rounds
+   say. Otherwise the frames within ~20 ms of a join (more for his slower joins, 30-42 ms) must be left out, and then
+   his n's, ɹ and m are not pinned.
+2. **The tube's length as its own unknown**, apart from the overall size.
+3. **The microphone and the pulse's shape are the confounds to watch.** The size is robust to both (≤ 0.7 %). The
+   microphone's tilt, the nostrils and the fine widths are not: their stated error bars must include these shifts,
+   or they will look surer than they are.
+4. **The margin must allow for the room** if his clip has one 15-20 dB below (the true mouth's misfit +25-80 %).
+   This is the error-bar widening flagged in Step 6. It is Da Boss's call.
+5. (PENDING: the search, from the profile and the many starts; the grain, from 7.3.)

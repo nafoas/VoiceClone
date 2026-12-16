@@ -100,6 +100,12 @@ def analyse(model, th, label):
     conf["nose_A vs sinus_V (nose vs side spaces)"] = corr("g:nose_A", "g:sinus_V")
     conf["nostril_A vs nose_A"] = corr("g:nostril_A", "g:nose_A")
     conf["mic_tilt vs scale"] = corr("g:mic_tilt", "g:scale")
+    if "g:length" in ix:
+        conf["tube length vs overall size"] = corr("g:length", "g:scale")
+        conf["tube length vs microphone"] = corr("g:length", "g:mic_tilt")
+        for sh in th.shapes:
+            conf[f"tube length vs mean width of {sh}"] = float(np.mean([corr("g:length", f"c:{sh}:{i}")
+                                                                       for i in range(I.K_REGIONS)]))
     for st in th.stretches:
         conf[f"mic_tilt vs Rd of stretch {st} (microphone vs pulse)"] = corr("g:mic_tilt", f"s:{st}:Rd")
     for st in th.stretches:
@@ -119,12 +125,13 @@ def analyse(model, th, label):
     return out, J, names
 
 
-def main(edge_s=0.0):
+def main(edge_s=0.0, length=False):
+    I.FREE_LENGTH = length
     t0 = time.time()
     model, th = setup(edge_s=edge_s)
     fits = fit_pulses(model, th)
     print("pulses:", json.dumps(fits, ensure_ascii=False), flush=True)
-    res = dict(pulses=fits, sizes=[], edge_s=edge_s)
+    res = dict(pulses=fits, sizes=[], edge_s=edge_s, free_length=length)
     for s in (1.0, 1.5, 2.0):
         t = th.copy(); t.shared["scale"] = float(np.log(s))
         r, J, names = analyse(model, t, f"stopped model x {s}")
@@ -132,12 +139,13 @@ def main(edge_s=0.0):
         print(json.dumps({k: v for k, v in r.items() if k in ("label", "unknowns", "values", "seconds", "shared_cr",
                                                                "shape_cr_free_median_db",
                                                                "shape_cr_if_shared_known_median_db")}), flush=True)
-        if s == 1.0 and edge_s == 0:
+        if s == 1.0 and edge_s == 0 and not length:
             np.savez_compressed(ROOT / "out/onemouth/step7_J.npz", J=J, names=np.array(names))
     res["seconds"] = round(time.time() - t0)
-    name = "step7_identify.json" if edge_s == 0 else f"step7_identify_joins_out_{int(round(edge_s * 1000))}ms.json"
+    name = "step7_identify" + (f"_joins_out_{int(round(edge_s * 1000))}ms" if edge_s else "") + \
+        ("_free_length" if length else "") + ".json"
     json.dump(res, open(OUT / name, "w"), indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":
-    main(float(sys.argv[1]) if len(sys.argv) > 1 else 0.0)
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else 0.0, len(sys.argv) > 2 and sys.argv[2] == "length")

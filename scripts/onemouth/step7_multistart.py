@@ -23,6 +23,7 @@ OUT = ROOT / "analysis/onemouth"
 GRAIN = None
 TUBE_CM = 9.7            # the template's tube (glottis to lips) at size x1
 MAX_NFEV = int(os.environ.get("MS_NFEV", 300))
+FREE_LENGTH = os.environ.get("MS_LENGTH", "0") == "1"     # the tube's length as its own unknown (Step 7.5)
 
 
 def _make(seed_noise=0):
@@ -48,6 +49,8 @@ def _vec_bounds(I, th, names):
         kind, *rest = n.split(":")
         if n == "g:scale":
             lo.append(np.log(0.3)); hi.append(np.log(4.0))
+        elif n == "g:length":
+            lo.append(np.log(0.5)); hi.append(np.log(2.0))
         elif kind == "g":
             lo.append(-4.0 if rest[0] != "mic_tilt" else -12.0); hi.append(4.0 if rest[0] != "mic_tilt" else 12.0)
         elif kind == "c":
@@ -64,6 +67,8 @@ def _vec_bounds(I, th, names):
 def _start(I, truth, rng):
     th = truth.copy()
     th.shared["scale"] = float(np.log(rng.uniform(4.0, 20.0) / TUBE_CM))     # tube 4-20 cm, as the game's spread
+    if FREE_LENGTH:                                   # and the tube 20 % shorter to 25 % longer than the size says
+        th.shared["length"] = float(np.log(rng.uniform(0.8, 1.25)))
     for k in ("wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V"):
         th.shared[k] = float(rng.normal(0, 0.5))
     th.shared["mic_tilt"] = float(rng.normal(0, 2.0))
@@ -113,6 +118,7 @@ def _job(seed):
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     from scipy.optimize import least_squares
     from prince_voice.onemouth import identify as I
+    I.FREE_LENGTH = FREE_LENGTH
     t0 = time.time()
     model, truth = _make()
     names = I.param_names(truth)
@@ -171,11 +177,53 @@ def main(n=40, workers=4):
             print(f"{time.time() - t0:.0f} s seed {r['seed']}: chi2 {r['chi2_start']:.0f} -> {r['chi2_end']:.0f} "
                   f"(truth {r['chi2_truth']:.0f}, {r['values']} values); size {r['scale_start']:.2f} -> "
                   f"{r['scale_end']:.3f}", flush=True)
-            json.dump(dict(rows=sorted(rows, key=lambda q: q["seed"]), grain=GRAIN),
+            json.dump(dict(rows=sorted(rows, key=lambda q: q["seed"]), grain=GRAIN, free_length=FREE_LENGTH,
+                           max_nfev=MAX_NFEV),
                       open(OUT / "step7_multistart.json", "w"), indent=1, ensure_ascii=False)
 
 
+def summary():
+    """Each fit's end, classified against the fit from the truth (seed -1, the best the noise allows):
+    the true mouth (as good, and the same mouth), a look-alike (as good within what a reading could notice, ~200,
+    but a different mouth), or a worse mouth (the fit stuck somewhere the clip rules out)."""
+    from prince_voice.onemouth import identify as I
+    path = OUT / "step7_multistart.json"
+    D = json.load(open(path))
+    I.FREE_LENGTH = D.get("free_length", False)
+    rows = D["rows"]
+    ref = [r for r in rows if r["seed"] == -1][0]
+    model, truth = _make()
+    names = ref["names"]
+    J, *_ = I.jacobian(model, truth, names)
+    cr = dict(zip(names, I.fisher_summary(J, names)["cr"]))
+    pinned = [n for n in names if n.startswith("c:") and 8.686 * cr[n] < 3.0]
+    xr = dict(zip(names, ref["x_end"]))
+    out = []
+    for r in rows:
+        if r["seed"] < 0:
+            continue
+        x = dict(zip(r["names"], r["x_end"]))
+        d = r["chi2_end"] - ref["chi2_end"]
+        size = 100 * (np.exp(x["g:scale"] - xr["g:scale"]) - 1)
+        length = 100 * (np.exp(x.get("g:length", 0) - xr.get("g:length", 0)) - 1)
+        wbad = int(sum(abs(x[n] - xr[n]) / cr[n] > 3 for n in pinned))
+        wrms = float(8.686 * np.sqrt(np.mean([(x[n] - xr[n]) ** 2 for n in pinned])))
+        same = abs(size) < 1.0 and abs(length) < 1.0 and wbad <= 3
+        cls = "worse" if d >= 200 else ("true mouth" if same else "look-alike")
+        out.append(dict(seed=r["seed"], start_size=r["scale_start"], delta_chi2=d, size_pct=size, length_pct=length,
+                        pinned_widths_off=wbad, pinned_width_rms_db=wrms, cls=cls))
+    counts = {c: sum(o["cls"] == c for o in out) for c in ("true mouth", "look-alike", "worse")}
+    D["summary"] = dict(reference_chi2=ref["chi2_end"], values=ref["values"], pinned_width_unknowns=len(pinned),
+                        counts=counts, rows=out)
+    json.dump(D, open(path, "w"), indent=1, ensure_ascii=False)
+    print(json.dumps(counts))
+    for o in sorted(out, key=lambda q: q["delta_chi2"])[:15]:
+        print(json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in o.items()}))
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "summary":
+        summary(); sys.exit()
     if len(sys.argv) > 1 and sys.argv[1] == "one":
         r = _job(int(sys.argv[2]))
         print(json.dumps({k: v for k, v in r.items() if k not in ("shared_end", "shared_true", "names", "x_true",

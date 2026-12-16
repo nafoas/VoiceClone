@@ -34,6 +34,34 @@ OUT = ROOT / "analysis/onemouth"
 SCR = ROOT / "out/onemouth"
 WAV = SCR / "step7_fake_engine.wav"
 NPZ = SCR / "step7_fake_engine.npz"
+PARTS = SCR / "step7_fake_engine_parts.npz"
+# the recording chain on the same fake (Step 6): rooms (time domain, on his voice only) and AAC (both channels, the
+# whole recording), as his clip may have had
+VARIANTS = {"room20": dict(room=20.0), "room15": dict(room=15.0), "codec96": dict(codec="96k"),
+            "codec64": dict(codec="64k"), "room15_codec64": dict(room=15.0, codec="64k")}
+
+
+def _paths(variant=None):
+    if not variant:
+        return WAV, NPZ
+    return SCR / f"step7_fake_engine_{variant}.wav", SCR / f"step7_fake_engine_{variant}.npz"
+
+
+def chain(variant):
+    """The fake through a room and/or a codec (our own fake only; ffmpeg as in Step 6)."""
+    import soundfile as sf
+    from scipy import signal
+    import step6_measure as S6
+    import step7_confounds as CF
+    P = np.load(PARTS); y, nz, sr = P["y"], P["nz"], int(P["sr"])
+    v = VARIANTS[variant]
+    if "room" in v:
+        y = signal.fftconvolve(y, CF.room_ir(sr, v["room"], 0.3, seed=107))[:len(y)]
+    x = y + nz
+    if "codec" in v:
+        x, lag = S6._codec_roundtrip(x, sr, v["codec"], f"step7_{variant}", channels=2)
+    sf.write(_paths(variant)[0], x.astype(np.float32), sr, subtype="FLOAT")
+    print(f"{variant}: written", flush=True)
 XFADE = 0.020
 PAD = 0.030
 
@@ -138,19 +166,21 @@ def make(seed=1):
     nz *= np.sqrt(np.mean(pz ** 2)) / np.sqrt(np.mean(nz ** 2))
     SCR.mkdir(parents=True, exist_ok=True)
     sf.write(WAV, (y + nz).astype(np.float32), sr, subtype="FLOAT")
+    np.savez_compressed(PARTS, y=y, nz=nz, sr=sr)
     json.dump(dict(pulses=pulses, nose_check_max_diff=checks, seconds=round(time.time() - t0)),
               open(SCR / "step7_fake_engine_make.json", "w"), indent=1, ensure_ascii=False)
     print(f"made {WAV} in {time.time() - t0:.0f} s; nose check {checks}", flush=True)
 
 
-def measure():
+def measure(variant=None):
     import soundfile as sf
     import step1_errorbars as S1
     t0 = time.time()
-    y, sr = sf.read(WAV)
+    wav, npz = _paths(variant)
+    y, sr = sf.read(wav)
     res = S1.pipeline(y, sr)
     fr = res["frames"]
-    np.savez_compressed(NPZ, t=np.array([f["t"] for f in fr]), f=np.array([f["f"] for f in fr]),
+    np.savez_compressed(npz, t=np.array([f["t"] for f in fr]), f=np.array([f["f"] for f in fr]),
                         seg=np.array(res["seg_of"]),
                         amp=np.array([np.pad(f["amp"], (0, 40 - f["K"])) for f in fr]),
                         sig_db=np.array([np.pad(f["sig_db"], (0, 40 - f["K"]), constant_values=np.nan) for f in fr]),
@@ -160,14 +190,14 @@ def measure():
     print(f"measured {len(fr)} frames in {time.time() - t0:.0f} s", flush=True)
 
 
-def read(edge_s=0.0):
+def read(edge_s=0.0, variant=None):
     from scipy.optimize import least_squares
     from prince_voice.onemouth import identify as I
     import step7_identify as S7
     import step7_multistart as MS
     t0 = time.time()
     mk = json.load(open(SCR / "step7_fake_engine_make.json"))
-    z = dict(np.load(NPZ))
+    z = dict(np.load(_paths(variant)[1]))
     zh = np.load(OUT / "step1_clip.npz")
     out = dict(made=mk)
     # the fake's error bars against his (same frames' harmonics, median per segment)
@@ -237,7 +267,8 @@ def read(edge_s=0.0):
     allr = json.load(open(path)) if path.exists() else {}
     if "edge_s" not in allr.get("all_frames", {}) and "truth" in allr:      # the first run's file (all frames)
         allr = {"all_frames": allr}
-    allr["all_frames" if edge_s == 0 else f"away_from_joins_{int(round(edge_s * 1000))}ms"] = out
+    key = "all_frames" if edge_s == 0 else f"away_from_joins_{int(round(edge_s * 1000))}ms"
+    allr[key if not variant else f"{variant}_{key}"] = out
     json.dump(allr, open(path, "w"), indent=1, ensure_ascii=False)
     print(json.dumps({k: out[k] for k in ("truth_Rd_refit",)}, ensure_ascii=False)[:600])
     print(json.dumps({k: v for k, v in out["truth"].items() if k != "by_stretch"}, ensure_ascii=False))
@@ -247,6 +278,10 @@ def read(edge_s=0.0):
 
 if __name__ == "__main__":
     if sys.argv[1] == "read":
-        read(float(sys.argv[2]) if len(sys.argv) > 2 else 0.0)
+        read(float(sys.argv[2]) if len(sys.argv) > 2 else 0.0, sys.argv[3] if len(sys.argv) > 3 else None)
+    elif sys.argv[1] == "measure":
+        measure(sys.argv[2] if len(sys.argv) > 2 else None)
+    elif sys.argv[1] == "chain":
+        chain(sys.argv[2])
     else:
-        {"make": make, "measure": measure}[sys.argv[1]]()
+        make()

@@ -110,5 +110,54 @@ def main(workers=4):
                       open(OUT / "step7_profile.json", "w"), indent=1, ensure_ascii=False)
 
 
+def summary():
+    """The profile: the best misfit at each size, its start, and the gap to the true size's; and a picture."""
+    path = OUT / "step7_profile.json"
+    D = json.load(open(path))
+    rows = D["rows"]
+    best = {}
+    for r in rows:
+        if r["size"] not in best or r["chi2"] < best[r["size"]]["chi2"]:
+            best[r["size"]] = r
+    ref = best.get(1.0)
+    prof = [dict(size=s, tube_cm=best[s]["tube_cm"], best_chi2=best[s]["chi2"], start=best[s]["start"],
+                 starts=sum(1 for r in rows if r["size"] == s),
+                 above_true=(best[s]["chi2"] - ref["chi2"]) if ref else None) for s in sorted(best)]
+    others = [p for p in prof if p["size"] != 1.0]
+    D["summary"] = dict(true_size_chi2=ref["chi2"] if ref else None, profile=prof,
+                        nearest_rival=min(others, key=lambda p: p["best_chi2"]) if others else None)
+    json.dump(D, open(path, "w"), indent=1, ensure_ascii=False)
+    for p in prof:
+        print(f"{p['tube_cm']:6.2f} cm  best {p['best_chi2']:9.0f}  ({p['start']}, {p['starts']} starts)"
+              f"  above the true size: {p['above_true']:+.0f}" if ref else "")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
+    for r in rows:
+        ax.plot(r["tube_cm"], r["chi2"], "o", ms=3.5, color="#B8B8B8", zorder=1)
+    xs = [p["tube_cm"] for p in prof]; ys = [p["best_chi2"] for p in prof]
+    ax.plot(xs, ys, "-o", ms=4.5, lw=2, color="#2A6FDB", zorder=3)
+    if ref:
+        ax.axhline(ref["chi2"] + 200, color="#555555", lw=1, ls="--", zorder=2)
+        ax.text(xs[-1], ref["chi2"] + 200, "  the true size's misfit + 200 (what a reading could notice)",
+                va="bottom", ha="right", fontsize=8, color="#333333")
+    ax.axvline(TUBE_CM, color="#555555", lw=1, ls=":", zorder=2)
+    ax.text(TUBE_CM, ax.get_ylim()[1] if False else max(ys), " true tube 9.7 cm", fontsize=8, color="#333333",
+            va="top")
+    ax.set_yscale("log")
+    ax.set_xlabel("tube length the size is fixed at (cm); the fake's mouth is 9.7 cm")
+    ax.set_ylabel("best misfit (sum of squared error bars)")
+    ax.set_title("Every size of mouth fitted to the fake: best misfit (line) and every start (grey)", fontsize=10)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.grid(True, which="major", color="#EEEEEE", lw=0.8)
+    fig.tight_layout()
+    fig.savefig(OUT / "step7_profile.png")
+
+
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 4)
+    if len(sys.argv) > 1 and sys.argv[1] == "summary":
+        summary()
+    else:
+        main(int(sys.argv[1]) if len(sys.argv) > 1 else 4)

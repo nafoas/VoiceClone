@@ -1,0 +1,1116 @@
+{
+ "pulses": {
+  "0": {
+   "shape": "0_n",
+   "Rd": 1.35,
+   "gain_db": -58.99,
+   "chi2_per_value": 34.22,
+   "values": 71,
+   "frames": 10
+  },
+  "1": {
+   "shape": "1_ã",
+   "Rd": 1.05,
+   "gain_db": -60.18,
+   "chi2_per_value": 25.71,
+   "values": 265,
+   "frames": 11
+  },
+  "2": {
+   "shape": "2_n",
+   "Rd": 1.25,
+   "gain_db": -55.74,
+   "chi2_per_value": 33.74,
+   "values": 87,
+   "frames": 6
+  },
+  "3": {
+   "shape": "3_ɐ˞",
+   "Rd": 0.9,
+   "gain_db": -59.23,
+   "chi2_per_value": 38.69,
+   "values": 134,
+   "frames": 7
+  },
+  "4": {
+   "shape": "4_ɹ",
+   "Rd": 1.1,
+   "gain_db": -60.58,
+   "chi2_per_value": 31.26,
+   "values": 53,
+   "frames": 4
+  },
+  "5": {
+   "shape": "5_m",
+   "Rd": 1.25,
+   "gain_db": -55.3,
+   "chi2_per_value": 52.91,
+   "values": 56,
+   "frames": 7
+  },
+  "6": {
+   "shape": "6_ũ",
+   "Rd": 1.75,
+   "gain_db": -57.82,
+   "chi2_per_value": 31.11,
+   "values": 177,
+   "frames": 11
+  },
+  "7": {
+   "shape": "7_n",
+   "Rd": 1.15,
+   "gain_db": -48.89,
+   "chi2_per_value": 197.55,
+   "values": 57,
+   "frames": 6
+  },
+  "8": {
+   "shape": "8_iː",
+   "Rd": 1.7,
+   "gain_db": -58.29,
+   "chi2_per_value": 73.26,
+   "values": 349,
+   "frames": 18
+  },
+  "11": {
+   "shape": "8_iː",
+   "Rd": 2.7,
+   "gain_db": -62.61,
+   "chi2_per_value": 48.74,
+   "values": 168,
+   "frames": 11
+  },
+  "14": {
+   "shape": "8_iː",
+   "Rd": 2.3,
+   "gain_db": -60.61,
+   "chi2_per_value": 107.74,
+   "values": 307,
+   "frames": 16
+  },
+  "17": {
+   "shape": "8_iː",
+   "Rd": 1.4,
+   "gain_db": -60.8,
+   "chi2_per_value": 92.91,
+   "values": 429,
+   "frames": 24
+  }
+ },
+ "sizes": [
+  {
+   "label": "stopped model x 1.0",
+   "scale": 1.0,
+   "unknowns": 113,
+   "values": 2153,
+   "seconds": 10,
+   "shared_cr": {
+    "scale": 0.0033119397044711523,
+    "wall_m": 0.1265433444712889,
+    "wall_b": 0.1432328920120572,
+    "nose_A": 0.06481897328448713,
+    "nostril_A": 0.058972300484795494,
+    "sinus_V": 0.02242151709380219,
+    "mic_tilt": 0.12336952585595944,
+    "length": 0.005947908269433803
+   },
+   "shapes_cr": {
+    "0_n": {
+     "area_db": [
+      4.17,
+      2.97,
+      5.08,
+      1.93,
+      4.06,
+      2.69,
+      3.28,
+      8.23
+     ],
+     "velum_cm2": 0.016132982826703335
+    },
+    "1_ã": {
+     "area_db": [
+      3.12,
+      2.63,
+      2.27,
+      2.55,
+      5.08,
+      2.8,
+      1.47,
+      2.4
+     ],
+     "velum_cm2": 0.003781064198896394
+    },
+    "2_n": {
+     "area_db": [
+      8.8,
+      6.13,
+      10.68,
+      6.82,
+      7.93,
+      15.74,
+      10.78,
+      15.28
+     ],
+     "velum_cm2": 0.048891677926292565
+    },
+    "3_ɐ˞": {
+     "area_db": [
+      4.85,
+      5.83,
+      8.42,
+      3.84,
+      1.08,
+      9.7,
+      6.25,
+      20.77
+     ],
+     "velum_cm2": 0.015432424652722859
+    },
+    "4_ɹ": {
+     "area_db": [
+      12.08,
+      15.56,
+      28.9,
+      4.3,
+      6.08,
+      34.64,
+      9.07,
+      63.15
+     ],
+     "velum_cm2": 0.02733358256569499
+    },
+    "5_m": {
+     "area_db": [
+      304.03,
+      89.24,
+      172.51,
+      287.04,
+      346.74,
+      249.03,
+      175.13,
+      0.78
+     ],
+     "velum_cm2": 0.40132875936222223
+    },
+    "6_ũ": {
+     "area_db": [
+      1.51,
+      1.25,
+      1.24,
+      0.71,
+      0.7,
+      1.16,
+      0.77,
+      1.81
+     ],
+     "velum_cm2": 0.00796341564900275
+    },
+    "7_n": {
+     "area_db": [
+      3.79,
+      3.59,
+      3.85,
+      1.71,
+      0.93,
+      2.3,
+      7.0,
+      14.31
+     ],
+     "velum_cm2": 0.035741875851766
+    },
+    "8_iː": {
+     "area_db": [
+      1.68,
+      1.15,
+      0.96,
+      0.45,
+      0.37,
+      0.17,
+      0.33,
+      1.37
+     ],
+     "velum_cm2": 0.014751241579680345
+    }
+   },
+   "stretches_cr": {
+    "0": {
+     "Rd": 0.06302233446447635,
+     "gain_db": 0.73033525435517
+    },
+    "1": {
+     "Rd": 0.018977470024511358,
+     "gain_db": 0.30344701888269615
+    },
+    "2": {
+     "Rd": 0.04182032302208423,
+     "gain_db": 1.0941557923682113
+    },
+    "3": {
+     "Rd": 0.019529900834366124,
+     "gain_db": 0.4273309891014923
+    },
+    "4": {
+     "Rd": 0.06811512342646074,
+     "gain_db": 1.2772980358828627
+    },
+    "5": {
+     "Rd": 0.04314235400759759,
+     "gain_db": 0.44619229229592383
+    },
+    "6": {
+     "Rd": 0.0641883042899448,
+     "gain_db": 0.3198142331901304
+    },
+    "7": {
+     "Rd": 0.04265314792498787,
+     "gain_db": 0.42433192884077187
+    },
+    "8": {
+     "Rd": 0.016157425613789817,
+     "gain_db": 0.20824122229721903
+    },
+    "11": {
+     "Rd": 0.0261931909455753,
+     "gain_db": 0.22012111167300732
+    },
+    "14": {
+     "Rd": 0.019674225128228688,
+     "gain_db": 0.19566948942953785
+    },
+    "17": {
+     "Rd": 0.009809351609553573,
+     "gain_db": 0.19815855016947687
+    }
+   },
+   "weakest": [
+    {
+     "eigenvalue": 1.629377311055656e-10,
+     "sd_along": 78341.01025670095,
+     "parts": {
+      "c:5_m:7": 1.0,
+      "c:5_m:6": 0.002,
+      "c:5_m:5": -0.001,
+      "c:5_m:4": 0.0,
+      "c:5_m:3": -0.0,
+      "c:5_m:0": 0.0
+     }
+    },
+    {
+     "eigenvalue": 3.053463548927115e-06,
+     "sd_along": 572.2734925355063,
+     "parts": {
+      "c:5_m:6": -0.918,
+      "c:5_m:0": 0.267,
+      "c:5_m:3": -0.18,
+      "c:5_m:5": 0.147,
+      "c:5_m:2": 0.122,
+      "c:5_m:4": 0.105
+     }
+    },
+    {
+     "eigenvalue": 0.000178058659582827,
+     "sd_along": 74.9408216096459,
+     "parts": {
+      "c:5_m:4": 0.532,
+      "c:5_m:0": 0.465,
+      "c:5_m:3": -0.44,
+      "c:5_m:5": -0.382,
+      "c:5_m:6": 0.269,
+      "c:5_m:2": 0.264
+     }
+    },
+    {
+     "eigenvalue": 0.01164180973939151,
+     "sd_along": 9.268079518534437,
+     "parts": {
+      "c:4_ɹ:7": -0.784,
+      "c:4_ɹ:5": 0.43,
+      "c:4_ɹ:2": -0.358,
+      "c:4_ɹ:1": -0.191,
+      "c:4_ɹ:0": -0.141,
+      "s:4:gain": 0.104
+     }
+    },
+    {
+     "eigenvalue": 0.056865916357736,
+     "sd_along": 4.193474235158959,
+     "parts": {
+      "c:5_m:0": 0.747,
+      "c:5_m:4": -0.45,
+      "c:5_m:3": 0.409,
+      "c:5_m:2": 0.214,
+      "c:5_m:1": 0.113,
+      "c:5_m:6": 0.102
+     }
+    },
+    {
+     "eigenvalue": 0.11585712235995306,
+     "sd_along": 2.937910973098147,
+     "parts": {
+      "c:3_ɐ˞:7": 0.81,
+      "c:3_ɐ˞:5": -0.364,
+      "c:3_ɐ˞:2": 0.308,
+      "c:3_ɐ˞:1": 0.199,
+      "c:3_ɐ˞:6": -0.189,
+      "c:3_ɐ˞:3": -0.131
+     }
+    },
+    {
+     "eigenvalue": 0.1328792508442567,
+     "sd_along": 2.743288068004448,
+     "parts": {
+      "c:2_n:5": 0.617,
+      "c:2_n:2": -0.397,
+      "c:2_n:4": -0.309,
+      "c:2_n:6": 0.302,
+      "c:2_n:7": -0.275,
+      "c:2_n:3": 0.264
+     }
+    },
+    {
+     "eigenvalue": 0.1683006419924294,
+     "sd_along": 2.437570097951824,
+     "parts": {
+      "c:5_m:5": 0.591,
+      "c:5_m:1": -0.559,
+      "c:5_m:2": -0.375,
+      "c:5_m:0": 0.263,
+      "c:7_n:7": 0.247,
+      "c:5_m:6": 0.194
+     }
+    }
+   ],
+   "confounds_corr": {
+    "scale vs mean width of 0_n": -0.01787533324754506,
+    "scale vs mean width of 1_ã": 0.11562466948721035,
+    "scale vs mean width of 2_n": 0.025429973646632402,
+    "scale vs mean width of 3_ɐ˞": -0.03221525822610101,
+    "scale vs mean width of 4_ɹ": -0.00029383103991316006,
+    "scale vs mean width of 5_m": 3.01899943159305e-05,
+    "scale vs mean width of 6_ũ": -0.03422041437406035,
+    "scale vs mean width of 7_n": -0.004502340977613206,
+    "scale vs mean width of 8_iː": -0.024308194331670762,
+    "wall_m vs scale (wall softness vs size)": -0.16001609112502369,
+    "wall_b vs scale": -0.19064552225905293,
+    "nose_A vs sinus_V (nose vs side spaces)": -0.016942375020955268,
+    "nostril_A vs nose_A": -0.8744286417325658,
+    "mic_tilt vs scale": 0.15463068385718506,
+    "tube length vs overall size": -0.8608979871712024,
+    "tube length vs microphone": -0.5109182708955096,
+    "tube length vs mean width of 0_n": -0.024187477192280656,
+    "tube length vs mean width of 1_ã": -0.11740368010700387,
+    "tube length vs mean width of 2_n": -0.042440536551150515,
+    "tube length vs mean width of 3_ɐ˞": 0.019956389502482644,
+    "tube length vs mean width of 4_ɹ": -0.001309152820523748,
+    "tube length vs mean width of 5_m": -0.00034301744369257225,
+    "tube length vs mean width of 6_ũ": -0.04768911673609198,
+    "tube length vs mean width of 7_n": -0.0724401930418507,
+    "tube length vs mean width of 8_iː": -0.15396287160405192,
+    "mic_tilt vs Rd of stretch 0 (microphone vs pulse)": 0.027401643587164272,
+    "mic_tilt vs Rd of stretch 1 (microphone vs pulse)": 0.30791604762339153,
+    "mic_tilt vs Rd of stretch 2 (microphone vs pulse)": 0.07323521822272432,
+    "mic_tilt vs Rd of stretch 3 (microphone vs pulse)": 0.32762978483768485,
+    "mic_tilt vs Rd of stretch 4 (microphone vs pulse)": -0.011331079859269896,
+    "mic_tilt vs Rd of stretch 5 (microphone vs pulse)": 0.035379509203385125,
+    "mic_tilt vs Rd of stretch 6 (microphone vs pulse)": 0.1077027357704037,
+    "mic_tilt vs Rd of stretch 7 (microphone vs pulse)": 0.031951403252679936,
+    "mic_tilt vs Rd of stretch 8 (microphone vs pulse)": 0.4800777260527251,
+    "mic_tilt vs Rd of stretch 11 (microphone vs pulse)": 0.0002934045028033571,
+    "mic_tilt vs Rd of stretch 14 (microphone vs pulse)": 0.10536489180458151,
+    "mic_tilt vs Rd of stretch 17 (microphone vs pulse)": 0.24335292241744708,
+    "Rd of 0 vs its shape's widths (pulse vs tube), largest |r|": -0.37561891219129284,
+    "Rd of 1 vs its shape's widths (pulse vs tube), largest |r|": 0.16444572767262294,
+    "Rd of 2 vs its shape's widths (pulse vs tube), largest |r|": -0.40956173007960966,
+    "Rd of 3 vs its shape's widths (pulse vs tube), largest |r|": 0.6257127166086504,
+    "Rd of 4 vs its shape's widths (pulse vs tube), largest |r|": -0.8135381561101792,
+    "Rd of 5 vs its shape's widths (pulse vs tube), largest |r|": -0.7763357246089417,
+    "Rd of 6 vs its shape's widths (pulse vs tube), largest |r|": 0.5919016421655677,
+    "Rd of 7 vs its shape's widths (pulse vs tube), largest |r|": -0.7650235566245965,
+    "Rd of 8 vs its shape's widths (pulse vs tube), largest |r|": 0.37515576933487976,
+    "Rd of 11 vs its shape's widths (pulse vs tube), largest |r|": -0.06783613235938177,
+    "Rd of 14 vs its shape's widths (pulse vs tube), largest |r|": 0.1505423417683801,
+    "Rd of 17 vs its shape's widths (pulse vs tube), largest |r|": 0.3186749450069255
+   },
+   "shape_cr_if_shared_known_median_db": 3.8665936301790906,
+   "shape_cr_free_median_db": 3.9540096077967553
+  },
+  {
+   "label": "stopped model x 1.5",
+   "scale": 1.5,
+   "unknowns": 113,
+   "values": 2153,
+   "seconds": 10,
+   "shared_cr": {
+    "scale": 0.0017129913110110711,
+    "wall_m": 0.05850802974723791,
+    "wall_b": 0.08436470079897039,
+    "nose_A": 0.03093686478553103,
+    "nostril_A": 0.03131164245911612,
+    "sinus_V": 0.01843010741622757,
+    "mic_tilt": 0.0692370419997328,
+    "length": 0.0029734144521566634
+   },
+   "shapes_cr": {
+    "0_n": {
+     "area_db": [
+      1.41,
+      1.33,
+      1.35,
+      0.71,
+      1.02,
+      0.97,
+      1.1,
+      4.5
+     ],
+     "velum_cm2": 0.02695260374608496
+    },
+    "1_ã": {
+     "area_db": [
+      1.65,
+      1.46,
+      1.05,
+      0.93,
+      1.33,
+      0.96,
+      0.51,
+      1.26
+     ],
+     "velum_cm2": 0.0026701488495321857
+    },
+    "2_n": {
+     "area_db": [
+      3.11,
+      3.26,
+      4.08,
+      1.62,
+      1.75,
+      1.92,
+      6.76,
+      8.83
+     ],
+     "velum_cm2": 0.03477970833135443
+    },
+    "3_ɐ˞": {
+     "area_db": [
+      3.56,
+      3.21,
+      2.68,
+      1.1,
+      1.25,
+      1.39,
+      0.91,
+      5.36
+     ],
+     "velum_cm2": 0.014868135713898306
+    },
+    "4_ɹ": {
+     "area_db": [
+      2.49,
+      2.54,
+      5.11,
+      0.97,
+      1.02,
+      6.24,
+      0.88,
+      9.31
+     ],
+     "velum_cm2": 0.022516833238565737
+    },
+    "5_m": {
+     "area_db": [
+      43.9,
+      12.05,
+      28.09,
+      48.06,
+      67.27,
+      81.19,
+      232.15,
+      0.02
+     ],
+     "velum_cm2": 0.16629389587739982
+    },
+    "6_ũ": {
+     "area_db": [
+      1.99,
+      1.45,
+      1.87,
+      0.55,
+      1.9,
+      1.28,
+      0.38,
+      2.28
+     ],
+     "velum_cm2": 0.006077421343548883
+    },
+    "7_n": {
+     "area_db": [
+      2.28,
+      2.3,
+      2.78,
+      0.8,
+      0.67,
+      1.35,
+      4.03,
+      11.42
+     ],
+     "velum_cm2": 0.019222397371385595
+    },
+    "8_iː": {
+     "area_db": [
+      0.79,
+      0.55,
+      0.48,
+      0.32,
+      0.29,
+      0.14,
+      0.23,
+      0.43
+     ],
+     "velum_cm2": 0.0073561784753884765
+    }
+   },
+   "stretches_cr": {
+    "0": {
+     "Rd": 0.038072261036247244,
+     "gain_db": 1.789339873525581
+    },
+    "1": {
+     "Rd": 0.02173029937796029,
+     "gain_db": 0.29217010043252906
+    },
+    "2": {
+     "Rd": 0.04402465669859398,
+     "gain_db": 0.8793531049125034
+    },
+    "3": {
+     "Rd": 0.025704734493434498,
+     "gain_db": 0.44686538686879723
+    },
+    "4": {
+     "Rd": 0.044207716205708576,
+     "gain_db": 0.3441339210247993
+    },
+    "5": {
+     "Rd": 0.08369534209328693,
+     "gain_db": 0.8868821757786225
+    },
+    "6": {
+     "Rd": 0.04122205118293415,
+     "gain_db": 0.4118272769541146
+    },
+    "7": {
+     "Rd": 0.037525653824892084,
+     "gain_db": 0.3664741153526535
+    },
+    "8": {
+     "Rd": 0.016654038221826574,
+     "gain_db": 0.13865959586937787
+    },
+    "11": {
+     "Rd": 0.02617785939778632,
+     "gain_db": 0.19163575446118855
+    },
+    "14": {
+     "Rd": 0.019218502411791336,
+     "gain_db": 0.14905282761149555
+    },
+    "17": {
+     "Rd": 0.00946137859703954,
+     "gain_db": 0.14635146080140152
+    }
+   },
+   "weakest": [
+    {
+     "eigenvalue": 7.62228764563483e-13,
+     "sd_along": 1145400.4068653204,
+     "parts": {
+      "c:5_m:7": -1.0,
+      "c:5_m:6": 0.0,
+      "c:5_m:5": -0.0,
+      "c:5_m:4": 0.0,
+      "c:5_m:3": -0.0,
+      "c:5_m:0": -0.0
+     }
+    },
+    {
+     "eigenvalue": 0.00121896963317229,
+     "sd_along": 28.642014262884974,
+     "parts": {
+      "c:5_m:6": -0.93,
+      "c:5_m:5": 0.304,
+      "c:5_m:4": -0.181,
+      "c:5_m:0": 0.07,
+      "c:5_m:3": 0.067,
+      "s:5:gain": -0.02
+     }
+    },
+    {
+     "eigenvalue": 0.009208363446661668,
+     "sd_along": 10.42098507490544,
+     "parts": {
+      "c:5_m:4": -0.551,
+      "c:5_m:3": 0.497,
+      "c:5_m:0": -0.443,
+      "c:5_m:5": 0.319,
+      "c:5_m:2": -0.303,
+      "c:5_m:6": 0.216
+     }
+    },
+    {
+     "eigenvalue": 0.28902844781817694,
+     "sd_along": 1.8600717833485685,
+     "parts": {
+      "s:0:gain": 0.959,
+      "c:0_n:7": -0.26,
+      "c:7_n:7": -0.076,
+      "c:0_n:6": -0.053,
+      "c:4_ɹ:7": 0.031,
+      "c:7_n:6": 0.02
+     }
+    },
+    {
+     "eigenvalue": 0.44351134517802676,
+     "sd_along": 1.5015770887388362,
+     "parts": {
+      "c:4_ɹ:7": 0.585,
+      "c:7_n:7": -0.476,
+      "c:4_ɹ:5": -0.369,
+      "c:4_ɹ:2": 0.303,
+      "c:2_n:7": -0.259,
+      "c:7_n:6": 0.154
+     }
+    },
+    {
+     "eigenvalue": 0.5584851333205104,
+     "sd_along": 1.3381173185464201,
+     "parts": {
+      "c:7_n:7": -0.606,
+      "c:4_ɹ:7": -0.448,
+      "c:2_n:7": -0.348,
+      "c:4_ɹ:5": 0.32,
+      "c:4_ɹ:2": -0.26,
+      "s:2:gain": 0.178
+     }
+    },
+    {
+     "eigenvalue": 0.6208164742549431,
+     "sd_along": 1.269165866514206,
+     "parts": {
+      "c:2_n:7": -0.571,
+      "c:7_n:7": 0.561,
+      "c:2_n:6": 0.315,
+      "c:2_n:2": 0.256,
+      "s:2:gain": 0.243,
+      "c:2_n:1": 0.197
+     }
+    },
+    {
+     "eigenvalue": 0.7646759008998841,
+     "sd_along": 1.1435661676358237,
+     "parts": {
+      "c:5_m:1": -0.574,
+      "c:5_m:2": -0.512,
+      "s:5:gain": -0.412,
+      "c:5_m:5": 0.294,
+      "c:5_m:3": -0.213,
+      "c:2_n:7": -0.166
+     }
+    }
+   ],
+   "confounds_corr": {
+    "scale vs mean width of 0_n": -0.032623305444073776,
+    "scale vs mean width of 1_ã": 0.1207685044050299,
+    "scale vs mean width of 2_n": -0.03966585449932758,
+    "scale vs mean width of 3_ɐ˞": -0.07924177793906363,
+    "scale vs mean width of 4_ɹ": -0.030121481244390763,
+    "scale vs mean width of 5_m": 0.0012519165864066494,
+    "scale vs mean width of 6_ũ": -0.06348757007045006,
+    "scale vs mean width of 7_n": -0.07244975833480871,
+    "scale vs mean width of 8_iː": -0.17553183375703776,
+    "wall_m vs scale (wall softness vs size)": 0.1755369735117317,
+    "wall_b vs scale": -0.025568674347743632,
+    "nose_A vs sinus_V (nose vs side spaces)": 0.1685979658867629,
+    "nostril_A vs nose_A": -0.5492360332912427,
+    "mic_tilt vs scale": 0.20549070116149742,
+    "tube length vs overall size": -0.7911668057058453,
+    "tube length vs microphone": -0.5557834362826143,
+    "tube length vs mean width of 0_n": -0.05388301525010383,
+    "tube length vs mean width of 1_ã": -0.22271193495814862,
+    "tube length vs mean width of 2_n": -0.03229067276001519,
+    "tube length vs mean width of 3_ɐ˞": 0.029830907765617858,
+    "tube length vs mean width of 4_ɹ": -0.025221173901311362,
+    "tube length vs mean width of 5_m": -0.009746523738154569,
+    "tube length vs mean width of 6_ũ": -0.008043734289215666,
+    "tube length vs mean width of 7_n": -0.05496304282540424,
+    "tube length vs mean width of 8_iː": -0.13091092656684816,
+    "mic_tilt vs Rd of stretch 0 (microphone vs pulse)": 0.12121053052739135,
+    "mic_tilt vs Rd of stretch 1 (microphone vs pulse)": 0.26523120864630306,
+    "mic_tilt vs Rd of stretch 2 (microphone vs pulse)": 0.01521562365657185,
+    "mic_tilt vs Rd of stretch 3 (microphone vs pulse)": 0.16841282510788189,
+    "mic_tilt vs Rd of stretch 4 (microphone vs pulse)": 0.07495606017595882,
+    "mic_tilt vs Rd of stretch 5 (microphone vs pulse)": -0.013611524159687562,
+    "mic_tilt vs Rd of stretch 6 (microphone vs pulse)": 0.05505367382263659,
+    "mic_tilt vs Rd of stretch 7 (microphone vs pulse)": -0.01752555417752777,
+    "mic_tilt vs Rd of stretch 8 (microphone vs pulse)": 0.2639238487333793,
+    "mic_tilt vs Rd of stretch 11 (microphone vs pulse)": 0.024891161951126062,
+    "mic_tilt vs Rd of stretch 14 (microphone vs pulse)": 0.1365780769316238,
+    "mic_tilt vs Rd of stretch 17 (microphone vs pulse)": 0.26272772892660806,
+    "Rd of 0 vs its shape's widths (pulse vs tube), largest |r|": -0.4061570034363496,
+    "Rd of 1 vs its shape's widths (pulse vs tube), largest |r|": 0.28018454678201815,
+    "Rd of 2 vs its shape's widths (pulse vs tube), largest |r|": -0.8644149648604976,
+    "Rd of 3 vs its shape's widths (pulse vs tube), largest |r|": -0.7690696330876017,
+    "Rd of 4 vs its shape's widths (pulse vs tube), largest |r|": -0.6768398481691057,
+    "Rd of 5 vs its shape's widths (pulse vs tube), largest |r|": -0.4266813076962639,
+    "Rd of 6 vs its shape's widths (pulse vs tube), largest |r|": 0.584656377623315,
+    "Rd of 7 vs its shape's widths (pulse vs tube), largest |r|": -0.8490429005016181,
+    "Rd of 8 vs its shape's widths (pulse vs tube), largest |r|": 0.1865878703557449,
+    "Rd of 11 vs its shape's widths (pulse vs tube), largest |r|": -0.22941828810240938,
+    "Rd of 14 vs its shape's widths (pulse vs tube), largest |r|": -0.2503659554790241,
+    "Rd of 17 vs its shape's widths (pulse vs tube), largest |r|": 0.24906814784884782
+   },
+   "shape_cr_if_shared_known_median_db": 1.3239808459982498,
+   "shape_cr_free_median_db": 1.4543555603545713
+  },
+  {
+   "label": "stopped model x 2.0",
+   "scale": 2.0,
+   "unknowns": 113,
+   "values": 2153,
+   "seconds": 7,
+   "shared_cr": {
+    "scale": 0.0012295347992942534,
+    "wall_m": 0.05434738064485728,
+    "wall_b": 0.0657660912141629,
+    "nose_A": 0.026435818995496945,
+    "nostril_A": 0.03535544473748383,
+    "sinus_V": 0.02272969978715335,
+    "mic_tilt": 0.053457690043645624,
+    "length": 0.0014818789124676224
+   },
+   "shapes_cr": {
+    "0_n": {
+     "area_db": [
+      2.33,
+      2.17,
+      2.31,
+      1.16,
+      0.55,
+      0.56,
+      1.03,
+      2.28
+     ],
+     "velum_cm2": 0.023591837134026815
+    },
+    "1_ã": {
+     "area_db": [
+      1.18,
+      1.14,
+      0.85,
+      0.69,
+      0.86,
+      0.69,
+      0.39,
+      0.83
+     ],
+     "velum_cm2": 0.002835343324614943
+    },
+    "2_n": {
+     "area_db": [
+      2.06,
+      2.06,
+      2.58,
+      1.54,
+      0.86,
+      0.68,
+      1.07,
+      2.48
+     ],
+     "velum_cm2": 0.03514949328444219
+    },
+    "3_ɐ˞": {
+     "area_db": [
+      3.57,
+      2.89,
+      2.38,
+      0.97,
+      1.07,
+      0.82,
+      0.77,
+      4.06
+     ],
+     "velum_cm2": 0.013667509151624539
+    },
+    "4_ɹ": {
+     "area_db": [
+      2.1,
+      2.17,
+      3.71,
+      0.75,
+      0.73,
+      4.21,
+      0.75,
+      6.06
+     ],
+     "velum_cm2": 0.021091914787460173
+    },
+    "5_m": {
+     "area_db": [
+      3.38,
+      3.81,
+      4.91,
+      4.35,
+      2.99,
+      6.08,
+      11.75,
+      0.01
+     ],
+     "velum_cm2": 0.07674203912131082
+    },
+    "6_ũ": {
+     "area_db": [
+      1.09,
+      0.98,
+      0.97,
+      0.46,
+      0.9,
+      0.7,
+      0.33,
+      1.45
+     ],
+     "velum_cm2": 0.009033776414163946
+    },
+    "7_n": {
+     "area_db": [
+      1.6,
+      1.53,
+      1.87,
+      1.27,
+      0.87,
+      0.41,
+      1.07,
+      5.11
+     ],
+     "velum_cm2": 0.018846277689274406
+    },
+    "8_iː": {
+     "area_db": [
+      0.55,
+      0.42,
+      0.39,
+      0.27,
+      0.22,
+      0.12,
+      0.16,
+      0.28
+     ],
+     "velum_cm2": 0.006000787257144703
+    }
+   },
+   "stretches_cr": {
+    "0": {
+     "Rd": 0.056028015694006617,
+     "gain_db": 1.2626855416033562
+    },
+    "1": {
+     "Rd": 0.02055389435934912,
+     "gain_db": 0.3448294970677389
+    },
+    "2": {
+     "Rd": 0.03484681478051942,
+     "gain_db": 0.47727621556090216
+    },
+    "3": {
+     "Rd": 0.03867918019305001,
+     "gain_db": 0.41570581942448176
+    },
+    "4": {
+     "Rd": 0.05425745150589092,
+     "gain_db": 0.5769459180913796
+    },
+    "5": {
+     "Rd": 0.08156607653683969,
+     "gain_db": 0.9639995569624038
+    },
+    "6": {
+     "Rd": 0.05302414927117636,
+     "gain_db": 0.5295209553556744
+    },
+    "7": {
+     "Rd": 0.030191764758553372,
+     "gain_db": 0.5556487560447954
+    },
+    "8": {
+     "Rd": 0.018013351907638208,
+     "gain_db": 0.1428159139903395
+    },
+    "11": {
+     "Rd": 0.026601799321230413,
+     "gain_db": 0.2190335617166734
+    },
+    "14": {
+     "Rd": 0.019535371564451436,
+     "gain_db": 0.18444702279914524
+    },
+    "17": {
+     "Rd": 0.009582786968067103,
+     "gain_db": 0.17330624874870568
+    }
+   },
+   "weakest": [
+    {
+     "eigenvalue": 1.0796050008780503e-08,
+     "sd_along": 9624.26463637404,
+     "parts": {
+      "c:5_m:7": 1.0,
+      "c:5_m:6": -0.001,
+      "c:5_m:5": 0.0,
+      "c:5_m:2": -0.0,
+      "c:5_m:1": -0.0,
+      "c:5_m:3": 0.0
+     }
+    },
+    {
+     "eigenvalue": 0.44097910320290323,
+     "sd_along": 1.5058821833990315,
+     "parts": {
+      "c:5_m:6": -0.828,
+      "c:5_m:5": -0.332,
+      "s:5:gain": -0.316,
+      "c:5_m:3": -0.254,
+      "c:5_m:4": 0.16,
+      "c:5_m:0": -0.069
+     }
+    },
+    {
+     "eigenvalue": 0.5912312182332908,
+     "sd_along": 1.300532834182871,
+     "parts": {
+      "s:0:gain": 0.97,
+      "c:0_n:7": -0.164,
+      "c:0_n:2": 0.11,
+      "c:0_n:0": 0.086,
+      "c:0_n:6": -0.072,
+      "c:0_n:1": 0.056
+     }
+    },
+    {
+     "eigenvalue": 0.6495874943310035,
+     "sd_along": 1.2407411104842263,
+     "parts": {
+      "s:5:gain": 0.666,
+      "c:5_m:2": 0.412,
+      "c:5_m:6": -0.372,
+      "c:5_m:1": 0.325,
+      "c:5_m:0": 0.259,
+      "c:5_m:3": 0.18
+     }
+    },
+    {
+     "eigenvalue": 1.0303112760229205,
+     "sd_along": 0.9851804238543136,
+     "parts": {
+      "c:4_ɹ:7": -0.663,
+      "c:4_ɹ:5": 0.474,
+      "c:4_ɹ:2": -0.42,
+      "s:4:gain": -0.253,
+      "c:4_ɹ:1": -0.205,
+      "c:4_ɹ:0": -0.172
+     }
+    },
+    {
+     "eigenvalue": 1.626367452011277,
+     "sd_along": 0.7841346817644019,
+     "parts": {
+      "c:3_ɐ˞:7": -0.541,
+      "c:3_ɐ˞:0": -0.451,
+      "c:3_ɐ˞:1": -0.36,
+      "c:3_ɐ˞:2": -0.307,
+      "s:3:gain": 0.258,
+      "s:7:gain": 0.212
+     }
+    },
+    {
+     "eigenvalue": 1.674277756510516,
+     "sd_along": 0.7728340464627649,
+     "parts": {
+      "s:7:gain": -0.627,
+      "c:7_n:7": 0.601,
+      "c:7_n:2": -0.21,
+      "c:3_ɐ˞:7": -0.188,
+      "c:7_n:0": -0.169,
+      "c:3_ɐ˞:0": -0.168
+     }
+    },
+    {
+     "eigenvalue": 2.295786961478654,
+     "sd_along": 0.6599852163580996,
+     "parts": {
+      "s:2:gain": -0.464,
+      "c:5_m:5": 0.438,
+      "s:4:gain": -0.248,
+      "c:5_m:6": -0.233,
+      "c:2_n:2": -0.223,
+      "s:6:gain": -0.215
+     }
+    }
+   ],
+   "confounds_corr": {
+    "scale vs mean width of 0_n": -0.09691362093926652,
+    "scale vs mean width of 1_ã": -0.0357015705008175,
+    "scale vs mean width of 2_n": -0.06826915720693855,
+    "scale vs mean width of 3_ɐ˞": -0.11283209353695678,
+    "scale vs mean width of 4_ɹ": -0.04299586790722895,
+    "scale vs mean width of 5_m": -0.04514736702523031,
+    "scale vs mean width of 6_ũ": -0.12053824071153274,
+    "scale vs mean width of 7_n": 0.036001714995802694,
+    "scale vs mean width of 8_iː": -0.4032593500097953,
+    "wall_m vs scale (wall softness vs size)": 0.2780749823726954,
+    "wall_b vs scale": 0.11807910721401055,
+    "nose_A vs sinus_V (nose vs side spaces)": -0.05837425456906997,
+    "nostril_A vs nose_A": -0.663715288928493,
+    "mic_tilt vs scale": 0.016119327427945387,
+    "tube length vs overall size": -0.789148331109697,
+    "tube length vs microphone": -0.27218021658452474,
+    "tube length vs mean width of 0_n": 0.07079361743049722,
+    "tube length vs mean width of 1_ã": -0.05685050076927298,
+    "tube length vs mean width of 2_n": 0.04917632103896906,
+    "tube length vs mean width of 3_ɐ˞": 0.07625905027858787,
+    "tube length vs mean width of 4_ɹ": 0.018240329401288956,
+    "tube length vs mean width of 5_m": 0.02346597326684569,
+    "tube length vs mean width of 6_ũ": 0.06268906261831286,
+    "tube length vs mean width of 7_n": -0.09575945849330772,
+    "tube length vs mean width of 8_iː": 0.25891755946884026,
+    "mic_tilt vs Rd of stretch 0 (microphone vs pulse)": 0.045632856727762974,
+    "mic_tilt vs Rd of stretch 1 (microphone vs pulse)": 0.38187865840509716,
+    "mic_tilt vs Rd of stretch 2 (microphone vs pulse)": 0.21682044248676624,
+    "mic_tilt vs Rd of stretch 3 (microphone vs pulse)": 0.10541301719973023,
+    "mic_tilt vs Rd of stretch 4 (microphone vs pulse)": 0.08819226193317475,
+    "mic_tilt vs Rd of stretch 5 (microphone vs pulse)": 0.05298397519482901,
+    "mic_tilt vs Rd of stretch 6 (microphone vs pulse)": 0.17423461945934862,
+    "mic_tilt vs Rd of stretch 7 (microphone vs pulse)": 0.05942778188701457,
+    "mic_tilt vs Rd of stretch 8 (microphone vs pulse)": 0.349696595503784,
+    "mic_tilt vs Rd of stretch 11 (microphone vs pulse)": 0.10512502133147025,
+    "mic_tilt vs Rd of stretch 14 (microphone vs pulse)": 0.10894212753835551,
+    "mic_tilt vs Rd of stretch 17 (microphone vs pulse)": 0.266632076106447,
+    "Rd of 0 vs its shape's widths (pulse vs tube), largest |r|": -0.7385221397720214,
+    "Rd of 1 vs its shape's widths (pulse vs tube), largest |r|": -0.3663020624757251,
+    "Rd of 2 vs its shape's widths (pulse vs tube), largest |r|": -0.678191998049253,
+    "Rd of 3 vs its shape's widths (pulse vs tube), largest |r|": -0.7323942764759982,
+    "Rd of 4 vs its shape's widths (pulse vs tube), largest |r|": -0.7362302197625901,
+    "Rd of 5 vs its shape's widths (pulse vs tube), largest |r|": -0.8310314268578237,
+    "Rd of 6 vs its shape's widths (pulse vs tube), largest |r|": -0.6871169549657798,
+    "Rd of 7 vs its shape's widths (pulse vs tube), largest |r|": -0.7184107642478873,
+    "Rd of 8 vs its shape's widths (pulse vs tube), largest |r|": -0.47344368363998945,
+    "Rd of 11 vs its shape's widths (pulse vs tube), largest |r|": -0.11645629149718564,
+    "Rd of 14 vs its shape's widths (pulse vs tube), largest |r|": -0.3547072566646206,
+    "Rd of 17 vs its shape's widths (pulse vs tube), largest |r|": -0.4766235592565299
+   },
+   "shape_cr_if_shared_known_median_db": 1.009147889690853,
+   "shape_cr_free_median_db": 1.0695841557708374
+  }
+ ],
+ "edge_s": 0.0,
+ "free_length": true,
+ "seconds": 31
+}
