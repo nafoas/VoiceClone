@@ -288,7 +288,9 @@ class Pipe:
     lining: float = 1.0              # x the loss (a folded lining's extra surface)
     rloss: np.ndarray | None = None  # kirchhoff: the radius of the real branches (a tree's), per slice
     visc: bool = True                # the engine's steady friction (Poiseuille), half per side of each section
-    end: str = "closed"              # "radiate", "closed", "matched", "open" (p = 0: textbook tests)
+    end: str = "closed"              # "radiate", "closed", "matched", "load", "open" (p = 0: textbook tests)
+    load: object = None              # end "load": the far end's impedance (scalar or per frequency)
+    atten: float = 0.0               # a frequency-flat loss, Np/cm (the fold simulator's per-slice loss; checks only)
     damping: float = 0.0             # nostril damping: x rho c / A in series with the radiation load
     radiating_walls: bool = False    # its walls' motion is heard (the engine: pharynx and mouth)
     name: str = ""
@@ -370,9 +372,31 @@ class Builder:
             yw = circ[:, None] / (1j * w * M[:, None] + B[:, None] + K[:, None] / (1j * w))
         else:
             yw = np.zeros((S, self.net.F), complex)
+        if p.atten > 0:   # distortionless line: R' = a rho c / A, G' = a A / (rho c) -> gamma = a + jw/c, Z0 = rho c / A
+            Rhalf = Rhalf + 0.5 * L * p.atten * RHO * C / A
+            yw = yw + (p.atten * A / (RHO * C))[:, None]
         return A, L, Rhalf, kz, ky, yw
 
     # ---- pipes ----------------------------------------------------------------------------------------------
+    def chain(self, p: Pipe):
+        """The whole chain matrix (A, B, C, D) of a pipe without side branches, exact lines, near end first."""
+        A, L, Rh, kz, ky, yw = self._slices(p)
+        w = self.w
+        z = 1j * w[None, :] * (RHO / A)[:, None] + (2 * Rh / L)[:, None] + kz[:, None] * self.sjw[None, :]
+        y = 1j * w[None, :] * (A / (RHO * C * C))[:, None] + yw + ky[:, None] * self.sjw[None, :]
+        g = np.sqrt(z * y); Z0 = np.sqrt(z / y); x = g * L[:, None]
+        ch, sh = np.cosh(x), np.sinh(x)
+        a_, b_, c_, d_, _ = _run_product(ch, Z0 * sh, sh / Z0, ch)
+        return a_, b_, c_, d_
+
+    def end_impedance(self, p: Pipe):
+        w = self.w; area = float(np.maximum(np.asarray(p.A, float)[-1], 1e-4))
+        if p.end == "matched":
+            return np.full(len(w), RHO * C / area + 0j)
+        if p.end == "load":
+            return np.zeros(len(w), complex) + p.load
+        raise ValueError("end_impedance: matched or load ends only")
+
     def pipe(self, p: Pipe, n0, parent_K=0.0):
         """Lay pipe p from node n0 (where it joins). Returns nothing; registers exits and children."""
         A, L, Rh, kz, ky, yw = self._slices(p)
@@ -472,8 +496,8 @@ class Builder:
             self.net.series(n, x, Zpre * np.ones(len(w)) if not np.isscalar(Zpre) or Zpre != 0 else np.zeros(len(w), complex))
             self.net.exits[p.name or f"exit{len(self.net.exits)}"] = x
             return
-        if p.end == "matched":
-            Zl = RHO * C / area
+        if p.end in ("matched", "load"):
+            Zl = RHO * C / area if p.end == "matched" else p.load
             if np.isscalar(Zpre) and Zpre == 0.0:
                 self.net.add_shunt(n, 1.0 / Zl * np.ones(len(w)))
             else:
