@@ -1,0 +1,237 @@
+{
+ "whole": {
+  "as_built": {
+   "finite": true,
+   "worst_bars": 3.665,
+   "rms_bars": 0.587,
+   "at_Hz": 250.0,
+   "worst_dB": 1.593,
+   "low_band_dB_range": [
+    -1.221,
+    1.239
+   ]
+  },
+  "narrow_walls_stiffened": {
+   "finite": true,
+   "worst_bars": 0.715,
+   "rms_bars": 0.161,
+   "at_Hz": 7350.0,
+   "worst_dB": 1.595,
+   "low_band_dB_range": [
+    0.004,
+    0.012
+   ]
+  },
+  "engine_time_steps": {
+   "finite": true,
+   "worst_bars": 3.666,
+   "rms_bars": 0.564,
+   "at_Hz": 250.0,
+   "worst_dB": 1.237,
+   "low_band_dB_range": [
+    -1.221,
+    1.237
+   ]
+  },
+  "both": {
+   "finite": true,
+   "worst_bars": 0.063,
+   "rms_bars": 0.013,
+   "at_Hz": 4145.0,
+   "worst_dB": 0.202,
+   "low_band_dB_range": [
+    0.004,
+    0.01
+   ]
+  },
+  "seconds": 2.0
+ },
+ "no_wall_sound": {
+  "as_built": {
+   "finite": true,
+   "worst_bars": 3.763,
+   "rms_bars": 0.592,
+   "at_Hz": 250.0,
+   "worst_dB": 1.612,
+   "low_band_dB_range": [
+    -1.253,
+    1.148
+   ]
+  },
+  "narrow_walls_stiffened": {
+   "finite": true,
+   "worst_bars": 0.724,
+   "rms_bars": 0.162,
+   "at_Hz": 7350.0,
+   "worst_dB": 1.613,
+   "low_band_dB_range": [
+    0.004,
+    0.012
+   ]
+  },
+  "engine_time_steps": {
+   "finite": true,
+   "worst_bars": 3.764,
+   "rms_bars": 0.57,
+   "at_Hz": 250.0,
+   "worst_dB": 1.254,
+   "low_band_dB_range": [
+    -1.254,
+    1.147
+   ]
+  },
+  "both": {
+   "finite": true,
+   "worst_bars": 0.063,
+   "rms_bars": 0.013,
+   "at_Hz": 4145.0,
+   "worst_dB": 0.203,
+   "low_band_dB_range": [
+    0.004,
+    0.01
+   ]
+  },
+  "seconds": 2.1
+ },
+ "no_side_spaces": {
+  "as_built": {
+   "finite": true,
+   "worst_bars": 0.666,
+   "rms_bars": 0.157,
+   "at_Hz": 7185.0,
+   "worst_dB": 1.531,
+   "low_band_dB_range": [
+    -0.086,
+    0.15
+   ]
+  },
+  "narrow_walls_stiffened": {
+   "finite": true,
+   "worst_bars": 0.666,
+   "rms_bars": 0.149,
+   "at_Hz": 7185.0,
+   "worst_dB": 1.531,
+   "low_band_dB_range": [
+    0.001,
+    0.061
+   ]
+  },
+  "engine_time_steps": {
+   "finite": true,
+   "worst_bars": 0.256,
+   "rms_bars": 0.053,
+   "at_Hz": 250.0,
+   "worst_dB": 0.269,
+   "low_band_dB_range": [
+    -0.086,
+    0.146
+   ]
+  },
+  "both": {
+   "finite": true,
+   "worst_bars": 0.081,
+   "rms_bars": 0.018,
+   "at_Hz": 3970.0,
+   "worst_dB": 0.261,
+   "low_band_dB_range": [
+    0.001,
+    0.058
+   ]
+  },
+  "seconds": 2.0
+ },
+ "no_nose": {
+  "as_built": {
+   "finite": true,
+   "worst_bars": 0.859,
+   "rms_bars": 0.181,
+   "at_Hz": 7310.0,
+   "worst_dB": 1.915,
+   "low_band_dB_range": [
+    -0.037,
+    0.037
+   ]
+  },
+  "narrow_walls_stiffened": {
+   "finite": true,
+   "worst_bars": 0.859,
+   "rms_bars": 0.179,
+   "at_Hz": 7310.0,
+   "worst_dB": 1.915,
+   "low_band_dB_range": [
+    0.003,
+    0.047
+   ]
+  },
+  "engine_time_steps": {
+   "finite": true,
+   "worst_bars": 0.111,
+   "rms_bars": 0.029,
+   "at_Hz": 250.0,
+   "worst_dB": 0.291,
+   "low_band_dB_range": [
+    -0.037,
+    0.032
+   ]
+  },
+  "both": {
+   "finite": true,
+   "worst_bars": 0.088,
+   "rms_bars": 0.017,
+   "at_Hz": 3975.0,
+   "worst_dB": 0.283,
+   "low_band_dB_range": [
+    0.003,
+    0.043
+   ]
+  },
+  "seconds": 2.1
+ },
+ "no_bun_losses": {
+  "as_built": {
+   "finite": true,
+   "worst_bars": 3.315,
+   "rms_bars": 0.414,
+   "at_Hz": 7330.0,
+   "worst_dB": 7.392,
+   "low_band_dB_range": [
+    -0.038,
+    -0.012
+   ]
+  },
+  "narrow_walls_stiffened": {
+   "finite": true,
+   "worst_bars": 3.315,
+   "rms_bars": 0.413,
+   "at_Hz": 7330.0,
+   "worst_dB": 7.392,
+   "low_band_dB_range": [
+    0.0,
+    0.033
+   ]
+  },
+  "engine_time_steps": {
+   "finite": true,
+   "worst_bars": 0.373,
+   "rms_bars": 0.041,
+   "at_Hz": 4075.0,
+   "worst_dB": 1.201,
+   "low_band_dB_range": [
+    -0.039,
+    -0.014
+   ]
+  },
+  "both": {
+   "finite": true,
+   "worst_bars": 0.365,
+   "rms_bars": 0.032,
+   "at_Hz": 4075.0,
+   "worst_dB": 1.174,
+   "low_band_dB_range": [
+    0.0,
+    0.031
+   ]
+  },
+  "seconds": 1.0
+ }
+}

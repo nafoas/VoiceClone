@@ -254,13 +254,14 @@ def stopped_model():
     import evolve1 as E
     M = E._load(); P, B, D = M["P"], M["B"], M["D"]
     best = json.load(open(ROOT / "models/evolve/phrase1id_best.json"))
-    sounds = []
+    sounds, full = [], {}
     for i, s in enumerate(best["sounds"]):
         v = {g: 0.5 * (s["start"][g] + s["end"][g]) for g in E.GENE}
         fr = B.frame(B.P3(**{k: v[k] for k in E.ART}), D.PARTS)
-        fn = B.full_nose(**P.P4.full_of(M["sh"], 10 ** v["lg_scrunch"], M["two"], M["sizes"]))
+        full[f"{i}_{s['sound']}"] = P.P4.full_of(M["sh"], 10 ** v["lg_scrunch"], M["two"], M["sizes"])
+        fn = B.full_nose(**full[f"{i}_{s['sound']}"])
         sounds.append((f"{i}_{s['sound']}", fr, fn))
-    _SM.update(B=B, D=D, sounds=sounds)
+    _SM.update(B=B, D=D, sounds=sounds, M=M, P=P, full=full)
     return _SM
 
 
@@ -270,10 +271,14 @@ def _fine(Ls, As, g):
 
 
 def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=None, tree_wall=(0.25, 1000.0, 1e5),
-                sqrt_s="exact", lining=None):
+                sqrt_s="exact", lining=None, sides=True, wall_radiation=True, lossy=True, stiffen=False,
+                discrete=None):
     """One of the stopped model's sounds as a calculator Tract, part for part as the engine wires it.
     grain None: the engine's own 40 sections (stepped). grain g: the width joined smoothly (PCHIP through the
-    sections' middles) and cut into 40 g equal slices; the nose's sections and the airway tree cut g times finer."""
+    sections' middles) and cut into 40 g equal slices; the nose's sections and the airway tree cut g times finer.
+    sides / wall_radiation / lossy False: without the sinuses and pockets / the walls' sound / the [bun] losses
+    (and the nostril damping they gate), for Step 5's ladder. stiffen: the engine's narrow-section wall stiffening;
+    discrete: (fs, theta), the engine's time stepping (Step 5)."""
     B, D = _SM["B"], _SM["D"]
     L40 = np.asarray(fr["lengths"], float); A40 = np.maximum(np.asarray(fr["areas"], float), 1e-4)
     ends = np.cumsum(L40); mids = ends - 0.5 * L40; total = ends[-1]
@@ -292,21 +297,22 @@ def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=N
         c40 = B._ck8(A40); cs = B._ck8(A)
         wall = tuple(cs[j] * (w40 / c40[j])[sec] for j, w40 in enumerate((m40, r40, k40)))
     q = 4.0 * (1.0 if bun_walls else B.BASE_LOSS_Q)
-    losses = K.Losses(q=q, ref_area=3.0, slit=B.SLIT, sqrt_s=sqrt_s)
+    losses = K.Losses(q=q, ref_area=3.0, slit=B.SLIT, sqrt_s=sqrt_s, stiffen_narrow=stiffen)
     # the nose: the velum blends the first 4 sections from the opening to section 4 (Tube::setVelumOpening)
     nl = np.asarray(fn["nose_len"], float); na = np.asarray(fn["nose_area"], float).copy()
     v = float(fr["velum"])
     for i in range(4):
         na[i] = max(v + i * i * (na[4] - v) / 16.0, 1e-4)
     split, l2, a2 = fn["nose2"]
-    lin, damp = float(fn["lining"] if lining is None else lining), float(B.NOSTRIL)
+    lin, damp = float(fn["lining"] if lining is None else lining), float(B.NOSTRIL) if lossy else 0.0
+    lk = "bun" if lossy else "none"
     dL, dA = _fine(nl[:split + 1], na[:split + 1], grain)
     lL, lA = _fine(nl[split + 1:], na[split + 1:], grain)
     rL, rA = _fine(l2, a2, grain)
-    duct = K.Pipe(dA, dL, wall=nose_wall, loss="bun", lining=lin, end="closed", name="duct")
-    left = K.Pipe(lA, lL, wall=nose_wall, loss="bun", lining=lin, end="radiate", damping=damp, name="nostril_L")
-    right = K.Pipe(rA, rL, wall=nose_wall, loss="bun", lining=lin, end="radiate", damping=damp, name="nostril_R")
-    tube = K.Pipe(A, L, wall=wall, loss="bun", end="radiate", radiating_walls=True, name="lips")
+    duct = K.Pipe(dA, dL, wall=nose_wall, loss=lk, lining=lin, end="closed", name="duct")
+    left = K.Pipe(lA, lL, wall=nose_wall, loss=lk, lining=lin, end="radiate", damping=damp, name="nostril_L")
+    right = K.Pipe(rA, rL, wall=nose_wall, loss=lk, lining=lin, end="radiate", damping=damp, name="nostril_R")
+    tube = K.Pipe(A, L, wall=wall, loss=lk, end="radiate", radiating_walls=bool(wall_radiation), name="lips")
     duct_ends = np.cumsum(nl[:split + 1]); left_ends = np.cumsum(nl[split + 1:]); right_ends = np.cumsum(l2)
     tube.kids.append((float(ends[PHARYNX - 1]), duct))
     duct.kids += [(float(duct_ends[-1]), left), (float(duct_ends[-1]), right)]
@@ -330,15 +336,15 @@ def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=N
             sins[code - 300].kids.append((0.0, side))
         elif 400 <= code < 500:
             pocks[code - 400][1].kids.append((0.0, side))
-    for code, s_ in zip(fn["sinus_codes"], sins):
+    for code, s_ in zip(fn["sinus_codes"], sins if sides else []):
         host(int(code), s_)
-    for code, s_ in pocks:
+    for code, s_ in pocks if sides else []:
         if code >= 0:
             host(int(code), s_)
     sp = K.airway_tree(B.TRACHEA[0], B.TRACHEA[1], loss=1.0, dx=0.2 / (grain or 1), wall=tree_wall) \
         if sub == "tree" else None
     head = head if head is not None else dict(kind="sphere", a=2.25, theta=30.0)
-    return K.Tract(tube, f, sub=sp, Zg=Zg, mode=mode, losses=losses, head=head)
+    return K.Tract(tube, f, sub=sp, Zg=Zg, mode=mode, losses=losses, head=head, discrete=discrete)
 
 
 def halve():

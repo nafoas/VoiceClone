@@ -50,7 +50,7 @@ class Net:
     (for the sound they give off) is tracked: at nodes (Yw P) and inside edges, as Wp P2 + Wu U2 of the edge's n2 end."""
 
     def __init__(self, w):
-        self.w = np.asarray(w, float)
+        self.w = np.asarray(w) if np.iscomplexobj(w) else np.asarray(w, float)   # complex: a discrete-time axis
         self.F = len(self.w)
         self.adj: list[list[tuple[int, int]]] = []
         self.Y: list = []            # node shunt admittance (F,) or 0.0
@@ -330,6 +330,8 @@ class Losses:
     ref_area: float = 3.0            # cm2: q x sqrt(ref / A) as the tube narrows (0: off)
     slit: float = 0.01               # cm: below this half-axis a section's steady friction is a slit's (engine)
     sqrt_s: str = "exact"            # "exact" or "engine" (the engine's sum of first-order terms)
+    stiffen_narrow: bool = False     # the engine's rule (TdsModel::setTube): a section narrower than 1 cm2 has its
+                                     # wall stiffness / max(A, 0.01); a side space by its NECK's area
 
 
 def _sqrt_s_engine(w):
@@ -382,6 +384,8 @@ class Builder:
         circ = 2 * np.sqrt(np.pi * A)
         if p.wall is not None:
             M, B, K = (np.broadcast_to(np.asarray(v, float), (S,)) for v in p.wall)
+            if self.loss.stiffen_narrow:
+                K = K / np.minimum(np.maximum(A, 0.01), 1.0)
             # wall admittance per cm of tube: circ / (jw M + B + K / jw)
             yw = circ[:, None] / (1j * w * M[:, None] + B[:, None] + K[:, None] / (1j * w))
         else:
@@ -551,6 +555,8 @@ class Builder:
         Cc = s.V / (RHO * C * C)
         surf = 4 * np.pi * (3 * s.V / (4 * np.pi)) ** (2 / 3) * s.surface
         M, B, K = s.wall
+        if self.loss.stiffen_narrow:
+            K = K / min(max(s.neck_A, 0.01), 1.0)
         Zw = 1j * w * M / surf + B / surf + K / (1j * w * surf)
         cav = self.net.node(1j * w * Cc + 1.0 / Zw)
         self.net.series(n, cav, 1j * w * L + R + 0.5 * parent_K * self.sjw)
@@ -601,8 +607,16 @@ class Tract:
     head: dict(kind="baffle" | "baffle_exact" | "sphere", a=cm, theta=deg (the microphone), offsets={exit: deg}).
     walls_heard: the yielding walls' motion is part of the sound (the engine's [bun] wall radiation)."""
 
-    def __init__(self, tube: Pipe, f, sub: Pipe | None = None, Zg=None, mode="exact", losses=None, head=None):
+    def __init__(self, tube: Pipe, f, sub: Pipe | None = None, Zg=None, mode="exact", losses=None, head=None,
+                 discrete=None):
         self.f = np.asarray(f, float); self.w = 2 * np.pi * np.maximum(self.f, 1e-3)
+        if discrete is not None:
+            # the engine's time stepping: every L, C (and loss term) stepped by the theta method at fs, so the network
+            # answers at f as the continuous one does at s = (1 - z^-1) / (T (theta + (1 - theta) z^-1)), z = e^{jwT};
+            # carried as a complex "w" with jw = s
+            fs, theta = discrete
+            T = 1.0 / fs; zi = np.exp(-1j * self.w * T)
+            self.w = -1j * (1 - zi) / (T * (theta + (1 - theta) * zi))
         self.tube, self.sub, self.Zg, self.mode = tube, sub, Zg, mode
         self.losses = losses or Losses(); self.head = head or dict(kind="baffle")
 
