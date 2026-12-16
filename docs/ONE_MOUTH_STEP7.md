@@ -10,10 +10,15 @@ goes on to what does not need his call.
 - `step7_engine_fake.py`: a fake made by the engine and measured by Step 1's own pipeline (7.1, 7.6);
 - `step7_profile.py`: every size of mouth (7.4, far from the answer);
 - `step7_multistart.py`: very different starting mouths (7.4, far from the answer);
-- `step7_grain.py`: the finest grain by held-back cycles (7.3).
+- `step7_grain.py`: the finest grain by held-back cycles (7.3);
+- added after the report: `step7_grain2.py` (wall regions, side spaces, shapes per sound: 7.3);
+  `step7_folds_fake.py`, `step7_folds_fisher.py`, `step7_fixed_opening.py`, `step7_harmonic_balance.py`,
+  `step7_warm_start.py` (the real folds: 7.5b); `step7_inner_search.py`, `step7_emulator.py`, `step7_fast_full.py`,
+  `step7_game_lf.py` (the game: 7.2).
 
 **Numbers:** `analysis/onemouth/step7_identify.json`, `step7_identify_joins_out_20ms.json`, `step7_confounds.json`,
-`step7_engine_fake.json`, `step7_profile.json`, `step7_multistart.json`, `step7_grain.json`.
+`step7_engine_fake.json`, `step7_profile.json`, `step7_multistart.json`, `step7_grain.json`, and those named in each
+section added after the report.
 
 ## What was tested, and on what
 
@@ -485,8 +490,72 @@ neighbour's settled state instead of from rest.
      1-2 %.
    - The grain must be chosen by held-back cycles before the size is read.
 
-**Not yet tested here:** wall regions, side spaces and shapes per sound (one at a time, the same way). Only the
-width grain was run in this pass.
+### The rest of the grain: wall regions, side spaces, shapes per sound (added after the report; `step7_grain2.json`)
+
+The same test, one kind of detail at a time, the widths at 8 regions per sound and everything else free. For each
+kind, a "detailed" known mouth that has the detail and a "plain" one (the template) that does not. The true mouth's
+own held-back misfit is 1033 throughout; lower is better.
+- **Wall regions:** the walls' mass and loss in 1, 2, 4 or 8 smooth regions along the tube. The detailed mouth has 4,
+  each about ×2 from the next (worth 296 in misfit on the fitted half).
+- **Side spaces:** 0, 1 or 2 extra necks-into-cavities on the tube, each with its place, neck and volume unknown.
+  The detailed mouth has one a quarter of the way up, with a dip at 2542 Hz (worth 1095). Each new side space was
+  tried from 10 starts; the start that fits the fitted half best is the one kept (the held-back half never chooses).
+- **Shapes per sound:** 1, 2 or 3 key shapes per sound, the widths moving between them across the sound. In the
+  detailed mouth each sound's end shape differs from its start by 0.2 in log width per region (worth 418).
+
+**Fitted half / held back / size read:**
+
+| Grain | Detailed mouth | Plain mouth |
+|---|---|---|
+| walls in 1 region (the game now) | 955 / 1269 / +0.60 % | 931 / 1218 / +0.47 % |
+| walls in 2 regions | 946 / 1219 / +0.31 % | 930 / 1211 / +0.44 % |
+| walls in 4 regions | 925 / 1233 / −0.03 % | 922 / 1191 / +0.19 % |
+| walls in 8 regions | 921 / 1212 / −0.14 % | 913 / **1393** / −0.10 % |
+| no extra side space | 994 / 1283 / +0.47 % | 931 / 1218 / +0.47 % |
+| 1 extra side space | 922 / **1188** / +0.75 % | 919 / 1179 / +0.41 % |
+| 2 extra side spaces | 914 / 1222 / +0.80 % | 907 / 1257 / +0.38 % |
+| 1 shape per sound (the game now) | 994 / **1291** / +0.39 % | 931 / **1218** / +0.47 % |
+| 2 shapes per sound | 847 / 1572 / +0.34 % | 844 / 1518 / +0.42 % |
+| 3 shapes per sound | 771 / 2507 / +0.23 % | 771 / 2493 / +0.33 % |
+
+**What it says:**
+1. **One shape per sound.** The held-back cycles refuse a sound's shape moving within it, even on the mouth whose
+   sounds really move: with half his frames the motion is not pinned. Two key shapes per sound add 81 unknowns; they
+   take 147 off the fitted half and add 281 to the held-back half. So a candidate keeps one shape per sound, and its
+   motion lives at the joins (item 1 of "What Step 7 asks of the game").
+2. **A side space the template lacks is found by its dip, not by its place.**
+   - The kept fit found the detailed mouth's side space at 2543 Hz (true 2542), with about the right neck and volume,
+     but 16 % of the way up the tube (true 25 %). Another start put it at 73 % with nearly the same dip, and fitted a
+     little worse (954 against 922).
+   - The held-back cycles choose it over none (1188 against 1283), and refuse a second (1222).
+   - But on the plain mouth they also preferred a spurious one: a 2.1 kHz "side space" at the lips, 1179 against
+     1218.
+3. **Wall regions are not seen at this size.** The held-back misfits for 1-8 regions lie within 1191-1269 on both
+   mouths, in no order that follows the truth. The one clear verdict is against 8 regions on the plain mouth
+   (1393).
+4. **The size reads +0.1 to +0.8 % in every fit here** (the true mouth's error bar on this half of his frames is
+   about 0.4 %). No grain choice moved it by more than about 0.5 %.
+
+**How big a held-back difference means anything?**
+- These fits are finished. Rerun with tolerances a million times tighter, they stop at the same misfits: 931 /
+  1218, 955 / 1269 and 919 / 1179. Walls in 4 regions on the plain mouth move only from 922 / 1191 to 917 / 1188.
+- Yet the plain mouth, fitted from the truth itself, predicts its held-back cycles 185 worse than the truth does.
+  Fitting noise with 112 unknowns costs more than 112 here.
+- A few unneeded unknowns can take back 30-40 of that (1218 → 1179-1191) by chance.
+- **On 4 more noise draws** (`chance` in the same file), 4 wall regions against 1 on the plain mouth moved the
+  held-back misfit by −27 (the first draw), +40, −19, +4 and +5. The truth's own held-back misfit varies from
+  980 to 1096 between draws, and the fits' excess over it from 109 to 306.
+- **So a finer grain should be kept only when it beats the coarser by more than about 80** (three times that
+  spread; Da Boss's call, as with the elimination rule). By that margin:
+  - widths: the detailed mouth's finer grain is kept (500 or more better than 4 regions), the plain mouth's refused
+    (as in the table above);
+  - one shape per sound (two lose by 280 or more);
+  - the side space on the detailed mouth is kept (95 better than none), the spurious one on the plain mouth refused
+    (39);
+  - the walls stay in one region.
+- **The test's power is limited.** A real detail worth 296 on the fitted half (the walls) was not seen, and the
+  detailed mouth's moving shapes (worth 418) were refused. The held-back test protects against detail the clip
+  cannot pin, so it can also miss detail that is really there, as cross-validation always can.
 
 ## 7.2 Blind recovery and the game
 
@@ -642,8 +711,11 @@ by noise alone:
    - So the game must keep many candidates spread over every size, and its rounds must narrow them. One fit cannot.
    - Its candidates should differ in length as well as size (item 2).
 6. **The grain is chosen by held-back cycles,** before the size is read (7.3).
-   - Start at 4 regions per sound and go finer only while the held-back misfit falls.
+   - Start at 4 regions per sound and go finer only while the held-back misfit falls by more than its chance
+     spread (about 80 over half his frames; the margin is Da Boss's call).
    - Too fine lets the noise move the size by about 1 %.
+   - On these fakes: one shape per sound (the motion lives at the joins); the walls in one region; a side space the
+     template lacks is kept only if it clears the margin, and then only its dip is trusted, not its place.
 7. **The folds must be in the game, moving against each candidate's own tube** (7.5b).
    - An LF pulse cannot stand in: read that way, a folds-made fake gives a mouth 3.5 % off in size.
    - Freezing the folds' openings is not safe either: near their threshold the folds answer the tube strongly.

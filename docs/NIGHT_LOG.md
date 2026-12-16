@@ -1479,6 +1479,25 @@ eliminated.
   bound keeps it 99.7 % at any size, but needs every systematic error (room, codec) counted into the error bars.
   Da Boss's call; my recommendation is the summed form with the widening.
 
+**12-16 15:24 to 16:34 UTC: Step 7.3's rest (wall regions, side spaces, shapes per sound) and a faster full pass**
+(docs/ONE_MOUTH_STEP7.md, 7.3 and 7.2).
+- **The grain, on fakes with and without each detail, judged by held-back cycles:**
+  - one shape per sound: letting a sound's shape move within it is refused even when the mouth really moves (half
+    his frames cannot pin the motion);
+  - a side space the template lacks is found by its dip (2543 Hz against 2542) but not by its place;
+  - wall regions are not seen at this size;
+  - **a held-back difference must be large to mean anything:** on 5 noise draws, an unneeded finer grain moved it
+    by −27 to +40. I propose keeping a finer grain only when it wins by about 80 (Da Boss's call).
+- **A faster full pass:** on 26 frames, halving the step rate is 2.7× faster at 0.1-0.9 error bars rms (3.7 at
+  worst). Every other saving (44.1 kHz, cutting the tube's echoes lower, fewer fold modes) is several bars off or
+  silences the folds. One frame each had made 44.1 kHz look close; 26 showed that was luck. So a faster full pass
+  gives a few times, not the hundreds the game needs.
+- Lost time: the first grain launch was stopped (a mislabelled number); its workers kept running for a few minutes
+  until stopped by PID. The wider full-pass check crashed in its summary once (a frame with one harmonic) and was
+  rerun; it now saves before summarising.
+- Started 16:34: Step 7.2's blind recovery, played as the elimination game in the proof's own LF-pulse world, on
+  three fake mouths (bun-sized, 1.6× and 0.55×).
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1543,6 +1562,12 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
      the true mouth over the whole clip 99.7 % of the time.
    - **Two things the game must do:** make each join (the consonants are pinned only there), and carry the tube's
      length as its own unknown.
+10. **Step 7.3's rest and a faster full pass (12-16 afternoon):**
+   - the grain the clip supports on fakes: one shape per sound, the walls in one region, a missing side space found
+     by its dip but not its place. A finer grain should win on held-back cycles by about 80 before it is kept
+     (chance alone moved it by up to 40);
+   - the full pass can be made 2.7× faster at under 1 error bar rms (half the step rate); nothing cheaper is safe.
+     So option (c) for the game's size gives a few times, not hundreds.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
@@ -1566,7 +1591,11 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
     few hundred runs, its own uncertainty added to the margin, every survivor rechecked by the full pass;
   - (c) a faster full pass (harmonic balance of the folds and flow together).
 
-  An emulator passed a first safety test on the ũ (no fitting mouth ruled out). Which, if any?
+  An emulator passed a first safety test on the ũ (no fitting mouth ruled out). A faster full pass was measured:
+  2.7× at best (half the step rate, under 1 error bar rms), so (c) alone cannot carry the game. Which, if any?
+- **The grain's margin (new):** a finer grain (more width regions, wall regions, side spaces) is kept only if it
+  predicts held-back cycles better by more than chance. Chance moved it by up to 40 on these fakes; I propose a
+  margin of about 80. Which margin?
 - **The elimination rule's exact form (new):** "more than 3 error bars off" read as "any one value" would throw out
   the true mouth over the whole clip 99.7 % of the time. I recommend the summed misfit within its 3-sigma bound
   (99.7 % safe at any size), with the room and codec counted into the error bars (the widening above). Which

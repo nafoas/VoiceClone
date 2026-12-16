@@ -297,5 +297,87 @@ def main(workers=4):
     print(f"done in {time.time() - t0:.0f} s", flush=True)
 
 
+
+
+def _conv_job(task):
+    """The same fit with tolerances 1e-12 (the fits above stopped at ftol 1e-6) and up to nfev steps, to see how much
+    of a held-back difference is the fit not having finished."""
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    import step7_multistart as MS
+    kind, detail, grain, side_from, tag, nfev = task
+    t0 = time.time()
+    I, m_fit, m_test, truth = _sets(kind, detail)
+    th0, extra = _start(I, truth, kind, grain, side_from)
+    import scipy.optimize as so
+    orig = so.least_squares
+
+    def tighter(*a, **k):          # the fits stopped by their tolerance (ftol 1e-6) well before their step limit
+        k.update(max_nfev=nfev, ftol=1e-12, xtol=1e-12, gtol=1e-12)
+        return orig(*a, **k)
+    so.least_squares = tighter
+    try:
+        thf, row = _fit(I, m_fit, m_test, truth, th0, extra)
+    finally:
+        so.least_squares = orig
+    row.update(kind=kind, detail=bool(detail), grain=grain, tag=tag, max_nfev=nfev, seconds=round(time.time() - t0))
+    return row
+
+
+def convergence(workers=4):
+    import multiprocessing as mp
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"
+    d = json.loads((OUT / "step7_grain2.json").read_text())
+    best_plain = min((r for r in d["rows"] if r["kind"] == "side" and not r["detail"] and r["grain"] == 1),
+                     key=lambda r: r["chi2_fit"])
+    u = best_plain["tag"].split()[2]; v = best_plain["tag"].split()[4]
+    tasks = [("walls", False, 1, None, "", 400), ("walls", False, 4, None, "", 400), ("walls", True, 1, None, "", 400),
+             ("side", False, 1, {"sx0_u": float(u), "sx0_A": SIDE_A0, "sx0_V": float(np.log(float(v)))},
+              best_plain["tag"], 400)]
+    out = []
+    with mp.get_context("spawn").Pool(workers) as p:
+        for r in p.imap_unordered(_conv_job, tasks):
+            out.append(r)
+            print(f"{r['kind']} detail {r['detail']} grain {r['grain']} {r['tag']}: nfev {r['nfev']} fit {r['chi2_fit']:.0f}; "
+                  f"held back {r['chi2_test']:.0f}; size {r['size_pct']:+.2f} %", flush=True)
+    d["convergence"] = out
+    (OUT / "step7_grain2.json").write_text(json.dumps(d, indent=1, ensure_ascii=False))
+
+
+def _seed_job(task):
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    kind, detail, grain, seed = task
+    t0 = time.time()
+    I, m_fit, m_test, truth = _sets(kind, detail, seed)
+    th0, extra = _start(I, truth, kind, grain, None)
+    thf, row = _fit(I, m_fit, m_test, truth, th0, extra)
+    row.update(kind=kind, detail=bool(detail), grain=grain, seed=seed, seconds=round(time.time() - t0))
+    return row
+
+
+def chance(workers=4):
+    """How far apart can two grains' held-back misfits fall by chance, when the finer grain adds nothing? The plain
+    mouth (no wall regions) fitted with 1 and with 4 wall regions, on 4 more noise draws."""
+    import multiprocessing as mp
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"
+    tasks = [("walls", False, R, seed) for seed in (1, 2, 3, 4) for R in (1, 4)]
+    out = []
+    with mp.get_context("spawn").Pool(workers) as p:
+        for r in p.imap_unordered(_seed_job, tasks):
+            out.append(r)
+            print(f"seed {r['seed']} walls plain R {r['grain']}: fit {r['chi2_fit']:.0f} held back {r['chi2_test']:.0f} "
+                  f"(truth {r['chi2_test_truth']:.0f}); size {r['size_pct']:+.2f} %", flush=True)
+    d = json.loads((OUT / "step7_grain2.json").read_text())
+    d["chance"] = out
+    (OUT / "step7_grain2.json").write_text(json.dumps(d, indent=1, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 4)
+    if len(sys.argv) > 1 and sys.argv[1] == "chance":
+        chance()
+        sys.exit()
+    if len(sys.argv) > 1 and sys.argv[1] == "convergence":
+        convergence()
+    else:
+        main(int(sys.argv[1]) if len(sys.argv) > 1 else 4)
