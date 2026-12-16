@@ -1452,7 +1452,7 @@ section 7.5b). Within Step 7 (the workplan's fakes are "each with folds"); no ne
 - **Warm starts:** a candidate's folds started from a neighbour's settled state match a cold run to 0.003 error
   bars after 0.2 s. The full pass then costs 0.5-0.8 s per frame, about 5× less.
 
-**12-16 13:30 to 14:30 UTC: Step 7.2, a first piece: the game's inner search with the real folds, on the ũ**
+**12-16 13:27 to 14:25 UTC: Step 7.2, a first piece: the game's inner search with the real folds, on the ũ**
 (docs/ONE_MOUTH_STEP7.md, 7.2). On a folds-made fake of the known mouth's ũ; nothing touches his clip, nothing is
 eliminated.
 - The inner search moves the ũ's widths, velum and the folds' push, rest gap and damping (each frame's stiffness
