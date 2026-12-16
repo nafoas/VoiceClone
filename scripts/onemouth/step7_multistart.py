@@ -205,6 +205,8 @@ def summary():
     J, *_ = I.jacobian(model, truth, names)
     cr = dict(zip(names, I.fisher_summary(J, names)["cr"]))
     pinned = [n for n in names if n.startswith("c:") and 8.686 * cr[n] < 3.0]
+    from scipy.stats import chi2 as _chi2
+    joint95 = float(_chi2.ppf(0.95, len(names)))
     xr = dict(zip(names, ref["x_end"]))
     out = []
     for r in rows:
@@ -216,15 +218,34 @@ def summary():
         length = 100 * (np.exp(x.get("g:length", 0) - xr.get("g:length", 0)) - 1)
         wbad = int(sum(abs(x[n] - xr[n]) / cr[n] > 3 for n in pinned))
         wrms = float(8.686 * np.sqrt(np.mean([(x[n] - xr[n]) ** 2 for n in pinned])))
-        same = abs(size) < 1.0 and abs(length) < 1.0 and wbad <= 3
-        cls = "worse" if d >= 200 else ("true mouth" if same else "look-alike")
+        # the true mouth: inside its own joint 95 % region (all unknowns together: misfit within chi2_p(0.95) of
+        # the fit from the truth; single widths may then be past 3 bars, as noise allows); a near miss: not
+        # inside it, but within what a reading could notice (200); a look-alike: a near miss of another size
+        # (beyond 1 %) or another tube length; worse: beyond 200
+        if d <= joint95:
+            cls = "true mouth"
+        elif d < 200:
+            cls = "look-alike" if (abs(size) > 1.0 or abs(length) > 1.0) else "near miss"
+        else:
+            cls = "worse"
         out.append(dict(seed=r["seed"], start_size=r["scale_start"], delta_chi2=d, size_pct=size, length_pct=length,
-                        pinned_widths_off=wbad, pinned_width_rms_db=wrms, cls=cls))
-    counts = {c: sum(o["cls"] == c for o in out) for c in ("true mouth", "look-alike", "worse")}
-    D["summary"] = dict(reference_chi2=ref["chi2_end"], values=ref["values"], pinned_width_unknowns=len(pinned),
-                        counts=counts, rows=out)
+                        pinned_widths_off=wbad, pinned_width_rms_db=wrms, status=r["status"], nfev=r["nfev"],
+                        stalled=r["status"] != 0, cls=cls))
+    counts = {c: sum(o["cls"] == c for o in out) for c in ("true mouth", "near miss", "look-alike", "worse")}
+    by_start = {}
+    for a, b in ((0.4, 0.7), (0.7, 0.9), (0.9, 1.1), (1.1, 1.4), (1.4, 2.1)):
+        sel = [o for o in out if a <= o["start_size"] < b]
+        if sel:
+            by_start[f"{a}-{b}"] = dict(starts=len(sel), within_200=sum(o["delta_chi2"] < 200 for o in sel),
+                                        size_within_1pct=sum(abs(o["size_pct"]) < 1 for o in sel),
+                                        median_delta=float(np.median([o["delta_chi2"] for o in sel])),
+                                        hit_step_cap=sum(not o["stalled"] for o in sel))
+    D["summary"] = dict(reference_chi2=ref["chi2_end"], values=ref["values"], unknowns=len(names),
+                        joint_95_region=joint95, pinned_width_unknowns=len(pinned), counts=counts,
+                        by_start_size=by_start, rows=out)
     json.dump(D, open(path, "w"), indent=1, ensure_ascii=False)
-    print(json.dumps(counts))
+    print(json.dumps(counts), "joint 95 % region:", round(joint95))
+    print(json.dumps(by_start))
     for o in sorted(out, key=lambda q: q["delta_chi2"])[:15]:
         print(json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in o.items()}))
 
