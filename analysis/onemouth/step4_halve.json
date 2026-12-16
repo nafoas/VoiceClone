@@ -1,0 +1,221 @@
+{
+ "note": "his stopped model's 10 sounds, full anatomy (two-passage nose, sinuses and chambers, cheek pocket, walls, the airway tree with the engine's windpipe wall, the sphere head at 30 deg, a linearized glottis: 0.01 cm2, 15 cm3/s); |H| in dB over Step 1's error bars, 50-8000 Hz, no level alignment",
+ "grains": {
+  "40_vs_80": 5.406,
+  "80_vs_160": 1.538,
+  "160_vs_320": 0.659
+ },
+ "sounds": {
+  "0_n": {
+   "40_vs_80": {
+    "max_bars": 0.284,
+    "share_over_1": 0.0,
+    "at_Hz": 7970.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.095,
+    "share_over_1": 0.0,
+    "at_Hz": 425.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.016,
+    "share_over_1": 0.0,
+    "at_Hz": 7765.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 0.75,
+    "share_over_1": 0.0
+   }
+  },
+  "1_\u00e3": {
+   "40_vs_80": {
+    "max_bars": 1.174,
+    "share_over_1": 0.0365,
+    "at_Hz": 5075.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.152,
+    "share_over_1": 0.0,
+    "at_Hz": 5255.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.1,
+    "share_over_1": 0.0,
+    "at_Hz": 5245.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 1.668,
+    "share_over_1": 0.159
+   }
+  },
+  "2_n": {
+   "40_vs_80": {
+    "max_bars": 5.406,
+    "share_over_1": 0.0352,
+    "at_Hz": 5585.0
+   },
+   "80_vs_160": {
+    "max_bars": 1.538,
+    "share_over_1": 0.0031,
+    "at_Hz": 5585.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.185,
+    "share_over_1": 0.0,
+    "at_Hz": 5605.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 4.594,
+    "share_over_1": 0.022
+   }
+  },
+  "3_\u0250\u02de": {
+   "40_vs_80": {
+    "max_bars": 0.244,
+    "share_over_1": 0.0,
+    "at_Hz": 8000.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.087,
+    "share_over_1": 0.0,
+    "at_Hz": 6385.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.021,
+    "share_over_1": 0.0,
+    "at_Hz": 6390.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 0.937,
+    "share_over_1": 0.0
+   }
+  },
+  "4_\u0279": {
+   "40_vs_80": {
+    "max_bars": 3.118,
+    "share_over_1": 0.1672,
+    "at_Hz": 5820.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.238,
+    "share_over_1": 0.0,
+    "at_Hz": 5615.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.316,
+    "share_over_1": 0.0,
+    "at_Hz": 5615.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 2.828,
+    "share_over_1": 0.2596
+   }
+  },
+  "5_m": {
+   "40_vs_80": {
+    "max_bars": 0.533,
+    "share_over_1": 0.0,
+    "at_Hz": 4800.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.084,
+    "share_over_1": 0.0,
+    "at_Hz": 4795.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.01,
+    "share_over_1": 0.0,
+    "at_Hz": 4815.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 1.154,
+    "share_over_1": 0.0057
+   }
+  },
+  "6_\u0169": {
+   "40_vs_80": {
+    "max_bars": 1.847,
+    "share_over_1": 0.1314,
+    "at_Hz": 6025.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.133,
+    "share_over_1": 0.0,
+    "at_Hz": 7600.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.169,
+    "share_over_1": 0.0,
+    "at_Hz": 6245.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 2.107,
+    "share_over_1": 0.1735
+   }
+  },
+  "7_n": {
+   "40_vs_80": {
+    "max_bars": 0.737,
+    "share_over_1": 0.0,
+    "at_Hz": 5465.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.142,
+    "share_over_1": 0.0,
+    "at_Hz": 5445.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.016,
+    "share_over_1": 0.0,
+    "at_Hz": 8000.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 1.063,
+    "share_over_1": 0.005
+   }
+  },
+  "8_i\u02d0": {
+   "40_vs_80": {
+    "max_bars": 0.652,
+    "share_over_1": 0.0,
+    "at_Hz": 7505.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.081,
+    "share_over_1": 0.0,
+    "at_Hz": 4290.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.059,
+    "share_over_1": 0.0,
+    "at_Hz": 7830.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 1.303,
+    "share_over_1": 0.0465
+   }
+  },
+  "9_\u0255": {
+   "40_vs_80": {
+    "max_bars": 5.096,
+    "share_over_1": 0.4683,
+    "at_Hz": 5555.0
+   },
+   "80_vs_160": {
+    "max_bars": 0.197,
+    "share_over_1": 0.0,
+    "at_Hz": 5020.0
+   },
+   "160_vs_320": {
+    "max_bars": 0.659,
+    "share_over_1": 0.0,
+    "at_Hz": 5040.0
+   },
+   "engine_40_stepped_vs_320_smooth": {
+    "max_bars": 4.03,
+    "share_over_1": 0.4613
+   }
+  }
+ },
+ "finest_needed": "160 slices along the tube"
+}

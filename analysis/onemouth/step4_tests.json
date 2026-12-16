@@ -2,8 +2,8 @@
  "t1_plain_tube": {
   "max_dB_error_at_1_7_40_slices": [
    3.437827418269272e-11,
-   2.925673100780945e-11,
-   4.132528925177287e-11
+   2.7759130452247282e-11,
+   3.634935952433566e-11
   ],
   "passed": true
  },
@@ -28,13 +28,13 @@
    6777.46,
    7673.15
   ],
-  "max_error_pct": 0.008890420950171615,
+  "max_error_pct": 0.008890420950200435,
   "passed": true
  },
  "t3_side_branch": {
   "analytic_Hz": 2916.6666666666665,
   "calculator_Hz": 2916.58,
-  "error_pct": 0.002876778281206498,
+  "error_pct": 0.0028767782811909065,
   "passed": true
  },
  "t4_helmholtz": {
@@ -46,31 +46,31 @@
  "t5_walls": {
   "analytic_Hz": 176.695,
   "calculator_Hz": 176.696,
-  "error_pct": 0.000593430787393367,
+  "error_pct": 0.0005934307873451116,
   "note": "the tube's own length shifts it slightly (2 cm << a wavelength)",
   "passed": true
  },
  "t6_uniform_lossy_any_grain": {
-  "max_dB_difference": 1.9672280317687281e-13,
+  "max_dB_difference": 1.9961578557653273e-13,
   "passed": true
  },
  "t7_engine_network_converges": {
   "rows": [
    {
     "N": 40,
-    "max_dB_engine_vs_exact": 1.6758457016752937
+    "max_dB_engine_vs_exact": 1.6758457016752928
    },
    {
     "N": 80,
-    "max_dB_engine_vs_exact": 0.4113181555795862
+    "max_dB_engine_vs_exact": 0.4113181555795755
    },
    {
     "N": 160,
-    "max_dB_engine_vs_exact": 0.09887283151953241
+    "max_dB_engine_vs_exact": 0.09887283151955018
    },
    {
     "N": 320,
-    "max_dB_engine_vs_exact": 0.02276876415680995
+    "max_dB_engine_vs_exact": 0.02276876415681972
    }
   ],
   "halving_ratio": 4.34,
@@ -78,7 +78,7 @@
   "passed": true
  },
  "t8_head": {
-  "cap_on_20cm_sphere_vs_baffled_piston_max_rel": 0.02203969537225657,
+  "cap_on_20cm_sphere_vs_baffled_piston_max_rel": 0.02192495091632943,
   "far_field_vs_step3f_max_dB": 5.7664987847225565e-05,
   "small_sphere_load_vs_free_monopole_rel": 0.00010227329076506475,
   "passed": true,
@@ -108,5 +108,13 @@
    2100
   ],
   "note": "plausibility only: the tree's walls move its first resonance by up to +170 Hz, so the airway walls are part of the windpipe's unknowns"
+ },
+ "t10_walls_heard_in_joined_runs": {
+  "joined_vs_every_slice_max_dB": 1.0302046533023856e-06,
+  "engine_vs_exact_at_160_320": [
+   0.09892057798529959,
+   0.022771118516849077
+  ],
+  "passed": true
  }
 }

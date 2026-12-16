@@ -178,9 +178,207 @@ def tests():
     out["t9_airway_tree_human"] = dict(resonances_Hz=t9, measured_human_Hz=[640, 1400, 2100],
                                        note="plausibility only: the tree's walls move its first resonance by up to "
                                             "+170 Hz, so the airway walls are part of the windpipe's unknowns")
+    # t10 the walls' own sound inside a run of slices joined into one two-port (log-depth product) against the
+    # same tube broken at every slice, and against the engine's network as its slices shrink
+    f10 = np.arange(50.0, 8000.0, 10.0)
+
+    def h10(N, mode, breaks=False):
+        Ai = np.interp((np.arange(N) + 0.5) / N, xs, A40); Li = np.full(N, 12.0 / N)
+        kids = [(float(x), K.Side(1e-12, 1.0, 1e-12, loss=0.0, wall=(0.0, 0.0, 1e30))) for x in np.cumsum(Li)[:-1]] \
+            if breaks else []
+        p = K.Pipe(Ai, Li, wall=hw, loss="bun", end="radiate", name="lips", radiating_walls=True, kids=kids)
+        return K.Tract(p, f10, mode=mode).build().voiced()["H"]
+    d1 = float(np.max(np.abs(20 * np.log10(np.abs(h10(80, "exact") / h10(80, "exact", True))))))
+    d2 = [float(np.max(np.abs(20 * np.log10(np.abs(h10(N, "engine") / h10(N, "exact")))))) for N in (160, 320)]
+    out["t10_walls_heard_in_joined_runs"] = dict(joined_vs_every_slice_max_dB=d1, engine_vs_exact_at_160_320=d2,
+                                                 passed=(d1 < 1e-4) and (3.0 < d2[0] / d2[1] < 5.0))
     for kk, v in out.items():
         print(kk, json.dumps(v, default=_j)[:300])
     (OUT / "step4_tests.json").write_text(json.dumps(out, indent=1, default=_j))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# his stopped model's anatomy, laid into the calculator
+# ---------------------------------------------------------------------------------------------------------------
+_SM = {}
+PHARYNX = 16      # the engine's pharynx sections (Tube.h): the nose leaves after the 16th of the 40
+
+
+def stopped_model():
+    """The stopped model (Steps 2-3): its anatomy modules, and each of its 10 sounds' tube and nose (middle of the
+    sound), as the engine had them."""
+    if _SM:
+        return _SM
+    os.environ.setdefault("VTL_LIB", str(ROOT / "engine/build/libVocalTractLabApi_bun_sr176400_s40.so"))
+    for d in ("scripts/build", "scripts/evolve", "scripts/rebuild"):
+        sys.path.insert(0, str(ROOT / d))
+    import evolve1 as E
+    M = E._load(); P, B, D = M["P"], M["B"], M["D"]
+    best = json.load(open(ROOT / "models/evolve/phrase1id_best.json"))
+    sounds = []
+    for i, s in enumerate(best["sounds"]):
+        v = {g: 0.5 * (s["start"][g] + s["end"][g]) for g in E.GENE}
+        fr = B.frame(B.P3(**{k: v[k] for k in E.ART}), D.PARTS)
+        fn = B.full_nose(**P.P4.full_of(M["sh"], 10 ** v["lg_scrunch"], M["two"], M["sizes"]))
+        sounds.append((f"{i}_{s['sound']}", fr, fn))
+    _SM.update(B=B, D=D, sounds=sounds)
+    return _SM
+
+
+def _fine(Ls, As, g):
+    Ls, As = np.asarray(Ls, float), np.asarray(As, float)
+    return (Ls, As) if g is None else (np.repeat(Ls / g, g), np.repeat(As, g))
+
+
+def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=None, tree_wall=(0.25, 1000.0, 1e5),
+                sqrt_s="exact", lining=None):
+    """One of the stopped model's sounds as a calculator Tract, part for part as the engine wires it.
+    grain None: the engine's own 40 sections (stepped). grain g: the width joined smoothly (PCHIP through the
+    sections' middles) and cut into 40 g equal slices; the nose's sections and the airway tree cut g times finer."""
+    B, D = _SM["B"], _SM["D"]
+    L40 = np.asarray(fr["lengths"], float); A40 = np.maximum(np.asarray(fr["areas"], float), 1e-4)
+    ends = np.cumsum(L40); mids = ends - 0.5 * L40; total = ends[-1]
+    (m40, r40, k40), nose_wall = B.walls(A40, D.PARTS)
+    bun_walls = D.PARTS["walls"] == "bun"
+    if grain is None:
+        A, L, sec = A40, L40, np.arange(40)
+    else:
+        from scipy.interpolate import PchipInterpolator
+        N = 40 * grain; L = np.full(N, total / N); xc = (np.arange(N) + 0.5) * total / N
+        A = np.maximum(PchipInterpolator(mids, A40)(np.clip(xc, mids[0], mids[-1])), 1e-4)
+        sec = np.minimum(np.searchsorted(ends, xc), 39)
+    if bun_walls:
+        wall = (m40[sec], r40[sec], k40[sec])
+    else:   # each region's factors on the area-scaled wall (bun3.walls), slice by slice
+        c40 = B._ck8(A40); cs = B._ck8(A)
+        wall = tuple(cs[j] * (w40 / c40[j])[sec] for j, w40 in enumerate((m40, r40, k40)))
+    q = 4.0 * (1.0 if bun_walls else B.BASE_LOSS_Q)
+    losses = K.Losses(q=q, ref_area=3.0, slit=B.SLIT, sqrt_s=sqrt_s)
+    # the nose: the velum blends the first 4 sections from the opening to section 4 (Tube::setVelumOpening)
+    nl = np.asarray(fn["nose_len"], float); na = np.asarray(fn["nose_area"], float).copy()
+    v = float(fr["velum"])
+    for i in range(4):
+        na[i] = max(v + i * i * (na[4] - v) / 16.0, 1e-4)
+    split, l2, a2 = fn["nose2"]
+    lin, damp = float(fn["lining"] if lining is None else lining), float(B.NOSTRIL)
+    dL, dA = _fine(nl[:split + 1], na[:split + 1], grain)
+    lL, lA = _fine(nl[split + 1:], na[split + 1:], grain)
+    rL, rA = _fine(l2, a2, grain)
+    duct = K.Pipe(dA, dL, wall=nose_wall, loss="bun", lining=lin, end="closed", name="duct")
+    left = K.Pipe(lA, lL, wall=nose_wall, loss="bun", lining=lin, end="radiate", damping=damp, name="nostril_L")
+    right = K.Pipe(rA, rL, wall=nose_wall, loss="bun", lining=lin, end="radiate", damping=damp, name="nostril_R")
+    tube = K.Pipe(A, L, wall=wall, loss="bun", end="radiate", radiating_walls=True, name="lips")
+    duct_ends = np.cumsum(nl[:split + 1]); left_ends = np.cumsum(nl[split + 1:]); right_ends = np.cumsum(l2)
+    tube.kids.append((float(ends[PHARYNX - 1]), duct))
+    duct.kids += [(float(duct_ends[-1]), left), (float(duct_ends[-1]), right)]
+    # side spaces: sinuses (4 slots) and pockets, at the end of their host section (where the engine joins them)
+    sins = [K.Side(a_, l_, v_, surface=float(sf), name=f"sinus{k}")
+            for k, ((a_, l_, v_), sf) in enumerate(zip(fn["sinuses"], fn["surface"]))]
+    pocks = [(c, K.Side(a_, l_, v_, name=f"pocket{j}")) for j, (c, a_, l_, v_) in enumerate(fn["pockets"])]
+
+    def host(code, side):
+        if 0 <= code < 100:
+            tube.kids.append((float(ends[code]), side))
+        elif 100 <= code < 200:
+            k = code - 100
+            if k <= split:
+                duct.kids.append((float(duct_ends[k]), side))
+            else:
+                left.kids.append((float(left_ends[k - split - 1]), side))
+        elif 200 <= code < 300:
+            right.kids.append((float(right_ends[code - 200]), side))
+        elif 300 <= code < 400:
+            sins[code - 300].kids.append((0.0, side))
+        elif 400 <= code < 500:
+            pocks[code - 400][1].kids.append((0.0, side))
+    for code, s_ in zip(fn["sinus_codes"], sins):
+        host(int(code), s_)
+    for code, s_ in pocks:
+        if code >= 0:
+            host(int(code), s_)
+    sp = K.airway_tree(B.TRACHEA[0], B.TRACHEA[1], loss=1.0, dx=0.2 / (grain or 1), wall=tree_wall) \
+        if sub == "tree" else None
+    head = head if head is not None else dict(kind="sphere", a=2.25, theta=30.0)
+    return K.Tract(tube, f, sub=sp, Zg=Zg, mode=mode, losses=losses, head=head)
+
+
+def halve():
+    """4.3: the same sounds sliced at 40 g and 80 g along the tube (and g, 2g in the nose and the tree)."""
+    import step2_engine_grain as S2
+    S = stopped_model()
+    f = np.arange(50.0, 8001.0, 5.0)
+    ebm, ebv = S2.errbar_curve(); eb = np.interp(f, ebm, ebv)
+    Zg = K.glottal_impedance(2 * np.pi * f, area=0.01, flow=15.0, depth=0.045, length=0.35)
+    out = dict(note="his stopped model's 10 sounds, full anatomy (two-passage nose, sinuses and chambers, cheek "
+                    "pocket, walls, the airway tree with the engine's windpipe wall, the sphere head at 30 deg, "
+                    "a linearized glottis: 0.01 cm2, 15 cm3/s); |H| in dB over Step 1's error bars, 50-8000 Hz, "
+                    "no level alignment", grains={}, sounds={})
+    worst = {}
+    for lab, fr, fn in S["sounds"]:
+        H = {}
+        for g in (None, 1, 2, 4, 8):
+            r = from_engine(fr, fn, f, grain=g, Zg=Zg).build().voiced()
+            H[g] = 20 * np.log10(np.abs(r["H"]) + 1e-30)
+        row = {}
+        for g in (1, 2, 4):
+            b = np.abs(H[g] - H[2 * g]) / eb
+            row[f"{40 * g}_vs_{80 * g}"] = dict(max_bars=round(float(b.max()), 3), share_over_1=round(float((b > 1).mean()), 4),
+                                               at_Hz=float(f[int(np.argmax(b))]))
+            worst[g] = max(worst.get(g, 0.0), float(b.max()))
+        b = np.abs(H[None] - H[8]) / eb
+        row["engine_40_stepped_vs_320_smooth"] = dict(max_bars=round(float(b.max()), 3),
+                                                      share_over_1=round(float((b > 1).mean()), 4))
+        out["sounds"][lab] = row
+        print(lab, json.dumps(row), flush=True)
+    out["grains"] = {f"{40 * g}_vs_{80 * g}": round(v, 3) for g, v in worst.items()}
+    ok = [g for g in (1, 2, 4) if worst[g] < 1.0]
+    out["finest_needed"] = f"{40 * ok[0]} slices along the tube" if ok else "not reached by 320"
+    print(out["grains"], out["finest_needed"])
+    (OUT / "step4_halve.json").write_text(json.dumps(out, indent=1, default=_j))
+
+
+
+def _speed_job(args):
+    i, n = args
+    S = stopped_model()
+    _, fr, fn = S["sounds"][i % len(S["sounds"])]
+    f0 = 215.0 + 15.0 * (i % 19)
+    fh = f0 * np.arange(1, int(8000 // f0) + 1)
+    Zg = K.glottal_impedance(2 * np.pi * fh, 0.01, 15.0, 0.045, 0.35)
+    t0 = time.time()
+    for _ in range(n):
+        from_engine(fr, fn, fh, grain=4, Zg=Zg).build().voiced()
+    return (time.time() - t0) / n
+
+
+def speed():
+    """4.4: one sound at its harmonics (215-485 Hz pitch, up to 8 kHz), the ledger's full anatomy at 160 slices;
+    one mouth = his clip's 19 stretches; on 1 core and on 4 worker processes."""
+    from multiprocessing import Pool
+    S = stopped_model()
+    _, fr, fn = S["sounds"][6]
+    out = {}
+    for lab, f in (("harmonics_250Hz_32pts", 250.0 * np.arange(1, 33)), ("dense_5Hz_1591pts", np.arange(50.0, 8001.0, 5.0))):
+        Zg = K.glottal_impedance(2 * np.pi * f, 0.01, 15.0, 0.045, 0.35)
+        from_engine(fr, fn, f, grain=4, Zg=Zg).build().voiced()
+        n = 30 if len(f) < 100 else 5
+        t0 = time.time()
+        for _ in range(n):
+            from_engine(fr, fn, f, grain=4, Zg=Zg).build().voiced()
+        out[lab] = dict(ms_per_sound=round((time.time() - t0) / n * 1e3, 2))
+    t1 = out["harmonics_250Hz_32pts"]["ms_per_sound"] / 1e3
+    out["one_core"] = dict(s_per_mouth_19_stretches=round(19 * t1, 3), mouths_per_hour=int(3600 / (19 * t1)))
+    with Pool(4, initializer=stopped_model) as pool:
+        pool.map(_speed_job, [(i, 2) for i in range(4)])
+        t0 = time.time(); jobs = 76; per = 10
+        pool.map(_speed_job, [(i, per) for i in range(jobs)])
+        wall = time.time() - t0
+    sounds_per_s = jobs * per / wall
+    out["four_workers"] = dict(sounds_per_s=round(sounds_per_s, 1), mouths_per_hour=int(sounds_per_s / 19 * 3600))
+    out["note"] = ("numpy, one Python process per core; the network solve walks ~70 two-ports per sound (each run of "
+                   "slices between branch points joined into one by a log-depth product)")
+    print(json.dumps(out, indent=1))
+    (OUT / "step4_speed.json").write_text(json.dumps(out, indent=1, default=_j))
 
 
 if __name__ == "__main__":

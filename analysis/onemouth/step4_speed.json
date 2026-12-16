@@ -1,0 +1,17 @@
+{
+ "harmonics_250Hz_32pts": {
+  "ms_per_sound": 8.03
+ },
+ "dense_5Hz_1591pts": {
+  "ms_per_sound": 380.06
+ },
+ "one_core": {
+  "s_per_mouth_19_stretches": 0.153,
+  "mouths_per_hour": 23595
+ },
+ "four_workers": {
+  "sounds_per_s": 426.2,
+  "mouths_per_hour": 80754
+ },
+ "note": "numpy, one Python process per core; the network solve walks ~70 two-ports per sound (each run of slices between branch points joined into one by a log-depth product)"
+}

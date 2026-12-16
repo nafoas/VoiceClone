@@ -41,13 +41,13 @@ HUMAN_WALL = (2.4, 5000.0, 100000.0)       # the engine's standard wall (Tube.cp
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# the network: a tree of nodes joined by symmetric two-ports
+# the network: a tree of nodes joined by two-ports
 # ---------------------------------------------------------------------------------------------------------------
 class Net:
-    """Nodes (each with a shunt admittance to the outside) joined by two-ports [P1;U1] = K [P2;U2], K = [[A,B],[C,A]]
-    (every element here is symmetric). An exit is a node whose shunt is a radiation load: the flow into it is the
-    flow that leaves him there. Wall flows (the volume the yielding walls move) are tracked for the sound the walls
-    give off."""
+    """Nodes (each with a shunt admittance to the outside) joined by reciprocal two-ports, [P1;U1] = K [P2;U2] with
+    K = [[A,B],[C,D]], AD - BC = 1, U flowing from n1 to n2 (seen from n2: [[D,B],[C,A]]). An exit is a node whose
+    shunt is a radiation load: the flow into it is the flow that leaves him there. The volume the yielding walls move
+    (for the sound they give off) is tracked: at nodes (Yw P) and inside edges, as Wp P2 + Wu U2 of the edge's n2 end."""
 
     def __init__(self, w):
         self.w = np.asarray(w, float)
@@ -56,8 +56,8 @@ class Net:
         self.Y: list = []            # node shunt admittance (F,) or 0.0
         self.Yw: list = []           # the wall's part of it (radiating walls only), or 0.0
         self.e_n: list[tuple[int, int]] = []
-        self.e_K: list = []          # (A, B, C) arrays
-        self.e_wf: list = []         # the wall's share of the edge's own shunt flow (radiating walls only), or None
+        self.e_K: list = []          # (A, B, C, D) arrays
+        self.e_W: list = []          # (Wp, Wu): the walls' flow inside the edge, or None
         self.exits: dict[str, int] = {}
         self.tags: dict[str, int] = {}
 
@@ -70,9 +70,9 @@ class Net:
     def add_shunt(self, n, Y, Yw=0.0):
         self.Y[n] = self.Y[n] + Y; self.Yw[n] = self.Yw[n] + Yw
 
-    def edge(self, n1, n2, A, B, Cm, wf=None):
+    def edge(self, n1, n2, A, B, Cm, D=None, W=None):
         e = len(self.e_n)
-        self.e_n.append((n1, n2)); self.e_K.append((A, B, Cm)); self.e_wf.append(wf)
+        self.e_n.append((n1, n2)); self.e_K.append((A, B, Cm, A if D is None else D)); self.e_W.append(W)
         self.adj[n1].append((e, n2)); self.adj[n2].append((e, n1))
         return e
 
@@ -92,6 +92,10 @@ class Net:
                 seen.add(m); out.append((m, e, n))
         return out
 
+    def _K(self, e, near):
+        A, B, Cm, D = self.e_K[e]
+        return (A, B, Cm, D) if self.e_n[e][0] == near else (D, B, Cm, A)
+
     def admittance(self, root, skip_edge=-1):
         """Admittance looking into the part of the tree on root's side (without skip_edge), and the pass's state."""
         order = self._order(root, skip_edge)
@@ -100,9 +104,9 @@ class Net:
         for n, e, p in reversed(order):
             if e < 0:
                 continue
-            A, B, Cm = self.e_K[e]
+            A, B, Cm, D = self._K(e, p)
             yl = Yn[n]
-            Yin[e] = (Cm + A * yl) / (A + B * yl)
+            Yin[e] = (Cm + D * yl) / (A + B * yl)
             Yn[p] = Yn[p] + Yin[e]
         return Yn[root], (order, Yn, Yin)
 
@@ -113,11 +117,14 @@ class Net:
         P = {root: U0 / Yn[root]}
         wall = np.zeros(self.F, complex) + self.Yw[root] * P[root]
         for n, e, p in order[1:]:
-            A, B, Cm = self.e_K[e]
+            A, B, Cm, D = self._K(e, p)
             P[n] = P[p] / (A + B * Yn[n])
-            wf = self.e_wf[e]
-            if wf is not None:   # the edge's own shunt flow = what enters it - what leaves it
-                wall = wall + wf * (Yin[e] * P[p] - Yn[n] * P[n])
+            W = self.e_W[e]
+            if W is not None:    # the walls' flow inside the edge, from its n2 end's pressure and flow (n1 -> n2)
+                if self.e_n[e][0] == p:
+                    wall = wall + W[0] * P[n] + W[1] * (Yn[n] * P[n])
+                else:
+                    wall = wall + W[0] * P[p] - W[1] * (Yin[e] * P[p])
             yw = self.Yw[n]
             if not np.isscalar(yw) or yw != 0.0:
                 wall = wall + yw * P[n]
@@ -133,6 +140,31 @@ class Net:
         Zs = self.e_K[edge][1]
         U = Ps / (Zs + 1.0 / Y1 + 1.0 / Y2)
         return U, self.propagate(s1, -U), self.propagate(s2, U)
+
+
+def _run_product(A, B, Cm, D, wf=None):
+    """A run of two-ports k = 0..m-1 (arrays (m, F), near end first) as one: K = K_0 K_1 ... K_{m-1}, by a log-depth
+    scan of the suffix products M_k = K_k ... K_{m-1}. With wf (the walls' share of each piece's shunt flow): the
+    walls' flow in the run, Wp P_m + Wu U_m, from U_k - U_{k+1} = (M_k - M_{k+1})[1,:] [P_m; U_m]."""
+    m = A.shape[0]
+    # S_j = R_j R_{j-1} ... R_0 with R_j = K_{m-1-j}: an inclusive scan (Hillis & Steele) on the reversed run
+    a, b, c, d = A[::-1].copy(), B[::-1].copy(), Cm[::-1].copy(), D[::-1].copy()
+    off = 1
+    while off < m:
+        a2 = a[off:] * a[:-off] + b[off:] * c[:-off]
+        b2 = a[off:] * b[:-off] + b[off:] * d[:-off]
+        c2 = c[off:] * a[:-off] + d[off:] * c[:-off]
+        d2 = c[off:] * b[:-off] + d[off:] * d[:-off]
+        a[off:], b[off:], c[off:], d[off:] = a2, b2, c2, d2
+        off *= 2
+    # M_k = S_{m-1-k}
+    Mc, Md = c[::-1], d[::-1]
+    W = None
+    if wf is not None:
+        Mc1 = np.vstack([Mc[1:], np.zeros((1, A.shape[1]), complex)])
+        Md1 = np.vstack([Md[1:], np.ones((1, A.shape[1]), complex)])
+        W = (np.sum(wf * (Mc - Mc1), axis=0), np.sum(wf * (Md - Md1), axis=0))
+    return a[-1], b[-1], c[-1], d[-1], W
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -185,33 +217,51 @@ def _legendre_all(nmax, c):
     return P
 
 
-def _cap_terms(area, a):
-    """A cap of `area` on a sphere of radius a: its half-angle's cosine, and I_n = int_{x0}^1 P_n."""
+_CAP = {}
+
+
+def _cap_terms(area, a, nlim=20000):
+    """A cap of `area` on a sphere of radius a: its half-angle's cosine, the series length, I_n = int_{x0}^1 P_n,
+    and the large-order tail sums T1 = sum (2n+1) I_n^2 / (2(n+1)), T2 = sum (2n+1) I_n^2 / (2 (n+1)^2 (2n-1)) from
+    each n on (cached per cap)."""
+    key = (round(float(area), 9), round(float(a), 6))
+    if key in _CAP:
+        return _CAP[key]
     x0 = 1.0 - area / (2 * np.pi * a * a)
     th0 = np.arccos(np.clip(x0, -1, 1))
-    nmax = int(min(3000, max(60, 40.0 / max(th0, 1e-3))))
+    nmax = int(min(nlim, max(60, 60.0 / max(th0, 1e-5))))
     P = _legendre_all(nmax + 1, x0)
     n = np.arange(nmax + 1)
     In = np.empty(nmax + 1); In[0] = 1.0 - x0
     In[1:] = (P[0:nmax] - P[2:nmax + 2]) / (2 * n[1:] + 1)
-    return x0, nmax, In
+    t1 = (2 * n + 1) * In ** 2 / (2 * (n + 1))
+    t2 = (2 * n + 1) * In ** 2 / (2 * (n + 1) ** 2 * np.maximum(2 * n - 1, 1))
+    T1 = np.cumsum(t1[::-1])[::-1]; T2 = np.cumsum(t2[::-1])[::-1]     # sums from n to nmax
+    _CAP[key] = (x0, nmax, In, T1, T2)
+    return _CAP[key]
 
 
-def sphere_cap_load(area, a, w):
+def sphere_cap_load(area, a, w, exact_all=False):
     """Acoustic impedance of a cap of `area` (uniform normal velocity) on a rigid sphere of radius a (Morse &
-    Ingard 7.2): Z = (2 pi a^2 / A^2) sum_n (2n+1)/2 I_n^2 z_n, z_n = -j rho c h_n(ka) / h_n'(ka)."""
-    x0, nmax, In = _cap_terms(area, a)
-    k = w / C
-    _, dr = _h2_logs(nmax, k * a)
+    Ingard 7.2): Z = (2 pi a^2 / A^2) sum_n (2n+1)/2 I_n^2 z_n, z_n = -j rho c h_n(ka) / h_n'(ka).
+    Terms past n0 = ka + 50 use the large-order form z_n = j rho c x / (n+1) (1 + x^2 / ((n+1)(2n-1))), summed
+    once per cap (exact_all: every term exactly, for the check)."""
+    x0, nmax, In, T1, T2 = _cap_terms(area, a)
+    k = w / C; x = k * a
+    n0 = nmax if exact_all else int(min(nmax, np.max(x) + 50))
+    _, dr = _h2_logs(n0, x)
     zn = -1j * RHO * C / dr
-    n = np.arange(nmax + 1)[:, None]
-    return 2 * np.pi * a * a / area ** 2 * np.sum((2 * n + 1) / 2 * In[:, None] ** 2 * zn, axis=0)
+    n = np.arange(n0 + 1)[:, None]
+    s = np.sum((2 * n + 1) / 2 * In[: n0 + 1, None] ** 2 * zn, axis=0)
+    if n0 < nmax:
+        s = s + 1j * RHO * C * (x * T1[n0 + 1] + x ** 3 * T2[n0 + 1])
+    return 2 * np.pi * a * a / area ** 2 * s
 
 
 def sphere_far(area, a, w, theta_deg, nmax=None):
     """Far-field sound of a cap on a rigid sphere at angle theta from the cap's axis, over a free monopole of the
     same flow (-> 1 at low frequency; the e^{-jkr}/r of the path removed)."""
-    x0, nm, In = _cap_terms(area, a)
+    x0, nm, In, _, _ = _cap_terms(area, a)
     k = w / C; x = k * a
     nmax = int(min(nm, np.max(x) + 60)) if nmax is None else nmax
     logh, dr = _h2_logs(nmax, x)
@@ -333,39 +383,47 @@ class Builder:
         else:
             self._pipe_engine(p, n0, A, L, Rh, kz, ky, yw, kids, parent_K)
 
-    def _line(self, n1, n2, A, l, Rh, kz, ky, yw, radiating):
-        """One uniform lossy line of length l between n1 and n2 (its rows already per cm)."""
-        w = self.w
-        z = 1j * w * RHO / A + 2 * Rh / max(l, 1e-12) * (l > 0) + kz * self.sjw
-        y = 1j * w * A / (RHO * C * C) + yw + ky * self.sjw
-        g = np.sqrt(z * y); Z0 = np.sqrt(z / y)
-        x = g * l
-        ch, sh = np.cosh(x), np.sinh(x)
-        wf = (yw / y) if radiating else None
-        return self.net.edge(n1, n2, ch, Z0 * sh, sh / Z0, wf)
-
     def _pipe_exact(self, p, n0, A, L, Rh, kz, ky, yw, kids):
+        """Exact lossy lines, slice by slice; every run of slices between two places where something joins becomes
+        one two-port."""
+        w = self.w
         x_edges = np.r_[0.0, np.cumsum(L)]
-        cur = n0; ki = 0
+        # the pieces (slice, length) and, after each piece, the children joining there
+        pieces, after, ki = [], {}, 0
+        start = []
+        while ki < len(kids) and kids[ki][0] <= 0.0:
+            start.append(kids[ki][1]); ki += 1
         for s in range(len(A)):
-            x0, x1 = x_edges[s], x_edges[s + 1]
-            pos = x0
-            # cut this slice at every child's place inside it
+            pos, x1 = x_edges[s], x_edges[s + 1]
             while ki < len(kids) and kids[ki][0] < x1:
                 xk = max(kids[ki][0], pos)
                 if xk > pos + 1e-12:
-                    frac = (xk - pos) / L[s]
-                    nn = self.net.node()
-                    self._line(cur, nn, A[s], xk - pos, Rh[s] * frac, kz[s], ky[s], yw[s], p.radiating_walls)
-                    cur = nn; pos = xk
-                self._child(kids[ki][1], cur, parent_K=0.0)
-                ki += 1
+                    pieces.append((s, xk - pos)); pos = xk
+                after.setdefault(len(pieces) - 1, []).append(kids[ki][1]); ki += 1
+            pieces.append((s, x1 - pos))
+        while ki < len(kids):
+            after.setdefault(len(pieces) - 1, []).append(kids[ki][1]); ki += 1
+        # per-length line constants of every slice, then every piece's chain matrix
+        z = 1j * w[None, :] * (RHO / A)[:, None] + (2 * Rh / L)[:, None] + kz[:, None] * self.sjw[None, :]
+        y = 1j * w[None, :] * (A / (RHO * C * C))[:, None] + yw + ky[:, None] * self.sjw[None, :]
+        g = np.sqrt(z * y); Z0 = np.sqrt(z / y)
+        si = np.array([q[0] for q in pieces]); lp = np.array([q[1] for q in pieces])
+        x = g[si] * lp[:, None]
+        ch, sh = np.cosh(x), np.sinh(x)
+        Bp, Cp = Z0[si] * sh, sh / Z0[si]
+        wf = (yw / y)[si] if p.radiating_walls else None
+        for ch_ in start:
+            self._child(ch_, n0, parent_K=0.0)
+        cur, k0 = n0, 0
+        breaks = sorted(after) + ([len(pieces) - 1] if (len(pieces) - 1) not in after else [])
+        for kb in breaks:
+            r = slice(k0, kb + 1)
+            a_, b_, c_, d_, W = _run_product(ch[r], Bp[r], Cp[r], ch[r], None if wf is None else wf[r])
             nn = self.net.node()
-            frac = (x1 - pos) / L[s]
-            self._line(cur, nn, A[s], x1 - pos, Rh[s] * frac, kz[s], ky[s], yw[s], p.radiating_walls)
-            cur = nn
-        while ki < len(kids):                 # children at (or past) the far end
-            self._child(kids[ki][1], cur, parent_K=0.0); ki += 1
+            self.net.edge(cur, nn, a_, b_, c_, d_, W)
+            cur, k0 = nn, kb + 1
+            for ch_ in after.get(kb, []):
+                self._child(ch_, cur, parent_K=0.0)
         self._end(p, cur, A[-1], 0.0, 0.0)
 
     def _pipe_engine(self, p, n0, A, L, Rh, kz, ky, yw, kids, parent_K):
@@ -376,11 +434,12 @@ class Builder:
         Kb = kz * L                               # the engine's K (rho len / A sqrt(q_eff) lining)
         Cn = A * L / (RHO * C * C)
         surf = 2 * np.sqrt(np.pi * A) * L
-        # where each child joins: the section whose middle is nearest (the engine's place)
-        mids = np.cumsum(L) - 0.5 * L
+        # where each child joins: in the engine a side branch leaves a section after its outflow half, i.e. at the
+        # section's end; a child at x joins the section whose end is nearest
+        ends = np.cumsum(L)
         at = {}
         for xk, ch in kids:
-            at.setdefault(int(np.argmin(np.abs(mids - xk))), []).append(ch)
+            at.setdefault(int(np.argmin(np.abs(ends - xk))), []).append(ch)
         nodes = []
         for s in range(S):
             Y = 1j * w * Cn[s] + ky[s] * L[s] * self.sjw
