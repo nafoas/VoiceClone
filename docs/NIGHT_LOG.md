@@ -1468,6 +1468,17 @@ eliminated.
 - Lost: one run of the search, to two flaws of my own (rejected tries overwrote the folds' warm state; pitch
   tuned only to 0.1 %). Fixed and rerun; the first run is kept (`step7_inner_search_first.json`).
 
+**12-16 14:27 to 15:25 UTC: could an emulator stand in for the full pass? And the elimination rule's exact form**
+(docs/ONE_MOUTH_STEP7.md, 7.2). Evidence for Da Boss's calls; nothing judged with it.
+- A Gaussian-process emulator of the ũ's levels over the 12 inner-search unknowns, trained on 300 full-pass runs
+  (40 minutes): it misses the full pass by 1.5 error bars rms (median 0.5) and states 1.0-1.1.
+  - It ruled out **none** of the 19 mouths that fit, and two thirds of the misfits, in a first wave.
+  - Its stated uncertainty is too small in the tails (2.1 % beyond 3 against 0.3 %).
+- **The elimination rule needs an exact form.** "Every value within 3 error bars" would throw out the true mouth
+  by chance 38 % of the time on the ũ alone, and 99.7 % over the whole clip. The summed misfit within its 3-sigma
+  bound keeps it 99.7 % at any size, but needs every systematic error (room, codec) counted into the error bars.
+  Da Boss's call; my recommendation is the summed form with the widening.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1526,6 +1537,10 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
      settings;
    - one sound alone does not pin the size (a mouth 8 % too big nearly passes the ũ), as the plan expects;
    - **at 4-10 minutes per sound per fold setting, the game as written would take weeks on this machine.**
+   - An emulator (history matching's usual stand-in), trained on 300 full-pass runs, was safe in a first test:
+     it ruled out no mouth that fits.
+   - **The elimination rule's exact form matters:** read as "every value within 3 error bars", it would throw out
+     the true mouth over the whole clip 99.7 % of the time.
    - **Two things the game must do:** make each join (the consonants are pinned only there), and carry the tube's
      length as its own unknown.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
@@ -1551,7 +1566,11 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
     few hundred runs, its own uncertainty added to the margin, every survivor rechecked by the full pass;
   - (c) a faster full pass (harmonic balance of the folds and flow together).
 
-  Which, if any?
+  An emulator passed a first safety test on the ũ (no fitting mouth ruled out). Which, if any?
+- **The elimination rule's exact form (new):** "more than 3 error bars off" read as "any one value" would throw out
+  the true mouth over the whole clip 99.7 % of the time. I recommend the summed misfit within its 3-sigma bound
+  (99.7 % safe at any size), with the room and codec counted into the error bars (the widening above). Which
+  form?
 - The fixed engine (Step 5 report): 160 sections, and the sinus and pocket walls at their stated stiffness. Not used
   for his renders until you say yes.
 

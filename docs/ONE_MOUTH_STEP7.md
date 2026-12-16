@@ -540,6 +540,53 @@ his noise. Re-evaluated by the search's own machinery, the truth scores 1.00 per
    - Adding one would change how the game judges, so it is **Da Boss's call** ("What Step 7 asks of the game",
      item 10).
 
+**Could an emulator stand in for the full pass?** (`step7_emulator.py`, `step7_emulator.json`; evidence for Da
+Boss's call, nothing judged with it.)
+- **The test, on the ũ of the same fake:**
+  - the 12 unknowns of a candidate's ũ (widths ±3 dB, velum ×0.5-1.5, push ×0.8-1.25, rest gap 0.012-0.020 cm,
+    damping 0.045-0.08);
+  - the full pass at 300 spread-out points (40 minutes);
+  - a Gaussian-process emulator on the levels' 25 main patterns;
+  - judged on 60 held-back random points and 20 near the truth.
+
+| | 60 random mouths | 20 near the truth |
+|---|---|---|
+| misses the full pass by (rms / median) | 1.5 / 0.53 error bars | 1.4 / 0.53 |
+| its own stated uncertainty (median) | 1.1 | 1.0 |
+| values beyond 3 of its stated uncertainty (honest: 0.3 %) | 2.1 % | 0.5 % |
+| mouths that fit (under 2 per value) | 0 | 19 |
+| fitting mouths it would rule out | — | **0** |
+| misfitting mouths it rules out (first wave) | 39 of 60 | 0 of 1 |
+
+- **Safe here, and useful:** it never ruled out a mouth that fits, and it removed two thirds of the misfits from
+  300 runs. That is how history matching works in waves: each wave's survivors get a new emulator, trained where
+  they are.
+- **Its limits:**
+  - its misses are larger than ideal, and its stated uncertainty is too small in the tails (2.1 % beyond 3 against
+    0.3 %);
+  - 25 patterns keep only 93 % of the levels' variation, and up to 42 % of a pattern is treated as noise (the
+    roughness of 7.5b);
+  - it was safe here with history matching's "third-largest value" rule (below) and its own uncertainty added.
+    Every survivor would still be rechecked by the full pass.
+
+**The elimination rule needs an exact form** (this applies to the game with or without an emulator). "More than 3
+error bars off" can be read three ways for a candidate with many values. The chance that **the true mouth** survives
+by noise alone:
+
+| Rule | the ũ alone (177 values) | the whole clip (2153 values) |
+|---|---|---|
+| every value within 3 error bars | 62 % | **0.3 %** |
+| the third-largest within 3 (a common history-matching form) | 98.7 % | 7 % |
+| the summed misfit (χ²) within its 3-sigma bound | 99.7 % | 99.7 % |
+
+- Read literally ("every value"), the rule would almost surely throw out the true mouth over the whole clip.
+- The summed form is safe at any size, and strict: 1.32 per value on the ũ, 1.09 over the whole clip. With it, the
+  8 %-too-big mouth above (1.96 per value on the ũ) would be ruled out in round 1.
+- But it is sensitive to every systematic error. Through a room or codec like his, the true mouth's misfit was
+  1.75-3.8 per value (7.6). So the summed form needs those errors counted into the error bars: history matching's
+  "model discrepancy", which is the error-bar widening flagged in Step 6.
+- **Which form, and the widening, are Da Boss's call** ("What Step 7 asks of the game", item 11).
+
 **Still to come when the game exists:**
 - blind recovery on several fakes (bun-sized, child- and adult-sized, odd shapes), each made twice, by the
   calculator and by the engine;
@@ -589,3 +636,10 @@ his noise. Re-evaluated by the search's own machinery, the truth scores 1.00 per
     - (b) emulators, as history matching normally uses: a statistical stand-in for the full pass, trained on a few
       hundred runs, its own uncertainty added to the margin, every survivor rechecked by the full pass;
     - (c) a faster full pass (harmonic balance of the folds and the flow together, item 7 (b)).
+
+    An emulator trained on 300 full-pass runs of the ũ was safe in a first test: it ruled out no fitting mouth, and
+    it removed two thirds of the misfits (7.2, the emulator).
+11. **The elimination rule needs an exact form** (7.2): "every value within 3 error bars" would throw out the true
+    mouth over his whole clip 99.7 % of the time. My recommendation is the summed misfit within its 3-sigma bound,
+    with every known systematic error (room, codec, the engine's form) counted into the error bars. Da Boss's
+    call.
