@@ -199,9 +199,39 @@ Each fake changes ONE thing; the mouth is then fitted from the truth with the sa
      - At ×2: length 0.15 %, size 0.12 %.
    - Every other bound is unchanged.
 
-## 7.4 Far from the answer: every size of mouth
+## 7.4 Far from the answer: every size of mouth (`step7_profile.json`, `step7_profile.png`)
 
-(PENDING: step7_profile.json.)
+**The test:**
+- The fake: the known mouth (tube 9.7 cm) at his pitches and harmonics, with noise from his error bars.
+- The size is fixed at each of 25 values spanning the game's tube lengths, 4 to 20 cm.
+- Everything else is fitted: every width of every sound, the velum, walls, nose, nostrils, sinuses, the
+  microphone, each stretch's pulse and level.
+- Two starts at each size:
+  - the true mouth's shapes at that size ("scaled");
+  - the best fit at the neighbouring size, walking outwards from 9.7 cm ("path").
+- The best misfit at each size is the profile (Raue et al. 2009).
+
+![the profile](../analysis/onemouth/step7_profile.png)
+
+**Results:**
+- **One dip, at the true size** (misfit 2077).
+- The nearest sizes: 9.26 cm (4.5 % small) is +227 worse, and 9.93 cm (2.4 % big) is +368. Both are just beyond
+  what a reading could notice (+200).
+- **Every other size, from 4 to 20 cm, is worse by 1350 or more.** No second dip: no look-alike mouth of another
+  size.
+
+**Limits:**
+- Each size had two starts, each capped at 150 steps, so each point is the best found, not proven best. A size
+  could do somewhat better with more searching. This is why the many-starts test below also runs.
+- The profile's own random starts (2 per size) were dropped after the scaled and path starts finished. The
+  many-starts test does the same job with more starts.
+- The bump at 17.4 cm is a start that stalled, not a feature.
+
+**What it says:** at this fake's noise, the clip fixes the size to within about ±3-4 % even by the loose test
+("could a reading notice?").
+- By the usual statistical test (95 %: misfit +3.8), the dip is much narrower: Step 7.4's near-answer bound,
+  0.17 %.
+- The dip is lopsided: smaller sizes cost less than bigger ones.
 
 ## 7.4 Far from the answer: very different starting mouths
 
