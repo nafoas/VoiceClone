@@ -1390,12 +1390,38 @@ docs/ONE_MOUTH_STEP6.md. Going on to Step 7.
 - Lost: one hour. The first room run stalled (4 workers each with multithreaded maths on 4 cores). It was rerun with
   one thread per worker: 1 minute per fake.
 
+**12-16 06:25 to 07:37 UTC (continuing): One mouth Step 7: the proof on fake recordings.** A STOP point, reported:
+docs/ONE_MOUTH_STEP7.md. The many-starts test is still running.
+- **Near the answer** (Fisher information, 112 unknowns, his 2153 harmonics):
+  - his clip pins the size to 0.17 % (0.33 % with the tube's length free as well);
+  - the vowels' widths to 0.6-6 dB; the m's inside not at all (its lips are shut).
+  - The main confound is each sound's pulse against its widths.
+- **A fake made by the engine** (his own closure times, LF pulses), measured by Step 1's pipeline and read back:
+  - away from the joins, the error bars are honest and the 3-bar margin keeps the true mouth;
+  - frames within 20 ms of a join misfit 33× (two shapes in one window). His consonants are pinned only through
+    their joins, so the game must make the joins.
+  - The fake's error bars came out half of his: he varies more than a steady mouth.
+- **Through a room or a codec** (time domain), the true mouth has 3-11 % of its values beyond 3 bars: the margin
+  would throw it out. The size still comes back within 0.4 %. This backs the error-bar widening; still Da Boss's
+  call.
+- **Confounds on purpose:**
+  - the microphone's colouring and the pulse's shape can hide and move the size ~0.5 %;
+  - walls, nose and sinuses come back cleanly;
+  - a tube longer than its size says is read as a bigger mouth: the game needs the tube's length as its own
+    unknown.
+- **Every size, 4-20 cm:** one dip, at the true size; every other size is worse by far more than a reading could
+  miss.
+- **The grain:** held-back cycles choose it correctly on fakes. With fine detail, half the cycles admit
+  look-alikes (size 1-2 % off) that the other half exposes, and a fit that only walks downhill can stall at them.
+- Lost: about 20 minutes to a bug (the shapes' order differed between worker processes, so the error bars were
+  matched to the wrong unknowns). Fixed; the affected run was redone.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
 
-**Where it stands:** Steps 0-3 of docs/ONE_MOUTH_WORKPLAN.md are done, on your "go ahead and start". Nothing to listen
-to yet: listening comes at Step 8.
+**Where it stands:** Steps 0-6 of docs/ONE_MOUTH_WORKPLAN.md are done and Step 7 nearly, on your "go ahead and
+start". Nothing to listen to yet: listening comes at Step 8, which needs the game (and your call on its fast pass).
 1. **Step 1, his clip's yardstick:** every harmonic of every 3 cycles has an error bar (0.3 dB at 250 Hz, about 3 dB
    at 3-5 kHz).
 2. **Step 2:** the engine needs a 4× finer time step for a mouth his size (it was bending his resonances by up to
@@ -1425,12 +1451,18 @@ to yet: listening comes at Step 8.
    - Any room is at least ~15 dB below his voice; its exact strength can't be measured from this clip.
    - How each sound starts, stops and joins the next, and the hiss and bursts, are all measured.
    - The fake recordings for Step 7 must carry the codec, a room and his background, as his clip does.
-7. **Next, Step 7:** the proof on fake recordings, before his clip is touched.
+7. **Step 7, the proof on fake recordings** (docs/ONE_MOUTH_STEP7.md; the many-starts test still running):
+   - On fakes, his clip's numbers give back the mouth that made them, size included (one dip over 4-20 cm).
+   - **Two things the game must do:** make each join (the consonants are pinned only there), and carry the tube's
+     length as its own unknown.
+   - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
+   - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
 **Your calls, when you're back:**
 - Steps 3, 4, 5 and 6 were report points. I treated them as reports, as you asked, and kept going.
-- Flagged for later (Step 6): if Step 7 shows the room's ripple or the codec can make the game throw out the true
-  mouth, I'd propose widening the error bars by their share. That changes the yardstick, so I would ask first.
+- **Widening the error bars by the room's and codec's share (now backed by Step 7):** through a room or codec like
+  his, the true mouth has 3-11 % of its values beyond 3 bars, so the margin would throw it out. I propose widening
+  each error bar by the chain's measured share. That changes the yardstick, so it waits for your yes.
 - The fast pass (Step 4 report, section 6): as written ("any pulse at all") it can rule out no mouth. I propose
   "any pulse real folds could make". It is not used until you say yes.
 - The fixed engine (Step 5 report): 160 sections, and the sinus and pocket walls at their stated stiffness. Not used
