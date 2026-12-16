@@ -141,9 +141,9 @@ class Theta:
 ENGINE_FORM = dict(mode="engine", head=dict(kind="baffle"), sqrt_s="engine", stiffen=True, discrete=(176400.0, 0.505))
 
 
-def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4, form="exact"):
+def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4, form="exact", sub=None):
     """The template's sound `shape` moved by theta, as a calculator Tract at frequencies f (no windpipe: the LF
-    pulse is the flow through the folds)."""
+    pulse is the flow through the folds; sub="tree": with the windpipe and airway tree, for the folds' full pass)."""
     import copy
     g = th.shared; s = float(np.exp(g["scale"]))
     sh = th.shapes[shape]
@@ -167,9 +167,9 @@ def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4, form="exact"):
     fn2["sinuses"] = [(a * s * s, l * s, v * s ** 3 * vV) for (a, l, v) in fn["sinuses"]]
     fn2["pockets"] = [(c, a * s * s, l * s, v * s ** 3) for (c, a, l, v) in fn["pockets"]]
     if form == "engine":         # the engine's own form (Step 5's check: its baffle, wall stiffening, time steps)
-        T = SC.from_engine(fr2, fn2, f, grain=grain, sub=None, **ENGINE_FORM)
+        T = SC.from_engine(fr2, fn2, f, grain=grain, sub=sub, **ENGINE_FORM)
     else:
-        T = SC.from_engine(fr2, fn2, f, grain=grain, mode="exact", sub=None,
+        T = SC.from_engine(fr2, fn2, f, grain=grain, mode="exact", sub=sub,
                            head=dict(kind="sphere", a=2.25 * s, theta=30.0))
     wm, wb = np.exp(g["wall_m"]), np.exp(g["wall_b"])
 
