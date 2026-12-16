@@ -125,11 +125,33 @@ nose (4.5) were pulled off, and 32 of 72 widths were beyond 3 bars.
   already say ("the joins into the m before and the n after").
 - His joins take 9-42 ms (Step 6), longer than the fake's 20 ms. They will matter more.
 
-**Two limits of this fake:**
-- **Its error bars came out half of his** (median 0.5-1.5 dB against his 1.5-2.9 dB). His cycles vary more than a
-  perfectly steady mouth with his jitter does: his mouth moves within a sound, he breathes through the folds, and
-  the codec is there. So this fake is cleaner than he is; it tests the chain, not his variability.
-- It has no room and no codec. Those are tested in 7.5, on the calculator's fakes.
+**A limit of this fake: its error bars came out half of his** (median 0.5-1.5 dB against his 1.5-2.9 dB).
+- His cycles vary more than a perfectly steady mouth with his jitter does: his mouth moves within a sound, he
+  breathes through the folds, and the codec is there.
+- So this fake is cleaner than he is. It tests the chain, not his variability.
+
+**7.6: the same fake through a room and a codec** (in the time domain, as his clip may have come; frames at joins
+left out; the codec is ffmpeg's AAC on two channels, the bracket Step 6 found for his):
+
+| Chain | The true mouth: misfit per value | Values beyond 3 bars (0.27 % by chance) | Worst band | Size read back | Largest shifts |
+|---|---|---|---|---|---|
+| none | 0.63 | 0.23 % | | +0.04 % | walls 2.9 bars; 1 width |
+| AAC 96 kbit/s | 1.75 | 3.1 % | 4-8 kHz (2.6) | +0.17 % | walls 2.5; 5 widths |
+| AAC 64 kbit/s | 1.91 | 3.8 % | 4-8 kHz (3.3) | −0.04 % | walls' loss 2.3; 10 widths |
+| room 20 dB below | 1.85 | 4.9 % | 0-1 kHz (5.4) | +0.13 % | walls 6.2, nose 4.7; 15 widths |
+| room 15 dB below | 3.64 | 9.0 % | 0-1 kHz (11) | +0.39 % (3.6 bars) | nose 5.3; 13 widths |
+| room 15 + AAC 64 | 3.83 | 10.8 % | 0-1 kHz (7.9) | +0.06 % | walls' loss 7.9; 28 widths |
+
+- **With a room or a codec, the 3-error-bar margin would throw out the true mouth.** 3-11 % of its values fall
+  beyond 3 bars, where chance allows 0.27 %.
+- The room hits the low harmonics: their error bars are the smallest, and a room's echo makes each one rise and
+  fall as his pitch glides. The codec hits 4-8 kHz.
+- In the time domain the room costs more than 7.5's steady estimate (which assumed each harmonic steady).
+- **The size still comes back** (within 0.4 %) in every case. The walls, nose and fine widths do not.
+- On his clip, whose error bars are about twice this fake's, the same effects are about half as many bars.
+- **So the margin must allow for the chain.** Widening each error bar by the chain's share (about 1.3-2× on this
+  fake) would keep the true mouth. That changes the yardstick, so **it is Da Boss's call** (flagged in Step 6, now
+  backed by this test).
 
 ## 7.5 The confounds, tested on purpose
 

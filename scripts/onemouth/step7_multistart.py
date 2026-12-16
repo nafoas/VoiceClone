@@ -165,21 +165,29 @@ def _job(seed):
                 Rd_err={st: float(thf.stretches[st]["Rd"] - truth.stretches[st]["Rd"]) for st in truth.stretches})
 
 
-def main(n=40, workers=4):
+def main(n=40, workers=4, first=0):
+    """Seeds first..first+n-1 (and the fit from the truth, seed -1, with the first batch); several batches may run
+    at once, each adding its rows to the same file."""
     import multiprocessing as mp
     for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[v] = "1"
     t0 = time.time()
     rows = []
+    seeds = ([-1] if first == 0 else []) + list(range(first, first + n))
+    path = OUT / "step7_multistart.json"
     with mp.get_context("spawn").Pool(workers) as p:
-        for r in p.imap_unordered(_job, [-1] + list(range(n))):
+        for r in p.imap_unordered(_job, seeds):
             rows.append(r)
             print(f"{time.time() - t0:.0f} s seed {r['seed']}: chi2 {r['chi2_start']:.0f} -> {r['chi2_end']:.0f} "
                   f"(truth {r['chi2_truth']:.0f}, {r['values']} values); size {r['scale_start']:.2f} -> "
                   f"{r['scale_end']:.3f}", flush=True)
-            json.dump(dict(rows=sorted(rows, key=lambda q: q["seed"]), grain=GRAIN, free_length=FREE_LENGTH,
-                           max_nfev=MAX_NFEV),
-                      open(OUT / "step7_multistart.json", "w"), indent=1, ensure_ascii=False)
+            old = json.load(open(path))["rows"] if path.exists() else []
+            if old and json.load(open(path)).get("free_length") != FREE_LENGTH:
+                old = []                                    # an earlier run of another family: replaced
+            mine = {q["seed"] for q in rows}
+            allrows = [q for q in old if q["seed"] not in mine] + rows
+            json.dump(dict(rows=sorted(allrows, key=lambda q: q["seed"]), grain=GRAIN, free_length=FREE_LENGTH,
+                           max_nfev=MAX_NFEV), open(path, "w"), indent=1, ensure_ascii=False)
 
 
 def summary():
@@ -230,4 +238,5 @@ if __name__ == "__main__":
                                                                   "x_end", "x_start")}, ensure_ascii=False))
         print("shared end:", {k: round(v, 3) for k, v in r["shared_end"].items()})
     else:
-        main(int(sys.argv[1]) if len(sys.argv) > 1 else 40)
+        a = [int(x) for x in sys.argv[1:]]
+        main(*a) if a else main()
