@@ -49,13 +49,18 @@ def _causal(R, n, keep=1e-7, nmax=1 << 15):
 def kernels(tract: "K.Tract", n=1 << 16, fs=FS):
     """From a Tract (not yet built; its f is replaced by the FFT grid): r_up, r_down, the lungs' direct transfer
     kernel, Ze, Zs, and H_tube on the grid."""
-    f = np.fft.rfftfreq(n, 1.0 / fs)
+    fall = np.fft.rfftfreq(n, 1.0 / fs)
+    win = _window(fall)
+    use = win > 0                               # the calculator is asked only where the window lets anything through
+    f = fall[use]
     t = K.Tract(tract.tube, f, sub=tract.sub, Zg=None, mode=tract.mode, losses=tract.losses, head=tract.head).build()
     r = t.voiced()
-    win = _window(f)
+
+    def full(x):
+        y = np.zeros(len(fall), complex); y[use] = x * win[use]; return y
     Ze = RHO * C / float(max(np.asarray(tract.tube.A)[0], 1e-4))
     Ru = (r["Z_above"] - Ze) / (r["Z_above"] + Ze)
-    out = dict(f=f, win=win, Ze=Ze, H_tube=r["H_tube"] * win, ru=_causal(Ru * win, n))
+    out = dict(f=fall, win=win, Ze=Ze, H_tube=full(r["H_tube"]), ru=_causal(full(Ru), n))
     if tract.sub is not None:
         sub = tract.sub
         Zs = RHO * C / float(max(np.asarray(sub.A)[0], 1e-4))
@@ -69,7 +74,7 @@ def kernels(tract: "K.Tract", n=1 << 16, fs=FS):
         Ul_over_Pl = -(M00 + Zs * M10) / (M01 + Zs * M11)       # U positive from the glottis toward the lungs
         Pl = 1.0 / (1.0 - Zl * Ul_over_Pl)                      # per unit P_L (P_l = P_L + Zl U_l)
         Tl = M00 * Pl + M01 * Ul_over_Pl * Pl
-        out.update(Zs=Zs, rd=_causal(Rd * win, n), tl=_causal(Tl * win, n))
+        out.update(Zs=Zs, rd=_causal(full(Rd), n), tl=_causal(full(Tl), n))
     else:   # no windpipe: the folds sit on an ideal pressure source (the lungs' push itself)
         out.update(Zs=0.0, rd=np.zeros(2), tl=np.r_[0.5, 0.0])
     return out

@@ -97,5 +97,42 @@ def check():
     (OUT / "step4_full_check.json").write_text(json.dumps(out, indent=1, default=_j))
 
 
+
+def full():
+    """r5 (cover08, Step 3c's settings) on his stopped model's u~ with the ledger's whole anatomy, 160 slices, against
+    the same folds on the plain tubes of the check: how much his anatomy changes the pulse and the sound."""
+    import step4_calc as SC
+    import step3a_r5 as R5
+    sm = SC.stopped_model()
+    _, fr, fn = sm["sounds"][6]
+    M = R5.load("cover08")
+    out = {}
+    for lab, tract in (("plain_tubes", plain_tract()),
+                       ("his_anatomy_u", SC.from_engine(fr, fn, np.array([100.0]), grain=4))):
+        t0 = time.time()
+        kern = H.kernels(tract, n=1 << 15)
+        tk = time.time() - t0
+        tails = {k: float(np.sum(kern[k][-200:] ** 2) / max(np.sum(kern[k] ** 2), 1e-300)) for k in ("ru", "rd", "tl")}
+        t0 = time.time()
+        r = H.simulate3d(M, 4000.0, kern, dur=0.35, zeta=0.06, stiff_scale=0.25, dx0=0.016)
+        ts = time.time() - t0
+        h = VR.harm(r)
+        m = F.measures(r)
+        out[lab] = dict(kernel_seconds=round(tk, 2), sim_seconds=round(ts, 2),
+                        kernel_lengths={k: len(kern[k]) for k in ("ru", "rd", "tl")},
+                        kernel_last200_energy_share=tails,
+                        f0=None if h is None else round(h["f0"], 2),
+                        H1_H2_dB=None if h is None else round(float(-h["dB"][1]), 2),
+                        measures={k: (round(float(v), 4) if isinstance(v, (int, float, np.floating)) else v)
+                                  for k, v in m.items() if not isinstance(v, (list, np.ndarray, dict))},
+                        harmonics_dB=None if h is None else [round(float(x), 2) for x in h["dB"][:20]])
+        out[lab]["_h"] = h
+        print(lab, json.dumps({k: v for k, v in out[lab].items() if k != "_h"}, default=_j)[:600], flush=True)
+    a, b = out["plain_tubes"].pop("_h"), out["his_anatomy_u"].pop("_h")
+    out["his_anatomy_vs_plain"] = VR.compare(b, a)
+    print(out["his_anatomy_vs_plain"])
+    (OUT / "step4_full_his.json").write_text(json.dumps(out, indent=1, default=_j))
+
+
 if __name__ == "__main__":
     globals()[sys.argv[1]]()

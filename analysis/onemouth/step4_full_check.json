@@ -1,6 +1,6 @@
 {
  "kernels": {
-  "seconds": 1.1,
+  "seconds": 0.36,
   "n_up": 145,
   "n_down": 130,
   "n_lung": 100
@@ -20,8 +20,8 @@
    "mean_flow_hybrid": 65.615,
    "peak_flow_KL": 126.933,
    "peak_flow_hybrid": 127.169,
-   "seconds_KL": 0.29,
-   "seconds_hybrid": 1.65
+   "seconds_KL": 0.3,
+   "seconds_hybrid": 1.47
   },
   "r2": {
    "compare": {
@@ -54,8 +54,8 @@
    "mean_flow_hybrid": 96.551,
    "peak_flow_KL": 182.155,
    "peak_flow_hybrid": 185.946,
-   "seconds_KL": 0.04,
-   "seconds_hybrid": 0.04
+   "seconds_KL": 0.05,
+   "seconds_hybrid": 0.05
   },
   "r5": {
    "compare": {
@@ -69,8 +69,8 @@
    "f0_hybrid": 298.59,
    "mean_flow_KL": 29.028,
    "mean_flow_hybrid": 29.019,
-   "seconds_KL": 0.5,
-   "seconds_hybrid": 1.76
+   "seconds_KL": 0.53,
+   "seconds_hybrid": 1.54
   }
  },
  "note": "r3 at these settings is unsettled in the fold simulator itself: x1.0001 on the lungs' push moves its harmonics up to 3.2 bars, and 0.35 s against 0.5 s up to 2.4 bars"
