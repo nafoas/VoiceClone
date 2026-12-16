@@ -569,6 +569,38 @@ Boss's call, nothing judged with it.)
   - it was safe here with history matching's "third-largest value" rule (below) and its own uncertainty added.
     Every survivor would still be rechecked by the full pass.
 
+**Could the full pass itself be made faster?** (`step7_fast_full.py`, `step7_fast_full.json`; evidence for the
+game's-size option (c), nothing used.)
+- **Where its time goes:** the folds' mechanics take about 70 %, the tube's echoes (the reflection kernels) about
+  30 %. The folds' 40 modes lie at 140-610 Hz at his stiffness, and the game reads only up to 8 kHz, so two numerical
+  savings are open.
+- **The test:** each saving on 26 frames (the first, middle and last of every steady stretch: the ũ, the four iː's,
+  the m and the three n's), the stiffness retuned to each frame's pitch as the game does, its harmonics compared
+  with the full pass's in his error bars. The full pass's own spread (the same run read 0.3 s earlier) is 0.03 bars
+  at most.
+
+| Saving | Time per frame (warm) | Misfit, median / largest rms | Largest single value | Frames with a value beyond 1 bar |
+|---|---|---|---|---|
+| the full pass (176.4 kHz, 40 modes) | 0.45 s | — | — | — |
+| steps at 88.2 kHz | 0.17 s (2.7× faster) | 0.13 / 0.89 | 3.7 | 6 of 26 |
+| steps at 44.1 kHz (kernels cut at 12-18 kHz) | 0.06 s (7×) | 0.98 / 4.3 | 13 | 21 of 26 |
+| 88.2 kHz with the kernels cut at 12-18 kHz | — | 2.5 / 20 | 56 (3 frames silent) | 23 of 26 |
+| 44.1 kHz with the kernels cut at 15-21 kHz | — | 1.4 / 7.6 | 28 | 25 of 26 |
+| the lowest 20 of the 40 modes (one frame each of 5 sounds) | 0.36 s | 1.9-3.7 per sound | up to 7.4 | the m and second n silent |
+| the lowest 10 modes | 0.29 s | 1.3-4.1 per sound | up to 8.2 | the ũ silent |
+
+(Times measured with the machine busy; the ratios hold.)
+- **Only the halved step rate is close:** 2.7× faster, 0.1-0.5 error bars rms on most frames, but up to 0.9 rms
+  and 3.7 on one value (the ũ's last frame; 2.2 on the last n's first). Every other saving is several error bars off or
+  silences the folds. The folds need all 40 modes, and the tube's echoes up to 20-30 kHz.
+- One frame each first suggested that 44.1 kHz was close (0.2-0.9 rms): the 26 frames showed that was luck. The
+  wider check was needed.
+- The ã is left out: these folds do not quite settle on the template's ã, and its harmonics wander by 4.5 bars rms
+  between two readings of the same run. Its spread is its own, not any saving's.
+- **So a faster full pass gives a few times at most, not the hundreds the game needs** ("What Step 7 asks of the
+  game", item 10): harmonic balance would have to beat a warm-started 0.17-0.45 s frame, which it is unlikely to
+  do by much. The real savings are in how many runs the game needs (a smaller game, or emulators).
+
 **The elimination rule needs an exact form** (this applies to the game with or without an emulator). "More than 3
 error bars off" can be read three ways for a candidate with many values. The chance that **the true mouth** survives
 by noise alone:
