@@ -142,6 +142,17 @@ the default build renders bit-identically.
 - Already in the engine: walls per region (throat, mouth, nose), the full measured nose, side pockets, and the
   176.4 kHz grain.
 
+## Between his mouth and the clip (Step 6, `docs/ONE_MOUTH_STEP6.md`)
+
+Not parts of his mouth. Each is an unknown of the recording that the game carries, and each must be in Step 7's fakes:
+- **A lossy codec:** a 15.5 kHz wall and quiet content zeroed before a sharp attack. It moves 4-18 % of his readings
+  by more than their error bar (ffmpeg AAC bracketing it).
+- **The room:** at least ~15 dB below his direct sound; its exact strength is not measurable from this clip. At
+  15-20 dB below it would ripple each harmonic by 0.6-1.1 dB rms, which no smooth filter divides out.
+- **The microphone:** a low cut near 50-80 Hz (≤ 0.5 dB on his first harmonic); its smooth tone in between is not
+  measurable from one clip (Step 7.5).
+- **The background:** −6 to +8 dB about the pause's level across the quiet stretches.
+
 ## Outside every measured range (flagged)
 - One corner of the folds' Strouhal range (highest pitch, thickest fold, least flow): 0.117, above the quasi-steady
   0.1.
@@ -149,6 +160,8 @@ the default build renders bit-identically.
   corners) scales with the size found.
 
 ## Identifiability flags, for Step 7.5 (the confounds)
+- The room's ripple against the mouth's fine detail (side branches' narrow notches) and his frame-to-frame scatter
+  (Step 6).
 - The microphone's angle against the folds' high-frequency fall: both tilt the top of the spectrum.
 - The windpipe's values against the folds' settings.
 - The wall values against the nose's losses: both damp the hum.

@@ -1362,6 +1362,34 @@ docs/ONE_MOUTH_STEP5.md. Going on to Step 6.
 - **Needs Da Boss's OK (RULE ZERO):** rendering him with the fixed engine. Not used for his renders until he answers.
 - Not claimed as the squeak's cause: no listening A/B isolates it.
 
+**12-16 02:05 to 06:25 UTC: One mouth Step 6: all the measurements of his clip.** A REPORT point:
+docs/ONE_MOUTH_STEP6.md. Going on to Step 7.
+- **The recording chain:** his clip came through a lossy codec.
+  - a brick-wall low-pass at 15.5 kHz that also cuts the room's background;
+  - 6 ms just before the 2nd t's release zeroed below the room's own floor;
+  - a low cut near 50-80 Hz;
+  - the background varies −6 to +8 dB across the quiet stretches.
+  - Put through AAC settings that bracket it, a fake's readings move 0.15-0.3 dB typically, and 4-18 % by more than
+    their error bar.
+- **The room:** no sound in the clip ends abruptly, so the endings give only a bound: at least ~11-15 dB below.
+  - A new test (each harmonic relative to the first, by how far the pitch glide slides it) detects rooms in fake
+    recordings: 10 dB below plainly, 15 dB marginally.
+  - His clip has the fingerprint, but also extra frame-to-frame spread that no room explains (breath noise, codec,
+    movement).
+  - Measured: at least ~15 dB below, not more exactly. At 15-20 dB below it would ripple each harmonic 0.6-1.1 dB,
+    2-3 error bars at low frequencies. Step 7's fakes must include it.
+- **Starts and stops:**
+  - his voice starts in 8-12 ms, 4-22 % sharp; his fades end with H1−H2 up 2-13 dB;
+  - voice onset times 25 / 46 / 55 ms;
+  - the ɕ rises in 9 ms and falls in 26 ms.
+- **Joins:** releases take 9-19 ms; closing into a nasal and the glide take 30-42 ms. m→ũ overshoots.
+- **Hiss and bursts** in third-octaves to 15.5 kHz with error bars. p peaks at 1.6-2.5 kHz, the t's at 3.2-6.4 kHz,
+  the ɕ at 3.2-5 kHz.
+- **Step 5's question:** the 2nd n's 5.6 kHz notch is invisible to the clip (all at the background), so the engine's
+  19-section nose does not matter there.
+- Lost: one hour. The first room run stalled (4 workers each with multithreaded maths on 4 cores). It was rerun with
+  one thread per worker: 1 minute per fake.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1392,10 +1420,17 @@ to yet: listening comes at Step 8.
      his sinus walls 68-100× too stiff.
    - Both are fixed in the engine (a 160-section build and a new option). He is within about 1 error bar on 9 of
      his 10 sounds.
-6. **Next, Step 6:** all the measurements of his clip, at the finest grain.
+6. **Step 6, his clip measured** (docs/ONE_MOUTH_STEP6.md):
+   - It came through a lossy codec (a 15.5 kHz wall).
+   - Any room is at least ~15 dB below his voice; its exact strength can't be measured from this clip.
+   - How each sound starts, stops and joins the next, and the hiss and bursts, are all measured.
+   - The fake recordings for Step 7 must carry the codec, a room and his background, as his clip does.
+7. **Next, Step 7:** the proof on fake recordings, before his clip is touched.
 
 **Your calls, when you're back:**
-- Steps 3, 4 and 5 were report points. I treated them as reports, as you asked, and kept going.
+- Steps 3, 4, 5 and 6 were report points. I treated them as reports, as you asked, and kept going.
+- Flagged for later (Step 6): if Step 7 shows the room's ripple or the codec can make the game throw out the true
+  mouth, I'd propose widening the error bars by their share. That changes the yardstick, so I would ask first.
 - The fast pass (Step 4 report, section 6): as written ("any pulse at all") it can rule out no mouth. I propose
   "any pulse real folds could make". It is not used until you say yes.
 - The fixed engine (Step 5 report): 160 sections, and the sinus and pocket walls at their stated stiffness. Not used

@@ -5,7 +5,9 @@ Parts (each also a CLI word):
           the background over time
   room    the room's echo: (a) how the endings die away; (b) the room's ripple on his harmonics, a statistic tested
           first on fake recordings through known rooms (Step 1's fake, his jitter, rooms of known strength)
-  ...     (more parts are added below as they are done)
+  codec   how much a lossy codec (ffmpeg's AAC, settings bracketing his clip's 15.5 kHz low-pass) moves the readings
+  shape   how each sound starts and stops, the releases, the ɕ's rise and fall, the joins, the hiss spectra
+  plots   step6_sounds.png (every sound), step6_joins.png, step6_room.png
 
 The room, the microphone and the noise are measured only. They are never applied to the clip and never added to a
 mouth's sound (ONE_MOUTH_PLAN 3.4).
@@ -190,16 +192,17 @@ def frames_arrays(frames, seg_of):
     K = 40
     return dict(t=np.array([f["t"] for f in frames]), f=np.array([f["f"] for f in frames]),
                 seg=np.array(seg_of),
-                amp=np.array([np.pad(f["amp"], (0, K - f["K"]))[:K] for f in frames]),
-                floor=np.array([np.pad(f["floor"], (0, K - f["K"]), constant_values=True)[:K] for f in frames]),
-                snr_db=np.array([np.pad(f["snr_db"], (0, K - f["K"]), constant_values=np.nan)[:K] for f in frames]))
+                amp=np.array([np.pad(f["amp"], (0, max(0, K - f["K"])))[:K] for f in frames]),
+                floor=np.array([np.pad(f["floor"], (0, max(0, K - f["K"])), constant_values=True)[:K] for f in frames]),
+                snr_db=np.array([np.pad(f["snr_db"], (0, max(0, K - f["K"])), constant_values=np.nan)[:K]
+                                 for f in frames]))
 
 
 BANDS = [(0, 1000), (1000, 2000), (2000, 4000), (4000, 8000)]
 SWEEPS = [(0, 5), (5, 15), (15, 40), (40, 1e9)]
 
 
-def ripple_stat(A, snr_min=25.0):
+def ripple_stat(A, snr_min=25.0, edge_s=0.0):
     """Each harmonic's level relative to the 1st (his shimmer moves all together and cancels), as second differences
     across frames 3 cycles apart (not overlapping), in the steady voiced sounds. Returns the spread (robust sd of one
     frame, dB) per band of frequency and per band of 'sweep' (how far the harmonic moved in Hz between frames)."""
@@ -209,6 +212,9 @@ def ripple_stat(A, snr_min=25.0):
         if s < 0 or labels[s] in C.NOISY or labels[s] == "fade":
             continue
         js = np.where(A["seg"] == s)[0]
+        if edge_s > 0:                            # the steady middle only: away from the joins
+            _, a_, b_ = C.SEGMENTS[s]
+            js = js[(A["t"][js] >= a_ + edge_s) & (A["t"][js] <= b_ - edge_s)]
         for ph in range(M.NCYC):
             sub = js[ph::M.NCYC]
             if len(sub) < 3:
@@ -233,33 +239,47 @@ def ripple_stat(A, snr_min=25.0):
                by_sweep={f"{a}-{b if b < 1e8 else 'up'}": dict(n=int(np.sum((sws >= a) & (sws < b))),
                                                               sd_db=sd(d2s[(sws >= a) & (sws < b)]))
                          for a, b in SWEEPS})
+    # the room's fingerprint: at a fixed frequency, does the spread grow with the sweep?
+    out["band_by_sweep"] = {f"{a}-{b}": {f"{c}-{d if d < 1e8 else 'up'}":
+                                         dict(n=int(np.sum((fs >= a) & (fs < b) & (sws >= c) & (sws < d))),
+                                              sd_db=sd(d2s[(fs >= a) & (fs < b) & (sws >= c) & (sws < d)]))
+                                         for c, d in SWEEPS} for a, b in BANDS}
     return out
 
 
 def _fake_job(args):
-    drr, t60, seed = args
+    drr, t60, seed, runs, f0_ts, f0 = args
     x, sr, _ = C.load()
-    real = S1.pipeline(x, sr)
-    y, nz = make_fake(x, sr, real["runs"], real["f0_ts"], real["f0"], seed=seed)
+    y, nz = make_fake(x, sr, runs, f0_ts, f0, seed=seed)
     if drr is not None:
         y = signal.fftconvolve(y, room_ir(sr, drr, t60, seed=seed + 100))[:len(y)]
     res = S1.pipeline(y + nz, sr)
-    return dict(drr_db=drr, t60_s=t60, seed=seed, stat=ripple_stat(frames_arrays(res["frames"], res["seg_of"])))
+    FA = frames_arrays(res["frames"], res["seg_of"])
+    return dict(drr_db=drr, t60_s=t60, seed=seed, stat=ripple_stat(FA), steady=ripple_stat(FA, edge_s=0.02))
 
 
 def room(workers=4):
-    import multiprocessing as mp
+    import os, multiprocessing as mp
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"                       # one thread per worker (the spawned workers inherit this)
     t0 = time.time()
     out = dict(endings=ending_decays())
     z = np.load(OUT / "step1_clip.npz")
     A = dict(t=z["t"], f=z["f"], seg=z["seg"], amp=z["amp"], floor=z["floor"], snr_db=z["snr_db"])
     out["his_clip"] = ripple_stat(A)
+    out["his_clip_steady"] = ripple_stat(A, edge_s=0.02)
     print("his clip:", json.dumps(out["his_clip"]), flush=True)
-    jobs = [(None, None, s) for s in (1, 2)] + [(d, T, 1) for T in (0.15, 0.3) for d in (30, 20, 15, 10)]
+    x, sr, _ = C.load()
+    real = S1.pipeline(x, sr)                     # his pitch track and runs, once, for every fake
+    print(f"his pipeline done {time.time() - t0:.0f} s", flush=True)
+    jobs = [(None, None, s_) for s_ in (1, 2)] + [(d, T, 1) for T in (0.15, 0.3) for d in (30, 20, 15, 10)]
+    jobs = [j + (real["runs"], real["f0_ts"], real["f0"]) for j in jobs]
+    out["fakes"] = []
     with mp.get_context("spawn").Pool(workers) as p:
-        out["fakes"] = p.map(_fake_job, jobs)
-    for r in out["fakes"]:
-        print(r["drr_db"], r["t60_s"], r["seed"], json.dumps(r["stat"]), flush=True)
+        for r in p.imap_unordered(_fake_job, jobs):
+            out["fakes"].append(r)
+            print(f"{time.time() - t0:.0f} s", r["drr_db"], r["t60_s"], r["seed"], json.dumps(r["stat"]), flush=True)
+    out["fakes"].sort(key=lambda r: (r["drr_db"] is not None, r["t60_s"] or 0, -(r["drr_db"] or 0), r["seed"]))
     out["seconds"] = round(time.time() - t0)
     json.dump(out, open(OUT / "step6_room.json", "w"), indent=1, ensure_ascii=False, default=_j)
     return out
@@ -448,6 +468,99 @@ def hiss_spectra():
         out[lab] = rows
     return out
 
+# ---------------------------------------------------------------- 6.1b the codec's effect on the readings
+def _codec_roundtrip(y, sr, bitrate, tag, channels=1):
+    """y through ffmpeg's AAC encoder and back (48 kHz; mono, or the same signal on two channels as in his clip).
+    Our own fake only; nothing downloaded is run."""
+    import subprocess, soundfile as sf, tempfile, os
+    d = Path(tempfile.mkdtemp(dir=ROOT / "out/onemouth"))
+    src, enc, dec = d / f"{tag}.wav", d / f"{tag}.m4a", d / f"{tag}_dec.wav"
+    peak = np.abs(y).max()
+    yy = y / peak * 0.5
+    sf.write(src, yy if channels == 1 else np.stack([yy, yy], 1), sr, subtype="PCM_16")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-c:a", "aac", "-b:a", bitrate, str(enc)],
+                   check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(enc), "-ar", str(sr), str(dec)], check=True)
+    z, _ = sf.read(dec)
+    z = z if z.ndim == 1 else z.mean(1)
+    # the encoder adds a delay at the start: align by cross-correlation on the first second
+    n = min(len(z), len(y))
+    c = signal.correlate(z[:sr], (y / peak * 0.5)[:sr], mode="full", method="fft")
+    lag = int(np.argmax(c) - (sr - 1))
+    z = np.roll(z, -lag)[:len(y)] if lag >= 0 else np.concatenate([np.zeros(-lag), z])[:len(y)]
+    if len(z) < len(y):
+        z = np.concatenate([z, np.zeros(len(y) - len(z))])
+    for q in (src, enc, dec):
+        os.remove(q)
+    os.rmdir(d)
+    return z * peak / 0.5, lag
+
+
+def _codec_job(args):
+    bitrate, channels, runs, f0_ts, f0 = args
+    x, sr, _ = C.load()
+    y, nz = make_fake(x, sr, runs, f0_ts, f0, seed=1)
+    clean = y + nz
+    if bitrate is None:
+        res = S1.pipeline(clean, sr); lag = 0; coded = clean
+    else:
+        coded, lag = _codec_roundtrip(clean, sr, bitrate, f"fake_{bitrate}_{channels}", channels)
+        res = S1.pipeline(coded, sr)
+    # the low-pass the codec left: top 250 Hz band with content in loud frames
+    f, t, S = signal.stft(coded, sr, nperseg=2048, noverlap=1536)
+    P = 10 * np.log10(np.abs(S) ** 2 + 1e-30); lev = 10 * np.log10(np.mean(np.abs(S) ** 2, 0) + 1e-30)
+    loud = lev > np.percentile(lev, 85)
+    top = []
+    for j in np.where(loud)[0]:
+        k = np.where(P[(f >= 8000), j] > np.max(P[:, j]) - 70)[0]
+        top.append(float(f[f >= 8000][k[-1]]) if len(k) else 8000.0)
+    return dict(bitrate=bitrate, channels=channels, lag=lag, top_Hz_median=float(np.median(top)),
+                frames=[dict(t=fr["t"], K=fr["K"], amp=fr["amp"].tolist(), floor=fr["floor"].tolist(),
+                             sig_db=fr["sig_db"].tolist()) for fr in res["frames"]])
+
+
+LOWPASS = {("64k", 1): 17918, ("96k", 1): 20977, ("128k", 1): 23648, ("64k", 2): 12457, ("96k", 2): 17953}
+
+
+def codec(workers=4):
+    import os, multiprocessing as mp
+    for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[v] = "1"
+    x, sr, _ = C.load()
+    real = S1.pipeline(x, sr)
+    jobs = [(b, c, real["runs"], real["f0_ts"], real["f0"])
+            for b, c in ((None, 1), ("64k", 1), ("96k", 1), ("128k", 1), ("64k", 2), ("96k", 2))]
+    with mp.get_context("spawn").Pool(workers) as p:
+        R = p.map(_codec_job, jobs)
+    base = R[0]
+    bt = np.array([fr["t"] for fr in base["frames"]])
+    out = dict(rows=[])
+    for r in R[1:]:
+        dz, dd = [], []
+        for fr in r["frames"]:
+            j = int(np.argmin(np.abs(bt - fr["t"])))
+            if abs(bt[j] - fr["t"]) > 0.0005:
+                continue
+            b = base["frames"][j]; K = min(b["K"], fr["K"])
+            A0, A1 = np.array(b["amp"][:K]), np.array(fr["amp"][:K])
+            ok = ~(np.array(b["floor"][:K]) | np.array(fr["floor"][:K]))
+            d = 20 * np.log10(np.maximum(A1, 1e-12) / np.maximum(A0, 1e-12))[ok]
+            sgm = np.array(b["sig_db"][:K])[ok]
+            dd += list(d); dz += list(d / np.maximum(sgm, 1e-3))
+        dd, dz = np.abs(np.array(dd)), np.abs(np.array(dz))
+        out["rows"].append(dict(bitrate=r["bitrate"], channels=r["channels"],
+                                lowpass_Hz=LOWPASS.get((r["bitrate"], r["channels"])), encoder_delay_samples=r["lag"],
+                                readings=int(len(dd)), median_abs_db=float(np.median(dd)),
+                                p95_abs_db=float(np.percentile(dd, 95)),
+                                median_abs_errbars=float(np.median(dz)), p95_abs_errbars=float(np.percentile(dz, 95)),
+                                share_over_1_errbar=float(np.mean(dz > 1))))
+    out["note"] = ("ffmpeg's AAC encoder on a fake (Step 1's, his pitch track, no room). lowpass_Hz: where that "
+                   "encoder cuts white noise at that setting (measured 12-16); his clip's encoder cut at 15.5 kHz, "
+                   "between the two-channel 64k and 96k settings. Readings compared with the same fake uncoded.")
+    json.dump(out, open(OUT / "step6_codec.json", "w"), indent=1, default=_j)
+    print(json.dumps(out, indent=1, default=_j))
+    return out
+
 # ---------------------------------------------------------------- plots
 INK, MUTED, VAL, LIM, HISS = "#1f2328", "#6e7781", "#2f6fdf", "#9aa3ad", "#d4691e"
 
@@ -464,12 +577,16 @@ def plots():
     segs = S1j["segments"]
     fig, axs = plt.subplots(4, 5, figsize=(16, 11), sharex=True, sharey=True)
     for ax, sg in zip(axs.flat, segs):
-        f0 = sg["f0_median"]; L = np.array(sg["level_db_median"], float); E = np.array(sg["errbar_db_median"], float)
-        fs = np.array(sg["floor_share_per_harmonic"], float); fk = f0 * np.arange(1, len(L) + 1)
-        v = fs < 0.5
-        ax.errorbar(fk[v], L[v], yerr=E[v], fmt="o", ms=3, color=VAL, ecolor=VAL, elinewidth=0.8, capsize=0,
-                    label="harmonic (value, ±1 error bar)")
-        ax.plot(fk[~v], L[~v], "v", ms=3.5, color=LIM, label="harmonic at the background (upper limit)")
+        f0 = sg.get("f0_median")
+        if f0 is not None:
+            L = np.array(sg["level_db_median"], float); E = np.array(sg["errbar_db_median"], float)
+            fs = np.array(sg["floor_share_per_harmonic"], float); fk = f0 * np.arange(1, len(L) + 1)
+            v = fs < 0.5
+            ax.errorbar(fk[v], L[v], yerr=E[v], fmt="o", ms=3, color=VAL, ecolor=VAL, elinewidth=0.8, capsize=0,
+                        label="harmonic (value, ±1 error bar)")
+            ax.plot(fk[~v], L[~v], "v", ms=3.5, color=LIM, label="harmonic at the background (upper limit)")
+        else:
+            L = np.array([-40.0]); v = np.array([True])            # no voicing: the burst's shape alone
         if sg["i"] in hiss_of:
             rows = hiss[hiss_of[sg["i"]]]
             y = np.array([np.nan if r["level_db"] is None else r["level_db"] for r in rows], float)
@@ -477,7 +594,8 @@ def plots():
             ax.plot(hc, y - np.nanmax(y) + np.nanmax(L[v]) if v.any() else y, "-", color=HISS, lw=1.6,
                     label="hiss/burst, 1/3 octave (shape, peak aligned)")
         ax.set_xscale("log"); ax.set_xlim(180, 16000); ax.set_ylim(-95, -10)
-        ax.set_title(f"{sg['i']}  {sg['label']}  {sg['start']:.2f}-{sg['end']:.2f} s  f0 {f0:.0f} Hz", color=INK)
+        ax.set_title(f"{sg['i']}  {sg['label']}  {sg['start']:.2f}-{sg['end']:.2f} s" +
+                     (f"  f0 {f0:.0f} Hz" if f0 else "  (not voiced)"), color=INK)
     for ax in axs.flat[len(segs):]:
         ax.axis("off")
     h, l = axs.flat[9].get_legend_handles_labels()
@@ -508,24 +626,28 @@ def plots():
     p = OUT / "step6_room.json"
     if p.exists():
         R = json.load(open(p))
-        keys = list(R["his_clip"]["by_sweep"])
+        keys = list(R["his_clip"]["by_sweep"])[:3]
         xs = np.arange(len(keys))
-        fig, ax = plt.subplots(figsize=(7.5, 4.5))
-        def ys(st):
-            return [st["by_sweep"][k]["sd_db"] for k in keys]
-        ramp = {None: "#9aa3ad", 30: "#9ec5f0", 20: "#5b9be0", 15: "#2f6fdf", 10: "#123f8f"}
-        for r in R["fakes"]:
-            if r["t60_s"] in (None, 0.3):
-                lab = "fake, no room" if r["drr_db"] is None else f"fake, room {r['drr_db']} dB below (T60 0.3 s)"
-                ax.plot(xs, ys(r["stat"]), "-o", ms=3, lw=1.2, color=ramp[r["drr_db"]], label=lab)
-        ax.plot(xs, ys(R["his_clip"]), "-s", ms=5, lw=2.2, color=HISS, label="his clip")
-        ax.set_xticks(xs, [k + " Hz" for k in keys]); ax.set_xlabel("how far the harmonic moved between frames")
-        ax.set_ylabel("spread of a harmonic's level re the 1st (dB, one frame)")
-        ax.set_title("Step 6: the room's ripple test", color=INK)
-        h, l = ax.get_legend_handles_labels(); seen = {}
+        ramp = {None: "#9aa3ad", 30: "#bcd6f5", 20: "#7fb0ea", 15: "#3f7fdc", 10: "#123f8f"}
+        fig, axs = plt.subplots(1, 3, figsize=(13, 4.3), sharey=True)
+        for ax, band in zip(axs, ["0-1000", "1000-2000", "2000-4000"]):
+            def ys(st):
+                return [st["band_by_sweep"][band][k]["sd_db"] for k in keys]
+            for r in R["fakes"]:
+                if r["t60_s"] in (None, 0.3):
+                    lab = "fake, no room" if r["drr_db"] is None else f"fake, room {r['drr_db']} dB below (T60 0.3 s)"
+                    y = [np.nan if v is None else v for v in ys(r["stat"])]
+                    ax.plot(xs, y, "-o", ms=3, lw=1.2, color=ramp[r["drr_db"]], label=lab)
+            y = [np.nan if v is None else v for v in ys(R["his_clip"])]
+            ax.plot(xs, y, "-s", ms=5, lw=2.4, color=HISS, label="his clip")
+            ax.set_xticks(xs, [k + " Hz" for k in keys]); ax.set_title(f"harmonics at {band} Hz", color=INK)
+            ax.set_xlabel("how far the harmonic moved between frames")
+        axs[0].set_ylabel("spread of a harmonic's level re the 1st (dB, one frame)")
+        h, l = axs[0].get_legend_handles_labels(); seen = {}
         for hh, ll in zip(h, l):
             seen.setdefault(ll, hh)
-        ax.legend(seen.values(), seen.keys(), frameon=False, fontsize=7)
+        axs[0].legend(seen.values(), seen.keys(), frameon=False, fontsize=7, loc="upper left")
+        fig.suptitle("Step 6: the room's ripple test (fakes through known rooms, and his clip)", color=INK)
         fig.tight_layout(); fig.savefig(OUT / "step6_room.png", dpi=130); plt.close(fig)
 
 if __name__ == "__main__":
@@ -536,6 +658,8 @@ if __name__ == "__main__":
         print(json.dumps(r, indent=1, ensure_ascii=False, default=_j)[:4000])
     elif a == "room":
         room()
+    elif a == "codec":
+        codec()
     elif a == "plots":
         plots()
     elif a == "shape":

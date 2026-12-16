@@ -1,0 +1,65 @@
+{
+ "rows": [
+  {
+   "bitrate": "64k",
+   "channels": 1,
+   "lowpass_Hz": 17918,
+   "encoder_delay_samples": 0,
+   "readings": 5100,
+   "median_abs_db": 0.19874742580463237,
+   "p95_abs_db": 1.020820280431355,
+   "median_abs_errbars": 0.22485514675536644,
+   "p95_abs_errbars": 1.2801834025953092,
+   "share_over_1_errbar": 0.07686274509803921
+  },
+  {
+   "bitrate": "96k",
+   "channels": 1,
+   "lowpass_Hz": 20977,
+   "encoder_delay_samples": 0,
+   "readings": 5125,
+   "median_abs_db": 0.1551272232437633,
+   "p95_abs_db": 0.8599439808152447,
+   "median_abs_errbars": 0.16268762496767142,
+   "p95_abs_errbars": 1.141061975706855,
+   "share_over_1_errbar": 0.06224390243902439
+  },
+  {
+   "bitrate": "128k",
+   "channels": 1,
+   "lowpass_Hz": 23648,
+   "encoder_delay_samples": 0,
+   "readings": 5128,
+   "median_abs_db": 0.0925541873225354,
+   "p95_abs_db": 0.6557740298143585,
+   "median_abs_errbars": 0.09421306182157513,
+   "p95_abs_errbars": 0.501135057271458,
+   "share_over_1_errbar": 0.004290171606864275
+  },
+  {
+   "bitrate": "64k",
+   "channels": 2,
+   "lowpass_Hz": 12457,
+   "encoder_delay_samples": 0,
+   "readings": 4984,
+   "median_abs_db": 0.31895288810298444,
+   "p95_abs_db": 1.6966434109406638,
+   "median_abs_errbars": 0.3623956582269079,
+   "p95_abs_errbars": 2.114731167778707,
+   "share_over_1_errbar": 0.17475922953451042
+  },
+  {
+   "bitrate": "96k",
+   "channels": 2,
+   "lowpass_Hz": 17953,
+   "encoder_delay_samples": 0,
+   "readings": 5127,
+   "median_abs_db": 0.1501321067741287,
+   "p95_abs_db": 0.7031392002015711,
+   "median_abs_errbars": 0.16922539791202035,
+   "p95_abs_errbars": 0.904479384992998,
+   "share_over_1_errbar": 0.03978935049736688
+  }
+ ],
+ "note": "ffmpeg's AAC encoder on a fake (Step 1's, his pitch track, no room). lowpass_Hz: where that encoder cuts white noise at that setting (measured 12-16); his clip's encoder cut at 15.5 kHz, between the two-channel 64k and 96k settings. Readings compared with the same fake uncoded."
+}
