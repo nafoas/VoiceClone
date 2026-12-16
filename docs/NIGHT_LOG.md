@@ -1312,6 +1312,29 @@ as a REPORT point per Da Boss; going on to Step 4.
   hiss corner, microphone angle, side-branch sizes, his size. Identifiability flags for Step 5: microphone angle vs
   the folds' fall; windpipe vs folds; walls vs nose losses.
 
+**12-15 23:15 to 12-16 01:25 UTC: One mouth Step 4: the calculator, built to the ledger.** A REPORT point (brief):
+docs/ONE_MOUTH_STEP4.md. Going on to Step 5.
+- `prince_voice/onemouth/calc.py`: the exact sound of any tube built from the ledger's parts, voiced or hissed:
+  - exact lossy slices, walls and their sound, side spaces anywhere;
+  - two nostrils, the airway tree, the sphere head;
+  - an "engine" mode copying VocalTractLab's network, for Step 5.
+- 11 textbook tests pass. Each exact case to 0.01 % or better; the engine's network converges to the exact answer
+  as 1/N².
+- Halving: **160 slices** (0.6 mm). The engine's 40 steps are up to 4.6 bars off a smooth tube (2nd n, ɕ), so the
+  engine needs a finer build to play a smooth mouth.
+- Speed: 8 ms a sound, about 80,000 mouths an hour on 4 cores.
+- The full pass (`hybrid.py`, Sondhi & Schroeter's hybrid): r5 folds in time, tubes as the calculator's exact
+  echoes. On the fold simulator's own tubes: 0.03 bars (r5), 0.06 (r1), 0.09 (r2); r3's 1.9 is r3's own
+  unsteadiness (×1.0001 on the push moves it 3.2).
+- His ũ's whole anatomy vs plain tubes under the same r5: 12.7 bars apart; the pulse closes twice as abruptly. The
+  anatomy shapes the folds' pulse.
+- The airway tree's walls move its first resonance up to +170 Hz: a new unknown in the ledger.
+- **Needs Da Boss's OK (RULE ZERO):** the WORKPLAN's fast pass ("any pulse at all") can eliminate nothing, since
+  any tube's sound can be divided out. Proposed: any pulse real folds (r5, all settings, plus a margin) could make.
+  Not used until he answers.
+- A first look at Step 5: the calculator in engine mode against the engine is within 0.01 dB on plain tubes. On his
+  sounds it is 0.2-0.6 bars rms, with an unexplained ~1 dB tilt at 100-250 Hz.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1332,9 +1355,16 @@ to yet: listening comes at Step 8.
    - **The walls:** three values are enough (throat, mouth, nose).
    - **The hiss** must scale with his size.
    - The ledger with all its evidence: docs/ONE_MOUTH_DETAIL.md.
-4. **Next, Step 4:** the calculator, built to that ledger.
+4. **Step 4, the calculator** (docs/ONE_MOUTH_STEP4.md): built to the ledger and tested.
+   - It gives any mouth's exact sound in 8 ms: about 80,000 mouths an hour.
+   - The folds (r5) are coupled to it for the full pass.
+   - It found that a smooth mouth needs 160 slices, where the engine has 40 steps.
+5. **Next, Step 5:** the calculator against the engine, hundreds of tubes. It may find the squeak.
 
-**Your call, when you're back:** Step 3 was a STOP point. I treated it as a report, as you asked, and kept going.
+**Your calls, when you're back:**
+- Steps 3 and 4 were report points. I treated them as reports, as you asked, and kept going.
+- The fast pass (Step 4 report, section 6): as written ("any pulse at all") it can rule out no mouth. I propose
+  "any pulse real folds could make". It is not used until you say yes.
 
 ### Earlier (12-08 and before)
 

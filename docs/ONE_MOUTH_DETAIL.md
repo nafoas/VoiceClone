@@ -39,10 +39,10 @@ is the first place to look for the missing detail.
 
 | Part | Rung chosen | Its unknowns, for the clip to decide | Stand-in? |
 |---|---|---|---|
-| **Engine grain** | 176.4 kHz, 40 slices; side pockets placed to the millimetre | none | no |
+| **Engine grain** | 176.4 kHz; **160 slices (0.6 mm) for a smooth mouth** (Step 4); side pockets placed to the millimetre | none | no |
 | **Folds** | r5: 3D body-and-cover tissue; airflow from the M5 measurements; the jet's turbulent push | fold shape (cover depth, thickness, slope), stiffness, size, push | yes: linear tissue, idealized section, 1D air per strip |
 | **Walls** | Separate yielding walls (mass, loss, stiffness) for the throat, the mouth and the nose | 9 wall values | yes: layered tissue from scans not available |
-| **Windpipe and lungs** | A branching airway tree (equivalent tube, per-slice loss) ending in lung tissue | its size and losses | yes: Weibel's symmetric human tree, scaled |
+| **Windpipe and lungs** | A branching airway tree (equivalent tube, per-slice loss) ending in lung tissue | its size, losses **and walls** (Step 4) | yes: Weibel's symmetric human tree, scaled |
 | **Nose and sinuses** | The full measured rabbit nose: two passages, the labyrinth's lining, olfactory dead ends, two-chamber maxillary and dorsal conchal sinuses | their sizes and openings | yes: no 3D nasal scan; **a risk** |
 | **Hiss** | The engine's noise rule rescaled to his size (corners × 1/size, thresholds × size²) | source corner and strength | yes: measured source spectra not available |
 | **Head** | A rigid sphere his head's size (radiation filter), heard at an unknown angle | the microphone's angle; head size (±30 % is enough) | yes: rabbit-shaped 3D head tested (≤1.25 bars); Da Boss's 3D model replaces it when ready |
@@ -54,8 +54,15 @@ is the first place to look for the missing detail.
 ### Engine grain (Step 2)
 - At 44.1 kHz the engine pulls resonances flat by 0.7-7 % (the trapezoid warp), so 25-43 % of frequencies end up
   beyond 1 bar.
-- At 176.4 kHz the error is 0.9-1.9 dB, with 0 % beyond. 40 slices are enough.
+- At 176.4 kHz the error is 0.9-1.9 dB, with 0 % beyond. Cutting each of the 40 steps in two changes nothing
+  beyond 1 bar.
 - Half a slice's shift in a side pocket moves the sound 3-4 dB.
+- **Step 4 (the calculator, a smooth mouth):** the 40 steps themselves are up to 4.6 bars off a smooth tube (2nd n,
+  ɕ 4.0, ɹ 2.8, ũ 2.1; beyond 1 bar over up to 46 % of the band). Halving a smooth tube changes nothing beyond
+  1 bar from 160 slices on (80 vs 160: 1.5 bars in the 2nd n; 160 vs 320: at most 0.66). **160 slices.** The engine
+  needs a 160-slice build to play a smooth mouth (Step 5).
+- **Step 4:** the airway tree's walls move its first resonance by up to +170 Hz (human size: 360 Hz rigid, 530 Hz
+  with the engine's windpipe wall). They join the windpipe's unknowns.
 
 ### Folds (Step 3a)
 - Every lumped rung differs from the 3D tissue by 1.5-42 bars, even when fitted to it.
@@ -110,13 +117,16 @@ is the first place to look for the missing detail.
 
 ## What the calculator (Step 4) needs that the engine does not have yet
 
-Each item is a [bun] engine option; the default build renders bit-identically.
+**Step 4 status:** the calculator (`prince_voice/onemouth/calc.py`) has all five below, plus 160 slices; the full
+pass (`hybrid.py`) couples r5 to it. The engine has none of them yet. Each, when added, is a [bun] engine option;
+the default build renders bit-identically.
 1. The airway tree under the folds: an equivalent tube with a loss per slice. VocalTractLab's windpipe is one tube.
 2. The hiss rule scaled to his size: noise corners × 1/size, area thresholds × size².
 3. The head: the sphere's radiation filter in place of the infinite wall, with the microphone's angle as a setting.
 4. The folds: r5 (3D tissue) coupled to the tube. In the fold simulator it is already coupled to plain tubes.
 5. More side-pocket slots: the cheek, the sinuses' chambers and the dorsal conchal sinuses already fill most of them,
    and the tube's side branches (beside the larynx, under the tongue, between the teeth) need their own.
+6. 160 slices (Step 4).
 - Already in the engine: walls per region (throat, mouth, nose), the full measured nose, side pockets, and the
   176.4 kHz grain.
 

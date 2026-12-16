@@ -13,6 +13,9 @@
      sphere -> Step 3f's series; a small sphere's load -> a free monopole's rho c k^2 / 4 pi
   t9 the airway tree, human-sized: its resonances against the measured human ones (Ishizaka et al. 1976:
      about 640, 1400, 2100 Hz) -- a plausibility check, not exact
+  t10 the walls' own sound through runs of slices joined into one piece, against every slice kept apart
+  t11 the hiss: a series pressure source s up a plain tube: U_lips = Ps j sin(ks) / (Z0 cos(kL)), its zero at
+      c / 2s; and the engine's network converging on it
 4.3 Halving: his stopped model's sounds (the full anatomy: two-passage nose, sinuses, cheek pocket, walls per
     region, the airway tree, the sphere head), width joined smoothly from the 40 sections, sliced at N and 2N.
     Passes if no frequency moves by 1 bar (Step 1's error bars).
@@ -192,6 +195,42 @@ def tests():
     d2 = [float(np.max(np.abs(20 * np.log10(np.abs(h10(N, "engine") / h10(N, "exact")))))) for N in (160, 320)]
     out["t10_walls_heard_in_joined_runs"] = dict(joined_vs_every_slice_max_dB=d1, engine_vs_exact_at_160_320=d2,
                                                  passed=(d1 < 1e-4) and (3.0 < d2[0] / d2[1] < 5.0))
+
+    # t11 the hiss: a series pressure source s cm from the closed end of a plain tube (closed at the folds, p = 0 at
+    # the lips). Textbook: U_lips = Ps j sin(k s) / (Z0 cos(k L)), zeros where the back cavity is half-waves
+    # (k s = n pi), the classic fricative zeros. The source is put inside a slice (s off the slice edges).
+    # Then the engine's network must converge to the exact answer as its slices shrink, on a lossy, radiating,
+    # yielding tube (as t7/t10: a lossless tube's infinite peaks make any shift an infinite dB error), with the
+    # source on a section end, where the engine puts it.
+    L11, A11, s11 = 10.0, 3.0, 3.7
+    k1 = 2 * np.pi * f1 / C; Z0 = RHO * C / A11
+    ex = 1j * np.sin(k1 * s11) / (Z0 * np.cos(k1 * L11))
+    r11 = {}
+    for N in (1, 7, 40):
+        p = K.Pipe(np.full(N, A11), np.full(N, L11 / N), end="open", name="lips", kids=[(s11, K.Source())], **rigid)
+        U = K.Tract(p, f1).build().noise()["flows"]["lips"]
+        r11[f"exact_{N}"] = float(np.max(np.abs(20 * np.log10(np.abs(U) / np.abs(ex)))))
+
+    def h11(N, mode):
+        Ai = np.interp((np.arange(N) + 0.5) / N, xs, A40); Li = np.full(N, 12.0 / N)
+        p = K.Pipe(Ai, Li, wall=hw, loss="bun", end="radiate", name="lips", radiating_walls=True,
+                   kids=[(9.0, K.Source())])
+        return K.Tract(p, f10, mode=mode).build().noise()["H"]
+    for N in (160, 320):
+        r11[f"engine_{N}_vs_exact"] = float(np.max(np.abs(20 * np.log10(np.abs(h11(N, "engine") / h11(N, "exact"))))))
+    # its zero in the band: k s = pi (found on a fine grid around it)
+    z_an = [C / (2 * s11)]
+    z_got = []
+    for z in z_an:
+        fz = np.arange(z - 5.0, z + 5.0, 0.001)
+        Uz = K.Tract(K.Pipe(np.full(40, A11), np.full(40, L11 / 40), end="open", name="lips",
+                            kids=[(s11, K.Source())], **rigid), fz).build().noise()["flows"]["lips"]
+        z_got.append(float(fz[np.argmin(np.abs(Uz))]))
+    out["t11_hiss_source"] = dict(max_dB_error=r11, zeros_analytic_Hz=[round(z, 2) for z in z_an],
+                                  zeros_calculator_Hz=[round(z, 2) for z in z_got],
+                                  passed=max(r11["exact_1"], r11["exact_7"], r11["exact_40"]) < 1e-6
+                                  and 3.0 < r11["engine_160_vs_exact"] / r11["engine_320_vs_exact"] < 5.0
+                                  and max(abs(a - b) / b for a, b in zip(z_got, z_an)) < 1e-4)
     for kk, v in out.items():
         print(kk, json.dumps(v, default=_j)[:300])
     (OUT / "step4_tests.json").write_text(json.dumps(out, indent=1, default=_j))

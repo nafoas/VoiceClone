@@ -116,5 +116,21 @@
    0.022771118516849077
   ],
   "passed": true
+ },
+ "t11_hiss_source": {
+  "max_dB_error": {
+   "exact_1": 2.4731142207260812e-11,
+   "exact_7": 2.9238408785944876e-11,
+   "exact_40": 1.8038323858171861e-10,
+   "engine_160_vs_exact": 0.3079969526209215,
+   "engine_320_vs_exact": 0.07860758621557855
+  },
+  "zeros_analytic_Hz": [
+   4729.73
+  ],
+  "zeros_calculator_Hz": [
+   4729.73
+  ],
+  "passed": true
  }
 }

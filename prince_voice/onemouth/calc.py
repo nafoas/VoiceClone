@@ -60,6 +60,7 @@ class Net:
         self.e_W: list = []          # (Wp, Wu): the walls' flow inside the edge, or None
         self.exits: dict[str, int] = {}
         self.tags: dict[str, int] = {}
+        self.sources: dict[str, int] = {}   # name -> the zero-impedance series edge the source sits in
 
     def node(self, Y=0.0, Yw=0.0, tag=None):
         self.adj.append([]); self.Y.append(Y); self.Yw.append(Yw)
@@ -311,6 +312,19 @@ class Side:
 
 
 @dataclass
+class Source:
+    """The hiss: a pressure source in series with the tube at x (Stevens' dipole at an obstacle or just past a
+    narrowing; the engine's noise sources are of this kind). Its spectrum is applied by Tract.noise."""
+    name: str = "hiss"
+
+
+def hiss_spectrum(f, corner):
+    """The engine's noise rule's shape: white noise through a 2nd-order low-pass (Q = 1/sqrt 2) at `corner` Hz
+    (the ledger: the engine's human corner / his size). Amplitude per unit source strength."""
+    return 1.0 / np.sqrt(1.0 + (np.asarray(f, float) / corner) ** 4)
+
+
+@dataclass
 class Losses:
     q: float = 4.0                   # Sondhi & Schroeter's loss constant (rad/s); the engine's [bun] q
     ref_area: float = 3.0            # cm2: q x sqrt(ref / A) as the tube narrows (0: off)
@@ -436,18 +450,14 @@ class Builder:
         ch, sh = np.cosh(x), np.sinh(x)
         Bp, Cp = Z0[si] * sh, sh / Z0[si]
         wf = (yw / y)[si] if p.radiating_walls else None
-        for ch_ in start:
-            self._child(ch_, n0, parent_K=0.0)
-        cur, k0 = n0, 0
+        cur, k0 = self._attach(start, n0, 0.0), 0
         breaks = sorted(after) + ([len(pieces) - 1] if (len(pieces) - 1) not in after else [])
         for kb in breaks:
             r = slice(k0, kb + 1)
             a_, b_, c_, d_, W = _run_product(ch[r], Bp[r], Cp[r], ch[r], None if wf is None else wf[r])
             nn = self.net.node()
             self.net.edge(cur, nn, a_, b_, c_, d_, W)
-            cur, k0 = nn, kb + 1
-            for ch_ in after.get(kb, []):
-                self._child(ch_, cur, parent_K=0.0)
+            cur, k0 = self._attach(after.get(kb, []), nn, 0.0), kb + 1
         self._end(p, cur, A[-1], 0.0, 0.0)
 
     def _pipe_engine(self, p, n0, A, L, Rh, kz, ky, yw, kids, parent_K):
@@ -476,9 +486,7 @@ class Builder:
             if s in at:                           # a junction after this section's half
                 J = self.net.node()
                 self.net.series(nodes[s], J, common * np.ones(len(w)))
-                for ch in at[s]:
-                    self._child(ch, J, parent_K=Kb[s])
-                src, pre = J, 0.0
+                src, pre = self._attach(at[s], J, Kb[s]), 0.0
             else:
                 src, pre = nodes[s], common
             if s + 1 < S:
@@ -516,6 +524,19 @@ class Builder:
         x = self.net.node(1.0 / (Zl + Zd + Zpre))
         self.net.series(n, x, np.zeros(len(w), complex))
         self.net.exits[p.name or f"exit{len(self.net.exits)}"] = x
+
+    def _attach(self, chs, n, parent_K):
+        """Attach children at node n; a Source among them is put in series after n. Returns the node the pipe
+        continues from."""
+        for ch in chs:
+            if not isinstance(ch, Source):
+                self._child(ch, n, parent_K)
+        for ch in chs:
+            if isinstance(ch, Source):
+                m = self.net.node()
+                self.net.sources[ch.name] = self.net.series(n, m, np.zeros(len(self.w), complex))
+                n = m
+        return n
 
     def _child(self, ch, n, parent_K):
         if isinstance(ch, Pipe):
@@ -625,6 +646,16 @@ class Tract:
                         return r
             return None
         return find(self.tube) or 0.1
+
+    def noise(self, name="hiss", corner=None):
+        """The sound at the microphone per unit strength of the series source `name` (times the hiss spectrum if a
+        corner is given). The folds are as built (Zg; None = closed to the source's flow)."""
+        U, (_, f1, w1), (_, f2, w2) = self.net.gap_solve(self.net.sources[name], np.ones(len(self.w), complex))
+        flows = {k: f1.get(k, 0.0) + f2.get(k, 0.0) for k in set(f1) | set(f2)}
+        H = self._heard(flows, w1 + w2)
+        if corner is not None:
+            H = H * hiss_spectrum(self.f, corner)
+        return dict(H=H, U=U, flows=flows)
 
     def voiced(self):
         """The folds' source flow U_s in (Norton: U_s with Zg across it): the flow through the glottis U_g, and the
