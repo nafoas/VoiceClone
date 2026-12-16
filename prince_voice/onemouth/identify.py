@@ -32,12 +32,13 @@ def lf_rd(Rd):
     return Ra, Rk, Rg
 
 
-def lf_derivative(Rd, N=8192):
-    """One period (T0 = 1) of the LF flow derivative, Ee = 1, zero net flow."""
-    Ra, Rk, Rg = lf_rd(Rd)
+def lf_derivative(Rd, N=8192, timing=None):
+    """One period (T0 = 1) of the LF flow derivative, Ee = 1, zero net flow. timing: (Ra, Rk, Rg) given directly
+    (a pulse off Fant's Rd line; Rd is then ignored)."""
+    Ra, Rk, Rg = lf_rd(Rd) if timing is None else timing
     tp = 1.0 / (2.0 * Rg); te = tp * (1.0 + Rk); ta = Ra
     if not (0 < tp < te < 1.0 and ta > 0):
-        raise ValueError(f"LF timing out of range for Rd={Rd}")
+        raise ValueError(f"LF timing out of range for Rd={Rd} {timing}")
     eps = 1.0 / ta
     for _ in range(200):
         eps = (1.0 - np.exp(-eps * (1.0 - te))) / ta
@@ -56,6 +57,16 @@ def lf_derivative(Rd, N=8192):
 
 
 _LF_CACHE = {}
+
+
+def lf_flow_harmonics_t(timing, n):
+    """|U_g| of harmonics 1..n of an LF flow with the given (Ra, Rk, Rg)."""
+    key = tuple(round(float(v), 6) for v in timing)
+    if key not in _LF_CACHE:
+        E = lf_derivative(None, timing=timing)
+        C = np.fft.rfft(E) / len(E)
+        _LF_CACHE[key] = np.abs(C[1:200]) / (2 * np.pi * np.arange(1, 200))
+    return _LF_CACHE[key][:n]
 
 
 def lf_flow_harmonics(Rd, n):
@@ -120,7 +131,10 @@ class Theta:
                      {k: dict(v) for k, v in self.stretches.items()})
 
 
-def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4):
+ENGINE_FORM = dict(mode="engine", head=dict(kind="baffle"), sqrt_s="engine", stiffen=True, discrete=(176400.0, 0.505))
+
+
+def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4, form="exact"):
     """The template's sound `shape` moved by theta, as a calculator Tract at frequencies f (no windpipe: the LF
     pulse is the flow through the folds)."""
     import copy
@@ -145,8 +159,11 @@ def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4):
     fn2["nose2"] = (sp, np.asarray(l2, float) * s, a2)
     fn2["sinuses"] = [(a * s * s, l * s, v * s ** 3 * vV) for (a, l, v) in fn["sinuses"]]
     fn2["pockets"] = [(c, a * s * s, l * s, v * s ** 3) for (c, a, l, v) in fn["pockets"]]
-    T = SC.from_engine(fr2, fn2, f, grain=grain, mode="exact", sub=None,
-                       head=dict(kind="sphere", a=2.25 * s, theta=30.0))
+    if form == "engine":         # the engine's own form (Step 5's check: its baffle, wall stiffening, time steps)
+        T = SC.from_engine(fr2, fn2, f, grain=grain, sub=None, **ENGINE_FORM)
+    else:
+        T = SC.from_engine(fr2, fn2, f, grain=grain, mode="exact", sub=None,
+                           head=dict(kind="sphere", a=2.25 * s, theta=30.0))
     wm, wb = np.exp(g["wall_m"]), np.exp(g["wall_b"])
 
     def scale_walls(p):
@@ -167,13 +184,28 @@ def mic_db(f, tilt):
 # ---------------------------------------------------------------------------------------------------------------
 # the data: his harmonics, non-overlapping frames, values only
 # ---------------------------------------------------------------------------------------------------------------
-def his_stretches(npz, shape_of_segment, fmax=8000.0, phase=0, ncyc=3):
+def his_stretches(npz, shape_of_segment, fmax=8000.0, phase=0, ncyc=3, edge_s=0.0, segments=None):
     """Per clip segment used: the frames (every ncyc-th, so no two overlap), each with its f0, harmonic numbers,
-    levels (dB) and error bars (dB), values only."""
+    levels (dB) and error bars (dB), values only. edge_s > 0: frames whose centre is within edge_s of a boundary
+    with the next or previous voiced sound (a join: two shapes in one window) are left out."""
     z = npz
     out = {}
+    if edge_s > 0:
+        from prince_voice.onemouth import clip as C
+        segs = C.SEGMENTS if segments is None else segments
     for seg, shape in shape_of_segment.items():
-        js = np.where(z["seg"] == seg)[0][phase::ncyc]
+        js = np.where(z["seg"] == seg)[0]
+        if edge_s > 0:
+            a, b = segs[seg][1], segs[seg][2]
+            jp = seg - 1 in shape_of_segment and segs[seg - 1][2] == a
+            jn = seg + 1 in shape_of_segment and segs[seg + 1][1] == b
+            keep = np.ones(len(js), bool)
+            if jp:
+                keep &= z["t"][js] - a >= edge_s
+            if jn:
+                keep &= b - z["t"][js] >= edge_s
+            js = js[keep]
+        js = js[phase::ncyc]
         rows = []
         for j in js:
             f0 = float(z["f"][j]); K = int(z["K"][j])
@@ -191,8 +223,8 @@ def his_stretches(npz, shape_of_segment, fmax=8000.0, phase=0, ncyc=3):
 class Model:
     """Predicts every used harmonic of every stretch from theta; the template and the data are fixed."""
 
-    def __init__(self, SC, template, data, grain=4):
-        self.SC, self.T, self.data, self.grain = SC, template, data, grain
+    def __init__(self, SC, template, data, grain=4, form="exact"):
+        self.SC, self.T, self.data, self.grain, self.form = SC, template, data, grain, form
         self.freqs = {}
         for st, d in data.items():
             fs = np.unique(np.concatenate([fr["k"] * fr["f0"] for fr in d["frames"]])) if d["frames"] else np.array([])
@@ -207,8 +239,11 @@ class Model:
         if key in self._Hcache:
             return fs, self._Hcache[key]
         fr, fn = self.T[shape]
-        T = build_tract(self.SC, fr, fn, fs, th, shape, self.grain).build()
+        T = build_tract(self.SC, fr, fn, fs, th, shape, self.grain, self.form).build()
         H = T.voiced()["H_tube"]
+        if self.form == "engine":    # the engine's output: the backward difference, not the derivative (Step 5)
+            SR = ENGINE_FORM["discrete"][0]; w = 2 * np.pi * fs
+            H = H * ((1 - np.exp(-1j * w / SR)) * SR) / (1j * w)
         if len(self._Hcache) > 2000:
             self._Hcache.clear()
         self._Hcache[key] = 20 * np.log10(np.abs(H) + 1e-30)
@@ -253,10 +288,12 @@ def param_names(th: Theta):
 STEPS = {"g": 0.01, "c": 0.02, "v": 0.01, "Rd": 0.02, "gain": 0.1, "mic_tilt": 0.1}
 
 
-def jacobian(model: Model, th: Theta, names):
-    """d(prediction)/d(theta) in error bars, per used harmonic (rows) and unknown (columns); central differences.
+def jacobian(model: Model, th: Theta, names, one_sided=False):
+    """d(prediction)/d(theta) in error bars, per used harmonic (rows) and unknown (columns); central differences
+    (one_sided: forward differences from theta, half the work, for the fits' search steps only).
     A per-shape or per-stretch unknown only touches its own shape's stretches."""
     obs = model.observed()
+    P0 = model.predict(th) if one_sided else None
     order = list(model.data)
     sig = np.concatenate([obs[s][1] for s in order])
     offs = np.cumsum([0] + [len(obs[s][0]) for s in order])
@@ -274,11 +311,12 @@ def jacobian(model: Model, th: Theta, names):
             h = STEPS[rest[1]]; shapes = {shape_of[rest[0]]}
         x0 = th.get(n)
         tp, tm = th.copy(), th.copy()
-        if kind == "v" and x0 - h < 0:            # the velum cannot be negative: one-sided at a shut velum
-            tp.set(n, x0 + h); tm.set(n, x0); den = h
+        if one_sided or (kind == "v" and x0 - h < 0):   # the velum cannot be negative: one-sided at a shut velum
+            tp.set(n, x0 + h); den = h
+            Pp, Pm = model.predict(tp, shapes), (P0 if one_sided else model.predict(tm, shapes))
         else:
             tp.set(n, x0 + h); tm.set(n, x0 - h); den = 2 * h
-        Pp, Pm = model.predict(tp, shapes), model.predict(tm, shapes)
+            Pp, Pm = model.predict(tp, shapes), model.predict(tm, shapes)
         for i, s in enumerate(order):
             if s in Pp:
                 J[offs[i]:offs[i + 1], j] = (Pp[s] - Pm[s]) / den / sig[offs[i]:offs[i + 1]]

@@ -25,14 +25,16 @@ SHAPE_OF = {0: "0_n", 1: "1_ã", 2: "2_n", 3: "3_ɐ˞", 4: "4_ɹ", 5: "5_m", 6: 
 RD_GRID = np.round(np.arange(0.3, 2.701, 0.05), 3)
 
 
-def setup(grain=4):
+def setup(grain=4, z=None, form="exact", edge_s=0.0):
+    """The model over his clip's numbers (or another recording's, z: Step 1's arrays of it); edge_s: leave out the
+    frames within edge_s of a join (see identify.his_stretches)."""
     sm = SC.stopped_model()
     template = {lab: (fr, fn) for lab, fr, fn in sm["sounds"]}
-    z = np.load(OUT / "step1_clip.npz")
-    data = I.his_stretches(z, SHAPE_OF)
-    model = I.Model(SC, template, data, grain=grain)
+    z = np.load(OUT / "step1_clip.npz") if z is None else z
+    data = I.his_stretches(z, SHAPE_OF, edge_s=edge_s)
+    model = I.Model(SC, template, data, grain=grain, form=form)
     th = I.Theta()
-    for lab in set(SHAPE_OF.values()):
+    for lab in sorted(set(SHAPE_OF.values())):         # sorted: the same order in every process
         th.shapes[lab] = dict(c=np.zeros(I.K_REGIONS), velum=float(template[lab][0]["velum"]))
     for st in data:
         th.stretches[st] = dict(Rd=1.0, gain=0.0)
@@ -117,12 +119,12 @@ def analyse(model, th, label):
     return out, J, names
 
 
-def main():
+def main(edge_s=0.0):
     t0 = time.time()
-    model, th = setup()
+    model, th = setup(edge_s=edge_s)
     fits = fit_pulses(model, th)
     print("pulses:", json.dumps(fits, ensure_ascii=False), flush=True)
-    res = dict(pulses=fits, sizes=[])
+    res = dict(pulses=fits, sizes=[], edge_s=edge_s)
     for s in (1.0, 1.5, 2.0):
         t = th.copy(); t.shared["scale"] = float(np.log(s))
         r, J, names = analyse(model, t, f"stopped model x {s}")
@@ -130,11 +132,12 @@ def main():
         print(json.dumps({k: v for k, v in r.items() if k in ("label", "unknowns", "values", "seconds", "shared_cr",
                                                                "shape_cr_free_median_db",
                                                                "shape_cr_if_shared_known_median_db")}), flush=True)
-        if s == 1.0:
+        if s == 1.0 and edge_s == 0:
             np.savez_compressed(ROOT / "out/onemouth/step7_J.npz", J=J, names=np.array(names))
     res["seconds"] = round(time.time() - t0)
-    json.dump(res, open(OUT / "step7_identify.json", "w"), indent=1, ensure_ascii=False)
+    name = "step7_identify.json" if edge_s == 0 else f"step7_identify_joins_out_{int(round(edge_s * 1000))}ms.json"
+    json.dump(res, open(OUT / name, "w"), indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":
-    main()
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else 0.0)

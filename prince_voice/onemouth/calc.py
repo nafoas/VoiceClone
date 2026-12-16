@@ -242,6 +242,28 @@ def _cap_terms(area, a, nlim=20000):
     return _CAP[key]
 
 
+_HEADC = {}
+
+
+def _head_cached(fn):
+    """The head's results depend only on (area, radius, angle, frequencies): kept, so a fit that moves only the
+    widths inside the tube does not recompute them (the same numbers, read-only)."""
+    def g(area, a, w, *args, **kw):
+        w = np.asarray(w, float)
+        key = (fn.__name__, float(area), float(a), args, tuple(sorted(kw.items())), w.tobytes())
+        r = _HEADC.get(key)
+        if r is None:
+            if len(_HEADC) > 512:
+                _HEADC.clear()
+            r = fn(area, a, w, *args, **kw)
+            r.setflags(write=False)
+            _HEADC[key] = r
+        return r
+    g.__name__ = fn.__name__; g.__doc__ = fn.__doc__
+    return g
+
+
+@_head_cached
 def sphere_cap_load(area, a, w, exact_all=False):
     """Acoustic impedance of a cap of `area` (uniform normal velocity) on a rigid sphere of radius a (Morse &
     Ingard 7.2): Z = (2 pi a^2 / A^2) sum_n (2n+1)/2 I_n^2 z_n, z_n = -j rho c h_n(ka) / h_n'(ka).
@@ -259,6 +281,7 @@ def sphere_cap_load(area, a, w, exact_all=False):
     return 2 * np.pi * a * a / area ** 2 * s
 
 
+@_head_cached
 def sphere_far(area, a, w, theta_deg, nmax=None):
     """Far-field sound of a cap on a rigid sphere at angle theta from the cap's axis, over a free monopole of the
     same flow (-> 1 at low frequency; the e^{-jkr}/r of the path removed)."""
