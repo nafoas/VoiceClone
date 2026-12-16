@@ -308,7 +308,40 @@ bars, rms and worst):
 against its own tube (the full pass, ~1-4 s per frame), or a fast pass must also solve the folds' motion, for
 example by harmonic balance of the whole folds and flow. That is not built yet.
 
-**Near the answer, with the folds** (`step7_folds_fisher.json`): (PENDING: running.)
+**6. Near the answer, with the folds: tried, and not a bound** (`step7_folds_fisher.json`,
+`step7_folds_fisher_stepcheck.json`).
+- **The test:** the Fisher information taken through the full pass itself.
+  - Every derivative is a pair of full-pass runs per frame (0.8 s each, read over the last 0.3 s), 7 sounds,
+    120 frames, 93 unknowns.
+  - The ɐ˞ and ɹ are left out: their folds never settle.
+  - The unknowns include the folds' push per stretch, their rest gap and damping. Each frame's stiffness is
+    whatever makes his pitch there.
+- **Its numbers look far tighter than with LF pulses** on the same frames: size 0.06 % (LF: 0.27 %), length
+  0.08 % (0.48 %), the inside of the m pinned to 2-12 dB (LF: not at all). That would be because the folds' pulse
+  also carries the tube's input impedance, a second view of the mouth.
+- **But the derivatives fail a step check.** Eight columns were recomputed at half the step:
+
+| Column | Step against half step | What it means |
+|---|---|---|
+| iː width (region 4) | agree to 5 %, correlation 0.999 | clean |
+| size, on the ũ | correlation 0.75; one frame's pitch jumps | mixed |
+| ũ width, m width, damping | correlated 0.94-0.998, but halving the step halves or quarters them | nonlinear at these steps |
+| ã width, the folds' rest gap | correlation 0.1-0.5, signs change frame to frame | noise |
+
+  Noise and nonlinearity both inflate a Fisher information. **So these bounds are not claimed.**
+- **What it does show:** with real folds, his sound responds to the mouth roughly in places. Near the folds'
+  thresholds and where they do not settle, a small change of mouth can change the folds' behaviour. A method that
+  needs smooth slopes (Fisher bounds, a downhill fit) cannot be trusted there. The game's elimination by margins
+  needs no slopes. The proof of uniqueness with the folds has to be done the game's way: blind recovery on folds-made
+  fakes (7.2).
+
+**7. The full pass can be cheaper** (`step7_warm_start.json`). In the game, a candidate's folds can start from a
+neighbour's settled state instead of from rest.
+- Run 0.2 s from a neighbour's state (a width ±0.9 dB, the size 2 %, even the ũ's folds moved onto the iː's tube),
+  they match a cold 0.8 s run to **0.001-0.003 error bars rms** (worst 0.008), the pitch to 0.003 %. That
+  includes the n near the folds' threshold.
+- Cost: 0.5-0.8 s per frame against 2-4.5 s cold: about 5× cheaper.
+- 0.12 s was enough on 5 of 7 sounds (the m and that n need 0.2 s).
 
 ## 7.4 Far from the answer: every size of mouth (`step7_profile.json`, `step7_profile.png`)
 
@@ -491,3 +524,19 @@ Together they ask the same question as blind recovery: does a mouth other than t
 6. **The grain is chosen by held-back cycles,** before the size is read (7.3).
    - Start at 4 regions per sound and go finer only while the held-back misfit falls.
    - Too fine lets the noise move the size by about 1 %.
+7. **The folds must be in the game, moving against each candidate's own tube** (7.5b).
+   - An LF pulse cannot stand in: read that way, a folds-made fake gives a mouth 3.5 % off in size.
+   - Freezing the folds' openings is not safe either: near their threshold the folds answer the tube strongly.
+   - **My fast-pass proposal (Step 4 report, section 6) is withdrawn as written:** a pulse family measured apart
+     from the mouth cannot judge mouths.
+   - **The options now, for Da Boss's call:**
+     - (a) no fast pass: the full pass for every candidate (~0.5-0.8 s per frame, each candidate's folds started
+       from a neighbour's settled state; 7.5b item 7);
+     - (b) a fast pass that solves the folds' motion and the flow together, by harmonic balance (the flow half
+       is built and exact). It would be checked against the full pass on fakes, and its measured error added to
+       its margin before it eliminates anything.
+8. **The proof of uniqueness with the folds must be blind recovery on folds-made fakes (7.2),** played the game's
+   way. With real folds his sound responds roughly to the mouth in places, so slope-based bounds cannot be trusted
+   (7.5b item 6).
+9. **A candidate's sound can be a spread.** Where its folds do not settle (as these folds on the template's ɹ and
+   ɐ˞), its own frame-to-frame variation must be added to his error bars.

@@ -1427,6 +1427,31 @@ docs/ONE_MOUTH_STEP7.md.
   - a few minutes to the summary's writer crashing half-way (numbers of the wrong type); the file was repaired
     with all 200 starts intact, and the writer now writes the file whole.
 
+**12-16 11:29 to 13:25 UTC: Step 7.5b, the real folds in place of the LF pulse** (docs/ONE_MOUTH_STEP7.md,
+section 7.5b). Within Step 7 (the workplan's fakes are "each with folds"); no new rule, nothing adopted.
+- **A fake made by the ledger's folds** (r5 on the known mouth's whole anatomy, tuned to his pitch at each of 131
+  frames), read with Step 7's LF model:
+  - the folds' flow carries ±5-14 dB ripples at the tube's resonances (the tube pushing back); the nearest LF
+    pulse is 3.7-6.5 dB rms off;
+  - the true mouth with its best LF pulses: 14.7× his noise, 33 % of values beyond 3 error bars;
+  - fitted with LF: size +3.5 % (21 error bars), widths moved a median 5.7 dB.
+  - **So the game must move each candidate's own folds against its own tube.** My fast-pass proposal (a pulse
+    family measured apart from the mouth) is withdrawn as written.
+- **These folds never settle on the template's ɹ and ɐ˞** (jitter 0.7-0.8 %, 3-5 dB from one 3-cycle frame to the
+  next, with no noise at all); on ũ, iː, n, m they are steadier than he is.
+- **A harmonic-balance flow solver** (one steady period at once, the tube as its impedances): it reproduces the
+  full pass's flow to 0.03-0.26 error bars rms.
+- **But the folds' motion depends on the tube.** With frozen openings, ũ and m are within 0.5 bars, iː and an n
+  within ~1.9, and an n near the folds' threshold misses by 26. No shortcut that freezes the folds is safe
+  everywhere.
+- **Near the answer with the folds** (the Fisher information through the full pass itself, 93 unknowns, 120
+  frames): the numbers look far tighter than with LF (size 0.06 % against 0.27 %). **But the derivatives fail a
+  half-step check:** clean on the iː, noise on the ã and the folds' rest gap, nonlinear on the ũ, m and damping.
+  **Not claimed as bounds.** With real folds his sound responds roughly to the mouth in places, so uniqueness with
+  the folds must be shown by blind recovery (the game's way), not by slopes.
+- **Warm starts:** a candidate's folds started from a neighbour's settled state match a cold run to 0.003 error
+  bars after 0.2 s. The full pass then costs 0.5-0.8 s per frame, about 5× less.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1466,6 +1491,17 @@ docs/ONE_MOUTH_STEP7.md.
    - **No look-alike mouth:** 200 blind starting mouths found none of another size or length that fits as well.
    - **But one downhill fit is not enough to find it** (1 of 200 did): the game's many candidates and rounds are
      needed.
+8. **Step 7.5b, his real folds in place of the textbook pulse** (docs/ONE_MOUTH_STEP7.md, 7.5b):
+   - **The folds' pulse carries his tube's own ripples,** which no textbook (LF) pulse can make. Judged with LF
+     pulses, a folds-made fake gives the wrong mouth (3.5 % off in size). So the game must move each candidate's
+     own folds against its own tube, as the workplan already says.
+   - **Freezing the folds' motion is not safe** (an n near the folds' threshold misses by 26 error bars), even
+     though a new solver for the flow alone is exact.
+   - These folds never settle on the template's ɹ and ɐ˞: a candidate's sound can be a spread, not one value.
+   - With the folds, his sound responds roughly to the mouth in places, so slope-based bounds fail (tried; not
+     claimed). Uniqueness with the folds must be shown by blind recovery, the game's own way.
+   - The full pass can start each candidate's folds from a neighbour's settled state: ~5× cheaper, the same
+     answer to 0.003 error bars.
    - **Two things the game must do:** make each join (the consonants are pinned only there), and carry the tube's
      length as its own unknown.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
@@ -1476,8 +1512,14 @@ docs/ONE_MOUTH_STEP7.md.
 - **Widening the error bars by the room's and codec's share (now backed by Step 7):** through a room or codec like
   his, the true mouth has 3-11 % of its values beyond 3 bars, so the margin would throw it out. I propose widening
   each error bar by the chain's measured share. That changes the yardstick, so it waits for your yes.
-- The fast pass (Step 4 report, section 6): as written ("any pulse at all") it can rule out no mouth. I propose
-  "any pulse real folds could make". It is not used until you say yes.
+- **The fast pass (Step 4 report, section 6), revised:** "any pulse at all" can rule out no mouth, and my
+  proposal "any pulse real folds could make" is withdrawn: Step 7.5b showed that the folds' pulse depends on the
+  mouth they push against. The options:
+  - (a) no fast pass: every candidate gets the full pass, about 0.5-0.8 s per frame with warm starts;
+  - (b) a fast pass that solves the folds' motion and the flow together (harmonic balance; the flow half is
+    built and exact), checked against the full pass on fakes, its measured error added to its margin.
+
+  Nothing is used until you say which.
 - The fixed engine (Step 5 report): 160 sections, and the sinus and pocket walls at their stated stiffness. Not used
   for his renders until you say yes.
 
