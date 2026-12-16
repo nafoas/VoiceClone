@@ -238,6 +238,8 @@ def _cap_terms(area, a, nlim=20000):
     t1 = (2 * n + 1) * In ** 2 / (2 * (n + 1))
     t2 = (2 * n + 1) * In ** 2 / (2 * (n + 1) ** 2 * np.maximum(2 * n - 1, 1))
     T1 = np.cumsum(t1[::-1])[::-1]; T2 = np.cumsum(t2[::-1])[::-1]     # sums from n to nmax
+    if len(_CAP) > 256:            # bounded: a fit visits thousands of opening areas (the values are unchanged)
+        _CAP.clear()
     _CAP[key] = (x0, nmax, In, T1, T2)
     return _CAP[key]
 

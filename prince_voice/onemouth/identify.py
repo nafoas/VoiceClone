@@ -63,6 +63,8 @@ def lf_flow_harmonics_t(timing, n):
     """|U_g| of harmonics 1..n of an LF flow with the given (Ra, Rk, Rg)."""
     key = tuple(round(float(v), 6) for v in timing)
     if key not in _LF_CACHE:
+        if len(_LF_CACHE) > 5000:      # bounded (a fit visits many pulse shapes; values unchanged)
+            _LF_CACHE.clear()
         E = lf_derivative(None, timing=timing)
         C = np.fft.rfft(E) / len(E)
         _LF_CACHE[key] = np.abs(C[1:200]) / (2 * np.pi * np.arange(1, 200))
@@ -73,6 +75,8 @@ def lf_flow_harmonics(Rd, n):
     """|U_g| of harmonics 1..n of the LF flow (relative; T0 = 1): the derivative's harmonics / (2 pi k)."""
     key = round(float(Rd), 6)
     if key not in _LF_CACHE:
+        if len(_LF_CACHE) > 5000:      # bounded (a fit visits many pulse shapes; values unchanged)
+            _LF_CACHE.clear()
         E = lf_derivative(Rd)
         C = np.fft.rfft(E) / len(E)
         _LF_CACHE[key] = np.abs(C[1:200]) / (2 * np.pi * np.arange(1, 200))

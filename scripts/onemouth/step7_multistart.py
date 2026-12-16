@@ -174,6 +174,8 @@ def main(n=40, workers=4, first=0):
     t0 = time.time()
     rows = []
     seeds = ([-1] if first == 0 else []) + list(range(first, first + n))
+    if os.environ.get("MS_SEEDS"):                     # rerun only these (e.g. ones a stopped run left out)
+        seeds = [int(x) for x in os.environ["MS_SEEDS"].split(",")]
     path = OUT / "step7_multistart.json"
     with mp.get_context("spawn").Pool(workers) as p:
         for r in p.imap_unordered(_job, seeds):
