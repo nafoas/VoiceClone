@@ -39,7 +39,7 @@ is the first place to look for the missing detail.
 
 | Part | Rung chosen | Its unknowns, for the clip to decide | Stand-in? |
 |---|---|---|---|
-| **Engine grain** | 176.4 kHz; **160 slices (0.6 mm) for a smooth mouth** (Step 4); side pockets placed to the millimetre | none | no |
+| **Engine grain** | 176.4 kHz; **160 slices (0.6 mm) for a smooth mouth** (Step 4; the engine's 160-section build, Step 5); **the side spaces' walls at their own stiffness** (Step 5); side pockets placed to the millimetre | none | no |
 | **Folds** | r5: 3D body-and-cover tissue; airflow from the M5 measurements; the jet's turbulent push | fold shape (cover depth, thickness, slope), stiffness, size, push | yes: linear tissue, idealized section, 1D air per strip |
 | **Walls** | Separate yielding walls (mass, loss, stiffness) for the throat, the mouth and the nose | 9 wall values | yes: layered tissue from scans not available |
 | **Windpipe and lungs** | A branching airway tree (equivalent tube, per-slice loss) ending in lung tissue | its size, losses **and walls** (Step 4) | yes: Weibel's symmetric human tree, scaled |
@@ -61,6 +61,17 @@ is the first place to look for the missing detail.
   ɕ 4.0, ɹ 2.8, ũ 2.1; beyond 1 bar over up to 46 % of the band). Halving a smooth tube changes nothing beyond
   1 bar from 160 slices on (80 vs 160: 1.5 bars in the 2nd n; 160 vs 320: at most 0.66). **160 slices.** The engine
   needs a 160-slice build to play a smooth mouth (Step 5).
+- **Step 5 (the engine against the physics, `docs/ONE_MOUTH_STEP5.md`):**
+  - The engine as used was 3.1-4.8 bars off his smooth mouth's physics. The two big causes:
+    - the 40 steps (2.3-4.3 bars);
+    - a VocalTractLab rule that stiffens every wall narrower than 1 cm² by 1/area. A sinus's "area" is its neck's,
+      so its whole cavity wall was 68-100× stiffer than stated (0.9-4.8 bars, mostly at 100-700 Hz).
+  - The same rule on the tube's own narrow walls is negligible (≤ 0.18 bars).
+  - Fixed: a 160-section build, and an option giving the side spaces' walls their own stiffness (both [bun]; the
+    normal engine bit-identical). With both, 9 of 10 sounds are within 0.5-1.2 bars of the physics.
+  - **The nose's 19 lumped sections** shift the 2nd n's deep 5.6 kHz notch (24 dB) by enough for 3 bars. A finer
+    nose is the fix, if his clip can see that notch (Step 6).
+  - **The time step** at 176.4 kHz costs up to 1.1 bars. 352.8 kHz cuts that about 4×.
 - **Step 4:** the airway tree's walls move its first resonance by up to +170 Hz (human size: 360 Hz rigid, 530 Hz
   with the engine's windpipe wall). They join the windpipe's unknowns.
 
@@ -86,7 +97,7 @@ is the first place to look for the missing detail.
 - With his folds open 83-100 % of each cycle, each step (none, tube, tree, soft tree) moves his harmonics 6-22
   bars. It also moves his folds' own pulse: H1-H2 by 5-9 dB, and the pitch by up to 12 %.
 - A plain tube, with its length, width, lung reflection and loss all free, stays 1.3-6.1 bars rms from the tree.
-- **Flag for Step 5:** the windpipe's values and the folds' may trade against each other in the clip.
+- **Flag for Step 7.5 (the confounds):** the windpipe's values and the folds' may trade against each other in the clip.
 
 ### Nose and sinuses (3d)
 - Each step (septum, labyrinth, sinuses) moves n, m and ũ 4-8 bars; ã under 1.8 bars.
@@ -118,7 +129,7 @@ is the first place to look for the missing detail.
 ## What the calculator (Step 4) needs that the engine does not have yet
 
 **Step 4 status:** the calculator (`prince_voice/onemouth/calc.py`) has all five below, plus 160 slices; the full
-pass (`hybrid.py`) couples r5 to it. The engine has none of them yet. Each, when added, is a [bun] engine option;
+pass (`hybrid.py`) couples r5 to it. The engine has none of items 1-5 yet (item 6 done in Step 5). Each, when added, is a [bun] engine option;
 the default build renders bit-identically.
 1. The airway tree under the folds: an equivalent tube with a loss per slice. VocalTractLab's windpipe is one tube.
 2. The hiss rule scaled to his size: noise corners × 1/size, area thresholds × size².
@@ -126,7 +137,8 @@ the default build renders bit-identically.
 4. The folds: r5 (3D tissue) coupled to the tube. In the fold simulator it is already coupled to plain tubes.
 5. More side-pocket slots: the cheek, the sinuses' chambers and the dorsal conchal sinuses already fill most of them,
    and the tube's side branches (beside the larynx, under the tongue, between the teeth) need their own.
-6. 160 slices (Step 4).
+6. 160 slices (Step 4). **Done in Step 5:** a 160-section [bun] build, and the side spaces' walls at their own
+   stiffness (an option).
 - Already in the engine: walls per region (throat, mouth, nose), the full measured nose, side pockets, and the
   176.4 kHz grain.
 
@@ -136,7 +148,7 @@ the default build renders bit-identically.
 - His size: the clip decides it (rules suspended, Da Boss 12-15). Every scaled stand-in (airway tree, nose, hiss
   corners) scales with the size found.
 
-## Identifiability flags, for Step 5
+## Identifiability flags, for Step 7.5 (the confounds)
 - The microphone's angle against the folds' high-frequency fall: both tilt the top of the spectrum.
 - The windpipe's values against the folds' settings.
 - The wall values against the nose's losses: both damp the hum.

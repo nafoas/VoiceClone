@@ -330,8 +330,9 @@ class Losses:
     ref_area: float = 3.0            # cm2: q x sqrt(ref / A) as the tube narrows (0: off)
     slit: float = 0.01               # cm: below this half-axis a section's steady friction is a slit's (engine)
     sqrt_s: str = "exact"            # "exact" or "engine" (the engine's sum of first-order terms)
-    stiffen_narrow: bool = False     # the engine's rule (TdsModel::setTube): a section narrower than 1 cm2 has its
-                                     # wall stiffness / max(A, 0.01); a side space by its NECK's area
+    stiffen_narrow: object = False   # the engine's rule (TdsModel::setTube): a section narrower than 1 cm2 has its
+                                     # wall stiffness / max(A, 0.01); a side space by its NECK's area.
+                                     # True / "all", or "tube" / "sides" only (to split its effect)
 
 
 def _sqrt_s_engine(w):
@@ -384,7 +385,7 @@ class Builder:
         circ = 2 * np.sqrt(np.pi * A)
         if p.wall is not None:
             M, B, K = (np.broadcast_to(np.asarray(v, float), (S,)) for v in p.wall)
-            if self.loss.stiffen_narrow:
+            if self.loss.stiffen_narrow in (True, "all", "tube"):
                 K = K / np.minimum(np.maximum(A, 0.01), 1.0)
             # wall admittance per cm of tube: circ / (jw M + B + K / jw)
             yw = circ[:, None] / (1j * w * M[:, None] + B[:, None] + K[:, None] / (1j * w))
@@ -555,7 +556,7 @@ class Builder:
         Cc = s.V / (RHO * C * C)
         surf = 4 * np.pi * (3 * s.V / (4 * np.pi)) ** (2 / 3) * s.surface
         M, B, K = s.wall
-        if self.loss.stiffen_narrow:
+        if self.loss.stiffen_narrow in (True, "all", "sides"):
             K = K / min(max(s.neck_A, 0.01), 1.0)
         Zw = 1j * w * M / surf + B / surf + K / (1j * w * surf)
         cav = self.net.node(1j * w * Cc + 1.0 / Zw)

@@ -1335,6 +1335,33 @@ docs/ONE_MOUTH_STEP4.md. Going on to Step 5.
 - A first look at Step 5: the calculator in engine mode against the engine is within 0.01 dB on plain tubes. On his
   sounds it is 0.2-0.6 bars rms, with an unexplained ~1 dB tilt at 100-250 Hz.
 
+**12-16 01:25 to 02:05 UTC: One mouth Step 5: the calculator against the engine.** A REPORT point:
+docs/ONE_MOUTH_STEP5.md. Going on to Step 6.
+- **The ~1 dB low tilt found:** a VocalTractLab rule stiffens every wall narrower than 1 cm² by 1/area. A sinus's
+  "area" is its neck's, so each sinus's whole cavity wall was 68-100× stiffer than stated. With that rule and the
+  engine's time stepping, the calculator matches the engine's whole ũ within 0.06 bars.
+- **300 random tubes:** the calculator in engine form against the engine, median worst 0.03 bars. All 271 with walls
+  or losses pass every test.
+  - The 11 failures are all rigid with every loss off.
+  - With a 4 s record, 5 pass.
+  - In the other 6, the lossless settings differ by a hair of damping on 3-45 Hz-wide resonances. A real mouth's are
+    50-300 Hz wide.
+- **The engine as used was 3.1-4.8 bars off his smooth mouth's physics** on his 10 sounds:
+  - 40 steps: up to 4.3 bars;
+  - sinus walls: up to 4.8;
+  - network: up to 1.8;
+  - time step: up to 1.1.
+- **Fixed in the engine ([bun]; the normal build bit-identical by SHA-256):**
+  - an option for the side spaces' walls to keep their own stiffness;
+  - a 160-section build. Two bugs blocked it:
+    - the solver's fixed capacity;
+    - side-space codes colliding with sections ≥ 100, which put the cheek in the nose.
+  - With these, 9 of 10 sounds are within 0.5-1.2 bars. The 2nd n's deep 5.6 kHz notch is 4.8 bars off: the nose's
+    19 sections. Step 6 checks whether his clip can see it.
+  - The fixed engine runs at 9× real time.
+- **Needs Da Boss's OK (RULE ZERO):** rendering him with the fixed engine. Not used for his renders until he answers.
+- Not claimed as the squeak's cause: no listening A/B isolates it.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1359,12 +1386,20 @@ to yet: listening comes at Step 8.
    - It gives any mouth's exact sound in 8 ms: about 80,000 mouths an hour.
    - The folds (r5) are coupled to it for the full pass.
    - It found that a smooth mouth needs 160 slices, where the engine has 40 steps.
-5. **Next, Step 5:** the calculator against the engine, hundreds of tubes. It may find the squeak.
+5. **Step 5, the calculator against the engine** (docs/ONE_MOUTH_STEP5.md):
+   - They agree: 271 of 271 random tubes with walls or losses pass.
+   - But the engine as used was 3-5 error bars off his smooth mouth's physics: its 40 steps, and a rule that made
+     his sinus walls 68-100× too stiff.
+   - Both are fixed in the engine (a 160-section build and a new option). He is within about 1 error bar on 9 of
+     his 10 sounds.
+6. **Next, Step 6:** all the measurements of his clip, at the finest grain.
 
 **Your calls, when you're back:**
-- Steps 3 and 4 were report points. I treated them as reports, as you asked, and kept going.
+- Steps 3, 4 and 5 were report points. I treated them as reports, as you asked, and kept going.
 - The fast pass (Step 4 report, section 6): as written ("any pulse at all") it can rule out no mouth. I propose
   "any pulse real folds could make". It is not used until you say yes.
+- The fixed engine (Step 5 report): 160 sections, and the sinus and pocket walls at their stated stiffness. Not used
+  for his renders until you say yes.
 
 ### Earlier (12-08 and before)
 

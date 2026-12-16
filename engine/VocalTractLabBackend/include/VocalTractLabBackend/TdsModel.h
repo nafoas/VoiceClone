@@ -63,9 +63,11 @@ public:
   static const int NOISE_BUFFER_MASK = 7;
 
   // Max. number of non-zero places per row in the matrix when it is saved in symmetric envelope structure (for cholesky factorization)
-  static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC_ENVELOPE = 96;   // [bun] 57 -> 80 (room for the second passage) -> 96 (8 pockets)
+  // [bun] 57 -> 80 (room for the second passage) -> 96 (8 pockets); a finer-sliced build (Tube.h BUN_*_SECTIONS)
+  // needs room for the nose's link back over the extra sections: + 2 per section beyond 40 (40 sections: 96, as before)
+  static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC_ENVELOPE = 96 + 2 * (Tube::NUM_PHARYNX_MOUTH_SECTIONS - 40);
   // Max. number of non-zero places per	column in the matrix when it is saved in symmetric envelope structure (for cholesky factorization)
-  static const int MAX_CONCERNED_MATRIX_ROWS_SYMMETRIC_ENVELOPE = 40;      // [bun] 10 -> 24 -> 40 (8 pockets)
+  static const int MAX_CONCERNED_MATRIX_ROWS_SYMMETRIC_ENVELOPE = 40 + 2 * (Tube::NUM_PHARYNX_MOUTH_SECTIONS - 40);      // [bun] 10 -> 24 -> 40 (8 pockets); likewise
 
   // Max. number of non-zero places per row in the symmetric saved matrix
   static const int MAX_CONCERNED_MATRIX_COLUMNS_SYMMETRIC = 3;
@@ -269,6 +271,10 @@ public:
   /// [bun] Sound leaves through the walls of the whole pharynx and mouth (the volume each yielding wall section
   /// moves), instead of VocalTractLab's single throat patch. Off by default (VocalTractLab's behaviour).
   bool wallRadiation;
+  /// [bun] A side space's (sinus', pocket's) cavity wall keeps its own stiffness. VocalTractLab stiffens the wall of
+  /// every section narrower than 1 cm2 by 1/area (max x100), and a side space's area is its NECK's, so its cavity
+  /// wall became 68-100x stiffer than stated (ONE_MOUTH Step 5). Off by default (VocalTractLab's behaviour).
+  bool sideWallsOwnStiffness;
   /// [bun] the pharynx-mouth section each side pocket hangs off (-1 = none); set with setPocketCoupling
   int pocketCoupling[Tube::NUM_POCKET_SECTIONS];
   void setPocketCoupling(const int *coupling);
@@ -284,6 +290,10 @@ public:
   double sideLossFactor[Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS];
   double sideSurfaceFactor[Tube::NUM_SINUS_SECTIONS + Tube::NUM_POCKET_SECTIONS];
   int sideCodeToSection(int code) const;   // -1 if invalid
+  /// [bun] The side codes' base: B+k nose section k, 2B+k second passage, 3B+k behind sinus k, 4B+k behind pocket k;
+  /// a tube section's own number is a code below B. B = 100 (as always) unless a finer build has 100 or more tube
+  /// sections, then 1000 (ONE_MOUTH Step 5: at 160 sections, mouth section 115 was read as nose section 15).
+  static const int SIDE_CODE_BASE = (Tube::NUM_PHARYNX_MOUTH_SECTIONS < 100) ? 100 : 1000;
   bool isSideSection(int section) const { return ((section >= Tube::FIRST_SINUS_SECTION) && (section <= Tube::LAST_SINUS_SECTION)) ||
     ((section >= Tube::FIRST_POCKET_SECTION) && (section <= Tube::LAST_POCKET_SECTION)); }   // [bun] a Helmholtz space
   bool isNoseSection(int section) const { return ((section >= Tube::FIRST_NOSE_SECTION) && (section <= Tube::LAST_NOSE_SECTION)) ||

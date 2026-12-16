@@ -1,0 +1,302 @@
+{
+ "0_n": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4330.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 4.45,
+   "rms": 0.683,
+   "share_over_1": 0.069,
+   "at_Hz": 230.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4330.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 0.8,
+   "rms": 0.186,
+   "share_over_1": 0.0,
+   "at_Hz": 7975.0,
+   "finite": true
+  }
+ },
+ "1_\u00e3": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.07,
+   "rms": 0.012,
+   "share_over_1": 0.0,
+   "at_Hz": 4385.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 0.94,
+   "rms": 0.228,
+   "share_over_1": 0.0,
+   "at_Hz": 7285.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.07,
+   "rms": 0.012,
+   "share_over_1": 0.0,
+   "at_Hz": 4385.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 0.94,
+   "rms": 0.192,
+   "share_over_1": 0.0,
+   "at_Hz": 7285.0,
+   "finite": true
+  }
+ },
+ "2_n": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4355.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 4.77,
+   "rms": 0.686,
+   "share_over_1": 0.067,
+   "at_Hz": 5600.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4355.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 4.77,
+   "rms": 0.516,
+   "share_over_1": 0.044,
+   "at_Hz": 5600.0,
+   "finite": true
+  }
+ },
+ "3_\u0250\u02de": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.013,
+   "share_over_1": 0.0,
+   "at_Hz": 4345.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 1.47,
+   "rms": 0.343,
+   "share_over_1": 0.044,
+   "at_Hz": 150.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.013,
+   "share_over_1": 0.0,
+   "at_Hz": 4345.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 1.17,
+   "rms": 0.242,
+   "share_over_1": 0.017,
+   "at_Hz": 7615.0,
+   "finite": true
+  }
+ },
+ "4_\u0279": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.09,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4350.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 3.33,
+   "rms": 0.545,
+   "share_over_1": 0.041,
+   "at_Hz": 200.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.09,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4350.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 1.02,
+   "rms": 0.23,
+   "share_over_1": 0.008,
+   "at_Hz": 7350.0,
+   "finite": true
+  }
+ },
+ "5_m": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4320.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 3.76,
+   "rms": 0.43,
+   "share_over_1": 0.027,
+   "at_Hz": 50.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4320.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 0.52,
+   "rms": 0.167,
+   "share_over_1": 0.0,
+   "at_Hz": 4805.0,
+   "finite": true
+  }
+ },
+ "6_\u0169": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.07,
+   "rms": 0.013,
+   "share_over_1": 0.0,
+   "at_Hz": 4385.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 3.56,
+   "rms": 0.586,
+   "share_over_1": 0.066,
+   "at_Hz": 250.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.07,
+   "rms": 0.013,
+   "share_over_1": 0.0,
+   "at_Hz": 4385.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 0.92,
+   "rms": 0.205,
+   "share_over_1": 0.0,
+   "at_Hz": 7470.0,
+   "finite": true
+  }
+ },
+ "7_n": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4320.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 3.7,
+   "rms": 0.453,
+   "share_over_1": 0.027,
+   "at_Hz": 50.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4320.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 0.95,
+   "rms": 0.234,
+   "share_over_1": 0.0,
+   "at_Hz": 5405.0,
+   "finite": true
+  }
+ },
+ "8_i\u02d0": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.013,
+   "share_over_1": 0.0,
+   "at_Hz": 4325.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 1.97,
+   "rms": 0.382,
+   "share_over_1": 0.031,
+   "at_Hz": 205.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.013,
+   "share_over_1": 0.0,
+   "at_Hz": 4325.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 0.9,
+   "rms": 0.221,
+   "share_over_1": 0.0,
+   "at_Hz": 7775.0,
+   "finite": true
+  }
+ },
+ "9_\u0255": {
+  "as_vocaltractlab_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4345.0,
+   "finite": true
+  },
+  "as_vocaltractlab_vs_physics": {
+   "worst": 4.78,
+   "rms": 0.731,
+   "share_over_1": 0.069,
+   "at_Hz": 200.0,
+   "finite": true
+  },
+  "own_side_walls_vs_calc_engine_form": {
+   "worst": 0.08,
+   "rms": 0.014,
+   "share_over_1": 0.0,
+   "at_Hz": 4345.0,
+   "finite": true
+  },
+  "own_side_walls_vs_physics": {
+   "worst": 0.83,
+   "rms": 0.194,
+   "share_over_1": 0.0,
+   "at_Hz": 7210.0,
+   "finite": true
+  }
+ }
+}

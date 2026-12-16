@@ -2618,13 +2618,14 @@ int vtlSetPockets(int *coupling, double *neckArea, double *neckLength, double *v
   }
   for (int i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // off the mouth from the velum on (the solver's band), or the nose
   {
-    if (coupling[i] >= 400)   // [bun] behind another pocket: not itself, and the chain must end on the mouth, nose or a sinus
+    const int B = TdsModel::SIDE_CODE_BASE;   // [bun] 100 in the 40-section engine
+    if (coupling[i] >= 4 * B)   // [bun] behind another pocket: not itself, and the chain must end on the mouth, nose or a sinus
     {
       int k = coupling[i], steps = 0;
-      while (k >= 400) { k -= 400; if ((k >= Tube::NUM_POCKET_SECTIONS) || (++steps > Tube::NUM_POCKET_SECTIONS)) { return 2; } k = coupling[k]; }
+      while (k >= 4 * B) { k -= 4 * B; if ((k >= Tube::NUM_POCKET_SECTIONS) || (++steps > Tube::NUM_POCKET_SECTIONS)) { return 2; } k = coupling[k]; }
       if (k < 0) { return 2; }
     }
-    if (coupling[i] >= 100) { if (tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; } continue; }   // [bun] 100+k / 200+k / 300+k / 400+k
+    if (coupling[i] >= B) { if (tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; } continue; }   // [bun] B+k / 2B+k / 3B+k / 4B+k
     if (coupling[i] >= 0 && (coupling[i] < Tube::NUM_PHARYNX_SECTIONS || coupling[i] >= Tube::NUM_PHARYNX_MOUTH_SECTIONS - 1)) { return 2; }
   }
   tube->setPockets(coupling, neckArea, neckLength, volume);
@@ -2643,7 +2644,7 @@ int vtlSetSinusCoupling(int *coupling)
   }
   for (int i = 0; i < Tube::NUM_SINUS_SECTIONS; i++)
   {
-    if (coupling[i] >= 300) { return 2; }   // sinuses hang on the nose; chambers behind them are pockets (300+k)
+    if (coupling[i] >= 3 * TdsModel::SIDE_CODE_BASE) { return 2; }   // sinuses hang on the nose; chambers behind them are pockets (3B+k)
     if (coupling[i] >= 0 && tdsModel->sideCodeToSection(coupling[i]) < 0) { return 2; }
   }
   tdsModel->setSinusCoupling(coupling);
@@ -2732,6 +2733,17 @@ int vtlTdsSetWallRadiation(bool on)
     return 1;
   }
   tdsModel->wallRadiation = on;
+  return 0;
+}
+
+int vtlTdsSetSideWallsOwnStiffness(bool on)   // [bun]
+{
+  if (!vtlApiInitialized)
+  {
+    printf("Error: The API has not been initialized.\n");
+    return 1;
+  }
+  tdsModel->sideWallsOwnStiffness = on;
   return 0;
 }
 

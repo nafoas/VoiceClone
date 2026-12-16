@@ -272,13 +272,17 @@ def _fine(Ls, As, g):
 
 def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=None, tree_wall=(0.25, 1000.0, 1e5),
                 sqrt_s="exact", lining=None, sides=True, wall_radiation=True, lossy=True, stiffen=False,
-                discrete=None):
+                discrete=None, walls=None, nose_grain="same", slicing="equal"):
     """One of the stopped model's sounds as a calculator Tract, part for part as the engine wires it.
     grain None: the engine's own 40 sections (stepped). grain g: the width joined smoothly (PCHIP through the
     sections' middles) and cut into 40 g equal slices; the nose's sections and the airway tree cut g times finer.
     sides / wall_radiation / lossy False: without the sinuses and pockets / the walls' sound / the [bun] losses
     (and the nostril damping they gate), for Step 5's ladder. stiffen: the engine's narrow-section wall stiffening;
-    discrete: (fs, theta), the engine's time stepping (Step 5)."""
+    discrete: (fs, theta), the engine's time stepping (Step 5). walls: None (the model's), "rigid" (none anywhere,
+    side spaces included: the engine's soft-walls option off) or one (M, B, K) for the tube and the nose.
+    nose_grain: "same" (as grain) or None (the nose's own 19 + 15 sections: a finer engine build keeps them).
+    slicing: "equal" (40 g equal slices) or "per_section" (each of the 40 sections cut in g: a finer engine build's
+    slices, the nose and pockets where the 40-section engine has them)."""
     B, D = _SM["B"], _SM["D"]
     L40 = np.asarray(fr["lengths"], float); A40 = np.maximum(np.asarray(fr["areas"], float), 1e-4)
     ends = np.cumsum(L40); mids = ends - 0.5 * L40; total = ends[-1]
@@ -288,10 +292,17 @@ def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=N
         A, L, sec = A40, L40, np.arange(40)
     else:
         from scipy.interpolate import PchipInterpolator
-        N = 40 * grain; L = np.full(N, total / N); xc = (np.arange(N) + 0.5) * total / N
+        N = 40 * grain
+        L = np.full(N, total / N) if slicing == "equal" else np.repeat(L40 / grain, grain)
+        xc = np.cumsum(L) - 0.5 * L
         A = np.maximum(PchipInterpolator(mids, A40)(np.clip(xc, mids[0], mids[-1])), 1e-4)
         sec = np.minimum(np.searchsorted(ends, xc), 39)
-    if bun_walls:
+    side_wall = K.SIDE_WALL
+    if walls == "rigid":
+        wall, nose_wall, side_wall = None, None, (0.0, 0.0, 1e30)
+    elif walls is not None:
+        wall = nose_wall = tuple(float(x) for x in walls)
+    elif bun_walls:
         wall = (m40[sec], r40[sec], k40[sec])
     else:   # each region's factors on the area-scaled wall (bun3.walls), slice by slice
         c40 = B._ck8(A40); cs = B._ck8(A)
@@ -306,9 +317,10 @@ def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=N
     split, l2, a2 = fn["nose2"]
     lin, damp = float(fn["lining"] if lining is None else lining), float(B.NOSTRIL) if lossy else 0.0
     lk = "bun" if lossy else "none"
-    dL, dA = _fine(nl[:split + 1], na[:split + 1], grain)
-    lL, lA = _fine(nl[split + 1:], na[split + 1:], grain)
-    rL, rA = _fine(l2, a2, grain)
+    ng = grain if nose_grain == "same" else nose_grain
+    dL, dA = _fine(nl[:split + 1], na[:split + 1], ng)
+    lL, lA = _fine(nl[split + 1:], na[split + 1:], ng)
+    rL, rA = _fine(l2, a2, ng)
     duct = K.Pipe(dA, dL, wall=nose_wall, loss=lk, lining=lin, end="closed", name="duct")
     left = K.Pipe(lA, lL, wall=nose_wall, loss=lk, lining=lin, end="radiate", damping=damp, name="nostril_L")
     right = K.Pipe(rA, rL, wall=nose_wall, loss=lk, lining=lin, end="radiate", damping=damp, name="nostril_R")
@@ -317,9 +329,9 @@ def from_engine(fr, fn, f, grain=None, mode="exact", head=None, sub="tree", Zg=N
     tube.kids.append((float(ends[PHARYNX - 1]), duct))
     duct.kids += [(float(duct_ends[-1]), left), (float(duct_ends[-1]), right)]
     # side spaces: sinuses (4 slots) and pockets, at the end of their host section (where the engine joins them)
-    sins = [K.Side(a_, l_, v_, surface=float(sf), name=f"sinus{k}")
+    sins = [K.Side(a_, l_, v_, surface=float(sf), wall=side_wall, name=f"sinus{k}")
             for k, ((a_, l_, v_), sf) in enumerate(zip(fn["sinuses"], fn["surface"]))]
-    pocks = [(c, K.Side(a_, l_, v_, name=f"pocket{j}")) for j, (c, a_, l_, v_) in enumerate(fn["pockets"])]
+    pocks = [(c, K.Side(a_, l_, v_, wall=side_wall, name=f"pocket{j}")) for j, (c, a_, l_, v_) in enumerate(fn["pockets"])]
 
     def host(code, side):
         if 0 <= code < 100:

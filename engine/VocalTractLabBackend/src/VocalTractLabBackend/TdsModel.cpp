@@ -58,6 +58,7 @@ TdsModel::TdsModel()
   minEllipseHalfAxis_cm = 0.6;   // [bun] settable: vtlTdsSetSlitHalfWidth
   noseChannelHalfGap_cm = 0.0;   // [bun] off: settable with vtlTdsSetNoseChannel
   wallRadiation = false;         // [bun] settable: vtlTdsSetWallRadiation
+  sideWallsOwnStiffness = false; // [bun] settable: vtlTdsSetSideWallsOwnStiffness
   bunLosses = false; bunLossQ = 4.0; bunLossRefArea = 0.0; bunNoseLossFactor = 1.0; bunNostrilDamping = 0.0; bunLossN = 0;
   for (int s_ = 0; s_ < Tube::NUM_SECTIONS; s_++)
   {
@@ -154,7 +155,7 @@ void TdsModel::initModel()
   for (i = 0; i < Tube::NUM_POCKET_SECTIONS; i++)   // [bun] side pockets: off their mouth (or nose) section, or on nothing
   {
     branchCurrent[Tube::FIRST_POCKET_SECTION + i].sourceSection =
-      pocketCoupling[i] < 0 ? -1 : (pocketCoupling[i] < 100 ? Tube::FIRST_PHARYNX_SECTION + pocketCoupling[i] : sideCodeToSection(pocketCoupling[i]));
+      pocketCoupling[i] < 0 ? -1 : (pocketCoupling[i] < SIDE_CODE_BASE ? Tube::FIRST_PHARYNX_SECTION + pocketCoupling[i] : sideCodeToSection(pocketCoupling[i]));
   }
 
   // [bun] the second nasal passage: off a nose section (the septum's start), or unwired
@@ -795,7 +796,7 @@ void TdsModel::setTube(Tube *tube, bool filtering)
     // even during complete closures. This may cause artifacts.
 
     const double CRITICAL_AREA_CM2 = 1.0;
-    if (target->area < CRITICAL_AREA_CM2)
+    if ((target->area < CRITICAL_AREA_CM2) && !(sideWallsOwnStiffness && isSideSection(i)))   // [bun] option
     {
       double a = target->area / CRITICAL_AREA_CM2;
       // Maximal stiffness increase is by a factor of 100.
@@ -2773,11 +2774,12 @@ void TdsModel::bunThermal(int section)
 
 int TdsModel::sideCodeToSection(int code) const   // [bun]
 {
-  if ((code >= 100) && (code < 100 + Tube::NUM_NOSE_SECTIONS)) { return Tube::FIRST_NOSE_SECTION + code - 100; }
-  if ((code >= 200) && (code < 200 + Tube::NUM_NOSE2_SECTIONS)) { return Tube::FIRST_NOSE2_SECTION + code - 200; }
-  // a chamber behind another side space (its neck = the opening between the two): 300+k = sinus k, 400+k = pocket k
-  if ((code >= 300) && (code < 300 + Tube::NUM_SINUS_SECTIONS)) { return Tube::FIRST_SINUS_SECTION + code - 300; }
-  if ((code >= 400) && (code < 400 + Tube::NUM_POCKET_SECTIONS)) { return Tube::FIRST_POCKET_SECTION + code - 400; }
+  const int B = SIDE_CODE_BASE;   // 100 in the 40-section engine
+  if ((code >= B) && (code < B + Tube::NUM_NOSE_SECTIONS)) { return Tube::FIRST_NOSE_SECTION + code - B; }
+  if ((code >= 2 * B) && (code < 2 * B + Tube::NUM_NOSE2_SECTIONS)) { return Tube::FIRST_NOSE2_SECTION + code - 2 * B; }
+  // a chamber behind another side space (its neck = the opening between the two): 3B+k = sinus k, 4B+k = pocket k
+  if ((code >= 3 * B) && (code < 3 * B + Tube::NUM_SINUS_SECTIONS)) { return Tube::FIRST_SINUS_SECTION + code - 3 * B; }
+  if ((code >= 4 * B) && (code < 4 * B + Tube::NUM_POCKET_SECTIONS)) { return Tube::FIRST_POCKET_SECTION + code - 4 * B; }
   return -1;
 }
 

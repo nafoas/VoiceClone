@@ -849,6 +849,8 @@ C_EXPORT int vtlTdsSetNoseChannel(double halfGap_cm);   // [bun]
 // [bun] Sound leaves through the yielding walls of the whole pharynx and mouth (each section's wall volume
 // flow), instead of VocalTractLab's single throat patch. Default off.
 C_EXPORT int vtlTdsSetWallRadiation(bool on);
+// [bun] The side spaces' cavity walls keep their own stiffness (not stiffened by their necks' area). Default off.
+C_EXPORT int vtlTdsSetSideWallsOwnStiffness(bool on);
 // [bun] The synthesizer output's band limit in Hz (VocalTractLab's own: 12000).
 C_EXPORT int vtlSetOutputBandwidth(double bandwidth_hz);
 // [bun] (diagnostics) how much of each exit the flow render hears: mouth, nostrils, walls (default 1, 1, 1).
