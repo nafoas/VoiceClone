@@ -1,0 +1,141 @@
+{
+ "6_ũ_widths": {
+  "stretch": "6",
+  "frame": 5,
+  "f0": {
+   "A": 267.98304737506015,
+   "B": 268.4273242076115,
+   "B_fixed": 267.98304651397365
+  },
+  "tube_change_A_vs_B": {
+   "rms_bars": 0.44525780032824075,
+   "worst_bars": 1.1818288172616846,
+   "rms_db": 1.0903162283592092
+  },
+  "fixed_opening_Bprime_vs_B": {
+   "rms_bars": 0.13903847263300992,
+   "worst_bars": 0.3865099780232432,
+   "rms_db": 0.4155040526109621
+  },
+  "seconds": {
+   "full_pass": 6.95,
+   "fixed_opening": 1.06
+  }
+ },
+ "6_ũ_size": {
+  "stretch": "6",
+  "frame": 5,
+  "f0": {
+   "A": 267.98304737506015,
+   "B": 267.6189499274175,
+   "B_fixed": 267.9830465478842
+  },
+  "tube_change_A_vs_B": {
+   "rms_bars": 0.9178966895775015,
+   "worst_bars": 1.5606776098880706,
+   "rms_db": 3.186014438482611
+  },
+  "fixed_opening_Bprime_vs_B": {
+   "rms_bars": 0.1532909746345076,
+   "worst_bars": 0.38272184455823277,
+   "rms_db": 0.3818918670540723
+  },
+  "seconds": {
+   "full_pass": 1.53,
+   "fixed_opening": 0.62
+  }
+ },
+ "8_iː_widths": {
+  "stretch": "14",
+  "frame": 5,
+  "f0": {
+   "A": 349.6916136613693,
+   "B": 348.933741934458,
+   "B_fixed": 349.69161443186727
+  },
+  "tube_change_A_vs_B": {
+   "rms_bars": 1.1947623431003782,
+   "worst_bars": 3.3005282040534194,
+   "rms_db": 2.1553676964099155
+  },
+  "fixed_opening_Bprime_vs_B": {
+   "rms_bars": 0.4704759087981808,
+   "worst_bars": 1.9439898167550589,
+   "rms_db": 0.9681471899869457
+  },
+  "seconds": {
+   "full_pass": 1.24,
+   "fixed_opening": 0.63
+  }
+ },
+ "5_m_widths": {
+  "stretch": "5",
+  "frame": 3,
+  "f0": {
+   "A": 219.78569055196186,
+   "B": 218.9094624423642,
+   "B_fixed": 219.78569085627652
+  },
+  "tube_change_A_vs_B": {
+   "rms_bars": 1.6090868853707605,
+   "worst_bars": 4.378550322003637,
+   "rms_db": 4.9688825830062155
+  },
+  "fixed_opening_Bprime_vs_B": {
+   "rms_bars": 0.3184345643016888,
+   "worst_bars": 0.7136324127764831,
+   "rms_db": 0.5777102036916774
+  },
+  "seconds": {
+   "full_pass": 1.92,
+   "fixed_opening": 1.05
+  }
+ },
+ "6_ũ_other_sound": {
+  "stretch": "6",
+  "frame": 5,
+  "f0": {
+   "A": 267.98304737506015,
+   "B": 272.5290354281552,
+   "B_fixed": 267.98304831611017
+  },
+  "tube_change_A_vs_B": {
+   "rms_bars": 1.3907495029247685,
+   "worst_bars": 3.141609083346612,
+   "rms_db": 3.247221226925719
+  },
+  "fixed_opening_Bprime_vs_B": {
+   "rms_bars": 0.722225040199849,
+   "worst_bars": 1.3923164476163645,
+   "rms_db": 2.246126391409566
+  },
+  "seconds": {
+   "full_pass": 1.23,
+   "fixed_opening": 0.65
+  }
+ },
+ "1_ã_widths": {
+  "stretch": "1",
+  "frame": 5,
+  "f0": {
+   "A": 215.15000555438985,
+   "B": 213.6191869696626,
+   "B_fixed": 215.17240705196764
+  },
+  "tube_change_A_vs_B": {
+   "rms_bars": 6.055709312406199,
+   "worst_bars": 18.929522938582064,
+   "rms_db": 15.474092757245216
+  },
+  "fixed_opening_Bprime_vs_B": {
+   "rms_bars": 6.412204739035858,
+   "worst_bars": 23.505417809732492,
+   "rms_db": 15.847707369078577
+  },
+  "seconds": {
+   "full_pass": 1.22,
+   "fixed_opening": 0.9
+  }
+ },
+ "seconds": 1037
+}

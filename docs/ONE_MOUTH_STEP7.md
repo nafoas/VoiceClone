@@ -199,6 +199,117 @@ Each fake changes ONE thing; the mouth is then fitted from the truth with the sa
      - At ×2: length 0.15 %, size 0.12 %.
    - Every other bound is unchanged.
 
+## 7.5b Real folds in place of the LF pulse (added after the report; `step7_folds_fake.json`)
+
+Everything above used Fant's LF pulse, in the fakes and in the fits. The workplan's fakes (7.1) are "each with
+folds". So this test makes the fake with the ledger's own folds and reads it with Step 7's LF model.
+
+**The fake:**
+- the known mouth (the template, size ×1), every sound with its windpipe and airway tree;
+- the ledger's folds (r5, cover08, Step 3c's settings), coupled to each sound's whole anatomy by the full pass
+  (Step 4.2);
+- **at every frame the fit sees, the folds tuned to that frame's own pitch** (stiffness; on two n's the folds
+  were silent at Step 3c's push, so the push was raised until they sang: ×1.3-1.7). Every one of the 131 frames
+  sang, within 0.3 % of his pitch;
+- the folds' flow, harmonic by harmonic, through the same mouth to the microphone, at his frames and harmonics,
+  his level, and noise from his error bars (`step7_folds_pulses_frames.json`).
+
+**1. The folds' pulse is not an LF pulse** (`step7_folds_pulses.json`):
+- The folds' own flow carries ripples of ±5-14 dB, at the tube's resonances. This is his tube pushing back on
+  the folds (source-tract interaction, Step 4.2's "the anatomy reshapes the folds' own pulse").
+- The nearest LF pulse misses each stretch's folds pulse by **3.7-6.5 dB rms** (harmonics below 5 kHz). His
+  error bars are 0.7-2.2 dB.
+- A textbook fix (the LF pulse times the tube's loading of a glottal resistance and inertance, fitted per
+  stretch) closes only part of it: 2.6-5.4 dB rms.
+
+**2. Read with LF pulses, the folds-made fake gives the wrong mouth:**
+
+| | per value (1 = his noise) | beyond 3 error bars |
+|---|---|---|
+| the true mouth, each stretch's best LF pulse | **14.7** | 33 % |
+| the whole mouth fitted (LF) from the truth | 5.4 | 16 % |
+| for comparison: the true mouth, the folds' own pulse | 1.0 | 0.3 % |
+
+The fitted mouth:
+- **size +3.5 %** (21 error bars off);
+- widths moved by a median of 5.7 dB; 22 of the 72 width unknowns beyond 3 error bars;
+- the tube's first region, just above the folds, narrowed in 8 of 9 sounds (−4 to −15 dB): the fit bends the
+  tube to fake the folds' ripple;
+- the walls' loss −12.6 error bars, the sinuses −7.9.
+
+**3. On some sounds these folds never settle into a repeating cycle.** Run 1.25 s with no noise at all:
+
+| Sound | jitter | change from one 3-cycle frame to the next | his own jitter (Step 1) |
+|---|---|---|---|
+| ɹ | 0.74 % | 3.0-5.0 dB (3× his error bars) | 0.3-0.4 % |
+| ɐ˞ | 0.81 % | 2.8-5.3 dB (2×) | 0.3 % |
+| ã | 0.25 % | 0.2-1.6 dB (0.5×) | 0.5 % |
+| ũ, iː, n, m | < 0.01 % | < 0.1 dB | 0.2-0.8 % |
+
+- On the ɹ and ɐ˞ the coupled folds and tube are irregular by themselves: deterministic, not noise. This is the
+  template's mouth at Step 3c's settings, not a claim about his.
+- On ũ, iː, n and m the folds are far steadier than he is. These runs leave out the air's turbulent push on the
+  folds (the ledger's rung has it), which would add jitter.
+
+**What it says:**
+1. **Step 7's proof holds for an LF source.** With his real folds, a judge that uses LF pulses would throw out the
+   true mouth, and its best fit would be a wrong mouth 3.5 % off in size.
+2. **The game must make each candidate's pulse with that candidate's own folds on its own tube** (the full pass),
+   as the workplan already says ("each with folds"). No fixed family of pulse shapes can stand in, because the
+   ripple belongs to the tube.
+3. **This corrects my fast-pass proposal** (Step 4 report, section 6). "Any pulse real folds could make" was to
+   be measured as a pulse shape, apart from the mouth. But the folds' pulse depends on the mouth they push
+   against. A fast pass that ignores this would either throw out the true mouth or, to keep it, allow almost
+   any ripple and eliminate nothing. A revised proposal is in "What Step 7 asks of the game", item 7. It is still
+   Da Boss's call.
+4. **A candidate's sound can be a spread, not one value.** Where its folds are irregular (or have turbulence),
+   the game must compare his frames with the spread of the candidate's frames, its own variation added to his
+   error bars.
+
+**5. Can a fast pass keep the folds' physics?** (`step7_fixed_opening.json`, `step7_harmonic_balance.json`)
+
+The tube changes the folds' pulse in two ways:
+- **the flow:** the same opening passes a different flow, because the tube's pressures above and below it
+  change the push across it;
+- **the folds' motion:** those pressures push on the tissue, so the folds open differently.
+
+If the second were small, the folds' openings could be computed once per fold setting, and each candidate would
+need only the flow through them against its own tube. Two tools were built and checked for this:
+- the full pass with the folds' opening recorded sample by sample, and the flow re-solved through a recorded
+  opening against another tube (`step7_fixed_opening.py`);
+- **a harmonic-balance solver** (`step7_harmonic_balance.py`). It finds one steady period of the flow through a
+  given opening at once, by Newton's method:
+  - the tube enters as the calculator's impedances at the harmonics, windowed exactly as the full pass's
+    reflection kernels;
+  - every strip uses the full pass's own flow law.
+
+**The solver is exact.** With a tube's own opening it gives that full pass's flow to **0.03-0.26 error bars rms**
+(worst 0.04-0.86), in 0.1-5 s per frame (not yet tuned for speed).
+
+**But the folds' motion does depend on the tube** (tube B = tube A changed, the folds at his pitch; in his error
+bars, rms and worst):
+
+| Sound, change | The tube changes the pulse by | Fixed opening (A's on B) misses by |
+|---|---|---|
+| ũ, widths ±2.6 dB | 0.45 / 1.2 | 0.15 / 0.34 |
+| ũ, size ×1.05 | 0.92 / 1.6 | 0.15 / 0.40 |
+| m, widths | 1.61 / 4.4 | 0.21 / 0.48 |
+| iː, widths | 1.19 / 3.3 | 0.45 / 1.87 |
+| ũ's folds on the iː's tube | 1.39 / 3.1 | 0.70 / 1.34 |
+| n (0), widths | 0.68 / 1.6 | 0.61 / 1.35 |
+| n (2), widths | 26 / 88 | 26 / 88 |
+
+- On the ũ and m a fixed opening carries most of the tube's effect. On the iː and the first n it carries little.
+- On the second n, whose folds needed 1.7× the push to sing at all, the changed tube changes how the folds move
+  altogether. **Near the threshold of singing, the folds answer the tube strongly.**
+- In the time domain, a fixed opening saves only half the cost: the tube's echoes cost as much as the tissue.
+
+**So no shortcut that freezes the folds' motion is safe everywhere.** The game must move each candidate's folds
+against its own tube (the full pass, ~1-4 s per frame), or a fast pass must also solve the folds' motion, for
+example by harmonic balance of the whole folds and flow. That is not built yet.
+
+**Near the answer, with the folds** (`step7_folds_fisher.json`): (PENDING: running.)
+
 ## 7.4 Far from the answer: every size of mouth (`step7_profile.json`, `step7_profile.png`)
 
 **The test:**
