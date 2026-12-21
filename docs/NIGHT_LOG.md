@@ -1507,7 +1507,20 @@ first fake; resumed 12-21.
   A random mouth hits all of them about once in a million. With fixed anatomies, the game needs millions of
   candidates per round.
 - Ways out (Da Boss's call): new candidates made by moving survivors downhill in their anatomy; emulators; a
-  lenient early margin. Testing the first next, as a test only.
+  lenient early margin. The first was tested next (below).
+
+**12-21 19:23 to 21:03 UTC: the game with new candidates moved downhill (option (a), a test, not adopted)**
+(docs/ONE_MOUTH_STEP7.md, 7.2).
+- After each round, the 12 best candidates (survivors or near-misses) are moved downhill in their anatomy and every
+  played round's sounds, and join as new candidates. 500 starting mouths, three fakes, the summed 3-sigma rule.
+- **The game now finds the mouth on all three:** the true mouth survives every round, and 82-91 survivors are left
+  after the whole clip, close around it: −1.0 to +1.5 % in size (bun-sized), −1.6 to +1.2 % (1.6×), −13 to +9 %
+  (0.55×). The truth is inside every survivor range but one (the 1.6× fake's sinuses, at the edge).
+- The best survivor, fitted with everything free: size −0.10 % (bar 0.26 %), 0.00 % (0.15 %), +3.4 % (1.9 %). 23 of
+  its 24 anatomy numbers are within 2 stated bars; 12 of 24 within 1 (16 expected), so the bars are a little
+  optimistic, most on the small mouth.
+- A small mouth is pinned far less well: its resonances sit where his harmonics are few.
+- 22-48 minutes per fake on 4 cores, in the LF world. With the real folds this game would still take weeks.
 
 ## Morning report (draft; updated as the night goes on)
 
@@ -1582,6 +1595,9 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
 11. **The game as written, played on a fake (LF world):** it ended with **no survivor** after the four iː's,
    though the true mouth passes every round. Candidates with fixed anatomies are far too sparse once a round has
    many values (about one in a million lands close in every number). New candidates must be made another way.
+   **With new candidates moved downhill in their anatomy (a test), it found the mouth on all three fakes:** the
+   survivors closed to within about ±1.5 % of the true size (±10 % for a small mouth), and the stated error bars
+   held in 23 of 24 cases. This is in the proof's LF world; with the real folds it would still take weeks.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
@@ -1609,8 +1625,8 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
   2.7× at best (half the step rate, under 1 error bar rms), so (c) alone cannot carry the game. Which, if any?
 - **How the game makes new candidates (new):** the game as written (new candidates by small random moves near the
   survivors) ended with none on a fake whose true mouth passes. The options: (a) move survivors and near-misses
-  downhill in their anatomy against every round played; (b) emulators; (c) a lenient early margin. I am testing
-  (a) on fakes, as a test only. Which?
+  downhill in their anatomy against every round played; (b) emulators; (c) a lenient early margin. (a) was tested
+  on three fakes and found the mouth on all three (LF world). I recommend (a), with (b) for the cost. Which?
 - **The grain's margin (new):** a finer grain (more width regions, wall regions, side spaces) is kept only if it
   predicts held-back cycles better by more than chance. Chance moved it by up to 40 on these fakes; I propose a
   margin of about 80. Which margin?

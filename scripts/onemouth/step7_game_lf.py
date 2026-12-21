@@ -43,6 +43,12 @@ N0 = int(os.environ.get("GAME_N0", 300))
 N_KEEP = int(os.environ.get("GAME_KEEP", 120))     # refill to this many alive after each round
 MAX_NEW = int(os.environ.get("GAME_NEW", 480))     # at most this many new candidates per round
 INNER_NFEV = 60
+# "refine" (a test of option (a), not adopted): after each round, the best M_REFINE candidates that reached it
+# (survivors or near-misses, by misfit over the bound) are moved downhill in their anatomy (the 8 shared numbers)
+# together with every played round's sounds, and the moved mouths join the game as new candidates
+MODE = os.environ.get("GAME_MODE", "fixed")
+M_REFINE = int(os.environ.get("GAME_REFINE", 12))
+REFINE_NFEV = 40
 _W = {}
 
 
@@ -145,6 +151,47 @@ def truth_task(t):
                    ok=res["ok"])
 
 
+def refine(t):
+    """Candidate x moved downhill in its anatomy and in every played round's sounds at once (from its own fits)."""
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    import step7_multistart as MS
+    fid, cid, x, rounds, warms = t
+    I, S7, model, truth, subs = _fake(fid)
+    key = (fid, tuple(rounds))
+    if key not in _W:
+        sts = [st for r in rounds for st in subs[r].data]
+        _W[key] = I.Model(model.SC, model.T, {st: model.data[st] for st in sts}, grain=None)
+    m = _W[key]
+    th = truth.copy()           # structure only: every number used is set below
+    for k, v in zip(SH, x):
+        th.shared[k] = float(v)
+    names = [f"g:{k}" for k in SH]
+    for r in rounds:
+        for lab, sh in warms[r]["shapes"].items():
+            th.shapes[lab] = dict(c=np.array(sh["c"], float), velum=float(sh["velum"]))
+            names += [f"c:{lab}:{i}" for i in range(len(sh["c"]))] + [f"v:{lab}"]
+        for st, p in warms[r]["stretches"].items():
+            th.stretches[st] = dict(p)
+            names += [f"s:{st}:Rd", f"s:{st}:gain"]
+    lo, hi = MS._vec_bounds(I, th, names)
+    for j, k in enumerate(SH):
+        lo[j], hi[j] = RANGE[k]
+    obs = m.observed(); order = list(m.data)
+    y = np.concatenate([obs[s_][0] for s_ in order]); sig = np.concatenate([obs[s_][1] for s_ in order])
+    thf, sol, c0 = MS.fit_from(I, m, th, y, sig, th, names, lo, hi, max_nfev=REFINE_NFEV)
+    out = {}
+    for r in rounds:
+        mr = subs[r]; ob = mr.observed(); od = list(mr.data)
+        yr = np.concatenate([ob[s_][0] for s_ in od]); sr = np.concatenate([ob[s_][1] for s_ in od])
+        P = mr.predict(thf); rr = (np.concatenate([P[s_] for s_ in od]) - yr) / sr
+        c2 = float(rr @ rr)
+        out[r] = dict(chi2=c2, n=int(len(yr)), ok=bool(c2 <= bound(len(yr))),
+                      warm=dict(shapes={lab: dict(c=[float(v) for v in thf.shapes[lab]["c"]],
+                                                  velum=float(thf.shapes[lab]["velum"])) for lab in ROUNDS[r][1]},
+                                stretches={st: dict(thf.stretches[st]) for st in mr.data}))
+    return cid, [float(thf.shared[k]) for k in SH], out
+
+
 def final_fit(t):
     """The best survivor, everything free (shared numbers, every sound, every pulse), and its stated error bars."""
     os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -205,8 +252,19 @@ def play(pool, fid, log):
     for r in range(len(ROUNDS)):
         before = alive(r - 1) if r > 0 else list(cands)
         run([(fid, i, cands[i]["x"].tolist(), [r], None) for i in before])
+        passed_first = len(alive(r))
+        moved = moved_ok = 0
+        if MODE == "refine":
+            reached = [i for i in cands if r in cands[i]["res"] and all(cands[i]["res"].get(q, {}).get("ok")
+                                                                        for q in range(r))]
+            top = sorted(reached, key=lambda i: cands[i]["res"][r]["chi2"] / bound(cands[i]["res"][r]["n"]))[:M_REFINE]
+            tasks = [(fid, i, cands[i]["x"].tolist(), list(range(r + 1)),
+                      {q: cands[i]["res"][q]["warm"] for q in range(r + 1)}) for i in top]
+            for pid, x2, out in pool.imap_unordered(refine, tasks):
+                cid = len(cands)
+                cands[cid] = dict(x=np.array(x2), parent=pid, born=r, refined=True, res=out)
+                moved += 1; moved_ok += all(o["ok"] for o in out.values())
         surv = alive(r)
-        passed_first = len(surv)
         made = 0
         while surv and len(surv) < N_KEEP and made < MAX_NEW:
             X = np.array([cands[i]["x"] for i in surv])
@@ -225,14 +283,16 @@ def play(pool, fid, log):
             surv = alive(r)
         sizes = np.array([TUBE_CM * np.exp(cands[i]["x"][0] + cands[i]["x"][1]) for i in surv]) if surv else np.array([])
         scl = np.array([np.exp(cands[i]["x"][0]) for i in surv]) if surv else np.array([])
-        row = dict(round=ROUNDS[r][0], played=len(before), passed=passed_first, new_made=made, alive=len(surv),
+        row = dict(round=ROUNDS[r][0], played=len(before), passed=passed_first, moved_downhill=moved,
+                   moved_passed=moved_ok, new_made=made, alive=len(surv),
                    tube_cm=[float(sizes.min()), float(np.median(sizes)), float(sizes.max())] if surv else None,
                    size_x=[float(scl.min()), float(np.median(scl)), float(scl.max())] if surv else None,
                    ranges={k: [float(min(cands[i]["x"][j] for i in surv)), float(max(cands[i]["x"][j] for i in surv))]
                            for j, k in enumerate(SH)} if surv else None,
                    seconds=round(time.time() - t0))
         rec["rounds"].append(row)
-        log(f"  round {ROUNDS[r][0]}: {len(before)} played, {passed_first} passed, {made} new made, {len(surv)} alive; "
+        log(f"  round {ROUNDS[r][0]}: {len(before)} played, {passed_first} passed, {moved} moved downhill ({moved_ok} "
+            f"then passed), {made} new made, {len(surv)} alive; "
             f"size x{row['size_x']} (truth x{np.exp(xt[0]):.3f}); {row['seconds']} s")
         if not surv:
             rec["ending"] = "none survived"
@@ -272,7 +332,11 @@ def main(workers=4, fakes=None):
     res = json.loads(path.read_text()) if path.exists() else {}
     res.update(N0=N0, keep=N_KEEP, max_new=MAX_NEW, rounds=[r[0] for r in ROUNDS],
                ranges={k: list(map(float, v)) for k, v in RANGE.items()})
-    res.setdefault("fakes", {})
+    key = "fakes" if MODE == "fixed" else "fakes_refine"
+    res.setdefault(key, {})
+    res["refine_note"] = ("fakes_refine: option (a) as a test (not adopted): after each round the best "
+                          f"{M_REFINE} candidates that reached it are moved downhill in their anatomy and every "
+                          "played round's sounds, and join as new candidates")
     logf = open(ROOT / "out/onemouth/step7_game_lf.log", "a")
 
     def log(s):
@@ -280,9 +344,10 @@ def main(workers=4, fakes=None):
     with mp.get_context("spawn").Pool(workers) as pool:
         for fid in (fakes if fakes is not None else range(len(FAKES))):
             rec, cands = play(pool, fid, log)
-            res["fakes"][FAKES[fid]["name"]] = rec
+            rec["mode"] = MODE
+            res[key][FAKES[fid]["name"]] = rec
             path.write_text(json.dumps(res, indent=1, ensure_ascii=False))
-            np.savez_compressed(ROOT / f"out/onemouth/step7_game_lf_cands{fid}.npz",
+            np.savez_compressed(ROOT / f"out/onemouth/step7_game_lf_{MODE}_cands{fid}.npz",
                                 x=np.array([c["x"] for c in cands.values()]),
                                 chi2=np.array([[c["res"].get(q, {}).get("chi2", np.nan) for q in range(len(ROUNDS))]
                                                for c in cands.values()]))

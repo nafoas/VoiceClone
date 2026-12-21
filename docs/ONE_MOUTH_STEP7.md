@@ -716,7 +716,46 @@ world, the calculator's 40 sections, the summed 3-sigma rule; nothing about his 
     delivers;
   - (b) emulators of each round's misfit, cheap enough to try millions of anatomies (history matching's own answer);
   - (c) a lenient margin in the early waves, narrowed later (also history matching's way).
-- (a) is being tested next on the same fakes, as a test only.
+
+**Option (a) tested: new candidates moved downhill** (`fakes_refine` in `step7_game_lf.json`; a test, not adopted).
+After each round, the 12 candidates that did best in it (survivors or near-misses) are moved downhill in their 8
+anatomy numbers and every played round's sounds together (40 steps), and join the game as new candidates. Then the
+usual refill near the survivors. 500 starting mouths, the same rule, three fakes.
+
+| Round: passed as they were / moved and passed / alive (their sizes) | bun ×1 | ×1.6, tube 10 % long | ×0.55, tube 10 % short |
+|---|---|---|---|
+| the ũ | 2 / 11 / 39 (0.98-1.84×) | 2 / 7 / 42 (1.44-1.71×) | 80 / 12 / 92 (0.42-1.30×) |
+| the four iː's | 0 / 9 / 54 (0.990-1.020×) | 0 / 12 / 66 (1.563-1.619×) | 0 / 4 / 24 (0.47-0.65×) |
+| the ã | 54 / 12 / 66 | 66 / 12 / 78 | 23 / 12 / 69 (0.47-0.61×) |
+| the ɐ˞ and ɹ | 66 / 12 / 78 | 76 / 12 / 88 | 69 / 12 / 81 |
+| the m and n's | 73 / 12 / 85 | 79 / 12 / 91 (1.575-1.619×) | 74 / 12 / 86 (0.48-0.60×) |
+| **the whole clip: survivors** | 82 of 85 | 91 of 91 | 86 of 86 |
+| their size against the truth | −1.0 to +1.5 % | −1.6 to +1.2 % | −13 to +9 % |
+| the truth inside every survivor range | yes | all but the sinuses (0.648, the range 0.650-0.790) | yes |
+| the best survivor, all free: size off (stated bar) | −0.10 % (0.26 %) | 0.00 % (0.15 %) | +3.4 % (1.9 %) |
+| its 8 anatomy numbers off, in stated bars | 0.2-1.9 | 0.0-1.3 | 0.2-2.2 |
+| minutes (4 cores, the LF pulse) | 27 | 22 | 48 |
+
+**What it says:**
+1. **Moved downhill, the game finds the mouth on all three fakes.** The true mouth survives every round, the
+   survivors close in on it, and no confident wrong mouth comes out: the workplan's 7.2 tests pass in this world.
+   - The as-they-were candidates never pass the four iː's. Every survivor after them came from a downhill move or its
+     neighbours.
+   - The ũ alone lets very different sizes through (up to 1.84× on the bun, 0.42-1.30× on the small mouth). The iː's
+     end that.
+2. **The survivors are not one mouth but a small cloud around it,** as wide as the clip can tell apart: ±1-1.5 % in
+   size for a bun-sized or bigger mouth.
+3. **A small mouth is pinned far less well:** at 0.55× (a 4.8 cm tube), the survivors span −13 to +9 % in size, and
+   the best one reads +3.4 % against a stated bar of 1.9 %. Its resonances sit high, where his harmonics are few and
+   their error bars large. His own template is bun-sized (9.7 cm); if the clip says he is much smaller, his size
+   will be known less well.
+4. **The stated error bars are about honest:** 23 of the 24 numbers fall within 2 stated bars (96 %; the 95 % test
+   passes, narrowly). But only 12 of 24 fall within 1, where 16 are expected. The small mouth's bars are the most
+   optimistic (2 of 8 within 1).
+5. **This is the proof's world, not the real game.** With the LF pulse, a candidate's sound costs milliseconds; with
+   the real folds it costs about a second per frame (7.5b), so this game would take weeks (item 10). Option (a)
+   decides how candidates are made, not what each costs.
+
 
 **Still to come when the game exists:**
 - blind recovery on several fakes (bun-sized, child- and adult-sized, odd shapes), each made twice, by the
@@ -743,6 +782,9 @@ world, the calculator's 40 sections, the summed 3-sigma rule; nothing about his 
    - **But candidates with fixed anatomies cannot find the mouth either** (7.2, the game played on a fake): after
      the four iː's none was left, though the true mouth passes. New candidates must be made by moving survivors
      downhill in their anatomy, or by emulators. Da Boss's call.
+   - **Moved downhill, the game found the mouth on all three fakes** (bun-sized, 1.6× and 0.55×): the truth
+     survived every round, the survivors closed to within ±1-1.5 % of its size (±10 % for the small mouth), and
+     the best survivor's numbers fell within 2 stated bars in 23 of 24 cases.
 6. **The grain is chosen by held-back cycles,** before the size is read (7.3).
    - Start at 4 regions per sound and go finer only while the held-back misfit falls by more than its chance
      spread (about 80 over half his frames; the margin is Da Boss's call).
