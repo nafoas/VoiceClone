@@ -1498,6 +1498,17 @@ eliminated.
 - Started 16:34: Step 7.2's blind recovery, played as the elimination game in the proof's own LF-pulse world, on
   three fake mouths (bun-sized, 1.6× and 0.55×).
 
+**12-16 16:34 to 17:10 UTC, and 12-21 19:19: the game as written, played on a fake (LF world)**
+(docs/ONE_MOUTH_STEP7.md, 7.2). The run stopped when the session's credits ran out (12-16 ~17:10), after the
+first fake; resumed 12-21.
+- Bun-sized fake: 1000 spread-out starting mouths. 3 made the ũ; refilled near them, 134 were alive (sizes
+  0.99-1.14×). **None made the four iː's** (best 1870 against 1403), though the true mouth passes every round.
+- Why: the iː's pin the size to ~1 %, the length to ~2 %, the nostrils to ~±15 % and several more numbers at once.
+  A random mouth hits all of them about once in a million. With fixed anatomies, the game needs millions of
+  candidates per round.
+- Ways out (Da Boss's call): new candidates made by moving survivors downhill in their anatomy; emulators; a
+  lenient early margin. Testing the first next, as a test only.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1568,6 +1579,9 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
      (chance alone moved it by up to 40);
    - the full pass can be made 2.7× faster at under 1 error bar rms (half the step rate); nothing cheaper is safe.
      So option (c) for the game's size gives a few times, not hundreds.
+11. **The game as written, played on a fake (LF world):** it ended with **no survivor** after the four iː's,
+   though the true mouth passes every round. Candidates with fixed anatomies are far too sparse once a round has
+   many values (about one in a million lands close in every number). New candidates must be made another way.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
@@ -1593,6 +1607,10 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
 
   An emulator passed a first safety test on the ũ (no fitting mouth ruled out). A faster full pass was measured:
   2.7× at best (half the step rate, under 1 error bar rms), so (c) alone cannot carry the game. Which, if any?
+- **How the game makes new candidates (new):** the game as written (new candidates by small random moves near the
+  survivors) ended with none on a fake whose true mouth passes. The options: (a) move survivors and near-misses
+  downhill in their anatomy against every round played; (b) emulators; (c) a lenient early margin. I am testing
+  (a) on fakes, as a test only. Which?
 - **The grain's margin (new):** a finer grain (more width regions, wall regions, side spaces) is kept only if it
   predicts held-back cycles better by more than chance. Chance moved it by up to 40 on these fakes; I propose a
   margin of about 80. Which margin?

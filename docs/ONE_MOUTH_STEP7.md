@@ -688,6 +688,36 @@ by noise alone:
   "model discrepancy", which is the error-bar widening flagged in Step 6.
 - **Which form, and the widening, are Da Boss's call** ("What Step 7 asks of the game", item 11).
 
+**The game as written, played on a fake** (`step7_game_lf.py`, `step7_game_lf.json`; in the proof's own LF-pulse
+world, the calculator's 40 sections, the summed 3-sigma rule; nothing about his clip).
+- **The fake:** the bun-sized template with its walls, nose, nostrils, sinuses, microphone and every sound's widths
+  moved at random. The true mouth passes every round by its own numbers (ũ 162 against a bound of 233, iː 1358 /
+  1403, ã 258 / 334, ɐ˞ ɹ 205 / 245, m n 270 / 341).
+- **The game:** 1000 starting mouths spread evenly (Sobol) over every size (tube 4-20 cm), length, wall, nose,
+  nostril, sinus and microphone setting. Each makes each round's sound its own best way (widths, velum, pulse and
+  level fitted). After each round, new candidates are made near the survivors by small random moves, and each must
+  pass every round already played.
+- **Round 1 (the ũ):** 3 of the 1000 passed, all within 1-14 % of the true size. The refill made 212 more, and 134
+  were alive, sized 0.99-1.14×.
+- **Round 2 (the four iː's): none passed.** The best misfit was 1870 against a bound of 1403. **The game ended with
+  no survivor, though the true mouth passes every round.**
+- **Why** (the true mouth with one number moved, its iː refitted):
+  - the iː's 1253 values pin the size to about 1 %, the tube's length to about 2 %, the nostrils to about ±15 %,
+    and the nose, sinuses and microphone tilt to ±30 % or ±0.9 dB per octave, all at once;
+  - a mouth placed at random lands in all of those together about once in a million tries;
+  - the ũ narrows the size, but not the rest. Of the 134 ũ survivors, none was close in every number at once.
+- **So, with each candidate's anatomy fixed, the game cannot find the mouth unless it has millions of candidates per
+  round.** The rounds with many values (the four iː's, the whole clip) are where it fails. This is not something
+  missing from the physics: the true mouth passes. It is the game's sampling.
+- **The ways out, for Da Boss's call:**
+  - (a) new candidates made by moving survivors (and the best near-misses) downhill in their anatomy against every
+    round played, instead of by random moves. This is a version of "new candidates near the survivors", and 7.4's
+    many starts showed a downhill fit finds the true mouth from within about 10 % of its size, which round 1
+    delivers;
+  - (b) emulators of each round's misfit, cheap enough to try millions of anatomies (history matching's own answer);
+  - (c) a lenient margin in the early waves, narrowed later (also history matching's way).
+- (a) is being tested next on the same fakes, as a test only.
+
 **Still to come when the game exists:**
 - blind recovery on several fakes (bun-sized, child- and adult-sized, odd shapes), each made twice, by the
   calculator and by the engine;
@@ -710,6 +740,9 @@ by noise alone:
      many-starts test, 1 of 200 starts.
    - So the game must keep many candidates spread over every size, and its rounds must narrow them. One fit cannot.
    - Its candidates should differ in length as well as size (item 2).
+   - **But candidates with fixed anatomies cannot find the mouth either** (7.2, the game played on a fake): after
+     the four iː's none was left, though the true mouth passes. New candidates must be made by moving survivors
+     downhill in their anatomy, or by emulators. Da Boss's call.
 6. **The grain is chosen by held-back cycles,** before the size is read (7.3).
    - Start at 4 regions per sound and go finer only while the held-back misfit falls by more than its chance
      spread (about 80 over half his frames; the margin is Da Boss's call).
