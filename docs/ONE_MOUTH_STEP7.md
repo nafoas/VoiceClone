@@ -755,6 +755,10 @@ usual refill near the survivors. 500 starting mouths, the same rule, three fakes
 5. **This is the proof's world, not the real game.** With the LF pulse, a candidate's sound costs milliseconds; with
    the real folds it costs about a second per frame (7.5b), so this game would take weeks (item 10). Option (a)
    decides how candidates are made, not what each costs.
+6. **Its size, in numbers:** each fake took about 1300 sound fits (1100-1300 by candidates, 180 inside downhill
+   moves). With the real folds at the ũ's 4-10 minutes per sound fit (7.2's inner search, one fold setting), that is
+   about 1-3 days on this machine's 4 cores. If each fit must try 5-10 fold settings (as the inner search found),
+   and the iː's frames (7 times the ũ's values) cost more, it becomes weeks. A rough estimate, not a measurement.
 
 
 **Still to come when the game exists:**

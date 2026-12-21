@@ -1622,7 +1622,9 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
   - (c) a faster full pass (harmonic balance of the folds and flow together).
 
   An emulator passed a first safety test on the ũ (no fitting mouth ruled out). A faster full pass was measured:
-  2.7× at best (half the step rate, under 1 error bar rms), so (c) alone cannot carry the game. Which, if any?
+  2.7× at best (half the step rate, under 1 error bar rms), so (c) alone cannot carry the game. The game that found
+  the mouth on three fakes took about 1300 sound fits each: with the real folds, roughly 1-3 days on this machine at
+  one fold setting per fit, weeks if each fit must try several. Which, if any?
 - **How the game makes new candidates (new):** the game as written (new candidates by small random moves near the
   survivors) ended with none on a fake whose true mouth passes. The options: (a) move survivors and near-misses
   downhill in their anatomy against every round played; (b) emulators; (c) a lenient early margin. (a) was tested
