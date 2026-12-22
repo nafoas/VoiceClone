@@ -1992,7 +1992,7 @@ C 2.34, D 2.78.
 What it isolates: A against B and C against D differ only in timing; A against C and B against D only in levels. The
 yardstick (and so the game) measures the levels, not the timing.
 
-**Sealed predictions (written 22:21 UTC, before you hear it):**
+**Sealed predictions (written 22:15 UTC, before you hear it):**
 - B heard as organic, like A (~70 %), and C heard as tonal, like D (~70 %): the levels carry "just tones", which the
   game measures, and a mouth that survives his ũ cannot have them.
 - C a little less tonal than D, or B a little less organic than A: a small timing part heard (~40 %).
