@@ -1526,6 +1526,25 @@ first fake; resumed 12-21.
 Step 8. Building it now: the widened error bars first, then the candidates' own sounds with the real folds, then
 round 1 (the ũ) on a folds-made fake before his clip.
 
+**12-22 02:52-05:30 UTC: building the game.**
+- **Error bars widened** by the room's and codec's share (approved): measured per sound and band on Step 7.6's fake.
+  The true mouth stays within the 3-sigma bound in every round through every chain tested. On his clip the lowest
+  harmonics' bars widen most (0.27 to 0.95 dB). `docs/ONE_MOUTH_GAME.md` section 1.
+- **Each candidate makes its own ũ with his real folds** (`step8_folds.py`): built and tried on a folds-made fake
+  before his clip. **It fails: both versions would throw out the true mouth** (190 and 252 against a bound of 147;
+  the true mouth scores 76).
+- **Why:** the model's folds are perfectly steady, and above 2 kHz their sound has a deep dip that slides one
+  harmonic per 2 % change of any fold setting. So his sound pins the fold settings to about 2 %, among false dips.
+  Below 4 kHz the search works (59-66 against the truth's 52, bound 107), but the low harmonics barely depend on
+  the folds.
+- **Two findings about the fold model:**
+  - its grid along the folds (16 points) is too coarse; 64 points settle. The coarse grid makes the same sounds
+    with other settings (0.3 per value), so verdicts on the mouth stand, but the fold settings it reports are not
+    his;
+  - the ledger's turbulent push on the folds has been off in every full pass. On, at the jet's full pressure, it
+    halves the fold settings' grip on the upper harmonics and gives his jitter, though not his shimmer.
+- Nothing has been run on his clip. `docs/ONE_MOUTH_GAME.md` section 2.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1604,6 +1623,22 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    held in 23 of 24 cases. This is in the proof's LF world; with the real folds it would still take weeks.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
+
+**Your calls (12-22, 05:30), before round 1 can be played honestly:**
+1. **The folds' grid: 64 points along the folds instead of the ledger's 16.** 64 is settled (it differs from 128 by
+   1.3 over 46 values); runs take 2.5× as long. Recommend yes.
+2. **How the game handles the folds' fine structure above 4 kHz.** Options:
+   - (a) **finish the ledger's folds first:** set their irregularity (the turbulent push, or whatever Step 3a's
+     open item needs) so the model's jitter, shimmer and frame-to-frame spread match his; then compare his frames
+     with each candidate's average, its own spread added to his bars (Step 7's item 9). Expected: the narrow hole
+     widens and the search can find it. A few hours of work. It also bears on the squeak.
+   - (b) keep the folds steady and search harder: the ũ below 4 kHz for everyone, then a fine sweep of the fold
+     settings for the survivors. Many hours of computing; untested.
+   - (c) a library of the folds' sound over thousands of settings, computed once; each candidate looks up its
+     nearest and polishes. About 10 hours up front; untested.
+   - Recommend (a): it follows the ledger (Step 3a found his irregularity is the jet's turbulence), it brings the
+     model closer to him, and it tackles the search at the root. Adding a candidate's own spread to the bars
+     changes the yardstick, so it is yours to decide.
 
 **Decided 12-22 ("Build the game"):** new candidates moved downhill; the summed 3-sigma rule; the error bars widened by the room's and codec's share; his real folds with warm starts at 88.2 kHz; an emulator only with its uncertainty added, survivors rechecked by the full pass; the grain margin of about 80. Written into docs/ONE_MOUTH_WORKPLAN.md, Step 8. Still open below: the fixed engine for his renders.
 

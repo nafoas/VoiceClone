@@ -14,3 +14,10 @@ per argument). Results are collected in `analysis/onemouth/step8_folds_checks.js
 - `diag10.py strips16|grid2x|grid4x|strips32`: can a finer fold model make the ledger model's sound with other
   settings?
 - `diag11.py`: does the folds' flow grid settle (16, 32, 64, 128 points)? Cost per run.
+- `diag12.py truefolds|ledger`: the joint downhill step judged below 4 kHz (does the search work where the misfit is
+  smooth?).
+- `diag13.py <turbulent push>`: with the ledger's turbulent push on the folds, the fold size's effect on the
+  averaged upper harmonics, read in 3-cycle frames as his clip was, and the frames' own spread.
+- `diag14.py`: jitter, shimmer, H1-H2, NAQ at each strength of the turbulent push.
+- The fake tests themselves: `python scripts/onemouth/step8_folds.py test` (first version:
+  `analysis/onemouth/step8_folds_test_first.json`; the low-to-high version: `step8_folds_test.json`).

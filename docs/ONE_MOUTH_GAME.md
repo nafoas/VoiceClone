@@ -61,3 +61,79 @@ than it could. That is the safe side.
   below, Step 6).
 - The shares are calibrated so the true mouth sits at 1 per value through the worst bracket. The bound's 3-sigma
   allowance is the only room left for a chain worse than that bracket.
+
+## 2. A candidate's own ũ with his real folds (`scripts/onemouth/step8_folds.py`; checks in `scripts/onemouth/step8_checks/`)
+
+**What it is.** A candidate (an anatomy) makes its own ũ:
+- its shape: 8 width regions and the velum;
+- its folds: the ledger's r5 folds at any size (the modes scale exactly; a rebuilt mesh at ×1.25 agrees to 0.27 error
+  bars), any push, rest gap and damping; at every frame the stiffness that gives his pitch;
+- the folds move against its own tube (the full pass), warm-started, at 88.2 kHz while searching and 176.4 kHz for
+  the judgement, against his bars widened by section 1.
+
+His ũ, away from the joins: 7 frames, 104 values; the 3-sigma bound is 147. (The frames at the joins wait for the
+joins' round, as Step 7 found the joins must be made, not cut.)
+
+**The proof on a fake.** The fake: the template's anatomy, a ũ 1.3 dB rms off the template's, folds ×1.2 larger,
+pushed ×1.3, rest gap 0.010 cm, damping 0.08; made at 176.4 kHz with his noise. Its own true mouth scores **76**.
+The search never knows the answer.
+
+| Search | True anatomy | Size ×1.08 | ×0.90 | ×1.25 |
+|---|---|---|---|---|
+| 1. folds spread (9 settings), shape by alternation, joint downhill | **190** | 149 | 163 | 346 |
+| 2. the same, harmonics below 4 kHz first, then all | **252** | 242 | 198 | 360 |
+
+**Both would throw out the true mouth** (bound 147). The searches end at fold settings far from the truth (for
+example size ×1.77, push ×0.88 against ×1.2, ×1.3).
+
+**Why (the checks):**
+1. **His sound pins the folds' settings very tightly, through the harmonics above 2 kHz.** At the true shape, a
+   1 % change in any setting raises the misfit from 78 to 83-104; 2 %: 97-162; 4 %: 151-231. Beyond that it stays
+   high and bumpy. All of it is in 2-8 kHz: there a 2-8 % change moves the folds' flow by 4.5-12 dB; below 2 kHz,
+   by under 0.2 dB.
+2. **What moves:** a deep dip (10-15 dB) in the folds' flow spectrum slides about one harmonic for every 2 % change,
+   and the upper harmonics tilt. Both the 88.2 and 176.4 kHz passes agree on it, so it is the folds' physics, not
+   step noise. Fold size, push and damping act mostly through one combination: how abruptly the folds close (the
+   spectral slope runs from −16 to −7 dB per octave over ±12 %).
+3. **Below 4 kHz the misfit is a smooth bowl** with its lowest point at the truth (52 over 71 values; bound 107). The
+   search works there: from the true folds and the template's shape it reaches 59; from the ledger's folds it
+   reaches 66 after 9 downhill steps, still falling. But the low harmonics barely depend on the folds, so many
+   fold settings fit them, and the one the search lands on can be far from the 4-8 kHz hole.
+4. **The ledger's fold model is under-resolved along the folds** (the flow grid; same settings, 3 frames, 46
+   values, his bars widened):
+
+| Fold model | Misfit against the ledger's | Against the next finer | Seconds per run |
+|---|---|---|---|
+| ledger (16 points along the folds) | — | 175 | 1.23 |
+| 32 points | 175 | 7.7 | 2.07 |
+| 64 points | 163 | **1.3** (settled) | 3.05 |
+| 128 points | 143 | — | 4.83 |
+| 16 strips across (not 8) | 15 | | |
+| 32 strips | 12 | | |
+| mesh 0.02 cm (not 0.03) | its harmonics above 2 kHz moved 1-6 dB | | |
+
+   - **With its own settings re-fitted, each finer model makes the ledger model's sound** to 11-14 over 46 values
+     (0.24-0.31 per value). So the coarse grid relabels the fold settings; it does not make sounds the settled model
+     cannot. Verdicts on the mouth stand.
+   - But the settings it reports are not his: the 64-point model needs ×1.08 size, ×1.15 push, 0.014 cm, 0.066
+     where the ledger's model needs ×1.2, ×1.3, 0.010, 0.08.
+5. **Cost:** 4-10 minutes per candidate per core for the searches above.
+
+6. **The folds in these runs are perfectly steady; his are not.** Every full pass so far has left out the
+   ledger's turbulent push on the folds (Step 3a: his irregularity is the jet's turbulence). Turned on (frame 3,
+   read as his clip was, in 3-cycle frames averaged over ~240 of them; `step8_checks/diag13.py`, `diag14.py`):
+
+| Turbulent push (share of the jet's dynamic pressure) | Jitter | Shimmer | Frames' own spread, 4-8 kHz | Misfit from a 2 % / 4 % change of fold size, 4-8 kHz |
+|---|---|---|---|---|
+| off (all runs so far) | 0.003 % | 0.001 dB | 0.05 dB | 8.8-9.5 / 23-28 |
+| 0.3 | 0.08 % | 0.013 dB | 1.6 dB | 8.1-9.1 / 23-27 |
+| 1.0 (Step 3a's r5 setting) | 0.25 % | 0.033 dB | 4.6 dB | **3.5-4.3 / 12-14** |
+| his (Step 1, Step 3a) | 0.2-0.8 % | 0.2-0.7 dB | his bars there: ~2.7 dB | |
+
+   - With the push on at the jet's full pressure, the fold settings' effect on the averaged upper harmonics
+     halves. Comparing his frames with each candidate's own spread added to his bars (Step 7, "What Step 7 asks of
+     the game", item 9) would widen the hole further.
+   - But the push alone does not make him: it reaches his jitter, not his shimmer, and its spread at 4-8 kHz is
+     larger than his. Matching all of his steadiness at once is Step 3a's open item.
+
+**Where this leaves the game:** the night log's "Your calls" (12-22, 05:30).
