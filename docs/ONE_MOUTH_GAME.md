@@ -194,3 +194,47 @@ frames by band:
   `docs/PRINCE_PHYSICS.md`) is added. On the fake's ũ at the push 1.0, to 20 kHz: at the engine's −40 dB it changes
   nothing; at −20 dB (11 dB below the voice) it brings 2-4 / 4-8 kHz to 2.2 / 3.6 dB, and jitter and shimmer to
   0.64 % and 0.52 dB.
+
+**His unsteadiness barely moves the averaged harmonics** (`step8_checks/diag16.py`, `analysis/onemouth/step8_diag16.json`;
+frame 3, 15 values, the same mouth and folds with and without it, each frame's gain refitted):
+- at a push near his jitter and shimmer (0.3, to 0.5 or 2 kHz) the averaged levels move 0.1-0.6 in his widened bars
+  (0.1-0.2 bars per value), on both mouths;
+- a strong push (1.0, to 2 kHz, jitter 1.3 %) lowers the fake's 4-8 kHz by 3.6 dB (5.7); breath noise at −25 dB raises
+  the template's 2-8 kHz by about 2 dB (3.7-4.5).
+- So a steady search stands in well for the averaged levels while the unsteadiness is near his; each survivor's own
+  unsteadiness is then fitted and its levels rechecked.
+
+## 4. The inner search with the 64-point folds
+
+**The first try failed again** (the low-to-high search of section 2 on 64-point folds; its log in
+`analysis/onemouth/step8_folds_checks.json`, "step8_folds_test3"): the true anatomy judged 485, the truth itself 76.
+The checks (`step8_checks/diag17-19.py`):
+- **Not the step rate:** the truth scores 75.6 at 88.2 kHz, 75.7 at 132.3 kHz and 75.8 at 176.4 kHz.
+- **The search kept the ledger's starting folds and bent the tube instead** (widths up to +0.74). There its folds
+  only sing when started warm (a cold start there is silent): onset and offset differ, as in real folds.
+- **The weak step: holding the folds' flow while the shape moves.** With the true folds held and the template's shape:
+  - the alternation (flow, then shape with the flow held) wanders: 141, 186, 103, 116, 116, 93, 88, 106, 86;
+  - downhill with **every slope from the full pass** (the folds' answer to the tube's change included): 141 → 70.9.
+  - From the ledger's folds and the template's shape, the same downhill on folds and shape together: 470 → 70.8 in
+    11 steps, on folds other than the true ones (size −3 % against +18 %, push +4 % against +26 %).
+
+**The search now** (`step8_folds.search`): from the ledger's folds and the template's shape (space-filling fold
+settings if the folds are silent there), downhill on the 4 fold settings and the 9 shape numbers together, every
+slope from the full pass, on every value at 88.2 kHz; the best judged at 176.4 kHz.
+
+**Fake test 4** (`analysis/onemouth/step8_folds_test_k64.json`; the fake made by 64-point folds; bound 147 over 104
+values):
+
+| Candidate | Searched | Judged | Fold settings found (size, push, gap, damping) | Minutes on one core |
+|---|---|---|---|---|
+| the truth itself | | 75.8 | (+18 %, +26 %, 0.010, 0.080) | |
+| true anatomy | 70.8 | **71.2** | (−3 %, +4 %, 0.022, 0.056) | 19 |
+| ×1.08 | 80.4 | 80.5 | (−3 %, 0 %, 0.024, 0.056) | 21 |
+| ×0.90 | 97.3 | 97.3 | (−4 %, +6 %, 0.011, 0.052) | 15 |
+| ×1.25 | 117.0 | 116.5 | (+63 %, +77 %, 0.020, 0.044) | 18 |
+
+- **The search keeps the true anatomy**, and finds the same low misfit from the ledger's start each time.
+- **The ũ alone, with the folds free, keeps every one of these sizes.** Its 104 values cannot separate the folds from
+  the tube: other folds with a bent tube make the same ũ (the source-filter trade). The game's power has to come from
+  the later rounds, where the same folds and the same anatomy must make every sound.
+- Cost: about 19 minutes per candidate per core for the ũ (104-131 full passes of 7 frames).

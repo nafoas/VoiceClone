@@ -387,7 +387,7 @@ SPREAD_FRAMES = (0, 2, 4, 6)
 F_LOW = 4000.0      # the first stages judge the harmonics below this (smooth in the folds' settings, Step 8b)
 
 
-def search(snd, x0, n_spread=8, seed=0, lm_iters=6, alternations=2, extra=None, log=None):
+def search_lowfirst(snd, x0, n_spread=8, seed=0, lm_iters=6, alternations=2, extra=None, log=None):
     """The inner search, low frequencies first (the folds' settings move the harmonics above 4 kHz in a narrow,
     bumpy way, and those below smoothly: Step 8b):
     1. the fold settings spread (`extra`, e.g. a neighbour's best; the ledger's; n_spread space-filling ones), each
@@ -434,6 +434,89 @@ def search(snd, x0, n_spread=8, seed=0, lm_iters=6, alternations=2, extra=None, 
                seconds=round(time.time() - t0), seconds_lm=round(t_lm), t_flow=round(snd.t_flow + sub.t_flow),
                t_fit=round(snd.t_fit + sub.t_fit), states=cur["states"])
     return out
+
+
+X_STEP = np.r_[np.full(8, 0.03), 0.02]     # the shape's slopes: one-sided steps in the widths (ln) and the velum
+
+
+def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003):
+    """Levenberg-Marquardt on the folds' 4 settings and the shape's 9 unknowns, EVERY slope by the full pass itself
+    (one-sided steps, warm from the current point): a change of the tube changes the folds' flow too, and with the
+    64-point folds that answer is too large to hold the flow while the shape moves (Step 8, diag19: from the ledger's
+    folds and the template's shape to 71 on the fake, the truth itself 76). A rejected try reuses the slopes."""
+    idx = ([0, 1, 2, 3] if free_F else []) + list(range(4, 13))
+    steps = np.r_[F_STEP_FINE, X_STEP]
+    lo = np.r_[F_LO, X_LO]; hi = np.r_[F_HI, X_HI]
+    lam = 1.0; need = True; small = 0
+    for it in range(iters):
+        z0 = np.r_[cur["F"], cur["x"]]
+        if need:
+            J = np.zeros((len(cur["res"]), len(idx)))
+            for c, j in enumerate(idx):
+                z = z0.copy(); h = steps[j] if z[j] + steps[j] <= hi[j] else -steps[j]
+                z[j] += h
+                r = snd.flow(z[4:], z[:4], keep=False, start=cur["states"])
+                J[:, c] = 0.0 if r is None else (snd.resid(r[0], z[4:])[0] - cur["res"]) / h
+            D = steps[idx] * 3
+            Js = J * D
+            g = Js.T @ cur["res"]; A = Js.T @ Js
+            need = False
+        stp = -np.linalg.solve(A + lam * np.diag(np.maximum(np.diag(A), 1e-9)), g) * D
+        z = z0.copy(); z[idx] += stp; z = np.clip(z, lo, hi)
+        r = snd.flow(z[4:], z[:4], keep=False, start=cur["states"])
+        c = np.inf
+        if r is not None:
+            res, gn = snd.resid(r[0], z[4:]); c = float(res @ res)
+        if log:
+            log(f"   LM {it}: lam {lam:.2g} try {c:.1f} (now {cur['chi2']:.1f}) F {np.round(z[:4], 3).tolist()}")
+        if c < cur["chi2"]:
+            rel = (cur["chi2"] - c) / cur["chi2"]
+            cur = dict(ok=True, F=z[:4], x=z[4:], chi2=c, gain=gn, L=r[0], states=r[1], res=res)
+            lam = max(lam / 3, 1e-3); need = True
+            small = small + 1 if rel < tol else 0
+            if small >= 2:
+                break
+        else:
+            lam *= 4
+            if lam > 1e4:
+                break
+    return cur
+
+
+def search(snd, x0, starts=None, iters=12, log=None, fallback=False):
+    """The inner search (Step 8, 64-point folds): from each start (default: the ledger's folds) with the given shape,
+    downhill in folds and shape together with every slope from the full pass, on every value at 88.2 kHz; the best
+    judged at 176.4 kHz from its settled folds."""
+    t0 = time.time()
+    starts = [F_LEDGER.copy()] if starts is None else [np.asarray(F, float) for F in starts]
+    best = None; tried = []
+    for F in starts:
+        r = snd.flow(np.asarray(x0, float), F, keep=False)
+        if r is None:
+            tried.append(dict(F=[float(v) for v in F], chi2=None)); continue
+        res, g = snd.resid(r[0], x0)
+        cur = dict(ok=True, F=np.asarray(F, float), x=np.asarray(x0, float), chi2=float(res @ res), gain=g, L=r[0],
+                   states=r[1], res=res)
+        c0 = cur["chi2"]
+        cur = full_lm(snd, cur, iters, log=log)
+        tried.append(dict(F=[float(v) for v in F], start=c0, end=cur["chi2"]))
+        if best is None or cur["chi2"] < best["chi2"]:
+            best = cur
+    if best is None and not fallback:
+        # the folds silent at every start on this tube: space-filling fold settings until one sings
+        for F in sobol_folds(16, 0):
+            r = search(snd, x0, starts=[F], iters=iters, log=log, fallback=True)
+            tried += r.get("starts", r.get("tried", []))
+            if r["ok"]:
+                r["starts"] = tried
+                return r
+    if best is None:
+        return dict(ok=False, seconds=round(time.time() - t0), tried=tried)
+    J = snd.judge(best["F"], best["x"], start=best["states"])
+    return dict(ok=True, F=[float(v) for v in best["F"]], x=[float(v) for v in best["x"]], chi2_search=best["chi2"],
+                starts=tried, judge={k: v for k, v in J.items() if k != "L"}, values=int(len(snd.y)),
+                flow_evals=snd.flow_evals, runs=snd.runs, seconds=round(time.time() - t0),
+                t_flow=round(snd.t_flow), states=best["states"])
 
 
 # ---------------------------------------------------------------------------------------------------------------

@@ -1545,6 +1545,19 @@ round 1 (the ũ) on a folds-made fake before his clip.
     halves the fold settings' grip on the upper harmonics and gives his jitter, though not his shimmer.
 - Nothing has been run on his clip. `docs/ONE_MOUTH_GAME.md` section 2.
 
+**12-22 05:27-07:25 UTC: "Approve both" carried out.**
+- **The 64-point folds are built and used.** With them the narrow hole is gone: the folds' sound changes smoothly with
+  their settings (the 16-point grid's flow separation jumped between grid points).
+- **His unsteadiness is measured** per sound (jitter, shimmer, frame-to-frame by band), and the model is read through
+  his background and Step 1's own pipeline. The jet's turbulent push reaches his jitter, shimmer and 2-8 kHz
+  unsteadiness together for some mouths and folds, not all: it depends on the mouth. Near his levels it barely moves
+  the averaged harmonics. The engine's breath noise (aspiration) is added.
+- **The inner search works now** on the 64-point fake: the true anatomy 71 (the truth itself 76, bound 147), every
+  slope from the full pass. About 19 minutes per candidate per core.
+- **But the ũ alone keeps sizes ×0.90 to ×1.25** when the folds are free: other folds with a bent tube make the same
+  ũ. The later rounds (the same folds and anatomy for every sound) have to do the narrowing.
+- `docs/ONE_MOUTH_GAME.md` sections 3-4. Nothing has been run on his clip.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1623,6 +1636,18 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    held in 23 of 24 cases. This is in the proof's LF world; with the real folds it would still take weeks.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
+
+**Your calls (12-22, 07:25):**
+1. **His unsteadiness per survivor, not before the game.** It cannot be set once for everyone: how irregular the folds
+   sound depends on each candidate's mouth and folds. Near his levels it barely moves the averaged harmonics, so the
+   search runs on steady folds, and each survivor gets its own push strength, push range and breath noise fitted to
+   his jitter, shimmer and unsteadiness. Its levels are then rechecked with each bar raised to its own spread where
+   that is larger. (Raised, not added: his bars already hold his own unsteadiness, and adding would count it twice.)
+   Recommend yes.
+2. **Round 1 in waves.** The ũ alone narrows little, and each candidate costs about 19 minutes on one core: 1000
+   starting mouths would take about 80 hours. Recommend a first wave of 256 spread over every size, proportion, nose
+   and side spaces (about 20 hours), then new candidates near the survivors (as approved). Fake first, then his clip,
+   then the listening test and STOP.
 
 **Decided 12-22 ("Approve both"):** the folds' grid becomes 64 points along the folds; option (a): finish his folds' unsteadiness first (jitter, shimmer, frame-to-frame spread matched to his), then compare his frames with each candidate's average, its own spread counted in the bars.
 
