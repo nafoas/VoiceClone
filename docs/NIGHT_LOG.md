@@ -1522,6 +1522,10 @@ first fake; resumed 12-21.
 - A small mouth is pinned far less well: its resonances sit where his harmonics are few.
 - 22-48 minutes per fake on 4 cores, in the LF world. With the real folds this game would still take weeks.
 
+**12-22 02:52 UTC: Da Boss: "Build the game".** The recommended way, as written into docs/ONE_MOUTH_WORKPLAN.md,
+Step 8. Building it now: the widened error bars first, then the candidates' own sounds with the real folds, then
+round 1 (the ũ) on a folds-made fake before his clip.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
@@ -1600,6 +1604,8 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    held in 23 of 24 cases. This is in the proof's LF world; with the real folds it would still take weeks.
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
+
+**Decided 12-22 ("Build the game"):** new candidates moved downhill; the summed 3-sigma rule; the error bars widened by the room's and codec's share; his real folds with warm starts at 88.2 kHz; an emulator only with its uncertainty added, survivors rechecked by the full pass; the grain margin of about 80. Written into docs/ONE_MOUTH_WORKPLAN.md, Step 8. Still open below: the fixed engine for his renders.
 
 **Your calls, when you're back:**
 - Steps 3, 4, 5 and 6 were report points. I treated them as reports, as you asked, and kept going.

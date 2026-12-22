@@ -769,6 +769,8 @@ usual refill near the survivors. 500 starting mouths, the same rule, three fakes
 
 ## What Step 7 asks of the game (Step 8)
 
+**Da Boss decided items 7, 10 and 11 and the error-bar widening on 12-22 ("Build the game"): see docs/ONE_MOUTH_WORKPLAN.md, Step 8.**
+
 1. **Make the joins.** Each candidate must move from one shape to the next through each join, as the plan's rounds
    say. Otherwise the frames within ~20 ms of a join (more for his slower joins, 30-42 ms) must be left out, and then
    his n's, ɹ and m are not pinned.

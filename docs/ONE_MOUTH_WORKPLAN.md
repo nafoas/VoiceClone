@@ -433,6 +433,21 @@ is kept only if it predicts held-back cycles better.
 
 ## Step 8. The elimination game on his clip (large)
 
+**Decided by Da Boss, 12-22 ("Build the game"), on Step 7's evidence** (docs/ONE_MOUTH_STEP7.md, 7.2):
+- **New candidates are moved downhill** in their anatomy (and every played round's sounds) from the best
+  survivors and near-misses, as well as made near survivors. Fixed anatomies alone found no survivor on a fake.
+- **The elimination rule:** a candidate is out when its summed misfit over a round's values (in error bars) is
+  beyond its 3-sigma bound, n + 3 sqrt(2n). Not "every value within 3".
+- **The error bars are widened by the room's and the codec's share** (history matching's "model discrepancy"):
+  each bar becomes sqrt(his bar² + the chain's share²), the share measured on Step 7.6's fake through a room
+  15 dB below and AAC at 64 kbit/s.
+- **His real folds** move against each candidate's own tube (the full pass). The folds start from a neighbour's
+  settled state, and step at 88.2 kHz (2.7× faster, under 1 error bar rms). There is no separate fast pass.
+- **An emulator** (a statistical stand-in for the full pass) may rule out candidates only with its own uncertainty
+  added. Every survivor is rechecked by the full pass.
+- **A finer grain is kept only if it predicts held-back cycles better by about 80** (over half his frames).
+- Not part of this decision: the fixed engine for his renders (still Da Boss's call).
+
 **8.1 The starting players.**
 - Thousands of anatomies, spread evenly over every size (tube 4-20 cm), proportion, nose and set of side spaces.
 - Each with folds of every size and stiffness.
