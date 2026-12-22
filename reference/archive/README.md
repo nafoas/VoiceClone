@@ -1939,3 +1939,8 @@ Made by: `python scripts/onemouth/step8_listen1.py`.
 "oo"/hum, straight and machine-like, and has the squeak; a difference between 3 and 4 is heard; 3 and 5 alike; the
 pitch's rise heard as a step. (The step is the render's own: his ũ's seven frames held flat before and after.) Not
 yet asked: whether piece 4, the unsteady one, still has the squeak. Nothing adopted.
+**Da Boss on piece 4 (12-22): "It's not a squeak. It's just tones. Like, the unsteadiness and breathiness just
+sounds like an extra layer of artificial sounds on top of the existing layer."**
+Checked after (no listening): the test mouth's folds do close every cycle (the flow reaches 0), but the flow pulse is
+wide and rounded (its mean 63 % of its peak), close to a pure tone. With the push added the flow's shape is the
+same (83.8 against 83.6 at the peak): the push rides on top of the cycle rather than changing it. No cause claimed.
