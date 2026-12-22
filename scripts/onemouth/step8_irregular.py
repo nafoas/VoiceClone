@@ -210,6 +210,15 @@ if __name__ == "__main__":
 
 
 # ---------------------------------------------------------------- the model's ũ read exactly as his clip was
+_HC = {}
+
+
+def _hkey(th, shape, tag):
+    sh = th.shapes[shape]
+    return (tag, shape, tuple(round(float(v), 12) for v in th.shared.values()),
+            tuple(np.round(np.asarray(sh["c"], float), 12)), round(float(sh["velum"]), 12))
+
+
 def radiate(U, fs, model, th, shape, sr_out=48000, tilt=None):
     """The radiated sound of the flow U through the shape's tube (the calculator's complex transfer, plus the mic's
     tilt), at sr_out."""
@@ -219,7 +228,11 @@ def radiate(U, fs, model, th, shape, sr_out=48000, tilt=None):
     F = np.fft.rfftfreq(n, 1 / fs)
     fg = np.linspace(20.0, min(0.5 * sr_out, 24000.0), 3000)
     fr, fn = model.T[shape]
-    H = I.build_tract(model.SC, fr, fn, fg, th, shape, model.grain, model.form, sub="tree").build().voiced()["H_tube"]
+    key = _hkey(th, shape, ("voice", sr_out))
+    if key not in _HC:
+        _HC[key] = I.build_tract(model.SC, fr, fn, fg, th, shape, model.grain, model.form,
+                                 sub="tree").build().voiced()["H_tube"]
+    H = _HC[key]
     tilt = th.shared.get("mic_tilt", 0.0) if tilt is None else tilt
     H = H * 10 ** (I.mic_db(fg, tilt) / 20)
     Hf = np.interp(F, fg, H.real, left=0, right=0) + 1j * np.interp(F, fg, H.imag, left=0, right=0)
@@ -249,9 +262,12 @@ def aspiration(U, A, fs, model, th, shape, asp_db, seed, sr_out=48000, tilt=None
     F = np.fft.rfftfreq(n, 1 / fs)
     fg = np.linspace(20.0, min(0.5 * sr_out, 24000.0), 3000)
     fr, fn = model.T[shape]
-    T = I.build_tract(model.SC, fr, fn, fg, th, shape, model.grain, model.form, sub="tree")
-    T.tube.kids.append((1.5 * s, K.Source(name="asp")))
-    H = T.build().noise("asp")["H"]
+    key = _hkey(th, shape, ("asp", sr_out))
+    if key not in _HC:
+        T = I.build_tract(model.SC, fr, fn, fg, th, shape, model.grain, model.form, sub="tree")
+        T.tube.kids.append((1.5 * s, K.Source(name="asp")))
+        _HC[key] = T.build().noise("asp")["H"]
+    H = _HC[key]
     tilt = th.shared.get("mic_tilt", 0.0) if tilt is None else tilt
     H = H * 10 ** (I.mic_db(fg, tilt) / 20)
     Hf = np.interp(F, fg, H.real, left=0, right=0) + 1j * np.interp(F, fg, H.imag, left=0, right=0)
@@ -443,3 +459,100 @@ def render(model, th, shape, x, F, frames, stiffs, states0, t_a, t_b, fs=176400.
         p = p + aspiration(U, A, fs, model, thx, shape, asp_db, seed + 7, sr_out=sr_out)
     j0 = int(round(pre * sr_out))
     return p[j0:], t_a
+
+
+
+# ---------------------------------------------------------------- a survivor's unsteadiness, fitted to his
+U_SEG = (0.61, 0.73)          # his ũ (Step 1's segment)
+U_STATS = ["jitter_pct", "shimmer_dB", "0-1000", "1000-2000", "2000-4000", "4000-8001"]
+
+
+def read_segment(p, t0, sr, seed, chain, a=U_SEG[0], b=U_SEG[1], tag="seg"):
+    """The rendered sound (starting at his clip's time t0) at his ũ's level, after 1 s of his background alone (the
+    pause the pipeline reads it from; the codec aligns on it) and before 0.3 s more, through the room and codec if
+    chain, read by Step 1's pipeline; the frames inside his ũ's own span summarized as his."""
+    import step1_errorbars as S1
+    lead, tail = 1.0, 0.30
+    nl, nt = int(lead * sr), int(tail * sr)
+    nz, x, sr0 = background(nl + len(p) + nt, sr, seed)
+    y = np.r_[np.zeros(nl), p, np.zeros(nt)]
+    ia, ib = nl + int((a - t0) * sr), nl + int((b - t0) * sr)
+    y *= his_level(x, sr0) / np.sqrt(np.mean(y[ia:ib] ** 2))
+    if chain:
+        from scipy import signal
+        import step7_confounds as CF
+        import step6_measure as S6
+        y = signal.fftconvolve(y, CF.room_ir(sr, 15.0, 0.3, seed=107))[:len(y)]
+        xx, _ = S6._codec_roundtrip(y + nz, sr, "64k", f"step8_seg_{tag}_{seed}", channels=2)
+    else:
+        xx = y + nz
+    dur = len(p) / sr
+    res = S1.pipeline(xx, sr, pause=(0.05, lead - 0.05), segs=[("ũ", lead, lead + dur)])
+    return summarize(res["frames"], res["marksA"], xx, sr, lead + a - t0, lead + b - t0, edge=0.0)
+
+
+def stats_vec(sm):
+    return np.array([sm["jitter_pct"], sm["shimmer_dB"]] + [sm["unsteadiness_db"][k] or np.nan for k in
+                                                            ("0-1000", "1000-2000", "2000-4000", "4000-8001")])
+
+
+class Survivor:
+    """A survivor of round 1 (its anatomy, folds and ũ shape), ready to render its ũ along his pitch."""
+
+    def __init__(self, mode, anat, F, x):
+        import step8_folds as S
+        import step8_game as G
+        from step7_game_lf import SH
+        self.model, th = G._model(mode)
+        self.th = th.copy()
+        for k, v in zip(SH, anat):
+            self.th.shared[k] = float(v)
+        self.F, self.x = np.asarray(F, float), np.asarray(x, float)
+        snd = S.Sound(self.model, self.th, "6", S.widened(self.model, "6"), S.stiff_start(self.model, "6"))
+        r = snd.flow(self.x, self.F, S.FS_JUDGE)
+        r = snd.flow(self.x, self.F, S.FS_JUDGE)
+        self.frames = self.model.data["6"]["frames"]
+        self.states0 = r[1][0][0]
+        self.stiffs = np.array([st[1] for st in r[1]])
+        self.L = r[0]
+
+    def render(self, turb, asp_db, seed, t_a=U_SEG[0] - 0.05, t_b=U_SEG[1] + 0.05):
+        return render(self.model, self.th, "6_ũ", self.x, self.F, self.frames, self.stiffs, self.states0, t_a, t_b,
+                      turb=turb, asp_db=asp_db, seed=seed)
+
+    def stats(self, turb, asp_db, seeds, chain=True):
+        out = []
+        for sd in seeds:
+            tb = None if turb is None or turb[0] == 0 else (turb[0], turb[1], sd)   # each render its own turbulence
+            p, t0 = self.render(tb, asp_db, sd)
+            out.append(stats_vec(read_segment(p, t0, 48000, sd + 300, chain, tag=f"{id(self)}")))
+        return np.array(out)
+
+
+def unsteadiness_misfit(S_model, his):
+    """His statistics against the candidate's (mean over renders), each in the spread of the candidate's own renders
+    (a ũ as short as his)."""
+    m = np.nanmean(S_model, 0); sd = np.nanstd(S_model, 0, ddof=1)
+    z = (np.asarray(his) - m) / np.maximum(sd, 1e-3)
+    return float(np.nansum(z ** 2)), m, sd, z
+
+
+
+U_GRID = [(0.0, None, None)] + [(t, fc, a) for t in (0.1, 0.3, 1.0) for fc in (500, 2000) for a in (None, -30.0, -22.0)] \
+    + [(0.0, None, -30.0), (0.0, None, -22.0)]
+
+
+def fit_unsteadiness(sv, his=None, grid=None, seeds=(1, 2, 3, 4), chain=True, log=print):
+    """The survivor's push strength, push range and breath noise: the grid point whose renders' statistics (jitter,
+    shimmer, frame unsteadiness by band; read through the room and codec as his clip was) are closest to his, each
+    in the spread of the candidate's own renders."""
+    his = stats_vec(his_u()) if his is None else np.asarray(his, float)
+    rows = []
+    for (t, fc, a) in (grid or U_GRID):
+        Sm = sv.stats(None if t == 0 else (t, fc, 0), a, list(seeds), chain=chain)
+        c, m, sd, z = unsteadiness_misfit(Sm, his)
+        rows.append(dict(push=t, fc=fc, breath_db=a, misfit=c, mean=m.tolist(), sd=sd.tolist(), z=z.tolist()))
+        if log:
+            log(f"   push {t} to {fc} Hz, breath {a}: misfit {c:.1f}  mean {np.round(m, 2).tolist()}")
+    rows.sort(key=lambda r: r["misfit"])
+    return dict(his=his.tolist(), stats=U_STATS, grid=rows, best=rows[0])
