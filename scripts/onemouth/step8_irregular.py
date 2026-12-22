@@ -128,7 +128,7 @@ def make_noise(n, ns, fs, fc, seed):
     return np.ascontiguousarray(e / e.std(0, keepdims=True))
 
 
-def run(M, ps, kern, stiff, dur, fs, zeta, dx0, state=None, turb=None, rise=0.02, area=False, sfac=None):
+def run(M, ps, kern, stiff, dur, fs, zeta, dx0, state=None, turb=None, rise=0.02, area=False, sfac=None, env=None):
     """turb: (strength, fc, seed) or None. Returns the flow and the final fold state (and the open area)."""
     from prince_voice.onemouth import folds as F
     n = int(dur * fs)
@@ -139,7 +139,9 @@ def run(M, ps, kern, stiff, dur, fs, zeta, dx0, state=None, turb=None, rise=0.02
     nm = len(w2); ns = M["PhiX"].shape[0]
     q = np.zeros(nm) if state is None else state[0].copy()
     qd = np.zeros(nm) if state is None else state[1].copy()
-    if state is None:
+    if env is not None:                       # the lungs' pressure over time (a breath: rise, hold, fall)
+        inc = np.convolve(ps * np.asarray(env[:n], float), kern["tl"])[:n]
+    elif state is None:
         inc = np.convolve(ps * np.clip(t / rise, 0, 1), kern["tl"])[:n]
     else:
         inc = np.full(n, float(np.sum(kern["tl"])) * ps)
@@ -510,7 +512,16 @@ class Survivor:
         self.F, self.x = np.asarray(F, float), np.asarray(x, float)
         snd = S.Sound(self.model, self.th, "6", S.widened(self.model, "6"), S.stiff_start(self.model, "6"))
         r = snd.flow(self.x, self.F, S.FS_JUDGE)
-        r = snd.flow(self.x, self.F, S.FS_JUDGE)
+        self.kick = 1.0
+        if r is None:      # folds that keep going but do not start by themselves at this push: started firmer
+            for kick in (1.3, 1.6, 2.0):
+                Fk = self.F.copy(); Fk[1] += np.log(kick)
+                rk = snd.flow(self.x, Fk, S.FS_JUDGE)
+                if rk is not None:
+                    r = snd.flow(self.x, self.F, S.FS_JUDGE, start=rk[1]); self.kick = kick
+                    if r is not None:
+                        break
+        r = snd.flow(self.x, self.F, S.FS_JUDGE, start=r[1])
         self.frames = self.model.data["6"]["frames"]
         self.states0 = r[1][0][0]
         self.stiffs = np.array([st[1] for st in r[1]])
@@ -556,3 +567,32 @@ def fit_unsteadiness(sv, his=None, grid=None, seeds=(1, 2, 3, 4), chain=True, lo
             log(f"   push {t} to {fc} Hz, breath {a}: misfit {c:.1f}  mean {np.round(m, 2).tolist()}")
     rows.sort(key=lambda r: r["misfit"])
     return dict(his=his.tolist(), stats=U_STATS, grid=rows, best=rows[0])
+
+
+
+def render_breath(sv, dur_hold=0.35, turb=None, asp_db=None, seed=1, fs=176400.0, sr_out=48000, rise=0.02, fall=0.04):
+    """A survivor's ũ as one breath, from rest: the lungs' pressure rises over `rise` s, holds, and falls over `fall`
+    s; the folds start by themselves; the pitch follows his ũ's frames (held for dur_hold s before the first and after
+    the last). Nothing done to the sound after the mouth makes it."""
+    import step8_folds as S
+    F, x = sv.F, sv.x
+    s_f, push, dx0, zeta = float(np.exp(F[0])), float(np.exp(F[1])), float(F[2]), float(np.exp(F[3]))
+    M = S.scale_folds(S.folds_base(), s_f)
+    thx = sv.th.copy(); thx.shapes = dict(sv.th.shapes)
+    thx.shapes["6_ũ"] = dict(c=np.asarray(x[:8], float), velum=float(x[8]))
+    kern = S.kernels(sv.model, thx, "6_ũ", fs)
+    tf = np.array([f["t"] for f in sv.frames])
+    t_a, t_b = tf[0] - dur_hold, tf[-1] + dur_hold
+    tail = 0.06
+    n = int((t_b - t_a + tail) * fs)
+    tt = np.arange(n) / fs
+    sfac = np.exp(np.interp(t_a + tt, tf, np.log(sv.stiffs))) / sv.stiffs[0]
+    T = t_b - t_a
+    kick = getattr(sv, "kick", 1.0)    # a firmer start (the lungs' pressure x kick, easing to 1 over ~40 ms)
+    env = np.clip(tt / rise, 0, 1) * np.clip((T - tt) / fall, 0, 1) * (1 + (kick - 1) * np.exp(-tt / 0.04))
+    U, _, A = run(M, S.PS0 * push, kern, sv.stiffs[0], n / fs, fs, zeta, dx0, state=None, turb=turb, area=True,
+                  sfac=sfac, env=env)
+    p = radiate(U, fs, sv.model, thx, "6_ũ", sr_out=sr_out)
+    if asp_db is not None:
+        p = p + aspiration(U, A, fs, sv.model, thx, "6_ũ", asp_db, seed + 7, sr_out=sr_out)
+    return p, U

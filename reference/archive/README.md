@@ -1908,3 +1908,29 @@ Pieces: 1. his clip | 2. v18e (morning18) | 3. v19e. The difference is the fault
 release), "-nee" (the pop and the click after it) and the very end. Made by: `python scripts/footing/morning.py
 reference/archive/day1_fixes.wav out/footing/p18e.npy out/footing/p19e.npy`.
 **Sealed predictions:** piece 3 cleaner at "-nee" (~60 % you hear a difference there); elsewhere alike (~70 %).
+
+## onemouth1.wav (2026-12-22 evening: the one-mouth game's first sounds, while round 1 plays on the test fake; diagnostic, nothing adopted)
+Pieces (0.6 s of silence between):
+1. his clip, whole;
+2. his ũ in its word (his clip 0.56-0.78 s);
+3. **the test mouth** round 1 is being played on (not him: the template's bun-sized anatomy with drawn walls, nose and
+   microphone tilt, a ũ shape near the template's, test folds 1.2x larger and pushed 1.3x harder), saying the ũ as
+   one breath with his real folds (the 64-point r5 folds), steady. Its pitch follows his ũ's seven frames (255.6 to
+   267.9 Hz), held for 0.35 s before the first and after the last;
+4. the same mouth with unsteadiness: the jet's turbulent push at 0.3 of its dynamic pressure (to 0.5 kHz) and breath
+   noise at -30 dB;
+5. the game's first survivor on the fake (candidate 12: a 9.8 cm tube, its own folds and shape; misfit 126 against
+   the bound 147), steady. Its folds keep going at their push but do not start by themselves there, so its breath
+   starts 30 % firmer, easing back over about 40 ms.
+Each of 3-5 at his ũ's loudness (one gain each); the whole file one gain to fit. Nothing else is done to any sound:
+the breath rises over 20 ms and falls over 40 ms in the lungs, the folds start and stop by themselves, the tube
+(windpipe and airway tree, nose, head, the microphone's tilt) makes the sound. Nothing from his clip is in 3-5.
+Made by: `python scripts/onemouth/step8_listen1.py`.
+
+**Sealed predictions (written 21:55 UTC, before you hear it):**
+- None of 3-5 sounds like him (~80 %): they are the test mouth and a mouth fitted to it, not to his clip.
+- Piece 3 is heard as an "oo"/hum-like vowel (~70 %), and as straight and machine-like, a held tone (~70 %).
+- Piece 3 has the squeak (~55 %): the squeak's cause on record is folds without fast irregularity (straight tones).
+- Piece 4 against 3: a difference heard at all (~45 %); if heard, a little rougher or breathier, a little more alive.
+- Piece 5 against 3: alike (~70 %); they fit the same ũ within its error bars.
+- The pitch's rise at about 0.35 s into 3-5 is heard as a step (~50 %).
