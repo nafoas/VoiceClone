@@ -462,6 +462,12 @@ is kept only if it predicts held-back cycles better.
 - **Round 1 runs in waves:** a first wave of 256 starting mouths spread over every size, proportion, nose and set of
   side spaces, then new candidates near the survivors. The fake first, then his clip, then the ABX, then STOP.
 
+**Decided by Da Boss, 12-22 ("Keep the plan"), after onemouth1-3 (`reference/archive/README.md`):** "just tones" is
+carried mainly by each cycle's harmonic levels, which the game measures; the plan stays as it is. The smaller part,
+the timing within each cycle (not measured by the game), is checked at the ABX (8.3) on the best survivor of his clip:
+its cycle against his, and, if it differs, a swap like onemouth3's. Adding the timing to the game's measure would come
+back to Da Boss.
+
 **8.1 The starting players.**
 - Thousands of anatomies, spread evenly over every size (tube 4-20 cm), proportion, nose and set of side spaces.
 - Each with folds of every size and stiffness.
