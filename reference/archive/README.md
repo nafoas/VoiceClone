@@ -1944,3 +1944,23 @@ sounds like an extra layer of artificial sounds on top of the existing layer."**
 Checked after (no listening): the test mouth's folds do close every cycle (the flow reaches 0), but the flow pulse is
 wide and rounded (its mean 63 % of its peak), close to a pure tone. With the push added the flow's shape is the
 same (83.8 against 83.6 at the peak): the push rides on top of the cycle rather than changing it. No cause claimed.
+
+## onemouth2.wav (2026-12-22 evening: what makes the mouth "just tones"? an isolating test; diagnostic, nothing adopted)
+Three pieces, each as long as his ũ (0.12 s), 0.5 s of silence between; the three played twice:
+1. his ũ as it is (his clip 0.61-0.73 s);
+2. **his ũ made perfectly regular:** one of his own cycles (0.6701-0.6738 s, from one closing to the next by Step 1's
+   marks, 179 samples) repeated 32 times, so nothing changes from cycle to cycle. Its pitch is that cycle's, 268 Hz,
+   flat (his ũ rises 256 → 268 Hz). His background inside that cycle repeats with it;
+3. the test mouth's ũ (piece 3 of onemouth1: his real folds, steady), along his ũ's own timing and pitch.
+Each cut at the zero crossing nearest its ends, at his ũ's loudness (one gain each). His clip is used here only as a
+test, never in the mouth. Made by: `python scripts/onemouth/step8_listen2.py`.
+What it isolates: 1 against 2 differ only in whether the cycles vary (and 2's flat pitch); 2 against 3 differ in the
+shape of each cycle (the folds' puff and the tube), both perfectly regular or nearly.
+
+**Sealed predictions (written 22:11 UTC, before you hear it):**
+- A difference between 1 and 2 heard at all (~65 %); 0.12 s is short.
+- Piece 2 heard as "tones", more like 3 than like 1 (~45 %). If so, the regularity is the main part of "just tones",
+  and the cure must be in how each cycle differs, not in noise added on top.
+- Piece 3 still sounds less like him than piece 2 does (~75 %): beyond regularity, each of its cycles is shaped
+  unlike his (the test mouth is not fitted to him, and its folds' puff is wide and rounded).
+- At least one of these comparisons "too short to tell" (~35 %).
