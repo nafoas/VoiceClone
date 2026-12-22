@@ -1,0 +1,181 @@
+"""WORKPLAN Step 8, round 1 (the ũ) with his real folds, in waves (Da Boss 12-22, "Approve both"):
+  - the first wave: 256 starting mouths spread evenly (a scrambled Sobol set) over every size (tube 4-20 cm, even in
+    log), the tube's length against the size (0.8-1.25x), the walls' mass and loss, the nose's and nostrils' width,
+    the sinuses' volume (each 0.22-4.5x) and the microphone's tilt (+-6 dB per octave): Step 7.2's ranges;
+  - each makes its own ũ: the 64-point folds (steady) against its own tube, folds and shape searched together with
+    every slope from the full pass at 88.2 kHz (step8_folds.search), from the template's shape and folds scaled with
+    its size; judged at 176.4 kHz on every value, in the widened bars;
+  - eliminated if beyond the summed 3-sigma bound (n + 3 sqrt(2n));
+  - then new candidates near the survivors (moved downhill in their anatomy).
+The fake first (a known mouth made by the same folds, his frames, noise at his plain bars), then his clip.
+
+    python scripts/onemouth/step8_game.py fake <workers>      -> analysis/onemouth/step8_game_fake_wave1.json
+    python scripts/onemouth/step8_game.py his <workers>       -> analysis/onemouth/step8_game_his_wave1.json
+"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(k, "1")
+import numpy as np  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
+OUT = ROOT / "analysis/onemouth"
+SCR = ROOT / "out/onemouth"
+from step7_game_lf import SH, RANGE, TUBE_CM, bound  # noqa: E402
+N0 = int(os.environ.get("GAME8_N0", 256))
+ST = "6"
+FAKE = SCR / "step8_game_fake.npz"
+_W = {}
+
+
+def make_fake(seed=11):
+    """The truth: the template's size and length, walls, nose, nostrils, sinuses and microphone tilt drawn as Step
+    7.2's first fake (N(0, 0.4); tilt N(0, 1.5)), its ũ 1.3 dB rms off the template's widths, folds 1.2x larger
+    pushed 1.3x harder with a smaller rest gap and more damping (Step 8b's); made by the 64-point folds at 176.4 kHz
+    from cold, at his frames' pitches; noise at his plain bars."""
+    import step8_folds as S
+    model, th = S._setup()
+    rng = np.random.default_rng(seed)
+    t = th.copy()
+    t.shared["scale"] = 0.0; t.shared["length"] = 0.0
+    for k in ("wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V"):
+        t.shared[k] = float(rng.normal(0, 0.4))
+    t.shared["mic_tilt"] = float(rng.normal(0, 1.5))
+    x_true = np.r_[rng.normal(0, 0.15, 8), th.shapes["6_ũ"]["velum"]]
+    snd = S.Sound(model, t, ST, S.widened(model, ST), S.stiff_start(model, ST))
+    r = snd.flow(x_true, S.F_TRUE, S.FS_JUDGE)
+    r = snd.flow(x_true, S.F_TRUE, S.FS_JUDGE)
+    p = r[0] + snd.tube_db(x_true) + snd.mic
+    y = p + np.random.default_rng(5000 + seed).normal(0, 1, len(p)) * snd.sig
+    anat = np.array([t.shared[k] for k in SH])
+    np.savez(FAKE, y=y, x_true=x_true, F_true=S.F_TRUE, anat=anat, L_true=r[0])
+    # the truth's own score
+    res, g = snd.resid(r[0], x_true)
+    res_y = ((p + g - y) / snd.sig_w)
+    return dict(y=y, anat=anat, own=float(res_y @ res_y))
+
+
+def _model(mode):
+    import copy
+    import step8_folds as S
+    if mode in _W:
+        return _W[mode]
+    model, th = S._setup()
+    if mode == "fake":
+        z = np.load(FAKE)
+        model = copy.copy(model); model.data = copy.deepcopy(model.data)
+        i = 0
+        for fr in model.data[ST]["frames"]:
+            n = len(fr["k"]); fr["level"] = z["y"][i:i + n]; i += n
+    _W[mode] = (model, th)
+    return _W[mode]
+
+
+def start_folds(anat):
+    """The ledger's folds, their size scaled with the candidate's (within the folds' range)."""
+    import step8_folds as S
+    F = S.F_LEDGER.copy()
+    F[0] = float(np.clip(anat[SH.index("scale")], S.F_LO[0], S.F_HI[0]))
+    return F
+
+
+def candidate(task):
+    mode, cid, anat = task
+    import step8_folds as S
+    t0 = time.time()
+    model, th = _model(mode)
+    t = th.copy()
+    for k, v in zip(SH, anat):
+        t.shared[k] = float(v)
+    snd = S.Sound(model, t, ST, S.widened(model, ST), S.stiff_start(model, ST))
+    x0 = np.r_[np.zeros(8), th.shapes["6_ũ"]["velum"]]
+    starts = [start_folds(anat)]
+    if abs(starts[0][0] - S.F_LEDGER[0]) > 0.05:
+        starts.append(S.F_LEDGER.copy())
+    try:
+        r = S.search(snd, x0, starts=starts)
+    except Exception as e:                       # a candidate whose folds break (recorded, not hidden)
+        r = dict(ok=False, error=repr(e))
+    r.pop("states", None)
+    n = int(len(snd.y))
+    chi2 = r["judge"]["chi2"] if r.get("ok") and r["judge"].get("ok") else None
+    out = dict(cid=cid, anat=[float(v) for v in anat], tube_cm=float(TUBE_CM * np.exp(anat[0])), n=n,
+               bound=float(bound(n)), chi2=chi2, survives=bool(chi2 is not None and chi2 <= bound(n)),
+               seconds=round(time.time() - t0), **{k: v for k, v in r.items() if k not in ("judge",)})
+    out["judge"] = r.get("judge")
+    return out
+
+
+def wave1(mode, workers):
+    import multiprocessing as mp
+    from scipy.stats import qmc
+    jl = SCR / f"step8_game_{mode}_wave1.jsonl"
+    head = {}
+    if mode == "fake":
+        if not FAKE.exists():
+            f = make_fake()
+            head = dict(truth_anat=f["anat"].tolist(), truth_own_chi2=f["own"])
+        else:
+            z = np.load(FAKE); head = dict(truth_anat=z["anat"].tolist())
+    lo = np.array([RANGE[k][0] for k in SH]); hi = np.array([RANGE[k][1] for k in SH])
+    U = qmc.Sobol(len(SH), scramble=True, seed=8).random(N0)
+    X = lo + U * (hi - lo)
+    done = set()
+    if jl.exists():
+        done = {json.loads(l)["cid"] for l in open(jl) if l.strip()}
+    tasks = [(mode, i, X[i]) for i in range(N0) if i not in done]
+    print(f"{mode}: {len(done)} done, {len(tasks)} to play", flush=True)
+    t0 = time.time()
+    with mp.get_context("spawn").Pool(workers) as pool:
+        for k, r in enumerate(pool.imap_unordered(candidate, tasks)):
+            with open(jl, "a") as fh:
+                fh.write(json.dumps(r) + "\n")
+            print(f"{time.time() - t0:7.0f}s {k + 1}/{len(tasks)} cand {r['cid']} tube {r['tube_cm']:.1f} cm "
+                  f"chi2 {r['chi2']} survives {r['survives']} ({r['seconds']} s)", flush=True)
+            if (k + 1) % 8 == 0 or k + 1 == len(tasks):
+                save(mode, head)
+    save(mode, head)
+
+
+def save(mode, head):
+    jl = SCR / f"step8_game_{mode}_wave1.jsonl"
+    rows = [json.loads(l) for l in open(jl) if l.strip()]
+    rows.sort(key=lambda r: r["cid"])
+    slim = [{k: v for k, v in r.items() if k not in ("starts",)} for r in rows]
+    (OUT / f"step8_game_{mode}_wave1.json").write_text(json.dumps(dict(head, n0=N0, played=len(rows),
+                                                                       survivors=sum(r["survives"] for r in rows),
+                                                                       candidates=slim), indent=1))
+
+
+if __name__ == "__main__":
+    if sys.argv[1] in ("fake", "his"):
+        wave1(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 4)
+
+
+def smoke(workers=4):
+    """Before the wave: the truth's own anatomy as a candidate, the smallest and largest tubes, and one in between."""
+    import multiprocessing as mp
+    f = make_fake() if not FAKE.exists() else None
+    z = np.load(FAKE)
+    a = z["anat"]
+    lo = np.array([RANGE[k][0] for k in SH]); hi = np.array([RANGE[k][1] for k in SH])
+    small = a.copy(); small[0] = lo[0]
+    big = a.copy(); big[0] = hi[0]
+    mid = lo + 0.37 * (hi - lo)
+    tasks = [("fake", -1, a), ("fake", -2, small), ("fake", -3, big), ("fake", -4, mid)]
+    with mp.get_context("spawn").Pool(workers) as pool:
+        res = pool.map(candidate, tasks)
+    out = dict(truth_own=(f or {}).get("own"), runs=[{k: v for k, v in r.items() if k != "starts"} for r in res])
+    (OUT / "step8_game_smoke.json").write_text(json.dumps(out, indent=1))
+    for r in res:
+        print("RESULT", r["cid"], round(r["tube_cm"], 1), "cm chi2", r["chi2"], "survives", r["survives"],
+              r["seconds"], "s", r.get("flow_evals"), "evals", r.get("error", ""), flush=True)
+
+
+if __name__ == "__main__" and sys.argv[1] == "smoke":
+    smoke()

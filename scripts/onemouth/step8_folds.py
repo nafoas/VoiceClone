@@ -483,39 +483,45 @@ def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003):
     return cur
 
 
-def search(snd, x0, starts=None, iters=12, log=None, fallback=False):
-    """The inner search (Step 8, 64-point folds): from each start (default: the ledger's folds) with the given shape,
-    downhill in folds and shape together with every slope from the full pass, on every value at 88.2 kHz; the best
-    judged at 176.4 kHz from its settled folds."""
+def search(snd, x0, starts=None, iters=12, log=None):
+    """The inner search (Step 8, 64-point folds): each start (default: the ledger's folds) with the given shape is
+    tried once; the best that sings (space-filling fold settings are tried if none does) is moved downhill in folds and
+    shape together with every slope from the full pass, on every value at 88.2 kHz; the end judged at 176.4 kHz from
+    its settled folds."""
     t0 = time.time()
     starts = [F_LEDGER.copy()] if starts is None else [np.asarray(F, float) for F in starts]
-    best = None; tried = []
-    for F in starts:
-        r = snd.flow(np.asarray(x0, float), F, keep=False)
+    x0 = np.asarray(x0, float)
+    tried = []; best = None
+
+    def tryF(F):
+        r = snd.flow(x0, F, keep=False)
         if r is None:
-            tried.append(dict(F=[float(v) for v in F], chi2=None)); continue
+            tried.append(dict(F=[float(v) for v in F], chi2=None)); return None
         res, g = snd.resid(r[0], x0)
-        cur = dict(ok=True, F=np.asarray(F, float), x=np.asarray(x0, float), chi2=float(res @ res), gain=g, L=r[0],
+        cur = dict(ok=True, F=np.asarray(F, float), x=x0.copy(), chi2=float(res @ res), gain=g, L=r[0],
                    states=r[1], res=res)
-        c0 = cur["chi2"]
-        cur = full_lm(snd, cur, iters, log=log)
-        tried.append(dict(F=[float(v) for v in F], start=c0, end=cur["chi2"]))
-        if best is None or cur["chi2"] < best["chi2"]:
+        tried.append(dict(F=[float(v) for v in F], chi2=cur["chi2"]))
+        return cur
+
+    for F in starts:
+        cur = tryF(F)
+        if cur is not None and (best is None or cur["chi2"] < best["chi2"]):
             best = cur
-    if best is None and not fallback:
-        # the folds silent at every start on this tube: space-filling fold settings until one sings
+    if best is None:            # the folds silent at every start on this tube: space-filling fold settings
         for F in sobol_folds(16, 0):
-            r = search(snd, x0, starts=[F], iters=iters, log=log, fallback=True)
-            tried += r.get("starts", r.get("tried", []))
-            if r["ok"]:
-                r["starts"] = tried
-                return r
+            cur = tryF(F)
+            if cur is not None and (best is None or cur["chi2"] < best["chi2"]):
+                best = cur
+            if best is not None and len(tried) >= len(starts) + 4:
+                break
     if best is None:
-        return dict(ok=False, seconds=round(time.time() - t0), tried=tried)
+        return dict(ok=False, seconds=round(time.time() - t0), starts=tried, flow_evals=snd.flow_evals)
+    c0 = best["chi2"]
+    best = full_lm(snd, best, iters, log=log)
     J = snd.judge(best["F"], best["x"], start=best["states"])
-    return dict(ok=True, F=[float(v) for v in best["F"]], x=[float(v) for v in best["x"]], chi2_search=best["chi2"],
-                starts=tried, judge={k: v for k, v in J.items() if k != "L"}, values=int(len(snd.y)),
-                flow_evals=snd.flow_evals, runs=snd.runs, seconds=round(time.time() - t0),
+    return dict(ok=True, F=[float(v) for v in best["F"]], x=[float(v) for v in best["x"]], chi2_start=c0,
+                chi2_search=best["chi2"], starts=tried, judge={k: v for k, v in J.items() if k != "L"},
+                values=int(len(snd.y)), flow_evals=snd.flow_evals, runs=snd.runs, seconds=round(time.time() - t0),
                 t_flow=round(snd.t_flow), states=best["states"])
 
 

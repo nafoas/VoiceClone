@@ -454,6 +454,14 @@ is kept only if it predicts held-back cycles better.
   their jitter, shimmer and frame-to-frame spread match his. Then his frames are compared with each candidate's
   average, the candidate's own spread counted in the error bars (Step 7, item 9).
 
+**Decided by Da Boss, 12-22 ("Approve both", on docs/ONE_MOUTH_GAME.md sections 3-4):**
+- **His unsteadiness is fitted per survivor**, not once before the game (it depends on each candidate's mouth and
+  folds; near his levels it barely moves the averaged harmonics). The search runs on steady 64-point folds; each
+  survivor gets its own push strength, push range and breath noise fitted to his jitter, shimmer and frame
+  unsteadiness, and its levels are rechecked with each bar raised to its own spread where that is larger.
+- **Round 1 runs in waves:** a first wave of 256 starting mouths spread over every size, proportion, nose and set of
+  side spaces, then new candidates near the survivors. The fake first, then his clip, then the ABX, then STOP.
+
 **8.1 The starting players.**
 - Thousands of anatomies, spread evenly over every size (tube 4-20 cm), proportion, nose and set of side spaces.
 - Each with folds of every size and stiffness.

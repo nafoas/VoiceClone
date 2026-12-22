@@ -1637,6 +1637,8 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
+**Decided 12-22 ("Approve both", second time):** his unsteadiness is fitted per survivor (push strength, push range, breath noise to his jitter, shimmer and unsteadiness; levels rechecked with each bar raised to its own spread where larger); round 1 runs in waves, the first of 256 starting mouths, then new candidates near the survivors.
+
 **Your calls (12-22, 07:25):**
 1. **His unsteadiness per survivor, not before the game.** It cannot be set once for everyone: how irregular the folds
    sound depends on each candidate's mouth and folds. Near his levels it barely moves the averaged harmonics, so the
