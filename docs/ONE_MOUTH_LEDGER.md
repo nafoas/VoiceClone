@@ -33,4 +33,12 @@ gap 0.010, damping 0.08; made by the same 64-point folds at 176.4 kHz; his frame
 | the truth's, largest size | 20.0 cm | 508 | eliminated | 33 |
 | one in between | 7.3 cm | 1045 | eliminated | 20 |
 
-**Wave 1** (256 starting mouths): running since 12-22 19:41 UTC.
+**Wave 1** (256 starting mouths): running since 12-22 19:41 UTC. At 22:15, 20 played; survivors so far:
+
+| Candidate | Tube | Misfit |
+|---|---|---|
+| 12 | 9.8 cm | 126.4 |
+| 11 | 11.1 cm | 139.3 |
+| 18 | 8.9 cm | 145.5 |
+
+The first survivor's ũ is heard in `reference/archive/onemouth1.wav` (piece 5), beside the truth's (piece 3).

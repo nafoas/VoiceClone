@@ -1558,6 +1558,22 @@ round 1 (the ũ) on a folds-made fake before his clip.
   ũ. The later rounds (the same folds and anatomy for every sound) have to do the narrowing.
 - `docs/ONE_MOUTH_GAME.md` sections 3-4. Nothing has been run on his clip.
 
+**12-22 19:41-22:20 UTC: round 1's first wave on the fake; three listening tests (`reference/archive/README.md`).**
+- **Wave 1 on the fake** (256 starting mouths over every size, proportion, nose and side spaces), about 28 minutes per
+  candidate on 4 cores, ~29 h in all. At 20 of 256: three survive, tubes 8.9 / 9.8 / 11.1 cm (the truth 9.7).
+- **onemouth1** (Da Boss asked to hear the mouth): the test mouth's ũ with his real folds, steady and unsteady, and
+  the first survivor. Every sealed prediction right: none like him, "oo"-like, straight and machine-like. Da Boss: the
+  push and breath sound "like an extra layer of artificial sounds on top", "just tones".
+- **onemouth2:** his own cycle repeated is "so, so much better and more organic"; "the only uncanny thing about it is
+  how perfectly regular it is". So "just tones" is in each cycle's shape, not in its variation.
+- **Measured:** the test mouth (never fitted to his clip) is 16 dB too strong at 1-2 kHz and 10 dB at 2-4 kHz against
+  his ũ (misfit 5886, bound 147); his ũ has almost nothing above 2 kHz.
+- **onemouth3** (each cycle's levels and timing swapped, all equally regular): his levels with the mouth's timing
+  sound organic, the mouth's levels with his timing "pure tones". **The levels carry it**, and they are what the game
+  measures: a mouth that survives his ũ must be within his bars there (1.9 dB at 1-2 kHz). Smaller parts: the timing
+  within each cycle (his own still best; the game does not measure it) and the regularity (the per-survivor
+  unsteadiness).
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)

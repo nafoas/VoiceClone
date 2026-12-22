@@ -2005,3 +2005,9 @@ wrong. So **"just tones" is carried by each cycle's harmonic levels** (the test 
 strong), not by the timing within the cycle. The yardstick, and so the game, measures exactly those levels; a mouth
 that survives his ũ must be within his bars there (1.9 dB at 1-2 kHz, 4.0 at 2-4 kHz). What is left uncanny in B is
 the perfect regularity (onemouth2).
+
+**Da Boss's verdict (12-22): "A is the best. B still sounds way better than C and D. It's not perfect but it actually
+sounds like an organic being could have made it, unlike the pure tones of C and D."** Predictions: B organic and C
+tonal, right; a small timing part heard (A better than B), right; B tonal, wrong. So: **the cycle's levels carry
+"just tones"** (what the yardstick and the game measure); the timing within each cycle is a smaller part (A over B,
+not measured by the game); the regularity a further part (onemouth2). Nothing adopted.
