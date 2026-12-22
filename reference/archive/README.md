@@ -1964,3 +1964,10 @@ shape of each cycle (the folds' puff and the tube), both perfectly regular or ne
 - Piece 3 still sounds less like him than piece 2 does (~75 %): beyond regularity, each of its cycles is shaped
   unlike his (the test mouth is not fitted to him, and its folds' puff is wide and rounded).
 - At least one of these comparisons "too short to tell" (~35 %).
+
+**Da Boss's verdict (12-22): "The second is so, so much better and more organic sounding. Not completely but better
+enough that I can confidently say that the only Uncanny thing about it is how perfectly regular it is- the other one
+is very bad and tonally."** Predictions: a difference between 1 and 2 heard, right (the regularity is uncanny);
+piece 2 heard as "tones", wrong: it is organic, so the regularity is NOT the main part of "just tones"; piece 3 less
+like him than 2, right; "too short to tell", wrong. So "just tones" is in the shape of each cycle (the folds' puff and
+the tube), not in its cycle-to-cycle variation; the variation is a second, smaller thing (the uncanny regularity).
