@@ -439,7 +439,7 @@ def search_lowfirst(snd, x0, n_spread=8, seed=0, lm_iters=6, alternations=2, ext
 X_STEP = np.r_[np.full(8, 0.03), 0.02]     # the shape's slopes: one-sided steps in the widths (ln) and the velum
 
 
-def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003):
+def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003, fs=FS_SEARCH):
     """Levenberg-Marquardt on the folds' 4 settings and the shape's 9 unknowns, EVERY slope by the full pass itself
     (one-sided steps, warm from the current point): a change of the tube changes the folds' flow too, and with the
     64-point folds that answer is too large to hold the flow while the shape moves (Step 8, diag19: from the ledger's
@@ -455,7 +455,7 @@ def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003):
             for c, j in enumerate(idx):
                 z = z0.copy(); h = steps[j] if z[j] + steps[j] <= hi[j] else -steps[j]
                 z[j] += h
-                r = snd.flow(z[4:], z[:4], keep=False, start=cur["states"])
+                r = snd.flow(z[4:], z[:4], fs, keep=False, start=cur["states"])
                 J[:, c] = 0.0 if r is None else (snd.resid(r[0], z[4:])[0] - cur["res"]) / h
             D = steps[idx] * 3
             Js = J * D
@@ -463,7 +463,7 @@ def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003):
             need = False
         stp = -np.linalg.solve(A + lam * np.diag(np.maximum(np.diag(A), 1e-9)), g) * D
         z = z0.copy(); z[idx] += stp; z = np.clip(z, lo, hi)
-        r = snd.flow(z[4:], z[:4], keep=False, start=cur["states"])
+        r = snd.flow(z[4:], z[:4], fs, keep=False, start=cur["states"])
         c = np.inf
         if r is not None:
             res, gn = snd.resid(r[0], z[4:]); c = float(res @ res)
@@ -483,7 +483,7 @@ def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003):
     return cur
 
 
-def search(snd, x0, starts=None, iters=12, log=None):
+def search(snd, x0, starts=None, iters=12, log=None, polish_bound=None):
     """The inner search (Step 8, 64-point folds): each start (default: the ledger's folds) with the given shape is
     tried once; the best that sings (space-filling fold settings are tried if none does) is moved downhill in folds and
     shape together with every slope from the full pass, on every value at 88.2 kHz; the end judged at 176.4 kHz from
@@ -519,8 +519,21 @@ def search(snd, x0, starts=None, iters=12, log=None):
     c0 = best["chi2"]
     best = full_lm(snd, best, iters, log=log)
     J = snd.judge(best["F"], best["x"], start=best["states"])
+    polished = None
+    if polish_bound is not None and J.get("ok") and J["chi2"] > polish_bound and \
+            (best["chi2"] <= 1.5 * polish_bound or J["chi2"] <= 2 * polish_bound):
+        # near the line, the two step rates disagreeing: a few steps downhill at the judge's own rate
+        r = snd.flow(best["x"], best["F"], FS_JUDGE, keep=False, start=best["states"])
+        if r is not None:
+            res, g = snd.resid(r[0], best["x"])
+            cj = dict(ok=True, F=best["F"], x=best["x"], chi2=float(res @ res), gain=g, L=r[0], states=r[1], res=res)
+            cj = full_lm(snd, cj, 4, log=log, fs=FS_JUDGE)
+            Jp = snd.judge(cj["F"], cj["x"], start=cj["states"])
+            polished = dict(before=J["chi2"], after=Jp.get("chi2"))
+            if Jp.get("ok") and Jp["chi2"] < J["chi2"]:
+                J = Jp; best = dict(best, F=cj["F"], x=cj["x"], states=cj["states"])
     return dict(ok=True, F=[float(v) for v in best["F"]], x=[float(v) for v in best["x"]], chi2_start=c0,
-                chi2_search=best["chi2"], starts=tried, judge={k: v for k, v in J.items() if k != "L"},
+                chi2_search=best["chi2"], starts=tried, judge={k: v for k, v in J.items() if k != "L"}, polished=polished,
                 values=int(len(snd.y)), flow_evals=snd.flow_evals, runs=snd.runs, seconds=round(time.time() - t0),
                 t_flow=round(snd.t_flow), states=best["states"])
 

@@ -98,17 +98,95 @@ def candidate(task):
     if abs(starts[0][0] - S.F_LEDGER[0]) > 0.05:
         starts.append(S.F_LEDGER.copy())
     try:
-        r = S.search(snd, x0, starts=starts)
+        r = S.search(snd, x0, starts=starts, polish_bound=float(bound(len(snd.y))))
     except Exception as e:                       # a candidate whose folds break (recorded, not hidden)
         r = dict(ok=False, error=repr(e))
     r.pop("states", None)
+    raw = SCR / "step8_game_raw"; raw.mkdir(exist_ok=True)
+    (raw / f"{mode}_{cid}.json").write_text(json.dumps(dict(anat=[float(v) for v in anat], search=r), default=float))
     n = int(len(snd.y))
-    chi2 = r["judge"]["chi2"] if r.get("ok") and r["judge"].get("ok") else None
+    J = r.get("judge") or {}
+    chi2 = J.get("chi2") if r.get("ok") and J.get("ok") else None
     out = dict(cid=cid, anat=[float(v) for v in anat], tube_cm=float(TUBE_CM * np.exp(anat[0])), n=n,
                bound=float(bound(n)), chi2=chi2, survives=bool(chi2 is not None and chi2 <= bound(n)),
-               seconds=round(time.time() - t0), **{k: v for k, v in r.items() if k not in ("judge",)})
-    out["judge"] = r.get("judge")
+               seconds=round(time.time() - t0))
+    out["search"] = {k: v for k, v in r.items() if k != "seconds"}
     return out
+
+
+A_STEP = np.array([0.01, 0.01, 0.05, 0.05, 0.05, 0.05, 0.05, 0.1])    # anatomy slopes' steps, in SH's order
+
+
+def refine(task):
+    """A candidate moved downhill in its anatomy (the 8 shared numbers), its folds (4) and its ũ's shape (9) together,
+    every slope from the full pass (a change of anatomy changes the tube, so the folds' flow too); from its own
+    round-1 result. Judged at 176.4 kHz."""
+    mode, cid, anat, F, x, iters = task
+    import step8_folds as S
+    t0 = time.time()
+    model, th = _model(mode)
+    lo = np.r_[[RANGE[k][0] for k in SH], S.F_LO, S.X_LO]; hi = np.r_[[RANGE[k][1] for k in SH], S.F_HI, S.X_HI]
+    steps = np.r_[A_STEP, S.F_STEP_FINE, S.X_STEP]
+    sounds = {}
+
+    def snd_for(a):
+        key = tuple(np.round(a, 12))
+        if key not in sounds:
+            t = th.copy()
+            for k, v in zip(SH, a):
+                t.shared[k] = float(v)
+            if len(sounds) > 40:
+                sounds.clear()
+            sounds[key] = S.Sound(model, t, ST, S.widened(model, ST), S.stiff_start(model, ST))
+        return sounds[key]
+
+    def point(z, start):
+        a, Fz, xz = z[:8], z[8:12], z[12:]
+        snd = snd_for(a)
+        r = snd.flow(xz, Fz, keep=False, start=start)
+        if r is None:
+            return None
+        res, g = snd.resid(r[0], xz)
+        return dict(z=z.copy(), chi2=float(res @ res), res=res, states=r[1])
+
+    z0 = np.r_[anat, F, x]
+    cur = point(z0, None)
+    if cur is None:
+        return dict(cid=cid, ok=False)
+    hist = [cur["chi2"]]
+    lam = 1.0; need = True; small = 0
+    for it in range(iters):
+        if need:
+            J = np.zeros((len(cur["res"]), len(z0)))
+            for j in range(len(z0)):
+                z = cur["z"].copy(); h = steps[j] if z[j] + steps[j] <= hi[j] else -steps[j]
+                z[j] += h
+                p = point(z, cur["states"])
+                J[:, j] = 0.0 if p is None else (p["res"] - cur["res"]) / h
+            D = steps * 3
+            Js = J * D; g = Js.T @ cur["res"]; A = Js.T @ Js
+            need = False
+        stp = -np.linalg.solve(A + lam * np.diag(np.maximum(np.diag(A), 1e-9)), g) * D
+        p = point(np.clip(cur["z"] + stp, lo, hi), cur["states"])
+        c = np.inf if p is None else p["chi2"]
+        if c < cur["chi2"]:
+            rel = (cur["chi2"] - c) / cur["chi2"]
+            cur = p; lam = max(lam / 3, 1e-3); need = True; hist.append(c)
+            small = small + 1 if rel < 0.003 else 0
+            if small >= 2:
+                break
+        else:
+            lam *= 4
+            if lam > 1e4:
+                break
+    a, Fz, xz = cur["z"][:8], cur["z"][8:12], cur["z"][12:]
+    Jd = snd_for(a).judge(Fz, xz, start=cur["states"])
+    n = len(cur["res"])
+    chi2 = Jd.get("chi2") if Jd.get("ok") else None
+    return dict(cid=cid, ok=True, anat=a.tolist(), F=Fz.tolist(), x=xz.tolist(), tube_cm=float(TUBE_CM * np.exp(a[0])),
+                hist=hist, chi2_search=cur["chi2"], chi2=chi2, n=n, bound=float(bound(n)),
+                survives=bool(chi2 is not None and chi2 <= bound(n)), judge={k: v for k, v in Jd.items() if k != "L"},
+                seconds=round(time.time() - t0))
 
 
 def wave1(mode, workers):
@@ -174,7 +252,7 @@ def smoke(workers=4):
     (OUT / "step8_game_smoke.json").write_text(json.dumps(out, indent=1))
     for r in res:
         print("RESULT", r["cid"], round(r["tube_cm"], 1), "cm chi2", r["chi2"], "survives", r["survives"],
-              r["seconds"], "s", r.get("flow_evals"), "evals", r.get("error", ""), flush=True)
+              r["seconds"], "s", r["search"].get("flow_evals"), "evals", r["search"].get("error", ""), flush=True)
 
 
 if __name__ == "__main__" and sys.argv[1] == "smoke":

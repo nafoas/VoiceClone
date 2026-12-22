@@ -53,9 +53,10 @@ def load_k64():
 
 @njit(cache=True)
 def _run_t(nsamp, dt, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, inc_lung, ru, rd, Ze, Zs, flow, q, qd,
-           out_U, turbf, noise, out_A):
+           out_U, turbf, noise, out_A, sfac):
     """step7_fast_full._run with the jet's turbulent push (folds3d._run3d's lines), and the open area out_A (the
-    strips' narrowest areas summed: the engine's constriction for its aspiration source)."""
+    strips' narrowest areas summed: the engine's constriction for its aspiration source); sfac: the stiffness x this
+    at each sample (a pitch contour)."""
     nm = w2.shape[0]
     ns, K_, _ = PhiX.shape
     k_l = flow[0]; k_ex = flow[1]; t_visc = flow[2]; ks = flow[3]
@@ -103,12 +104,13 @@ def _run_t(nsamp, dt, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx, gz, w, kc, inc_lung
                 if G[j, k] < 0.0:
                     pk += kc * (-0.5 * G[j, k])
                 pr[j, k] = pk
+        sf = sfac[n]; sq = np.sqrt(sf)
         for i in range(nm):
             fi = ftop[i] * psup
             for j in range(ns):
                 for k in range(K_):
                     fi += Fgrid[i, j, k] * pr[j, k]
-            a = fi - 2.0 * zeta * om[i] * qd[i] - w2[i] * q[i]
+            a = fi - 2.0 * zeta * om[i] * sq * qd[i] - w2[i] * sf * q[i]
             qd[i] += dt * a
             q[i] += dt * qd[i]
     return 0
@@ -126,7 +128,7 @@ def make_noise(n, ns, fs, fc, seed):
     return np.ascontiguousarray(e / e.std(0, keepdims=True))
 
 
-def run(M, ps, kern, stiff, dur, fs, zeta, dx0, state=None, turb=None, rise=0.02, area=False):
+def run(M, ps, kern, stiff, dur, fs, zeta, dx0, state=None, turb=None, rise=0.02, area=False, sfac=None):
     """turb: (strength, fc, seed) or None. Returns the flow and the final fold state (and the open area)."""
     from prince_voice.onemouth import folds as F
     n = int(dur * fs)
@@ -149,7 +151,7 @@ def run(M, ps, kern, stiff, dur, fs, zeta, dx0, state=None, turb=None, rise=0.02
     _run_t(n, 1.0 / fs, w2, zeta, np.ascontiguousarray(M["PhiX"]), np.ascontiguousarray(M["PhiZ"]),
            np.ascontiguousarray(M["Fgrid"]), np.ascontiguousarray(M["ftop"]), M["gx"] + dx0, M["gz"], M["w"],
            M["g"]["kc"], np.ascontiguousarray(inc), kern["ru"], kern["rd"], kern["Ze"], kern["Zs"], fa, q, qd, U,
-           tf, noise, A)
+           tf, noise, A, np.ones(n) if sfac is None else np.ascontiguousarray(sfac[:n], float))
     return (U, (q, qd), A) if area else (U, (q, qd))
 
 
@@ -413,3 +415,31 @@ if __name__ == "__main__" and sys.argv[1:2] == ["calib1"]:
     grid = [(w, 0.0, None, 1, True) for w in MOUTHS]
     grid += [(w, t, fc, 1, fc == 20000) for w in MOUTHS for t in (0.3, 1.0, 3.0, 10.0) for fc in (500, 2000, 20000)]
     calib(grid, int(sys.argv[2]), "calib1")
+
+
+
+# ---------------------------------------------------------------- the ũ as the mouth makes it (his pitch contour)
+def render(model, th, shape, x, F, frames, stiffs, states0, t_a, t_b, fs=176400.0, turb=None, asp_db=None, seed=1,
+           sr_out=48000):
+    """The candidate's ũ from t_a to t_b (s, his clip's time): its folds (64-point) from frame 0's settled state, the
+    stiffness following the frames' tuned stiffness (log-interpolated between his frames' times, held beyond), so
+    its pitch follows his; the tube's sound (and its breath noise), at sr_out. Returns the sound and its first
+    sample's time."""
+    import step8_folds as S
+    s_f, push, dx0, zeta = float(np.exp(F[0])), float(np.exp(F[1])), float(F[2]), float(np.exp(F[3]))
+    M = S.scale_folds(S.folds_base(), s_f)
+    thx = th.copy(); thx.shapes = dict(th.shapes); thx.shapes[shape] = dict(c=np.asarray(x[:8], float), velum=float(x[8]))
+    kern = S.kernels(model, thx, shape, fs)
+    pre = 0.05
+    n = int((t_b - t_a + pre) * fs)
+    t = t_a - pre + np.arange(n) / fs
+    tf = np.array([f["t"] for f in frames])
+    sfac = np.exp(np.interp(t, tf, np.log(stiffs))) / stiffs[0]
+    U, _, A = run(M, S.PS0 * push, kern, stiffs[0], n / fs, fs, zeta, dx0, state=states0, turb=turb, area=True,
+                  sfac=sfac)
+    i0 = int(pre * fs)
+    p = radiate(U, fs, model, thx, shape, sr_out=sr_out)
+    if asp_db is not None:
+        p = p + aspiration(U, A, fs, model, thx, shape, asp_db, seed + 7, sr_out=sr_out)
+    j0 = int(round(pre * sr_out))
+    return p[j0:], t_a
