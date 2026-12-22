@@ -55,10 +55,17 @@ TR = np.r_[np.full(8, 0.3), 0.1]              # an alternation moves each width 
 _M0 = {}
 
 
+GRID = os.environ.get("STEP8_GRID", "64")   # Da Boss 12-22: 64 points along the folds ("16": the ledger's r5 as built)
+
+
 def folds_base():
     if "M" not in _M0:
-        import step3a_r5 as R5
-        _M0["M"] = R5.load("cover08")
+        if GRID == "64":
+            import step8_irregular as R
+            _M0["M"] = R.load_k64()
+        else:
+            import step3a_r5 as R5
+            _M0["M"] = R5.load("cover08")
     return _M0["M"]
 
 
@@ -506,9 +513,10 @@ def test(workers=4):
             r.pop("states", None)
             out[r["name"]] = r
             print(r["name"], json.dumps({k: v for k, v in r.items() if k not in ("spread", "log", "x")}), flush=True)
-            (SCR / "step8_folds_test_partial.json").write_text(json.dumps(out, indent=1))
+            (SCR / f"step8_folds_test_k{GRID}_partial.json").write_text(json.dumps(out, indent=1))
     out["seconds"] = round(time.time() - t0)
-    (OUT / "step8_folds_test.json").write_text(json.dumps(out, indent=1))
+    out["grid"] = GRID
+    (OUT / ("step8_folds_test.json" if GRID == "16" else f"step8_folds_test_k{GRID}.json")).write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

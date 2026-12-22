@@ -137,3 +137,60 @@ example size ×1.77, push ×0.88 against ×1.2, ×1.3).
      larger than his. Matching all of his steadiness at once is Step 3a's open item.
 
 **Where this leaves the game:** the night log's "Your calls" (12-22, 05:30).
+
+
+## 3. The 64-point folds and his folds' unsteadiness (Da Boss 12-22, "Approve both")
+
+**The folds' grid along the folds is now 64 points** (`out/onemouth/r5_cover08_K64.npz`, built by
+`scripts/onemouth/step8_irregular.py build`; the search uses it by default).
+
+**The narrow hole was the coarse grid's.** The same check as section 2 (fold size moved ±2-8 %, the averaged upper
+harmonics' misfit against size 0 in his widened bars, each frame's gain refitted; `step8_checks/diag15.py`,
+`analysis/onemouth/step8_diag15_k16.json`, `step8_diag15_k64.json`):
+
+| Folds | Push | ±2 % | ±4 % | ±8 % | (4-8 kHz misfit) |
+|---|---|---|---|---|---|
+| 16 points (ledger) | off | 8.5-8.6 | 21-28 | 19-27 | |
+| 16 points | 0.3, to 2 kHz | 1.7 | 4.7-4.8 | 3.0-6.6 | |
+| **64 points** | off | **0.2-0.4** | **0.7-1.6** | **1.5-3.6** | |
+| 64 points | 0.3, to 2 kHz | 0.2 | 0.6-1.0 | 1.3-3.9 | |
+| 64 points | 1.0, to 2 kHz | 0.0-0.1 | 0.1-0.4 | 0.1-1.7 | |
+
+- With 16 points, the flow's separation point jumps from one grid point to the next as the folds move; the
+  harmonics above 2 kHz jump with it. With 64 points the folds' sound changes smoothly with their settings.
+- With 16 points, the turbulent push also makes the folds far more irregular (4-8 kHz spread 4.9 dB against 0.6 dB
+  with 64 points at the same push).
+
+**His own unsteadiness** (`scripts/onemouth/step8_his_unsteadiness.py`, `analysis/onemouth/step8_his_unsteadiness.json`):
+per sound, his jitter and shimmer (detrended: second differences of his cycle lengths and of each cycle's
+peak-to-peak level) and his frames' unsteadiness by band (Step 1's method: second differences over non-overlapping
+3-cycle frames). His ũ: jitter 0.23 %, shimmer 0.15 dB, frames 0.56 / 1.73 / 3.24 / 3.58 dB at 0-1 / 1-2 / 2-4 /
+4-8 kHz.
+
+- Part of that is the recording, not him: Step 7's engine fake (steady LF pulses with his own jitter and 0.25 dB
+  shimmer, his background) reads 0.11 / 0.19 / 1.02 / 1.13 dB plain and 0.52 / 0.48 / 1.95 / 1.90 dB through the
+  room and codec. The rest of his 1-8 kHz unsteadiness is his voice's.
+
+**The model read exactly as his clip was** (`step8_irregular.py`: the folds' run, the tube's sound, his ũ's level, his
+background, Step 1's own pipeline; `analysis/onemouth/step8_irregular_calib1.json`). The ũ, jitter / shimmer /
+frames by band:
+
+| Mouth | Push (share of the jet's pressure, its range) | Jitter % | Shimmer dB | Frames 0-1 / 1-2 / 2-4 / 4-8 kHz (dB) |
+|---|---|---|---|---|
+| his ũ | | 0.23 | 0.15 | 0.56 / 1.73 / 3.24 / 3.58 |
+| the fake's | 0.3, to 2 kHz | 0.39 | 0.18 | 0.04 / 0.23 / 0.50 / 1.15 |
+| the fake's | 1.0, to 20 kHz | 0.41 | 0.20 | 0.06 / 0.26 / 0.55 / 1.33 |
+| the fake's | 1.0, to 2 kHz | 1.32 | 0.54 | 0.13 / 0.69 / 2.16 / 3.83 |
+| the template's, ledger folds | 0.3, to 2 kHz | 0.32 | 0.20 | 0.06 / 0.34 / 2.33 / 2.01 |
+| the template's, ledger folds | 0.3, to 0.5 kHz | 0.50 | 0.36 | 0.08 / 0.44 / 2.97 / 3.24 |
+
+- The push reaches his jitter, his shimmer and his 2-8 kHz unsteadiness together for some mouths and folds, not all:
+  how irregular the folds sound depends on the mouth and the folds. So **the push is a fold setting each candidate
+  has, found with the rest**, judged by his jitter, shimmer and unsteadiness.
+- His 1-2 kHz unsteadiness (1.7 dB) is reached by none of these. The ũ's harmonics there are weak (30 dB above the
+  background, against 51 dB below 1 kHz), so it depends on where the candidate's own mouth puts its weak harmonics.
+- **The breath noise** (the engine's aspiration source, `TdsModel::calcNoiseSources`: a pressure source 1.5 cm above
+  the folds, strength by Stevens' rule, scaled to his size as the ledger's hiss rule; his "slightly breathy up high",
+  `docs/PRINCE_PHYSICS.md`) is added. On the fake's ũ at the push 1.0, to 20 kHz: at the engine's −40 dB it changes
+  nothing; at −20 dB (11 dB below the voice) it brings 2-4 / 4-8 kHz to 2.2 / 3.6 dB, and jitter and shimmer to
+  0.64 % and 0.52 dB.

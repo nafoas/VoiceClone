@@ -1624,6 +1624,8 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
+**Decided 12-22 ("Approve both"):** the folds' grid becomes 64 points along the folds; option (a): finish his folds' unsteadiness first (jitter, shimmer, frame-to-frame spread matched to his), then compare his frames with each candidate's average, its own spread counted in the bars.
+
 **Your calls (12-22, 05:30), before round 1 can be played honestly:**
 1. **The folds' grid: 64 points along the folds instead of the ledger's 16.** 64 is settled (it differs from 128 by
    1.3 over 46 values); runs take 2.5× as long. Recommend yes.

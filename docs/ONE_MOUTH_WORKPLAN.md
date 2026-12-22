@@ -448,6 +448,12 @@ is kept only if it predicts held-back cycles better.
 - **A finer grain is kept only if it predicts held-back cycles better by about 80** (over half his frames).
 - Not part of this decision: the fixed engine for his renders (still Da Boss's call).
 
+**Decided by Da Boss, 12-22 ("Approve both"), on Step 8b's findings** (docs/ONE_MOUTH_GAME.md, section 2):
+- **The folds' grid along the folds: 64 points** (the ledger's 16 was under-resolved; 64 settles).
+- **His folds' unsteadiness is finished first:** the model's folds get his irregularity (Step 3a's open item), set so
+  their jitter, shimmer and frame-to-frame spread match his. Then his frames are compared with each candidate's
+  average, the candidate's own spread counted in the error bars (Step 7, item 9).
+
 **8.1 The starting players.**
 - Thousands of anatomies, spread evenly over every size (tube 4-20 cm), proportion, nose and set of side spaces.
 - Each with folds of every size and stiffness.
