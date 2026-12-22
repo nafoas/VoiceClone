@@ -1927,7 +1927,7 @@ the breath rises over 20 ms and falls over 40 ms in the lungs, the folds start a
 (windpipe and airway tree, nose, head, the microphone's tilt) makes the sound. Nothing from his clip is in 3-5.
 Made by: `python scripts/onemouth/step8_listen1.py`.
 
-**Sealed predictions (written 21:55 UTC, before you hear it):**
+**Sealed predictions (written 21:59 UTC, before you hear it):**
 - None of 3-5 sounds like him (~80 %): they are the test mouth and a mouth fitted to it, not to his clip.
 - Piece 3 is heard as an "oo"/hum-like vowel (~70 %), and as straight and machine-like, a held tone (~70 %).
 - Piece 3 has the squeak (~55 %): the squeak's cause on record is folds without fast irregularity (straight tones).
