@@ -1997,3 +1997,11 @@ yardstick (and so the game) measures the levels, not the timing.
   game measures, and a mouth that survives his ũ cannot have them.
 - C a little less tonal than D, or B a little less organic than A: a small timing part heard (~40 %).
 - B heard as tonal (the timing the main part, which the game does not measure) (~20 %).
+
+**Da Boss's verdict (12-22): "B still sounds way better. It's not perfect but it actually sounds like an organic
+being could have made it, unlike the pure tones of C and D."** Predictions: B organic like A, right; C tonal like D,
+right; a small timing part heard, not clearly (B "not perfect", as A was "not completely": the regularity); B tonal,
+wrong. So **"just tones" is carried by each cycle's harmonic levels** (the test mouth's 1-4 kHz, 10-16 dB too
+strong), not by the timing within the cycle. The yardstick, and so the game, measures exactly those levels; a mouth
+that survives his ũ must be within his bars there (1.9 dB at 1-2 kHz, 4.0 at 2-4 kHz). What is left uncanny in B is
+the perfect regularity (onemouth2).
