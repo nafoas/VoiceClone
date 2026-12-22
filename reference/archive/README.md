@@ -1934,3 +1934,8 @@ Made by: `python scripts/onemouth/step8_listen1.py`.
 - Piece 4 against 3: a difference heard at all (~45 %); if heard, a little rougher or breathier, a little more alive.
 - Piece 5 against 3: alike (~70 %); they fit the same ũ within its error bars.
 - The pitch's rise at about 0.35 s into 3-5 is heard as a step (~50 %).
+
+**Da Boss's verdict (12-22): "All of those predictions are true."** So: none of 3-5 sounds like him; piece 3 is an
+"oo"/hum, straight and machine-like, and has the squeak; a difference between 3 and 4 is heard; 3 and 5 alike; the
+pitch's rise heard as a step. (The step is the render's own: his ũ's seven frames held flat before and after.) Not
+yet asked: whether piece 4, the unsteady one, still has the squeak. Nothing adopted.
