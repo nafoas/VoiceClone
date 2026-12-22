@@ -1971,3 +1971,29 @@ is very bad and tonally."** Predictions: a difference between 1 and 2 heard, rig
 piece 2 heard as "tones", wrong: it is organic, so the regularity is NOT the main part of "just tones"; piece 3 less
 like him than 2, right; "too short to tell", wrong. So "just tones" is in the shape of each cycle (the folds' puff and
 the tube), not in its cycle-to-cycle variation; the variation is a second, smaller thing (the uncanny regularity).
+Measured after (no listening; `out/onemouth/onemouth2_cycles.npz`): on the yardstick the test mouth is far from his ũ,
+misfit 5886 against the bound 147: its 0-1 kHz 5.7 dB weak, 1-2 kHz **15.8 dB too strong**, 2-4 kHz 10.3 dB too
+strong, 4-8 kHz 5.0 dB (his bars there: 0.7 / 1.9 / 4.0 / 4.1 dB). By harmonic, from the 6th (1.6 kHz) to the 10th the
+test mouth is 21-29 dB too strong: his ũ has almost nothing above 2 kHz (-33 dB of its energy), the test mouth -15 dB.
+One cycle's peak over its RMS: his 1.77, the test mouth's 2.77. The test mouth was never fitted to his clip; a mouth
+that survives his ũ must be within the bars there. No cause claimed: onemouth3 tests it.
+
+## onemouth3.wav (2026-12-22 evening: is "just tones" in each cycle's levels or in its timing? isolating; diagnostic)
+Four pieces, each one cycle repeated 32 times (0.12 s, 268 Hz, all equally regular), 0.5 s of silence between; the
+four played twice:
+- A. his cycle (onemouth2's piece 2);
+- B. his cycle's harmonic levels with the test mouth's timing within the cycle (its harmonics' phases);
+- C. the test mouth's harmonic levels with his cycle's timing;
+- D. the test mouth's cycle (where it says the same instant of his ũ, 0.67 s; 180 samples against his 179).
+Each cycle's exact Fourier series (89 harmonics, to 24 kHz), harmonic k swapped as a whole: its level from one, its
+phase from the other. Each at his ũ's loudness. Diagnostic signals only: none of it is the mouth; his clip only as a
+test. Made by: `python scripts/onemouth/step8_listen3.py` (after step8_listen2.py). Peak over RMS: A 1.77, B 1.86,
+C 2.34, D 2.78.
+What it isolates: A against B and C against D differ only in timing; A against C and B against D only in levels. The
+yardstick (and so the game) measures the levels, not the timing.
+
+**Sealed predictions (written 22:21 UTC, before you hear it):**
+- B heard as organic, like A (~70 %), and C heard as tonal, like D (~70 %): the levels carry "just tones", which the
+  game measures, and a mouth that survives his ũ cannot have them.
+- C a little less tonal than D, or B a little less organic than A: a small timing part heard (~40 %).
+- B heard as tonal (the timing the main part, which the game does not measure) (~20 %).
