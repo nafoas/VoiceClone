@@ -2024,7 +2024,7 @@ its pitch along his ũ's frames, held 0.35 s before and after). Each of 3, 5, 6 
 nothing else done to any sound; nothing from his clip in 3, 5, 6. Measured: energy above 2 kHz, his ũ -34.5 dB,
 candidate 18 -31.2 dB (onemouth1-3's test mouth -14.7 dB). Made by: `python scripts/onemouth/step8_listen4.py 18`.
 
-**Sealed predictions (written 23:16 UTC, before you hear it):**
+**Sealed predictions (written 23:14 UTC, before you hear it):**
 - Piece 3 much closer to his ũ (piece 2) than onemouth1-3's test mouth was (~75 %): its levels are fitted to his
   clip (misfit 402, the test mouth's 5886), dark like his.
 - Piece 3 still heard as not quite him, a little brighter or "hummier" around 1 kHz (~55 %).
