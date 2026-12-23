@@ -42,3 +42,6 @@ gap 0.010, damping 0.08; made by the same 64-point folds at 176.4 kHz; his frame
 | 18 | 8.9 cm | 145.5 |
 
 The first survivor's ũ is heard in `reference/archive/onemouth1.wav` (piece 5), beside the truth's (piece 3).
+
+The session's worker restarted at 12-23 02:05 UTC and stopped the wave at 59 of 256; every finished candidate was
+saved (resumable), and the wave was resumed at 02:09 UTC (the four candidates under way restarted from scratch).
