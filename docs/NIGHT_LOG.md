@@ -1666,6 +1666,8 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
+**Decided 12-23 (Da Boss: "let time be no object for bnuy"), after the estimate of weeks to a month or more for Steps 8-9:** no step is cut short or simplified to save time.
+
 **Decided 12-22 ("Keep the plan"), after onemouth1-3:** the plan stays as it is (the fake, then his clip, then the ABX, then STOP); whether the timing within each cycle matters is checked at the ABX, on the best survivor of his clip; adding it to the game's measure would come back to Da Boss.
 
 **Decided 12-22 ("Approve both", second time):** his unsteadiness is fitted per survivor (push strength, push range, breath noise to his jitter, shimmer and unsteadiness; levels rechecked with each bar raised to its own spread where larger); round 1 runs in waves, the first of 256 starting mouths, then new candidates near the survivors.
