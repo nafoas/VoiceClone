@@ -121,3 +121,7 @@ it survives.** The unsteadiness lowers the averaged 2-4 kHz by 0.4 dB and 4-8 kH
 throws out every mouth under 6 cm or over 17 cm, and its best survivor (9.71 cm) is the closest to the truth's size.
 The unsteadiness fit finds settings that make that survivor as unsteady as the target, and with them it still
 survives. Next: the same on his clip.
+
+## Round 1 (the ũ) on his clip
+
+**Wave 1** (the same 256 starting mouths, his clip's ũ, his widened bars): running since 12-23 19:34 UTC.
