@@ -101,10 +101,17 @@ def refine(mode, workers):
              for r in best]
     print("refining", [(r["cid"], round(r["tube_cm"], 1), round(key(r), 1)) for r in best], flush=True)
     t0 = time.time()
-    res = pool_map(G.refine, tasks, workers)
-    for r in res:
-        print(f"{time.time() - t0:.0f}s cand {r['cid']}: tube {r.get('tube_cm', 0):.2f} cm, chi2 {r.get('chi2')}, "
-              f"survives {r.get('survives')}, hist {[round(v, 1) for v in r.get('hist', [])]}", flush=True)
+    jl = SCR / f"step8_round1_{mode}_refine.jsonl"          # resumable: one line per refined candidate
+    done = {json.loads(l)["cid"] for l in open(jl) if l.strip()} if jl.exists() else set()
+    tasks = [t for t in tasks if t[1] not in done]
+    import multiprocessing as mp
+    with mp.get_context("spawn").Pool(workers) as pool:
+        for r in pool.imap_unordered(G.refine, tasks):
+            with open(jl, "a") as fh:
+                fh.write(json.dumps(r) + "\n")
+            print(f"{time.time() - t0:.0f}s cand {r['cid']}: tube {r.get('tube_cm', 0):.2f} cm, chi2 {r.get('chi2')}, "
+                  f"survives {r.get('survives')}, hist {[round(v, 1) for v in r.get('hist', [])]}", flush=True)
+    res = [json.loads(l) for l in open(jl) if l.strip()]
     (OUT / f"step8_round1_{mode}_refine.json").write_text(json.dumps(res, indent=1))
 
 
