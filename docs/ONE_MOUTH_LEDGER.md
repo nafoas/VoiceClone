@@ -64,3 +64,60 @@ so it stays unscored (eliminated).
 
 As Step 8b found, the ũ alone keeps a spread of sizes (here x0.77 to x1.66 the truth's): it throws out the smallest
 and largest mouths, and the later rounds (the same anatomy and folds for every sound) have to do the narrowing.
+
+**New candidates near the survivors** (`scripts/onemouth/step8_round1.py refine`; 12-23 17:48-19:30 UTC;
+`analysis/onemouth/step8_round1_fake_refine.json`): the 12 best survivors each moved downhill in anatomy, folds and ũ
+shape together, every slope from the full pass, judged at 176.4 kHz. 11 survive, all closer than before:
+
+| Candidate | Tube before → after | Misfit before → after |
+|---|---|---|
+| 115 | 9.6 → 9.71 cm | 119.0 → 69.1 |
+| 196 | 12.3 → 11.69 cm | 130.4 → 75.3 |
+| 163 | 10.3 → 10.39 cm | 96.4 → 75.5 |
+| 51 | 9.6 → 9.63 cm | 106.5 → 76.3 |
+| 84 | 12.1 → 11.87 cm | 113.3 → 78.4 |
+| 93 | 8.0 → 8.16 cm | 123.3 → 78.7 |
+| 109 | 8.7 → 8.62 cm | 96.1 → 80.0 |
+| 96 | 14.3 → 14.41 cm | 126.6 → 80.6 |
+| 235 | 11.6 → 11.56 cm | 102.0 → 92.2 |
+| 43 | 11.9 → 11.84 cm | 112.2 → 95.3 |
+| 189 | 7.6 → 7.87 cm | 129.4 → 102.0 |
+| 12 | 9.8 → 9.97 cm | 126.4 → 353.6 (not a verdict: see below) |
+
+The truth's own misfit is 75.8; misfits below it are the noise fitted. Sizes barely move: on the ũ alone a tube from
+x0.81 to x1.49 the truth's makes its ũ as well as the truth does.
+
+Notes: the search's settled folds were not saved in this wave, so each refinement started its folds from rest.
+Two (109, 189) do not start from rest at their push: started 30 % firmer, then settled at their own push. One (12)
+started from rest into another vibration (misfit 694 at the start, not the wave's 126) and stayed in it, so its
+refinement says nothing about it; its wave verdict stands. From now on the search's settled folds are saved, and the
+refinement continues from them.
+
+**The unsteadiness fitted to the best survivor (115)**, on the fake (`step8_round1.py unsteady`, `step8_recheck.py`;
+`analysis/onemouth/step8_round1_fake_unsteady.json`, `step8_recheck_fake_115.json`): the target is the truth's own
+mouth rendered with a known unsteadiness (push 0.3 of the jet's pressure to 0.5 kHz, breath -30 dB; 4 renders, read
+through the room and codec like his clip): jitter 0.52 %, shimmer 0.30 dB, frame unsteadiness 0.39 / 1.02 / 2.26 /
+4.76 dB by band. On the grid of 21 settings (4 renders each), the four best confirmed with 8 more renders:
+
+| Push, its range, breath | Misfit, 4 renders | Misfit, 8 more |
+|---|---|---|
+| 0.3, to 2 kHz, -30 dB | 8.0 | **1.2** (every measure within 0.8 of its spread) |
+| 0.3, to 2 kHz, -22 dB | 6.1 | 7.5 |
+| 0.1, to 2 kHz, -22 dB | 10.7 | 11.3 |
+| 0.3, to 2 kHz, none | 15.0 | 18.4 |
+
+The push's strength and the breath are recovered; its range is not (2 kHz for the truth's 0.5 kHz): on another
+mouth and other folds the same unsteadiness takes other settings (the truth's own setting gives this survivor a
+jitter of 0.87 %). That is why it is fitted per survivor: the question is what makes this survivor as unsteady as
+the clip, not what the truth was set to.
+
+**Its levels rechecked** with that unsteadiness (8 renders steady, 8 unsteady, read like his clip without the room and
+codec; the unsteadiness's shift of the averaged levels added to the full pass's steady prediction; the overall level
+refitted): steady 69.0; unsteady in his bars 77.1; **each bar raised to the survivor's own spread 74.4 (bound 147.3):
+it survives.** The unsteadiness lowers the averaged 2-4 kHz by 0.4 dB and 4-8 kHz by 0.7 dB; its own spread there is
+1.5 and 2.4 dB, raising 5 of the 104 bars.
+
+**Round 1 on the fake, in sum:** the game keeps the truth's size (9.7 cm) among 11 survivors from 7.9 to 14.4 cm,
+throws out every mouth under 6 cm or over 17 cm, and its best survivor (9.71 cm) is the closest to the truth's size.
+The unsteadiness fit finds settings that make that survivor as unsteady as the target, and with them it still
+survives. Next: the same on his clip.

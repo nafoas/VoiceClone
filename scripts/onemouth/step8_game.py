@@ -101,8 +101,11 @@ def candidate(task):
         r = S.search(snd, x0, starts=starts, polish_bound=float(bound(len(snd.y))))
     except Exception as e:                       # a candidate whose folds break (recorded, not hidden)
         r = dict(ok=False, error=repr(e))
-    r.pop("states", None)
     raw = SCR / "step8_game_raw"; raw.mkdir(exist_ok=True)
+    st = r.pop("states", None)
+    if st is not None:                       # the folds as they settled in the search (refinement continues from them)
+        import pickle
+        (raw / f"{mode}_{cid}_states.pkl").write_bytes(pickle.dumps(st))
     (raw / f"{mode}_{cid}.json").write_text(json.dumps(dict(anat=[float(v) for v in anat], search=r), default=float))
     n = int(len(snd.y))
     J = r.get("judge") or {}
@@ -121,7 +124,8 @@ def refine(task):
     """A candidate moved downhill in its anatomy (the 8 shared numbers), its folds (4) and its ũ's shape (9) together,
     every slope from the full pass (a change of anatomy changes the tube, so the folds' flow too); from its own
     round-1 result. Judged at 176.4 kHz."""
-    mode, cid, anat, F, x, iters = task
+    mode, cid, anat, F, x, iters = task[:6]
+    states0 = task[6] if len(task) > 6 else None   # the search's settled folds, if saved
     import step8_folds as S
     t0 = time.time()
     model, th = _model(mode)
@@ -150,7 +154,18 @@ def refine(task):
         return dict(z=z.copy(), chi2=float(res @ res), res=res, states=r[1])
 
     z0 = np.r_[anat, F, x]
-    cur = point(z0, None)
+    cur = point(z0, states0) if states0 is not None else None
+    if cur is None:
+        cur = point(z0, None)
+    kick = 1.0
+    if cur is None:     # folds that keep going at their push but do not start from rest: started firmer, then settled
+        for kick in (1.3, 1.6, 2.0):
+            zk = z0.copy(); zk[9] += np.log(kick)
+            pk = point(zk, None)
+            if pk is not None:
+                cur = point(z0, pk["states"])
+                if cur is not None:
+                    break
     if cur is None:
         return dict(cid=cid, ok=False)
     hist = [cur["chi2"]]
@@ -186,7 +201,7 @@ def refine(task):
     return dict(cid=cid, ok=True, anat=a.tolist(), F=Fz.tolist(), x=xz.tolist(), tube_cm=float(TUBE_CM * np.exp(a[0])),
                 hist=hist, chi2_search=cur["chi2"], chi2=chi2, n=n, bound=float(bound(n)),
                 survives=bool(chi2 is not None and chi2 <= bound(n)), judge={k: v for k, v in Jd.items() if k != "L"},
-                seconds=round(time.time() - t0))
+                kick=kick, seconds=round(time.time() - t0))
 
 
 def wave1(mode, workers):

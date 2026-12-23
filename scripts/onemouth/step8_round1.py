@@ -97,12 +97,17 @@ def refine(mode, workers):
     R = [r for r in scored(mode) if r["search"].get("ok")]
     key = lambda r: r["chi2"] if r["chi2"] is not None else r["search"]["chi2_search"] * 1.5
     best = sorted(R, key=key)[:M_REFINE]
-    tasks = [(mode, r["cid"], np.array(r["anat"]), np.array(r["search"]["F"]), np.array(r["search"]["x"]), 8)
-             for r in best]
+    import pickle
+
+    def states(cid):
+        f = SCR / "step8_game_raw" / f"{mode}_{cid}_states.pkl"
+        return pickle.loads(f.read_bytes()) if f.exists() else None
+    tasks = [(mode, r["cid"], np.array(r["anat"]), np.array(r["search"]["F"]), np.array(r["search"]["x"]), 8,
+              states(r["cid"])) for r in best]
     print("refining", [(r["cid"], round(r["tube_cm"], 1), round(key(r), 1)) for r in best], flush=True)
     t0 = time.time()
     jl = SCR / f"step8_round1_{mode}_refine.jsonl"          # resumable: one line per refined candidate
-    done = {json.loads(l)["cid"] for l in open(jl) if l.strip()} if jl.exists() else set()
+    done = {r["cid"] for r in map(json.loads, filter(str.strip, open(jl))) if r.get("ok")} if jl.exists() else set()
     tasks = [t for t in tasks if t[1] not in done]
     import multiprocessing as mp
     with mp.get_context("spawn").Pool(workers) as pool:
@@ -111,7 +116,13 @@ def refine(mode, workers):
                 fh.write(json.dumps(r) + "\n")
             print(f"{time.time() - t0:.0f}s cand {r['cid']}: tube {r.get('tube_cm', 0):.2f} cm, chi2 {r.get('chi2')}, "
                   f"survives {r.get('survives')}, hist {[round(v, 1) for v in r.get('hist', [])]}", flush=True)
-    res = [json.loads(l) for l in open(jl) if l.strip()]
+    res = {}
+    for l in open(jl):
+        if l.strip():
+            r = json.loads(l)
+            if r.get("ok") or r["cid"] not in res:
+                res[r["cid"]] = r                      # a later successful try replaces a failed one
+    res = list(res.values())
     (OUT / f"step8_round1_{mode}_refine.json").write_text(json.dumps(res, indent=1))
 
 

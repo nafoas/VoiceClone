@@ -1574,6 +1574,19 @@ round 1 (the ũ) on a folds-made fake before his clip.
   within each cycle (his own still best; the game does not measure it) and the regularity (the per-survivor
   unsteadiness).
 
+**12-22 22:20 to 12-23 19:35 UTC: round 1 on the fake, done (`docs/ONE_MOUTH_LEDGER.md`).**
+- **The wave (256 mouths over every size 4-20 cm):** 19 survive, 7.5-16.1 cm; every mouth under 6 cm or over 17 cm is
+  out. The session's worker restarted once (02:05); nothing was lost, the wave resumed at 02:09.
+- **New candidates near the 12 best:** 11 survive, misfits 69-102 (the truth itself 76), sizes 7.9-14.4 cm. The best,
+  9.71 cm, is the closest to the truth's 9.7. On the ũ alone the size stays open (x0.81 to x1.49): the later rounds
+  narrow it, as planned.
+- **The unsteadiness fitted per survivor** (on the best): a known unsteadiness rendered from the truth's mouth is
+  matched within its spread on all six measures (jitter, shimmer, frame unsteadiness by band); the levels then
+  rechecked with each bar raised to the survivor's own spread: 74.4 against the bound 147, it survives.
+- A fix: the search's settled folds are now saved, so a refinement continues from the same vibration (one refinement
+  here started from rest into another vibration; its verdict was not used).
+- Next, as decided: his clip's wave (about 21 h), then its survivors the same way, then the ABX, then STOP.
+
 ## Morning report (draft; updated as the night goes on)
 
 ### 12-15 night: the one mouth (newest; start here)
