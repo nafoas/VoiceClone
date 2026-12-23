@@ -501,7 +501,8 @@ def stats_vec(sm):
 class Survivor:
     """A survivor of round 1 (its anatomy, folds and ũ shape), ready to render its ũ along his pitch."""
 
-    def __init__(self, mode, anat, F, x):
+    def __init__(self, mode, anat, F, x, start=None):
+        """start: the folds as they settled in the game's search (per frame), to continue the same vibration."""
         import step8_folds as S
         import step8_game as G
         from step7_game_lf import SH
@@ -511,7 +512,7 @@ class Survivor:
             self.th.shared[k] = float(v)
         self.F, self.x = np.asarray(F, float), np.asarray(x, float)
         snd = S.Sound(self.model, self.th, "6", S.widened(self.model, "6"), S.stiff_start(self.model, "6"))
-        r = snd.flow(self.x, self.F, S.FS_JUDGE)
+        r = snd.flow(self.x, self.F, S.FS_JUDGE, start=start)
         self.kick = 1.0
         if r is None:      # folds that keep going but do not start by themselves at this push: started firmer
             for kick in (1.3, 1.6, 2.0):
@@ -526,6 +527,8 @@ class Survivor:
         self.states0 = r[1][0][0]
         self.stiffs = np.array([st[1] for st in r[1]])
         self.L = r[0]
+        res, _ = snd.resid(self.L, self.x)
+        self.chi2 = float(res @ res)          # its misfit on the clip's ũ (the game's, steady, 176.4 kHz)
 
     def render(self, turb, asp_db, seed, t_a=U_SEG[0] - 0.05, t_b=U_SEG[1] + 0.05):
         return render(self.model, self.th, "6_ũ", self.x, self.F, self.frames, self.stiffs, self.states0, t_a, t_b,

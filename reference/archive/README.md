@@ -2011,3 +2011,23 @@ sounds like an organic being could have made it, unlike the pure tones of C and 
 tonal, right; a small timing part heard (A better than B), right; B tonal, wrong. So: **the cycle's levels carry
 "just tones"** (what the yardstick and the game measure); the timing within each cycle is a smaller part (A over B,
 not measured by the game); the regularity a further part (onemouth2). Nothing adopted.
+
+## onemouth4.wav (2026-12-23 night: the best mouth so far on his clip's ũ, round 1 wave 1 at 40 of 256; diagnostic, nothing adopted)
+Round 1 plays his ũ only (0.61-0.73 s of his clip); the rest of the clip comes in rounds 2-8. The best so far is
+candidate 18 (an 8.87 cm tube, its own folds and ũ shape; misfit 402 against the bound 147: **eliminated, not a
+survivor**; no mouth has survived his clip yet). Its folds continue as they settled in the game's search (this render's
+misfit 401.9, the game's 402.0), steady: no unsteadiness fitted (that is done for survivors only). Its main miss: his
+4th harmonic (~1.07 kHz), which it makes ~5 dB too strong (most of the misfit at 1-2 kHz).
+Pieces (0.6 s of silence between): 1. his ũ in its word (0.56-0.78 s); 2. his ũ (0.61-0.73 s); 3. candidate 18's ũ
+along his ũ's own timing and pitch, as long as piece 2; 4. = 2; 5. = 3; 6. candidate 18's ũ as one breath (from rest,
+its pitch along his ũ's frames, held 0.35 s before and after). Each of 3, 5, 6 at his ũ's loudness (one gain each);
+nothing else done to any sound; nothing from his clip in 3, 5, 6. Measured: energy above 2 kHz, his ũ -34.5 dB,
+candidate 18 -31.2 dB (onemouth1-3's test mouth -14.7 dB). Made by: `python scripts/onemouth/step8_listen4.py 18`.
+
+**Sealed predictions (written 23:16 UTC, before you hear it):**
+- Piece 3 much closer to his ũ (piece 2) than onemouth1-3's test mouth was (~75 %): its levels are fitted to his
+  clip (misfit 402, the test mouth's 5886), dark like his.
+- Piece 3 still heard as not quite him, a little brighter or "hummier" around 1 kHz (~55 %).
+- Piece 6 (longer) heard as steady and machine-like, "tones" (~65 %): it has no unsteadiness, and the remaining part
+  of "just tones" (the timing within each cycle) is not measured by the game.
+- An "oo"-like vowel in 3 and 6 (~80 %).
