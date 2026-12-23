@@ -2031,3 +2031,9 @@ candidate 18 -31.2 dB (onemouth1-3's test mouth -14.7 dB). Made by: `python scri
 - Piece 6 (longer) heard as steady and machine-like, "tones" (~65 %): it has no unsteadiness, and the remaining part
   of "just tones" (the timing within each cycle) is not measured by the game.
 - An "oo"-like vowel in 3 and 6 (~80 %).
+
+**Da Boss's verdict (12-23): "Honestly? it is starting to sound like... higher definition? Like, it's still tones, but
+the tones are higher definition compared to before, like it's slowly becoming less of a tone and more of an actual
+textured bnuy mouth sound."** Predictions: much closer than the test mouth, right; still not quite him, right (the
+1 kHz part not named); the longer breath still "tones", right; "oo"-like, not said. Nothing adopted: candidate 18 is
+eliminated (402 against 147).
