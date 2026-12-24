@@ -1962,7 +1962,7 @@ computations on mouth 18 with the old code and the new:
   - plus the pitch guide (C);
   - plus the slope reuse (Broyden).
 
-**12-24 22:20 UTC. The fake check: a bug found and fixed, and the search's own spread.**
+**12-24 22:16 UTC. The fake check: a bug found and fixed, and the search's own spread.**
 - **A bug, fixed (commit 44b451d):** the new engine keeps each fold size's fast layout with the folds. A rescaled copy
   of the base folds (size exactly 1) could carry the base size's layout, which simulates the folds at the wrong size.
   It showed on mouth 109, which got stuck at its start (961 against round 1's 96), after its second start had used
