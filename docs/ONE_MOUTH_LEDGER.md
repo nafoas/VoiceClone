@@ -226,3 +226,38 @@ best, the whole search each time; the held-back misfit along each fake's path):
 So the method keeps the movement his bars can show (and finds its size), keeps nothing on the still fakes, and does
 not invent the movements too small to be seen. On movefake2 the push is found (+0.27 of the true +0.2) but adds only
 0.4; the lips are not pinned (+0.95 with all four free, true +0.6).
+
+**The nesting rule (added while his clip's test ran):** a fit with one more movement can always do what the same mouth
+with one fewer did, so if its search comes out worse on its own frames, it is fitted again from that simpler fit, and
+the better of the two by the fitted frames only is kept (the frames between never choose). Mouth 0's tongue was the
+clear case: its search fitted its frames at 1038, the still mouth at 508; refitted, 446 (tongue back −0.68), and the
+frames between 266.5 against 317.0. Folds silent from rest are started with a harder push (1.3, 1.6, 2x) and settled
+back at their own, as in round 1. The fakes' rows get the same refit (queued). Also seen on the fakes: the folds' push
+often sits at the top of its range (2.5x; true 1.3x) over four frames, including the fit that found movefake2's soft
+palate exactly; fold settings over four frames are loosely pinned (as Step 7 found).
+
+### On his clip: the best five mouths of the paused round (`scripts/onemouth/step8_move_his.py`)
+
+Fitted on frames 0, 2, 4, 6, judged on 1, 3, 5 (the held-back misfit along each mouth's one-at-a-time path;
+**preliminary**: before mouth 40's refits with the kick start, mouth 35's tongue refit with its range doubled, and the
+held-back predictions again at the judge's step rate):
+
+| Mouth | Path (held-back misfit) | Kept by about 7 | All widths free |
+|---|---|---|---|
+| 18 (8.9 cm) | none 130.4 → tongue 114.7 → tongue+velum **102.4** → +lips 102.9 → all four 97.5 | tongue −0.95, soft palate +0.02 | 110.6 |
+| 35 (10.2 cm) | none 181.0 → push **122.3** → push+tongue 119.5 → +velum 116.4 → all four 114.3 | push +0.23 | 146.0 |
+| 51 (9.6 cm) | none 142.9 → lips **110.2** → lips+tongue 130.5 → +velum 130.5 → all four 385.4 | lips +0.83 | 146.4 |
+| 0 (13.5 cm) | none 317.0 → push 228.6 → push+velum **211.9** → +lips 211.9 → all four 213.7 | push +0.39, soft palate −0.16 | 237.0 |
+| 40 (18.7 cm) | none (folds silent on the frames between) → tongue 182.4 → push+tongue 170.8 → +lips 164.4 → all four 194.8 | (no still baseline) | 221.0 |
+
+What it says (preliminary):
+1. **His ũ moves**, on every mouth that can be judged: the held-back frames are predicted 28 to 105 better with the
+   kept movements than with none, 3 to 13 times the margin.
+2. **The real mouth's own movements beat every width free** on every mouth (110.6 against 102.4, 146.0 against 122.3,
+   146.4 against 110.2, 237.0 against 211.9).
+3. **Which movement depends on the mouth**: the tongue's body moving back (18), the push rising (35, 0; Da Boss's
+   first idea), the lips opening (51), the soft palate (18, 0). Movement and anatomy trade off: the clip, judged one
+   mouth at a time, does not yet say which it was. No cause claimed.
+4. Mouth 35's tongue sits at the edge of its range (−1.5; the range is a search setting); refitted with it doubled.
+5. No mouth reaches the bound yet: mouth 18 with its kept movements is about 255 over the whole ũ (152.3 + 102.4)
+   against 147.3; without movement its round-1 judgement was 402.
