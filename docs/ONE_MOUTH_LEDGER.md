@@ -140,3 +140,44 @@ dB (`out/onemouth/his_wave1_best_resid.json`).
 **Paused at 58 of 256** (12-24 00:40 UTC; the machine restarted at 01:04 and stopped it, as Da Boss had just decided to
 pause it): no survivor; best 402 (8.9 cm), 422 (18.7 cm), 426 (10.2 cm), 443 (9.6 cm), 449 (13.5 cm). Kept on record as
 round 1 with one fixed ũ shape and steady air. Next: movement within each sound (WORKPLAN Step 8, decided 12-24).
+
+## Movement within a sound: the test on fakes (Da Boss 12-24, "Build the movement")
+
+Built: `scripts/onemouth/step8_move.py`. Across a sound's frames, a candidate's sound may change in a straight line in
+time from its start to its end, along: the air push (log of the lungs' pressure), the lips (log area at the lips), the
+tongue's body (throat wider and mouth narrower, or the reverse), the soft palate (the opening into the nose), or every
+width and the velum free (for comparison). Each frame's folds move against that frame's own tube at that frame's push.
+Checked: with no movement it gives the still sound exactly (84.348 both).
+
+Fakes (`scripts/onemouth/step8_move_test.py`; the round-1 fake's mouth and folds; fitted on frames 0, 2, 4, 6 and
+judged on 1, 3, 5):
+- `fake`, `still1`, `still2`: nothing moves (three noise draws);
+- `movefake`: the lips open +0.6, the soft palate +0.08 cm², the push +0.2; worth 62 in his widened bars (about 3 dB by
+  the end);
+- `movefake2`, nearer his ũ's size: the soft palate closes 0.1 cm², the lips +0.6, the push +0.2; worth 194 (up to
+  9 dB at the 4th harmonic by the end). His own 5th harmonic moves 15 dB.
+
+**First test, each movement added afterwards to the still fit (a local fit; held-back misfit, fitted misfit in
+brackets; `none` is the still fit given the same further steps):**
+
+| Fake | still | none | push | lips | tongue | velum | all widths |
+|---|---|---|---|---|---|---|---|
+| fake | 36.2 (48.1) | 35.6 (47.7) | 35.6 (47.7) | 35.5 (47.7) | 35.4 (47.7) | 35.6 (47.6) | 35.4 (46.2) |
+| still1 | 42.7 (34.5) | 42.7 (34.5) | 44.6 (29.9) | 45.2 (34.0) | 41.4 (32.3) | 46.6 (32.8) | 44.2 (25.0) |
+| still2 | 49.1 (40.7) | 46.0 (38.5) | 51.2 (30.6) | 46.6 (39.1) | 46.5 (38.6) | 45.6 (38.2) | 47.9 (31.2) |
+| movefake | 37.2 (51.4) | 37.4 (51.3) | 38.2 (49.2) | 41.6 (40.9) | 37.9 (47.8) | 38.5 (40.5) | 41.9 (27.6) |
+| movefake2 | 46.0 (67.9) | 45.9 (66.6) | 46.3 (66.4) | 46.1 (66.6) | 44.8 (66.3) | 41.0 (54.9) | 38.2 (47.7) |
+
+What it says:
+1. **No movement invented where none is:** on `fake` every movement comes out at about zero (push −0.005, lips +0.001,
+   tongue −0.005, soft palate +0.002); on the two other draws a needless movement predicts the frames between worse
+   (up to 5.2) or better by at most 1.3. One spurious push (−0.30 on still1) fits its own frames 4.6 better and
+   predicts the others 1.9 worse: the held-back cycles refuse it.
+2. **`movefake`'s movement is below what his bars can see:** the true moving mouth itself predicts the frames between
+   at 37.6, the still fit at 37.2. No method could keep it.
+3. **On `movefake2` the still fit found the wrong folds** (push at the top of its range, 2.5x against the true 1.3x;
+   size 1.58x against 1.2x): 67.9 on its frames where the truth gets 47.5, and 46.0 on the frames between where the
+   truth gets 23.3. Movements added afterwards stay near that wrong place (the soft palate closes 0.024 of the true
+   0.1). **So a movement must be free during the whole search, not added to a still fit.** The test continues that
+   way (the whole search, from the game's starts, with the movement free from the beginning; and, on `movefake2`, from
+   its true folds, to separate what the held-back cycles can see from what the search can find).

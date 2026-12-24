@@ -25,7 +25,8 @@ MF2 = SCR / "step8_move_fake2.npz"
 M_TRUE2 = dict(push=0.2, lips=0.6, velum=-0.1)
 MOVEFAKES = {"movefake": (MF, M_TRUE, 6011), "movefake2": (MF2, M_TRUE2, 6012)}
 FIT, TEST = [0, 2, 4, 6], [1, 3, 5]
-GRAINS = ["push", "lips", "tongue", "velum", "all"]
+GRAINS = ["none", "push", "lips", "tongue", "velum", "all"]   # none: the still fit given the same further steps
+PHYS = ["push", "lips", "tongue", "velum"]
 FAKES = ["fake", "movefake", "still1", "still2", "movefake2"]
 NOISE = dict(still1=6101, still2=6102)
 _W = {}
@@ -109,11 +110,12 @@ def stage2_job(task):
     z = np.load(G.FAKE)
     t0 = time.time()
     st = pickle.loads((SCR / f"step8_move_{mode}_still_states.pkl").read_bytes())
-    snd = sound_for(mode, z["anat"], (grain,), idx=FIT)
+    moves = () if grain == "none" else (grain,)
+    snd = sound_for(mode, z["anat"], moves, idx=FIT)
     cur = MV.fit(snd, still["F"], still["x"], states=st)
     if not cur.get("ok"):
         return dict(mode=mode, grain=grain, ok=False)
-    test = sound_for(mode, z["anat"], (grain,), idx=TEST)
+    test = sound_for(mode, z["anat"], moves, idx=TEST)
     c_test = MV.predict(test, cur["F"], cur["x"], MV.nearest_states(cur["states"], FIT, TEST))
     return dict(mode=mode, grain=grain, ok=True, F=cur["F"].tolist(), x=cur["x"].tolist(), move=cur["x"][9:].tolist(),
                 chi2_fit_start=cur["chi2_start"], chi2_fit=cur["chi2"], chi2_test=c_test,
@@ -141,6 +143,35 @@ def stage3_job(task):
                 seconds=round(time.time() - t0))
 
 
+JOINT = ["none", "push", "lips", "tongue", "velum", "push+lips+velum", "all"]
+
+
+def joint_job(task):
+    """The whole inner search (step8_folds.search: the game's starts, then downhill in folds, shape and movement
+    together, 24 steps) on the fitted frames, with these movements free from the start; judged on the frames
+    between. starts: 'game' (the game's own starting folds) or 'truth' (the fake's true folds; the search's reach
+    set aside)."""
+    mode, grain, starts = task
+    import step8_folds as S
+    import step8_game as G
+    import step8_move as MV
+    z = np.load(G.FAKE)
+    t0 = time.time()
+    moves = () if grain == "none" else tuple(grain.split("+"))
+    snd = sound_for(mode, z["anat"], moves, idx=FIT)
+    x0 = np.r_[np.zeros(8), model_for(mode)[1].shapes["6_ũ"]["velum"], np.zeros(snd.nm)]
+    F0 = [G.start_folds(z["anat"]), S.F_LEDGER.copy()] if starts == "game" else [np.array(z["F_true"])]
+    r = S.search(snd, x0, starts=F0, iters=24)
+    if not r.get("ok"):
+        return dict(mode=mode, grain=grain, starts=starts, ok=False)
+    st = r.pop("states")
+    test = sound_for(mode, z["anat"], moves, idx=TEST)
+    c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST))
+    return dict(mode=mode, grain=grain, starts=starts, ok=True, F=r["F"], x=r["x"], move=r["x"][9:],
+                chi2_fit=r["chi2_search"], chi2_test=c_test, judge_fit=r["judge"].get("chi2"),
+                seconds=round(time.time() - t0))
+
+
 def run(fn, tasks, workers, jl):
     import multiprocessing as mp
     with mp.get_context("spawn").Pool(workers) as pool:
@@ -165,18 +196,28 @@ if __name__ == "__main__":
         tasks = [(m, g, rows[m]) for m in FAKES for g in GRAINS if (m, g) not in done and m in rows]
         run(stage2_job, tasks, w, jl)
     elif what == "stage3":
-        # for each fake: the best single movement on the fitted frames, then each other added on top (one level)
+        # for each fake: the single movement that predicts the held-back frames best, then each other on top
         rows = [r for r in map(json.loads, filter(str.strip, open(jl))) if r.get("ok")]
         tasks = []
         for m in FAKES:
-            single = [r for r in rows if r["mode"] == m and r["grain"] in GRAINS[:4]]
+            single = [r for r in rows if r["mode"] == m and r["grain"] in PHYS and r.get("chi2_test") is not None]
             if not single:
                 continue
-            b = min(single, key=lambda r: r["chi2_fit"])
-            for g in GRAINS[:4]:
+            b = min(single, key=lambda r: r["chi2_test"])
+            for g in PHYS:
                 key = "+".join((b["grain"], g))
                 if g != b["grain"] and (m, key) not in done:
                     tasks.append((m, (b["grain"],), g, b))
         run(stage3_job, tasks, w, jl)
+    elif what == "joint":
+        jj = SCR / "step8_move_joint.jsonl"
+        dj = {(r["mode"], r["grain"], r["starts"]) for r in map(json.loads, filter(str.strip, open(jj)))} \
+            if jj.exists() else set()
+        tasks = [(m, g, "truth") for m in ("movefake2",) for g in ("none", "velum", "push+lips+velum")]
+        tasks += [(m, g, "game") for m in ("movefake2", "movefake", "fake", "still1", "still2") for g in JOINT]
+        run(joint_job, [t for t in tasks if t not in dj], w, jj)
+        rows = [json.loads(l) for l in open(jj) if l.strip()]
+        (OUT / "step8_move_joint.json").write_text(json.dumps(rows, indent=1))
+        sys.exit(0)
     rows = [json.loads(l) for l in open(jl) if l.strip()]
     (OUT / "step8_move_test.json").write_text(json.dumps(rows, indent=1))
