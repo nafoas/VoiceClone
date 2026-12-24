@@ -298,3 +298,32 @@ to 1 %):
 the push rising across the ũ (55.1 and 74.0 better: Da Boss's first idea), then on 35 the tongue's body moving back
 (6.3) and the lips opening (6.1), on 0 the soft palate (27.8). By a margin of 7, 35 keeps the push alone. No cause
 claimed beyond this: which movement a mouth needs depends on its anatomy.
+
+### Round 1 replayed with movement (Da Boss 12-24, "Replay with all four")
+
+Started 12-24 18:18 UTC (`python scripts/onemouth/step8_game.py hismove 4`; `step8_game.candidate_move`): each of the
+256 starting mouths gets its still fit (round 1's for the 58 played; the others played still first), then the whole
+search with the push, lips, tongue and soft palate free to move across the ũ, and a fit continuing from the still
+result; the better of the two, judged at 176.4 kHz, is its misfit. A one-step test on mouth 18 ran the whole path
+(from its still 402.0 to 321.1 in one step from the still result).
+
+**A moving ũ rendered in one piece** (`scripts/onemouth/step8_moving_render.py`, for the unsteadiness fit, the levels
+recheck and listening): the folds keep vibrating while the tube changes under them (its reflection kernels at 9 shapes
+along the movement, blended sample by sample; the sound leaving the mouth blended the same way) and the lungs'
+pressure follows the push. Checked on movefake2's true moving mouth, against the game's frame-by-frame levels (each
+frame's own tube), in the widened bars over 104 values:
+
+| | each frame re its own first harmonic (the game's measure) | one overall level |
+|---|---|---|
+| no movement, the new renderer | 0.80 (the still renderer: 0.80, the same to the last digit) | 2.36 (2.36) |
+| each frame's shape held, through the blending | **0.05** | 15.0 |
+| the movement in time | **6.0** (the folds following a changing tube) | 38.1 |
+
+So the blending is exact for any shape on the path, and moving in time differs from a string of held shapes by 6.0.
+
+**Found by this check: the game discards the folds' own loudness from frame to frame.** The flow of each frame is
+measured re its own first harmonic (step8_folds.frame_flow), with one overall level for the whole ũ; his clip's levels
+are absolute, and his first harmonic rises 2.7 dB across the ũ (−19.0 to −16.4 dB; widened bar 0.75 dB). In round 1
+every mouth's first harmonic ends 1.5-2.3 dB too quiet (its share of the misfit 5.7, 8.7, 14.7 on mouths 18, 35, 0).
+With movement it matters more: a rising push makes the ũ louder (32 of the 38 above), and the measure cannot see it.
+**Brought to Da Boss** (the measure is his game's).
