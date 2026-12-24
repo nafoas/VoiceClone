@@ -55,8 +55,10 @@ def make_fake(seed=11):
     y = p + np.random.default_rng(5000 + seed).normal(0, 1, len(p)) * snd.sig
     anat = np.array([t.shared[k] for k in SH])
     np.savez(FAKE, y=y, x_true=x_true, F_true=S.F_TRUE, anat=anat, L_true=r[0])
-    # the truth's own score
-    res, g = snd.resid(r[0], x_true)
+    # the truth's own score against the fake's own levels (its level fitted to them, as Sound.resid does; fitted to his
+    # clip's levels, as before 12-24, it was right only while the flow was read re each frame's first harmonic)
+    w = 1 / snd.sig_w ** 2
+    g = float(np.sum(w * (y - p)) / np.sum(w))
     res_y = ((p + g - y) / snd.sig_w)
     return dict(y=y, anat=anat, own=float(res_y @ res_y))
 

@@ -85,7 +85,8 @@ def make_movefake(mode="movefake"):
     r = snd.flow(x, z["F_true"], S.FS_JUDGE, start=r[1])
     p = r[0] + snd.tube_db(x) + snd.mic
     y = p + np.random.default_rng(seed).normal(0, 1, len(p)) * snd.sig
-    res, g = snd.resid(r[0], x)
+    w = 1 / snd.sig_w ** 2                       # the truth's own score against its own levels (step8_game.make_fake)
+    g = float(np.sum(w * (y - p)) / np.sum(w))
     own = float(np.sum(((p + g - y) / snd.sig_w) ** 2))
     np.savez(MFx, y=y, x=x, moves=np.array(moves), F_true=z["F_true"], anat=z["anat"], L=r[0], own=own)
     return own

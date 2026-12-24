@@ -1976,7 +1976,7 @@ computations on mouth 18 with the old code and the new:
   So the end of a search depends partly on chance, as in the first round itself. Next: a last-bit nudge with the
   old arithmetic, to measure that spread, and then the pitch guide and the slope reuse, judged against it.
 
-**12-24 23:45 UTC. The fake check done; the loudness measure on; the movement test on the loud fakes running.**
+**12-24 23:39 UTC. The fake check done; the loudness measure on; the movement test on the loud fakes running.**
 - **The pitch guide (C): kept.** On all six fake mouths it ends inside the range of the three no-change draws, and
   it needs 1.2-1.5 runs of the folds per frame instead of 1.4-2.2.
 - **The slope reuse: dropped (Da Boss's rule).** It ended better than every no-change draw on four mouths, but on
