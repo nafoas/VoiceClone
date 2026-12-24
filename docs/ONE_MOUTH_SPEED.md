@@ -69,11 +69,19 @@ Each of these would lose detail, or change the method he approved:
 updates) instead of recomputing all of them after every accepted step. It could save another 1.5-2×. It risks a
 search that takes worse steps, so it would come only with a test on the fake and Da Boss's OK.
 
+## Decided by Da Boss, 12-24
+
+*"I will give you the ok on that right now as long as it amounts to no reduced quality."*
+- A-I are built, each checked as above.
+- The slope reuse (Broyden updates) is built too, and kept only if the fake shows no loss: the same searches must
+  end at the same misfit or better, within the chance spread. If it loses anything, it is dropped and he is told.
+
 ## Built in this order, each checked before use
 
 1. B, F, G, E's vibration check, H: identical to the last bit, checked on saved runs.
 2. A: the same numbers as one processor gives, checked on one search.
 3. D and E's pitch: the same to round-off, checked on kernels and levels.
 4. C: checked on the fake. The same searches must end at the same misfit, within the chance spread.
-5. Then the loudness measure, and the fakes and movement test redone on the faster code. That is its first full
+5. The slope reuse: checked on the fake, kept only with no loss.
+6. Then the loudness measure, and the fakes and movement test redone on the faster code. That is its first full
    test.
