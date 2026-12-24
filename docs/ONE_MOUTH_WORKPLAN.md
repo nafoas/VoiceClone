@@ -490,6 +490,159 @@ How each candidate is played (so that a search that gets lost cannot eliminate a
 for the 58 already played; the others are played still first, which completes the paused round as a record), then
 (a) the whole search with the four movements free from the game's starts and (b) a fit continuing from the still
 result; the better of the two, judged at 176.4 kHz, is the candidate's misfit.
+*How it is played is kept; the order is replaced by the climb below (12-24): best first, not all 256 first.*
+
+**Decided by Da Boss, 12-24 ("yes"), after the moving render's check found the loudness gap**
+(docs/ONE_MOUTH_LEDGER.md, "How much it matters"):
+- **Each frame's loudness counts.** Until now the game read each frame's flow in dB re that frame's own first
+  harmonic (`step8_folds.frame_flow`), so how loud a frame is never counted. From now on the flow is read in dB of
+  the flow itself. One overall level for the whole sound stays fitted: the recording's volume, which the clip
+  cannot tell us.
+  - His ũ gets 2.8 dB louder from its first frame to its last, and a mouth must now make that too.
+  - The push movement is now judged on what it mainly does: loudness.
+  - Read both ways, the round's still fits were 7-25 worse with loudness kept. The push fits on mouth 0 made the ũ
+    4 dB louder unchecked.
+- **The movement test is redone on fakes made the same way** (the still fakes and the moving fake, remade with
+  loudness kept) before his clip is played again. The fakes had been made with the same blind measure, so the
+  first test could not catch this.
+
+**Decided by Da Boss, 12-24 ("write that all up meticulously"): the climb.**
+
+His words:
+- *"Currently, the way we are basically doing it is such that we have to get done with all of the tests before
+  moving on. Like, we are basically just brute forcing to an arbitrary 256 number. That could mean that his TRUE
+  mouth is already done, but we're just moving on to do the others that we don't even need to do."*
+- *"When it looks like a mouth is promising, instead of moving to the next mouth right away, why not move to the
+  next set of tests? ... Whenever a mouth looks actually promising, why not take that mouth and use it as a starting
+  point for the next series of tests, with both the mouth and then with a bunch slight mouth variations ... and keep
+  going until it either reveals itself to be his true little mouth (saving tons of time), or you hit a barrier, at
+  which point it goes back down into an earlier stage, re-does all the tests, and if none pass there, it goes all
+  the way back down to the U stage."*
+- *"Rather than "256" "256" "256", it is basically just "does this work? advance, make it the new starting point.
+  advance again if it works- if not. go back to the next layer down, and down again if that also fails, back to the
+  U's."*
+- The safeguard: *"There is one safeguard for if it keeps getting trapped at a rung- it passes up, falls down,
+  passes up again, falls down again, where an audit is done to determine why, and if no solution can be found it
+  goes back to the U's at the bottom rung."*
+- He agreed that a mouth that passes cannot show by itself that it is the only one. The other mouths must still be
+  ruled out (the uniqueness check, kept, at the top).
+
+**What it replaces:** playing each round to the end (all 256 starting mouths and their neighbours) before the next
+round starts.
+
+**What stays the same:**
+- the rounds and their order;
+- the elimination rule (n + 3√(2n)) and the widened bars;
+- the real folds, and judging at 176.4 kHz;
+- the four movements, and how each candidate is played;
+- no rules on what his mouth may be;
+- sealed predictions, the ABX, and RULE ZERO.
+
+*The rungs* (8.4's rounds, in order):
+1. the ũ;
+2. the four iː's;
+3. the ã;
+4. the ɐ˞ and ɹ;
+5. the m and the n's;
+6. the ɕ, p and t;
+7. the joins;
+8. the whole clip.
+
+*Passing a rung.* A mouth passes rung k when all of these hold:
+- It has one anatomy for every sound.
+- Its summed misfit on each of rungs 1 to k is within that rung's bound, in the widened bars, judged at 176.4 kHz.
+- That holds after its own checks:
+  - refined: its anatomy, folds, and every played sound's shape and movement moved downhill together;
+  - its unsteadiness fitted to his;
+  - its levels rechecked, with each bar raised to its own spread where that is larger.
+
+"Looks promising" is not enough to climb: only a pass is. A mouth is out at the first rung it fails, but only after
+its fit from its parent's result and its fit from the game's own starts both fail. That is the replay's rule, so a
+lost search cannot eliminate a mouth.
+
+*Round 1, best first:*
+1. The 58 still fits already played are judged again with loudness kept, one run each from their saved vibrations,
+   and ranked.
+2. The best of them, the leader, is played with the four movements: (a) the whole search, and (b) a fit from its
+   still result; the better of the two at 176.4 kHz counts. Then it gets its own checks (refine, unsteadiness,
+   levels recheck).
+3. If it passes, it is the first climber. If it fails, the next in the ranking is tried.
+4. The other 198 starting mouths are played behind it, still first and then moving, only on the processors the
+   leader does not need. A newly played mouth that ranks above the next one waiting moves up the line. Their
+   results are needed anyway, for the uniqueness check.
+5. New candidates near the best (12-22, "Build the game") join the line as before.
+6. If none of the 256, or their neighbours, pass: nothing is loosened. It comes to Da Boss (RULE ZERO).
+
+*The first pass of the ũ: LISTEN, then STOP* (8.3, unchanged):
+- sealed predictions in `reference/archive/README.md`;
+- then the ABX on the ũ;
+- then Da Boss's go before anything climbs.
+
+*Climbing.* From a mouth that passes rung k:
+1. **The mouth itself** is played on rung k+1. The new sound's shape, folds and movement are found for it, and its
+   anatomy is free to move downhill on rungs 1 to k+1 together, so it stays one anatomy.
+2. **If it fails, its slight variations are tried.** These are other mouths around it that also pass rung k:
+   - They are taken along the 8 main directions of its passing region, using the refine's curvature (how fast the
+     misfit grows each way).
+   - Each direction is tried both ways, at half and at the whole distance to the region's edge: 32 variations.
+   - Each is first checked to pass rungs 1 to k (warm, from the parent's fits), then played on rung k+1 as in step 1.
+3. **The first to pass rung k+1** becomes the new climber, and the climb goes on from it.
+
+*Falling back.* If neither the mouth nor any of its variations passes rung k+1:
+1. **Back to rung k.** The next mouth that passes rung k and has not yet been tried on rung k+1 is played on rung
+   k+1. That is another passing variation, or another mouth that passed rung k.
+2. **If rung k has none left, back to rung k−1.** Its untried passing mouths' variations are put through rung k
+   ("re-does all the tests"), and any that pass are played on rung k+1.
+3. **And so on down to the ũ**, where the next mouth in the ranking is taken.
+
+A mouth that failed a rung stays out, because his mouth says every sound. Falling back tries other mouths; it never
+rescues one that failed.
+
+*The safeguard (Da Boss's): trapped at a rung.* The second time the climb falls back from the same rung (passes up,
+falls down, passes up, falls down), it stops and audits why before anything else is tried. The audit looks at:
+1. **Which values fail on that rung:** the sound, the harmonics and bands, the frames, and by how much in bars.
+2. **Whether every mouth that reached the rung fails the same way.** If they all do, the cause is not the mouth.
+3. **The search:** refit from other starts. A lost fit is not a failure.
+4. **The rung's measurement:** its error bars, the room's and codec's share for that sound, its frames.
+5. **The physics for that sound** in the detail ledger: the nose for the m and n's, the hiss for the ɕ, p and t, the
+   timing of the joins.
+
+What then:
+- **A lost search**, fixed within the rules: the rung is played again.
+- **A cause in the measurement, the physics or the method:** brought to Da Boss before anything changes (RULE ZERO).
+- **No cause found:** back to the ũ with the next mouth in the ranking. The trapped mouths stay out, and the audit
+  is recorded in the ledger.
+
+*Every new rung on the fake first* (from "How every step is run": every tool is first tested on a case with a known
+answer):
+- The fake's own true mouth makes that sound with the real folds.
+- The rung is played on the fake before his clip.
+- The fake's true mouth must pass, and the climb from the fake's round 1 survivors must keep it.
+
+*At the top: is it the only one?* (the stipulation Da Boss agreed to). A mouth that passes all eight rungs is the
+first answer, not yet the one:
+1. **Every other starting mouth is played up the rungs**, and dropped at the first rung it fails. Most fail early,
+   so this takes a fraction of the full rounds. The line behind the leader will already have played many of their
+   ũ's.
+2. **Any other mouth that passes all eight** is a look-alike (8.6): the fact that tells them apart is found, or both
+   are reported.
+3. **The passing region around the answer** gives its error bars, its size included (8.6).
+4. **Then 8.5** (replayed in another order) and **8.7** (the checks) as before, and the STOP.
+
+*Reported as it goes:*
+- Every pass, fall and audit goes in the ledger and the night log, with the time from the clock.
+- Each rung passed is a REPORT (8.4).
+- Da Boss can ask to hear the climber say what it can so far, with sealed predictions first.
+
+*Built in this order:*
+1. **The loudness measure** (`step8_folds.frame_flow`), checked: a still mouth's misfit with loudness kept must
+   match `step8_loudness.py`'s reading.
+2. **The fakes remade with loudness kept,** and the movement test redone on them.
+3. **The 58 still fits judged again** with loudness kept, and ranked.
+4. **The climb's driver:** the line, the leader's checks, the rungs, the falls, the trapped count, the record.
+5. **The leader's checks made to handle a moving ũ:** refine, unsteadiness, levels recheck. The moving render they
+   need is built (`scripts/onemouth/step8_moving_render.py`, checked).
+6. **Round 2 (the four iː's)**, on the fake first, built while round 1's leader is checked.
 
 **8.1 The starting players.**
 - Thousands of anatomies, spread evenly over every size (tube 4-20 cm), proportion, nose and set of side spaces.
@@ -497,7 +650,7 @@ result; the better of the two, judged at 176.4 kHz, is the candidate's misfit.
 - A space-filling spread, so no region is left empty.
 - No rules on what he may be.
 
-**8.2 Round 1: the ũ.**
+**8.2 Round 1: the ũ.** Played best first under the climb (above, 12-24).
 1. His ũ is dropped.
 2. Each candidate makes its own: its best ũ shape, its own folds, and the joins into the m before and the n after.
 3. Its harmonics and bands are compared within error bars, with the 3-error-bar margin.
@@ -515,7 +668,8 @@ result; the better of the two, judged at 176.4 kHz, is the candidate's misfit.
 
 **STOP** after the ABX, for his go.
 
-**8.4 Rounds 2-8**, each **REPORTED** with the ledger (how many survived, what killed the rest):
+**8.4 Rounds 2-8**, reached by the climb (above, 12-24), each **REPORTED** with the ledger (who passed, what
+failed and why):
 - the four iː's;
 - the ã;
 - the ɐ˞ and ɹ;

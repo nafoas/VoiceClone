@@ -1916,3 +1916,14 @@ restart the replay. The replay keeps running until he answers.
 up").** The machine had restarted on its own just before (up 1 min at 20:01), which stopped the replay: 0 of 256
 candidates finished in its 1 h 40 min (none written; the first were due at about 60-81 min, slowed by the renderer and
 loudness checks sharing the 4 CPUs). Nothing is running. Nothing was lost: all work was committed.
+
+**12-24 20:12 UTC. Two decisions by Da Boss, written into the workplan (Step 8).**
+- **"yes": each frame's loudness counts.** The flow is read in dB of itself, not re each frame's first harmonic,
+  with one overall level per sound. The movement test is redone on fakes remade the same way.
+- **The climb** (his idea, his words in the workplan). Instead of playing all 256 mouths in each round before the
+  next round starts, the most promising mouth climbs: when it passes a rung, it and its slight variations go on to
+  the next sound. When nothing passes a rung, the climb falls back a rung, and down to the ũ if needed. If it is
+  trapped (passes up and falls back twice at the same rung), it is audited, and goes back to the ũ if no cause is
+  found. Round 1 is played best first. The other mouths are played behind the leader on spare processors, and at
+  the top every other mouth is played up the rungs until it fails (the uniqueness check, which he agreed to).
+- Nothing is running. Da Boss is not done: he has more to add before work restarts.
