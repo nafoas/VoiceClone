@@ -1666,6 +1666,11 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
+**Decided 12-24 ("Replay with all four"):** margin about 5 for the ũ's grain; round 1 on his clip replayed with the
+push, lips, tongue and soft palate free to move across the ũ for every candidate (WORKPLAN Step 8). Each candidate:
+its still fit, the whole search with movement free, and a fit continuing from the still one; the better of the two
+by the judge. About 3.5-4 days on 4 cores (time no object, Da Boss 12-23).
+
 **12-24, movement within a sound, built and tested** (ledger, "Movement within a sound"): on fakes it finds a his-size
 movement (the soft palate, −0.102 of −0.1) from the game's own starts and keeps nothing where nothing moves; on his
 clip's two trustworthy mouths of the paused round, the push rises across the ũ (55-74 better on the held-back

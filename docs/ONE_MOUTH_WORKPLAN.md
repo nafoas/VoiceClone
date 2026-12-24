@@ -481,6 +481,16 @@ delicate bnuy mouth movements that go into each sound"):
 - **Round 1 on his clip is then replayed** with the movements kept; every later round lets each sound move the same
   way. The paused wave (58 of 256, one fixed shape, steady air) stays on record.
 
+**Decided by Da Boss, 12-24 ("Replay with all four"):** the margin for choosing the ũ's grain by held-back cycles is
+about 5 (three times the chance spread on the fakes, Step 7.3's own rule; the 80 was for the whole clip's held-back
+frames). Round 1 on his clip is replayed with all four movements free for every candidate: the push, the lips, the
+tongue's body and the soft palate, each moving in a straight line in time across the ũ (each kept on at least one of
+the two trustworthy mouths of the paused round). Every width free is not given (refused on every mouth).
+How each candidate is played (so that a search that gets lost cannot eliminate a mouth): its still fit (round 1's,
+for the 58 already played; the others are played still first, which completes the paused round as a record), then
+(a) the whole search with the four movements free from the game's starts and (b) a fit continuing from the still
+result; the better of the two, judged at 176.4 kHz, is the candidate's misfit.
+
 **8.1 The starting players.**
 - Thousands of anatomies, spread evenly over every size (tube 4-20 cm), proportion, nose and set of side spaces.
 - Each with folds of every size and stiffness.
