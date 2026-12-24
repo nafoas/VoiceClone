@@ -1985,7 +1985,7 @@ computations on mouth 18 with the old code and the new:
   the best mouths, about 5 near the line, and 25-75 on hard ones. Mouth 179 survives in round 1 (140.5) and falls
   over the line with the nudge (151.2). Brought to Da Boss.
 - **Measured total:** a still mouth's search took 1.5-5 min (six in 18 min), against round 1's 13-35 min (118 min),
-  so about **6.5× per mouth**. Round 1 ran four mouths side by side, so the machine as a whole does about **1.8×** more
+  so about **6.5× per mouth**. Round 1 ran four mouths side by side, so the machine as a whole does about **1.6×** more
   mouths per hour. One moving downhill step: 175 s → 26 s.
 - **The loudness measure is on** (checked against `step8_loudness.py`). His 58 still fits were re-judged loud and
   ranked; the leader is mouth 18 (411.6). See the ledger.

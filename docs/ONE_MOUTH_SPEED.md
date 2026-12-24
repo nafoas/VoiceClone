@@ -159,6 +159,12 @@ What it says:
    2, 189, 179, 243), but on mouth 18 it ended at 160.6, worse than every no-change draw (139-146) and over the line.
    Off by default (`STEP8_BROYDEN=1` turns it on).
 
+**The total, measured (against the estimate of 12-16× per mouth):** a still mouth's whole search, polish and judgement
+on all four processors takes about **6.5× less time** than round 1's on one (six mouths in 18 minutes against 118).
+The slope reuse's 1.5-2× is not in it (dropped), and the parts that were exact give 5.5×. Since round 1 played four
+mouths side by side, the machine as a whole gets through about **1.6×** more mouths per hour; the gain Da Boss's "one
+mouth at a time" asks for is the 6.5× on the mouth being played. A moving downhill step: 175 s → 26 s (6.7×).
+
 ## Built in this order, each checked before use
 
 1. B, F, G, E's vibration check, H: identical to the last bit, checked on saved runs.
