@@ -97,12 +97,22 @@ def scale_folds(M, s):
     return out
 
 
+NUDGE = os.environ.get("STEP8_KERNEL_NUDGE")   # a test only: every kernel nudged in its last bit (seeded by its content)
+
+
 def kernels(model, th, shape, fs):
     import step7_fast_full as FFP
     from prince_voice.onemouth import identify as I
     fr_, fn_ = model.T[shape]
     T = I.build_tract(model.SC, fr_, fn_, np.array([100.0]), th, shape, None, "exact", sub="tree")
-    return FFP.kernels_at(T, fs, CUT)
+    k = FFP.kernels_at(T, fs, CUT)
+    if NUDGE:                    # how much a last-bit difference alone moves a search (step8_speed_fake.py)
+        k = dict(k)
+        for q in ("ru", "rd", "tl"):
+            v = np.asarray(k[q], float)
+            rng = np.random.default_rng([int(NUDGE)] + np.frombuffer(v[:4].tobytes(), np.uint32).tolist())
+            k[q] = v * (1 + 1e-15 * rng.standard_normal(len(v)))
+    return k
 
 
 POOL = None        # a FramePool while the game plays one mouth on all processors (the speed audit's A)

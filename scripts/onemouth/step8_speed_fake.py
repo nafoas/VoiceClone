@@ -2,6 +2,10 @@
 on the faster code, one mouth at a time on all four processors, and compared with round 1's records.
 
 Variants (each its own process: the switches are read when step8_folds is imported):
+  exact          the old arithmetic throughout (the compiled tube products and pitch off): round 1's own searches,
+                 which must come back to the last bit
+  nudge1         exact, with every tube kernel nudged in its last bit: how far a last-bit difference alone moves a
+                 search (the chance spread the others are judged against)
   base           every speed-up that keeps the same computations (A, B, D, E, F, G): the search must end where round 1's
                  did, within the folds' own last-bit floor (step8_roundoff_floor.json) as it grows along a search
   guide          + the pitch guide (C): each frame's first run aimed at his pitch
@@ -24,7 +28,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SCR = ROOT / "out/onemouth"
 OUT = ROOT / "analysis/onemouth"
 CIDS = [109, 51, 189, 179, 18, 243]       # round 1's best, a polished one, two near the line, one far above it
-VARIANTS = dict(base=dict(STEP8_PITCH_GUIDE="0", STEP8_BROYDEN="0"),
+VARIANTS = dict(exact=dict(STEP8_PITCH_GUIDE="0", STEP8_BROYDEN="0", STEP8_FAST_KERNELS="0", STEP8_FAST_F0="0"),
+                nudge1=dict(STEP8_PITCH_GUIDE="0", STEP8_BROYDEN="0", STEP8_FAST_KERNELS="0", STEP8_FAST_F0="0",
+                            STEP8_KERNEL_NUDGE="1"),
+                base=dict(STEP8_PITCH_GUIDE="0", STEP8_BROYDEN="0"),
                 guide=dict(STEP8_PITCH_GUIDE="1", STEP8_BROYDEN="0"),
                 guide_broyden=dict(STEP8_PITCH_GUIDE="1", STEP8_BROYDEN="1"))
 
