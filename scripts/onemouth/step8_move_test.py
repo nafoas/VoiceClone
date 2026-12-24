@@ -219,5 +219,23 @@ if __name__ == "__main__":
         rows = [json.loads(l) for l in open(jj) if l.strip()]
         (OUT / "step8_move_joint.json").write_text(json.dumps(rows, indent=1))
         sys.exit(0)
+    elif what == "forward":
+        # one at a time with the whole search, on every fake, level by level (the joint run's rows are level 0-1)
+        import step8_move as MV
+        jj = SCR / "step8_move_joint.jsonl"
+        while True:
+            rows = [json.loads(l) for l in open(jj) if l.strip()]
+            tasks = []
+            for m in FAKES:
+                R = {r["grain"]: r for r in rows if r["mode"] == m and r["starts"] == "game" and r.get("ok")}
+                if "none" not in R:
+                    continue
+                tasks += [(m, MV.key(s), "game") for s in MV.next_sets(R)]
+            if not tasks:
+                break
+            run(joint_job, tasks, w, jj)
+        rows = [json.loads(l) for l in open(jj) if l.strip()]
+        (OUT / "step8_move_joint.json").write_text(json.dumps(rows, indent=1))
+        sys.exit(0)
     rows = [json.loads(l) for l in open(jl) if l.strip()]
     (OUT / "step8_move_test.json").write_text(json.dumps(rows, indent=1))

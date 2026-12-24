@@ -174,3 +174,42 @@ def predict(snd_test, F, x, start, fs=S.FS_SEARCH):
         return None
     res, g = snd_test.resid(r[0], x)
     return float(res @ res)
+
+
+PHYS = ["push", "lips", "tongue", "velum"]
+
+
+def key(moves):
+    return "+".join(moves) if moves else "none"
+
+
+def next_sets(R, phys=PHYS):
+    """One at a time (Da Boss's rule, WORKPLAN Step 8, 12-24): the sets of movements still to fit, given R (key ->
+    row with chi2_test) for one subject. Level 1: each movement alone; then each other added to the set that
+    predicts the held-back frames best, until all are in. Returns [] when every level is done."""
+    sets = [(g,) for g in phys]
+    while True:
+        missing = [s for s in sets if key(s) not in R]
+        if missing:
+            return missing
+        present = [s for s in sets if R[key(s)].get("chi2_test") is not None]
+        if not present:
+            return []
+        b = min(present, key=lambda s: R[key(s)]["chi2_test"])
+        if len(b) == len(phys):
+            return []
+        sets = [tuple(sorted(b + (g,), key=phys.index)) for g in phys if g not in b]
+
+
+def path(R, phys=PHYS):
+    """The one-at-a-time path through R: [(set, row)] from none, each level's best by the held-back frames."""
+    out = [((), R.get("none"))]
+    sets = [(g,) for g in phys]
+    while sets and all(key(s) in R for s in sets):
+        present = [s for s in sets if R[key(s)].get("chi2_test") is not None]
+        if not present:
+            break
+        b = min(present, key=lambda s: R[key(s)]["chi2_test"])
+        out.append((b, R[key(b)]))
+        sets = [tuple(sorted(b + (g,), key=phys.index)) for g in phys if g not in b]
+    return out
