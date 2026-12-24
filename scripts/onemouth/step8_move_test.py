@@ -162,14 +162,56 @@ def joint_job(task):
     x0 = np.r_[np.zeros(8), model_for(mode)[1].shapes["6_ũ"]["velum"], np.zeros(snd.nm)]
     F0 = [G.start_folds(z["anat"]), S.F_LEDGER.copy()] if starts == "game" else [np.array(z["F_true"])]
     r = S.search(snd, x0, starts=F0, iters=24)
+    nest = None
+    if starts == "game":
+        jj = SCR / "step8_move_joint.jsonl"
+        R = {q["grain"]: q for q in map(json.loads, filter(str.strip, open(jj)))
+             if q["mode"] == mode and q["starts"] == "game" and q.get("ok")} if jj.exists() else {}
+        r, nest = MV.nest(snd, R, grain, r)
     if not r.get("ok"):
-        return dict(mode=mode, grain=grain, starts=starts, ok=False)
+        return dict(mode=mode, grain=grain, starts=starts, ok=False, nest=nest)
     st = r.pop("states")
     test = sound_for(mode, z["anat"], moves, idx=TEST)
     c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST))
     return dict(mode=mode, grain=grain, starts=starts, ok=True, F=r["F"], x=r["x"], move=r["x"][9:],
-                chi2_fit=r["chi2_search"], chi2_test=c_test, judge_fit=r["judge"].get("chi2"),
+                chi2_fit=r["chi2_search"], chi2_test=c_test, judge_fit=r["judge"].get("chi2"), nest=nest,
                 seconds=round(time.time() - t0))
+
+
+def renest_job(task):
+    """The nesting rule (step8_move.nest) on a joint row made without it: no new search, only the refit from the
+    best-fitting subset, kept if it fits the fitted frames better."""
+    mode, grain = task
+    import step8_game as G
+    import step8_move as MV
+    t0 = time.time()
+    jj = SCR / "step8_move_joint.jsonl"
+    rows = [q for q in map(json.loads, filter(str.strip, open(jj))) if q["mode"] == mode and q["starts"] == "game"]
+    R = {q["grain"]: q for q in rows if q.get("ok")}
+    old = [q for q in rows if q["grain"] == grain][-1]
+    z = np.load(G.FAKE)
+    moves = () if grain == "none" else tuple(grain.split("+"))
+    snd = sound_for(mode, z["anat"], moves, idx=FIT)
+    r0 = dict(ok=bool(old.get("ok")), chi2_search=old.get("chi2_fit"), F=old.get("F"), x=old.get("x"))
+    r, nest = MV.nest(snd, R, grain, r0)
+    if nest is None or nest.get("used") != "nest":
+        return dict(old, nest=nest or dict(used="search"), seconds=round(time.time() - t0))
+    st = r.pop("states")
+    test = sound_for(mode, z["anat"], moves, idx=TEST)
+    c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST))
+    return dict(mode=mode, grain=grain, starts="game", ok=True, F=r["F"], x=r["x"], move=r["x"][9:],
+                chi2_fit=r["chi2_search"], chi2_test=c_test, judge_fit=None, nest=nest,
+                seconds=round(time.time() - t0))
+
+
+def worse_than_subset(R):
+    import step8_move as MV
+    out = []
+    for g, r in R.items():
+        par = [R[k]["chi2_fit"] for k in MV.subsets(g) if k in R and R[k].get("ok")]
+        if par and (not r.get("ok") or r["chi2_fit"] > min(par)) and not (r.get("nest") or {}).get("used"):
+            out.append(g)
+    return out
 
 
 def run(fn, tasks, workers, jl):
@@ -225,12 +267,17 @@ if __name__ == "__main__":
         jj = SCR / "step8_move_joint.jsonl"
         while True:
             rows = [json.loads(l) for l in open(jj) if l.strip()]
-            tasks = []
+            tasks, ren = [], []
             for m in FAKES:
-                R = {r["grain"]: r for r in rows if r["mode"] == m and r["starts"] == "game" and r.get("ok")}
+                R = {r["grain"]: r for r in rows if r["mode"] == m and r["starts"] == "game"}
+                ren += [(m, g) for g in worse_than_subset(R)]
+                R = {g: r for g, r in R.items() if r.get("ok")}
                 if "none" not in R:
                     continue
                 tasks += [(m, MV.key(s), "game") for s in MV.next_sets(R)]
+            if ren:
+                run(renest_job, ren, w, jj)
+                continue
             if not tasks:
                 break
             run(joint_job, tasks, w, jj)
