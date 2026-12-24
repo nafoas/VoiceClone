@@ -55,6 +55,8 @@ TR = np.r_[np.full(8, 0.3), 0.1]              # an alternation moves each width 
 _M0 = {}
 
 
+import step8_engine  # noqa: E402,F401  (the faster engine; sets the compiled tube products)
+
 GRID = os.environ.get("STEP8_GRID", "64")   # Da Boss 12-22: 64 points along the folds ("16": the ledger's r5 as built)
 
 
@@ -67,6 +69,18 @@ def folds_base():
             import step3a_r5 as R5
             _M0["M"] = R5.load("cover08")
     return _M0["M"]
+
+
+_SCALED = {}
+
+
+def scaled_folds(s):
+    """scale_folds(folds_base(), s), kept for the last few sizes (the same arrays; their fast layout kept with them)."""
+    if s not in _SCALED:
+        if len(_SCALED) > 8:
+            _SCALED.clear()
+        _SCALED[s] = scale_folds(folds_base(), s)
+    return _SCALED[s]
 
 
 def scale_folds(M, s):
@@ -91,37 +105,150 @@ def kernels(model, th, shape, fs):
     return FFP.kernels_at(T, fs, CUT)
 
 
-def frame_flow(M, kern, ps, stiff, zeta, dx0, state, target, K, fs, warm=0.2, cold=0.8):
+POOL = None        # a FramePool while the game plays one mouth on all processors (the speed audit's A)
+
+
+class FramePool:
+    """Worker processes for one mouth's frames and tubes. Each task is pure arithmetic on its arguments, so a frame
+    computed here is the same to the last bit as the same frame computed in the main process."""
+
+    def __init__(self, workers=4):
+        import multiprocessing as mp
+        self.workers = workers
+        self.pool = mp.get_context("spawn").Pool(workers)
+
+    def kernels(self, tasks):
+        return self.pool.map(_w_kernels, tasks, chunksize=1)
+
+    def frames(self, tasks):
+        return self.pool.map(_w_frame, tasks, chunksize=1)
+
+    def close(self):
+        self.pool.close(); self.pool.join()
+
+
+def use_pool(workers=4):
+    """Start the pool (call from a script's __main__; never from stdin: spawned workers re-import the script)."""
+    global POOL
+    if POOL is None:
+        POOL = FramePool(workers)
+    return POOL
+
+
+GUIDE = os.environ.get("STEP8_PITCH_GUIDE", "0") == "1"   # ONE_MOUTH_SPEED.md C: on only after its check on the fake
+BROYDEN = os.environ.get("STEP8_BROYDEN", "0") == "1"     # the slope reuse: on only if the fake shows no loss
+BROYDEN_MAX = 3                                             # accepted steps on updated slopes before measuring again
+
+
+class PitchGuide:
+    """Predicts each frame's stiffness before its first run (ONE_MOUTH_SPEED.md C), so that run lands on his pitch:
+    how the pitch follows the stiffness (each frame's exponent, measured from its own corrections), how each slope's
+    step moved the pitch last time (and so how an accepted step will), and the pitch's shift between the two step
+    rates. Only where the first run lands changes: every frame still ends within TOL of his pitch."""
+
+    def __init__(self):
+        self.obs = {}        # frame -> recent measured exponents
+        self.col = {}        # (fs, unknown) -> (its step, per-frame log pitch shift at the start's stiffness)
+        self.rate = {}       # (fs_from, fs_to) -> per-frame log pitch shift
+
+    def alpha(self, j):
+        o = self.obs.get(j)
+        return 0.5 if not o else float(np.clip(np.median(o[-9:]), 0.3, 0.7))
+
+    def learn_trace(self, j, trace):
+        for (s1, f1), (s2, f2) in zip(trace[:-1], trace[1:]):
+            ds = np.log(s2 / s1)
+            if abs(ds) > 1e-4:
+                o = self.obs.setdefault(j, [])
+                o.append(float(np.log(f2 / f1) / ds)); del o[:-20]
+
+    def shift_of(self, inf, j):
+        """The frame's pitch shift at the start's own stiffness (the stiffness's own part taken out)."""
+        if inf is None or inf["f0_first"] is None:
+            return None
+        f0s = inf["f0s"] if inf["f0s"] is not None else inf["target"]
+        return float(np.log(inf["f0_first"] / f0s) - self.alpha(j) * np.log(inf["used"] / inf["base"]))
+
+    def learn_col(self, fs, u, h, infos):
+        if infos is None:
+            return
+        self.col[(fs, u)] = (h, np.array([np.nan if v is None else v
+                                          for v in (self.shift_of(inf, j) for j, inf in enumerate(infos))]))
+
+    def col_pred(self, fs, u, h):
+        c = self.col.get((fs, u))
+        return None if c is None else c[1] * (h / c[0])
+
+    def step_pred(self, fs, dz):
+        """dz: {unknown: its change}: the shift each frame's pitch will take (linear in the slopes' shifts)."""
+        tot = None
+        for u, d in dz.items():
+            if d == 0:
+                continue
+            c = self.col.get((fs, u))
+            if c is None:
+                return None
+            v = np.nan_to_num(c[1]) * (d / c[0])
+            tot = v if tot is None else tot + v
+        return tot
+
+    def rate_pred(self, fs_from, fs_to, j):
+        r = self.rate.get((fs_from, fs_to))
+        return 0.0 if r is None or not np.isfinite(r[j]) else float(r[j])
+
+
+def _w_kernels(task):
+    th, shape, fs = task
+    model, _ = _setup()                          # the tube's structure is the same for every mode
+    return kernels(model, th, shape, fs)
+
+
+def _w_frame(task):
+    s_f, ps, kern, stiff, zeta, dx0, state, target, K, fs, alpha = task
+    return frame_flow(scaled_folds(s_f), kern, ps, stiff, zeta, dx0, state, target, K, fs, warm=0.2, cold=0.8,
+                      alpha=alpha)
+
+
+def frame_flow(M, kern, ps, stiff, zeta, dx0, state, target, K, fs, warm=0.2, cold=0.8, alpha=0.5):
     """One frame: the folds from `state` (or cold), the stiffness corrected to the target pitch. Returns the flow's
-    harmonics (dB re the first), the pitch, the settled state and stiffness, or None if the folds do not sing."""
-    import step7_fast_full as FFP
+    harmonics (dB re the first), the pitch, the settled state and stiffness, or None if the folds do not sing.
+    alpha: how the pitch follows the stiffness (pitch ~ stiffness^alpha; 0.5, the old rule, unless the pitch guide
+    has measured it). Also returned: the first run's pitch (at the stiffness given; None if that run fell silent)
+    and each run's (stiffness, pitch), for the pitch guide (ONE_MOUTH_SPEED.md C)."""
     import step7_folds_fisher as FF
-    from prince_voice.onemouth import folds as F
+    import step8_engine as E                   # step7_fast_full.run and folds.measures' answers, faster (speed audit)
     runs = 0
+    trace = []; f0_first = None
     for it in range(7):
         if state is None:
-            U, st = FFP.run(M, ps, kern, stiff, cold, fs, len(M["freqs"]), zeta, dx0); tail = 0.3
+            U, st = E.run(M, ps, kern, stiff, cold, fs, len(M["freqs"]), zeta, dx0); tail = 0.3
         else:
-            U, st = FFP.run(M, ps, kern, stiff, warm, fs, len(M["freqs"]), zeta, dx0, state=state); tail = 0.5 * warm
+            U, st = E.run(M, ps, kern, stiff, warm, fs, len(M["freqs"]), zeta, dx0, state=state); tail = 0.5 * warm
         runs += 1
         if not np.all(np.isfinite(U)):
             return None
-        m = F.measures(dict(U=U, g=np.zeros((len(U), 2)), fs=fs), tail=tail)
-        if not m.get("osc"):
+        osc, f0m = E.osc_f0(U, fs, tail)
+        if not osc:
             if state is not None and it == 0:          # a warm start that lost the oscillation: try once cold
                 state = None
                 continue
             return None
-        f0 = FF.precise_f0(U, fs, m["f0"], tail=tail)
+        f0 = E.precise_f0(U, fs, f0m, tail=tail)
+        if it == 0:
+            f0_first = float(f0)
+        trace.append((float(stiff), float(f0)))
         state = st
         if abs(f0 / target - 1) < TOL:
             break
-        stiff *= (target / f0) ** 2
+        if alpha == 0.5:
+            stiff *= (target / f0) ** 2
+        else:
+            stiff *= (target / f0) ** (1.0 / alpha)
     if abs(f0 / target - 1) > 10 * TOL:
         return None
     a = FF._amps(U, fs, f0, K, tail=tail)
     return dict(L=20 * np.log10(np.maximum(a, 1e-30) / a[0]), f0=float(f0), state=state, stiff=float(stiff),
-                runs=runs)
+                runs=runs, f0_first=f0_first, trace=trace)
 
 
 class Sound:
@@ -149,6 +276,8 @@ class Sound:
         self.flow_evals = 0; self.runs = 0; self.t_flow = 0.0; self.t_fit = 0.0
         self.fmax = None               # judge only the values below this frequency (None: all)
         self._args = (model, th, st, sig_w, stiff0)
+        self.guide = PitchGuide()      # used only with GUIDE on
+        self.last_info = None; self.last_infos = []
 
     def subset(self, idx):
         sub = Sound(*self._args, idx=idx)
@@ -205,32 +334,160 @@ class Sound:
         return J
 
     # --- the folds ----------------------------------------------------------------------------------------------
-    def flow(self, x, F, fs=FS_SEARCH, keep=True, start=None):
+    def frame_inputs(self, x, j):
+        """Frame j's tube (its shape's th, and a key for its kernels) and its push factor: one shape and the push
+        itself for a still sound (step8_move.MovingSound moves both)."""
+        x = np.asarray(x, float)
+        return self.with_x(x), tuple(float(v) for v in x[:9]), 1.0
+
+    def kern_for(self, th, key, fs):
+        """The tube's reflection kernels for this shape, kept while the shape is unchanged (the same kernels)."""
+        k = (fs,) + key
+        if not hasattr(self, "_kc"):
+            self._kc = {}
+        if k not in self._kc:
+            if len(self._kc) > 64:
+                self._kc.clear()
+            self._kc[k] = kernels(self.model, th, self.shape, fs)
+        return self._kc[k]
+
+    def _starts(self, F, prev, fs=None, shift=None, aim_start=False):
+        """Each frame's start: its settled folds (or cold) and the stiffness to start from. A settled state is
+        (state, stiffness, fold size[, pitch, step rate]). With the pitch guide (ONE_MOUTH_SPEED.md C), the stiffness
+        is moved by the pitch shift it predicts (shift: per frame, in log pitch), aimed at his pitch or, for a slope's
+        step (aim_start), at the start's own pitch, so the slope compares like with like."""
+        s_f = float(np.exp(F[0]))
+        g = self.guide if GUIDE else None
+        out = []
+        for j, fr in enumerate(self.frames):
+            target = float(fr["f0"])
+            if prev is not None:
+                p = prev[j]
+                state, stiff = p[0], p[1] * (s_f / p[2]) ** 2          # the same pitch from folds of another size
+                f0s = p[3] if len(p) > 3 else None
+                fs_s = p[4] if len(p) > 4 else None
+            else:
+                state, stiff, f0s, fs_s = None, self.stiff0[j] * s_f ** 2, None, None
+            base, a = stiff, 0.5
+            if g is not None:
+                a = g.alpha(j)
+                if state is not None:
+                    d = 0.0
+                    if shift is not None and np.isfinite(shift[j]):
+                        d += float(shift[j])
+                    if fs is not None and fs_s is not None and fs_s != fs:
+                        d += g.rate_pred(fs_s, fs, j)
+                    aim = 0.0 if (aim_start or f0s is None) else float(np.log(target / f0s))
+                    stiff = base * float(np.exp((aim - d) / a))
+            out.append(dict(state=state, stiff=stiff, base=base, f0s=f0s, fs_s=fs_s, alpha=a, target=target))
+        return out
+
+    def _learn(self, infos, fs, pure):
+        """The pitch guide learns from each frame's runs: the exponent from its corrections, and (pure: a flow at
+        the same point as its start, at another step rate: the judge) the shift between the step rates."""
+        if not GUIDE:
+            return
+        for j, inf in enumerate(infos):
+            self.guide.learn_trace(j, inf["trace"])
+        if pure:
+            sh = [self.guide.shift_of(inf, j) for j, inf in enumerate(infos)]
+            fs_s = infos[0]["fs_s"]
+            if fs_s is not None and fs_s != fs:
+                self.guide.rate[(fs_s, fs)] = np.array([np.nan if v is None else v for v in sh])
+
+    def flow(self, x, F, fs=FS_SEARCH, keep=True, start=None, shift=None, aim_start=False, pure=False):
         """Every frame's folds' flow (dB re first harmonic, at his harmonic numbers) on shape x with fold settings F;
-        None if any frame's folds do not sing. start: per-frame (state, stiff) to start from."""
+        None if any frame's folds do not sing. start: per-frame settled folds to start from. shift, aim_start, pure:
+        the pitch guide's (_starts, _learn); self.last_info: each frame's start and runs."""
+        if POOL is not None:
+            r = self.flow_many([(x, F)], fs, start, shifts=[shift], aim_start=aim_start, pure=pure)[0]
+            self.last_info = self.last_infos[0]
+            if keep and r is not None:
+                self.states[fs] = r[1]
+            return r
         t0 = time.time()
         s_f, push, dx0, zeta = float(np.exp(F[0])), float(np.exp(F[1])), float(F[2]), float(np.exp(F[3]))
-        M = scale_folds(folds_base(), s_f)
-        kern = kernels(self.model, self.with_x(x), self.shape, fs)
+        M = scaled_folds(s_f)
         prev = start if start is not None else self.states.get(fs)
-        out, new = [], []
-        for j, fr in enumerate(self.frames):
-            if prev is not None:
-                state, stiff, s_prev = prev[j]
-                stiff = stiff * (s_f / s_prev) ** 2          # the same pitch from folds of another size
-            else:
-                state, stiff = None, self.stiff0[j] * s_f ** 2
-            r = frame_flow(M, kern, PS0 * push, stiff, zeta, dx0, state, float(fr["f0"]), int(fr["k"].max()), fs,
-                           warm=0.2 if prev is not None else 0.2, cold=0.8)
+        out, new, infos = [], [], []
+        self.last_info = None
+        for j, (sj, fr) in enumerate(zip(self._starts(F, prev, fs, shift, aim_start), self.frames)):
+            th, key, fac = self.frame_inputs(x, j)
+            kern = self.kern_for(th, key, fs)
+            r = frame_flow(M, kern, PS0 * push * fac, sj["stiff"], zeta, dx0, sj["state"], float(fr["f0"]),
+                           int(fr["k"].max()), fs, warm=0.2, cold=0.8, alpha=sj["alpha"])
             if r is None:
                 self.t_flow += time.time() - t0
                 return None
             self.runs += r["runs"]
-            out.append(r["L"][fr["k"] - 1]); new.append((r["state"], r["stiff"], s_f))
+            out.append(r["L"][fr["k"] - 1]); new.append((r["state"], r["stiff"], s_f, r["f0"], fs))
+            infos.append(dict(sj, used=sj["stiff"], f0_first=r["f0_first"], trace=r["trace"], runs=r["runs"]))
         self.flow_evals += 1; self.t_flow += time.time() - t0
+        self._learn(infos, fs, pure)
+        self.last_info = infos
         if keep:
             self.states[fs] = new
         return np.concatenate(out), new
+
+    def flow_many(self, pts, fs=FS_SEARCH, start=None, shifts=None, aim_start=False, pure=False):
+        """Several points' flows [(x, F), ...] from the same start, every frame of every point side by side on the
+        pool (the speed audit's A: the same answers as flow, one by one). Each distinct tube is built once.
+        shifts: per point, the pitch guide's predicted shift (or None); self.last_infos: per point, as last_info."""
+        shifts = [None] * len(pts) if shifts is None else shifts
+        if POOL is None:
+            out, infos = [], []
+            for (x, F), sh in zip(pts, shifts):
+                out.append(self.flow(x, F, fs, keep=False, start=start, shift=sh, aim_start=aim_start, pure=pure))
+                infos.append(self.last_info)
+            self.last_infos = infos
+            return out
+        t0 = time.time()
+        prev = start if start is not None else self.states.get(fs)
+        if not hasattr(self, "_kc"):
+            self._kc = {}
+        kd, need, rows = {}, {}, []
+        for x, F in pts:
+            row = []
+            for j in range(len(self.frames)):
+                th, key, fac = self.frame_inputs(x, j)
+                k = (fs,) + key
+                if k in self._kc:
+                    kd[k] = self._kc[k]
+                elif k not in need:
+                    need[k] = th
+                row.append((k, fac))
+            rows.append(row)
+        if need:
+            built = POOL.kernels([(th, self.shape, fs) for th in need.values()])
+            kd.update(zip(need.keys(), built))
+            if len(self._kc) + len(need) > 256:
+                self._kc.clear()
+            self._kc.update(zip(need.keys(), built))
+        tasks, starts = [], []
+        for (x, F), row, sh in zip(pts, rows, shifts):
+            s_f, push, dx0, zeta = float(np.exp(F[0])), float(np.exp(F[1])), float(F[2]), float(np.exp(F[3]))
+            st_p = self._starts(F, prev, fs, sh, aim_start); starts.append(st_p)
+            for (sj, fr, (k, fac)) in zip(st_p, self.frames, row):
+                tasks.append((s_f, PS0 * push * fac, kd[k], sj["stiff"], zeta, dx0, sj["state"], float(fr["f0"]),
+                              int(fr["k"].max()), fs, sj["alpha"]))
+        res = POOL.frames(tasks)
+        nf = len(self.frames); out = []; self.last_infos = []
+        for p, (x, F) in enumerate(pts):
+            rs = res[p * nf:(p + 1) * nf]
+            self.runs += sum(r["runs"] for r in rs if r is not None)
+            if any(r is None for r in rs):
+                out.append(None); self.last_infos.append(None)
+                continue
+            s_f = float(np.exp(F[0]))
+            out.append((np.concatenate([r["L"][fr["k"] - 1] for r, fr in zip(rs, self.frames)]),
+                        [(r["state"], r["stiff"], s_f, r["f0"], fs) for r in rs]))
+            infos = [dict(sj, used=sj["stiff"], f0_first=r["f0_first"], trace=r["trace"], runs=r["runs"])
+                     for sj, r in zip(starts[p], rs)]
+            self._learn(infos, fs, pure)
+            self.last_infos.append(infos)
+            self.flow_evals += 1
+        self.t_flow += time.time() - t0
+        return out
 
     def at_folds(self, F, x0, alternations=3, fs=FS_SEARCH, start=None, tr0=4.0):
         """Alternation at fixed fold settings: the flow on the shape (honest misfit), then the shape with that flow
@@ -263,9 +520,16 @@ class Sound:
         best["hist"] = hist
         return best
 
-    def judge(self, F, x, start=None):
-        """The full pass at 176.4 kHz with these folds and shape: the misfit with his bars widened and plain."""
-        r = self.flow(x, F, FS_JUDGE, start=start)
+    def judge(self, F, x, start=None, give_flow=False):
+        """The full pass at 176.4 kHz with these folds and shape: the misfit with his bars widened and plain.
+        give_flow: also return the flow itself (levels, settled folds), the very one a polish would start from (the
+        same inputs give the same answer to the last bit; ONE_MOUTH_SPEED.md G)."""
+        r = self.flow(x, F, FS_JUDGE, start=start, pure=True)
+        if give_flow:
+            return self.judge_of(r, x), r
+        return self.judge_of(r, x)
+
+    def judge_of(self, r, x):
         if r is None:
             return dict(ok=False)
         keep, self.fmax = self.fmax, None
@@ -439,45 +703,76 @@ def search_lowfirst(snd, x0, n_spread=8, seed=0, lm_iters=6, alternations=2, ext
 X_STEP = np.r_[np.full(8, 0.03), 0.02]     # the shape's slopes: one-sided steps in the widths (ln) and the velum
 
 
-def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003, fs=FS_SEARCH):
+def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003, fs=FS_SEARCH, lam0=1.0, checkpoint=None):
     """Levenberg-Marquardt on the folds' 4 settings and the shape's 9 unknowns, EVERY slope by the full pass itself
     (one-sided steps, warm from the current point): a change of the tube changes the folds' flow too, and with the
     64-point folds that answer is too large to hold the flow while the shape moves (Step 8, diag19: from the ledger's
-    folds and the template's shape to 71 on the fake, the truth itself 76). A rejected try reuses the slopes."""
+    folds and the template's shape to 71 on the fake, the truth itself 76). A rejected try reuses the slopes.
+    checkpoint(cur, lam, it): called after every accepted step (the speed audit's H: a restart resumes from the last
+    one, passing it back as cur with lam0=lam)."""
     nx = getattr(snd, "nx", 9)                 # a moving sound (step8_move) has more shape unknowns
     idx = ([0, 1, 2, 3] if free_F else []) + list(range(4, 4 + nx))
     steps = np.r_[F_STEP_FINE, getattr(snd, "x_step", X_STEP)]
     lo = np.r_[F_LO, getattr(snd, "x_lo", X_LO)]; hi = np.r_[F_HI, getattr(snd, "x_hi", X_HI)]
-    lam = 1.0; need = True; small = 0
-    for it in range(iters):
+    lam = lam0; need = True; small = 0
+    guide = snd.guide if GUIDE else None
+    fresh, nb, n_jac = False, 0, 0             # the slopes measured (not updated), updates since, slope passes
+    for it in range(iters * (2 if BROYDEN else 1)):
         z0 = np.r_[cur["F"], cur["x"]]
         if need:
+            if BROYDEN and n_jac >= iters:
+                break
             J = np.zeros((len(cur["res"]), len(idx)))
+            pts, hs = [], []
             for c, j in enumerate(idx):
                 z = z0.copy(); h = steps[j] if z[j] + steps[j] <= hi[j] else -steps[j]
                 z[j] += h
-                r = snd.flow(z[4:], z[:4], fs, keep=False, start=cur["states"])
-                J[:, c] = 0.0 if r is None else (snd.resid(r[0], z[4:])[0] - cur["res"]) / h
+                pts.append((z[4:], z[:4])); hs.append(h)
+            shifts = None if guide is None else [guide.col_pred(fs, j, h) for j, h in zip(idx, hs)]
+            rs = snd.flow_many(pts, fs, start=cur["states"], shifts=shifts, aim_start=guide is not None)
+            if guide is not None:
+                for j, h, inf in zip(idx, hs, snd.last_infos):
+                    guide.learn_col(fs, j, h, inf)
+            for c, (r, h, (zx, _)) in enumerate(zip(rs, hs, pts)):
+                J[:, c] = 0.0 if r is None else (snd.resid(r[0], zx)[0] - cur["res"]) / h
             D = steps[idx] * 3
             Js = J * D
             g = Js.T @ cur["res"]; A = Js.T @ Js
-            need = False
+            need = False; fresh = True; nb = 0; n_jac += 1
         stp = -np.linalg.solve(A + lam * np.diag(np.maximum(np.diag(A), 1e-9)), g) * D
         z = z0.copy(); z[idx] += stp; z = np.clip(z, lo, hi)
-        r = snd.flow(z[4:], z[:4], fs, keep=False, start=cur["states"])
+        shift = None if guide is None else guide.step_pred(fs, {j: float(z[j] - z0[j]) for j in idx})
+        r = snd.flow(z[4:], z[:4], fs, keep=False, start=cur["states"], shift=shift)
         c = np.inf
         if r is not None:
             res, gn = snd.resid(r[0], z[4:]); c = float(res @ res)
         if log:
-            log(f"   LM {it}: lam {lam:.2g} try {c:.1f} (now {cur['chi2']:.1f}) F {np.round(z[:4], 3).tolist()}")
+            log(f"   LM {it}: lam {lam:.2g} try {c:.1f} (now {cur['chi2']:.1f}) F {np.round(z[:4], 3).tolist()}"
+                + ("" if fresh else " (updated slopes)"))
         if c < cur["chi2"]:
             rel = (cur["chi2"] - c) / cur["chi2"]
+            res_old = cur["res"]
             cur = dict(ok=True, F=z[:4], x=z[4:], chi2=c, gain=gn, L=r[0], states=r[1], res=res)
             lam = max(lam / 3, 1e-3); need = True
+            if checkpoint is not None:
+                checkpoint(cur, lam, it)
             small = small + 1 if rel < tol else 0
             if small >= 2:
-                break
+                if fresh or not BROYDEN:
+                    break
+                small = 1                       # it ends only on measured slopes: measure them, one more try
+                continue
+            if BROYDEN and nb < BROYDEN_MAX:
+                # the slope reuse (ONE_MOUTH_SPEED.md): Broyden's update of the slopes by the step just taken
+                ds = (z - z0)[idx] / D
+                if ds @ ds > 0:
+                    Js = Js + np.outer((res - res_old) - Js @ ds, ds) / (ds @ ds)
+                    g = Js.T @ cur["res"]; A = Js.T @ Js
+                    need = False; fresh = False; nb += 1
         else:
+            if BROYDEN and not fresh:
+                need = True                     # the updated slopes may be what failed: measure them first
+                continue
             lam *= 4
             if lam > 1e4:
                 break
@@ -519,12 +814,13 @@ def search(snd, x0, starts=None, iters=12, log=None, polish_bound=None):
         return dict(ok=False, seconds=round(time.time() - t0), starts=tried, flow_evals=snd.flow_evals)
     c0 = best["chi2"]
     best = full_lm(snd, best, iters, log=log)
-    J = snd.judge(best["F"], best["x"], start=best["states"])
+    J, rj = snd.judge(best["F"], best["x"], start=best["states"], give_flow=True)
     polished = None
     if polish_bound is not None and J.get("ok") and J["chi2"] > polish_bound and \
             (best["chi2"] <= 1.5 * polish_bound or J["chi2"] <= 2 * polish_bound):
-        # near the line, the two step rates disagreeing: a few steps downhill at the judge's own rate
-        r = snd.flow(best["x"], best["F"], FS_JUDGE, keep=False, start=best["states"])
+        # near the line, the two step rates disagreeing: a few steps downhill at the judge's own rate, from the
+        # judge's own flow (the same inputs; not run twice)
+        r = rj
         if r is not None:
             res, g = snd.resid(r[0], best["x"])
             cj = dict(ok=True, F=best["F"], x=best["x"], chi2=float(res @ res), gain=g, L=r[0], states=r[1], res=res)

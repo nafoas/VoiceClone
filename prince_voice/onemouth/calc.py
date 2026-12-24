@@ -143,7 +143,58 @@ class Net:
         return U, self.propagate(s1, -U), self.propagate(s2, U)
 
 
+FAST_PRODUCT = False     # the game sets this (scripts/onemouth/step8_engine.py): _run_product compiled, straight through
+
+
 def _run_product(A, B, Cm, D, wf=None):
+    if FAST_PRODUCT:
+        return _run_product_fast(A, B, Cm, D, wf)
+    return _run_product_scan(A, B, Cm, D, wf)
+
+
+def _run_product_fast(A, B, Cm, D, wf=None):
+    """_run_product_scan's answer (the same products, the same to round-off), compiled and straight through each
+    frequency: M_{m-1} = K_{m-1}, M_k = K_k M_{k+1} (the speed audit, docs/ONE_MOUTH_SPEED.md, D)."""
+    A = np.ascontiguousarray(A, complex); B = np.ascontiguousarray(B, complex)
+    Cm = np.ascontiguousarray(Cm, complex); D = np.ascontiguousarray(D, complex)
+    has_w = wf is not None
+    W_ = np.ascontiguousarray(wf, complex) if has_w else np.zeros((1, 1), complex)
+    a, b, c, d, wp, wu = _suffix_products(A, B, Cm, D, W_, has_w)
+    return a, b, c, d, ((wp, wu) if has_w else None)
+
+
+def _suffix_products_py(A, B, Cm, D, W_, has_w):
+    m, nf = A.shape
+    oa = np.empty(nf, np.complex128); ob = np.empty(nf, np.complex128)
+    oc = np.empty(nf, np.complex128); od = np.empty(nf, np.complex128)
+    wp = np.zeros(nf, np.complex128); wu = np.zeros(nf, np.complex128)
+    for f in range(nf):
+        a = A[m - 1, f]; b = B[m - 1, f]; c = Cm[m - 1, f]; d = D[m - 1, f]
+        # walls: sum_k wf_k (M_k[1,:] - M_{k+1}[1,:]), M_m = identity
+        if has_w:
+            wp[f] += W_[m - 1, f] * (c - 0.0)
+            wu[f] += W_[m - 1, f] * (d - 1.0)
+        for k in range(m - 2, -1, -1):
+            a2 = A[k, f] * a + B[k, f] * c
+            b2 = A[k, f] * b + B[k, f] * d
+            c2 = Cm[k, f] * a + D[k, f] * c
+            d2 = Cm[k, f] * b + D[k, f] * d
+            if has_w:
+                wp[f] += W_[k, f] * (c2 - c)
+                wu[f] += W_[k, f] * (d2 - d)
+            a, b, c, d = a2, b2, c2, d2
+        oa[f] = a; ob[f] = b; oc[f] = c; od[f] = d
+    return oa, ob, oc, od, wp, wu
+
+
+try:
+    from numba import njit as _njit
+    _suffix_products = _njit(cache=True)(_suffix_products_py)
+except Exception:        # pragma: no cover
+    _suffix_products = _suffix_products_py
+
+
+def _run_product_scan(A, B, Cm, D, wf=None):
     """A run of two-ports k = 0..m-1 (arrays (m, F), near end first) as one: K = K_0 K_1 ... K_{m-1}, by a log-depth
     scan of the suffix products M_k = K_k ... K_{m-1}. With wf (the walls' share of each piece's shunt flow): the
     walls' flow in the run, Wp P_m + Wu U_m, from U_k - U_{k+1} = (M_k - M_{k+1})[1,:] [P_m; U_m]."""

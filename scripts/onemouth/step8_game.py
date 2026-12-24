@@ -128,10 +128,10 @@ def candidate(task):
 def judge_polish(snd, cur, bnd):
     """The judgement at 176.4 kHz from a point's settled folds, with step8_folds.search's polish near the line."""
     import step8_folds as S
-    J = snd.judge(np.asarray(cur["F"]), np.asarray(cur["x"]), start=cur["states"])
+    J, rj = snd.judge(np.asarray(cur["F"]), np.asarray(cur["x"]), start=cur["states"], give_flow=True)
     pol = None
     if J.get("ok") and J["chi2"] > bnd and (cur["chi2"] <= 1.5 * bnd or J["chi2"] <= 2 * bnd):
-        r = snd.flow(np.asarray(cur["x"]), np.asarray(cur["F"]), S.FS_JUDGE, keep=False, start=cur["states"])
+        r = rj                                     # the judge's own flow: the same inputs, not run twice
         if r is not None:
             res, g = snd.resid(r[0], np.asarray(cur["x"]))
             cj = dict(ok=True, F=np.asarray(cur["F"]), x=np.asarray(cur["x"]), chi2=float(res @ res), gain=g, L=r[0],

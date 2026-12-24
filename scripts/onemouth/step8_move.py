@@ -108,30 +108,22 @@ class MovingSound(S.Sound):
             self._kc[key] = S.kernels(self.model, th, self.shape, fs)
         return self._kc[key]
 
-    def flow(self, x, F, fs=S.FS_SEARCH, keep=True, start=None):
-        t0 = time.time()
-        s_f, push, dx0, zeta = float(np.exp(F[0])), float(np.exp(F[1])), float(F[2]), float(np.exp(F[3]))
-        M = S.scale_folds(S.folds_base(), s_f)
-        prev = start if start is not None else self.states.get(fs)
-        out, new = [], []
-        for j, fr in enumerate(self.frames):
-            _, dpj = self.frame_shape(x, j)
-            if prev is not None:
-                state, stiff, s_prev = prev[j]
-                stiff = stiff * (s_f / s_prev) ** 2
-            else:
-                state, stiff = None, self.stiff0[j] * s_f ** 2
-            r = S.frame_flow(M, self.kern(x, j, fs), S.PS0 * push * np.exp(dpj), stiff, zeta, dx0, state,
-                             float(fr["f0"]), int(fr["k"].max()), fs, warm=0.2, cold=0.8)
-            if r is None:
-                self.t_flow += time.time() - t0
-                return None
-            self.runs += r["runs"]
-            out.append(r["L"][fr["k"] - 1]); new.append((r["state"], r["stiff"], s_f))
-        self.flow_evals += 1; self.t_flow += time.time() - t0
-        if keep:
-            self.states[fs] = new
-        return np.concatenate(out), new
+    def frame_inputs(self, x, j):
+        """Frame j's own shape along the movement (its th and kernel key) and its push factor. The key is the exact
+        shape: two shapes that differ only in the last digits get each its own kernels, so the answer never depends
+        on which was built first or when the kept kernels were cleared (with keys rounded to 12 digits it did, by
+        the folds' own sensitivity to the last bit: 0.013 dB, found by step8_speed_check)."""
+        th, xj = self._th_frame(x, j)
+        _, dpj = self.frame_shape(x, j)
+        return th, tuple(float(v) for v in xj), np.exp(dpj)
+
+    def kern_for(self, th, key, fs):
+        k = (fs,) + key
+        if k not in self._kc:
+            if len(self._kc) > 64:
+                self._kc.clear()
+            self._kc[k] = S.kernels(self.model, th, self.shape, fs)
+        return self._kc[k]
 
 
 def sound(mode, anat, moves=(), idx=None):

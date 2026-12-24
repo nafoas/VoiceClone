@@ -55,7 +55,7 @@ def main():
     fs = S.FS_SEARCH
     tk, kern = best(lambda: S.kernels(mh, snd.with_x(x), snd.shape, fs))
     out["kernel_build_s_88k"] = tk
-    state, stiff, _ = st[0]
+    state, stiff = st[0][0], st[0][1]
     sel = np.argsort(M["freqs"])[:len(M["freqs"])]
     fl = dict(F.FLOW); fa = np.array([fl["k_l"], fl["k_ex"], fl["t_visc"], fl["ks"]])
     w2 = stiff * (2 * np.pi * M["freqs"][sel]) ** 2

@@ -68,7 +68,7 @@ def flow_both(snd, x, F, fs, start):
     rel, a1 = [], []
     for j, fr in enumerate(snd.frames):
         if start is not None:
-            state, stiff, s_prev = start[j]
+            state, stiff, s_prev = start[j][0], start[j][1], start[j][2]
             stiff = stiff * (s_f / s_prev) ** 2
         else:
             state, stiff = None, snd.stiff0[j] * s_f ** 2
