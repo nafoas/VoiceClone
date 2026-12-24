@@ -326,4 +326,22 @@ measured re its own first harmonic (step8_folds.frame_flow), with one overall le
 are absolute, and his first harmonic rises 2.7 dB across the ũ (−19.0 to −16.4 dB; widened bar 0.75 dB). In round 1
 every mouth's first harmonic ends 1.5-2.3 dB too quiet (its share of the misfit 5.7, 8.7, 14.7 on mouths 18, 35, 0).
 With movement it matters more: a rising push makes the ũ louder (32 of the 38 above), and the measure cannot see it.
-**Brought to Da Boss** (the measure is his game's).
+
+**How much it matters** (`scripts/onemouth/step8_loudness.py`, `analysis/onemouth/step8_loudness.json`): the same
+fitted points read both ways at the judge's rate, from one run of their own saved vibrations, nothing refitted. His
+ũ gets 2.8 dB louder from its first frame to its last (all harmonics' power; its first harmonic +2.7 dB).
+
+| point | the flow's loudness, first frame to last | misfit re each frame's first harmonic (the game's) | misfit with loudness kept |
+|---|---|---|---|
+| round 1 still fits, mouths 18 / 40 / 35 / 51 / 0 (7 frames, bound 147.3) | −0.26 / −0.49 / −0.16 / −0.26 / −0.51 dB | 402 / 422 / 426 / 443 / 449 | 412 / 447 / 433 / 450 / 472 |
+| mouth 35, push + soft palate (frames 0 2 4 6, bound 94.1) | +1.95 dB | 168 | **155** |
+| mouth 35, push + tongue | −1.33 dB | 121 | 129 |
+| mouth 35, push + lips + tongue | −1.45 dB | 116 | 128 |
+| mouth 0, push + soft palate | +4.14 dB | 283 | 325 |
+| mouth 0, push + lips | +3.81 dB | 322 | 354 |
+
+The still mouths cannot get louder, and their pitch rise makes them slightly quieter: 7-25 worse each. The push
+movements were chosen for what they do to the sound's shape alone; their loudness went unchecked, sometimes the
+right way (mouth 35 with the soft palate, +2.0 dB) and sometimes the wrong way (mouth 35 with the tongue, −1.3 dB) or
+too far (mouth 0, +4 dB). The fakes were made with the same measure, so the movement test on fakes could not catch
+this. **Brought to Da Boss 12-24 (RULE ZERO); the replay keeps running meanwhile.**

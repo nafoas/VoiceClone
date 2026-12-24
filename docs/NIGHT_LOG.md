@@ -1903,3 +1903,11 @@ into the second and last n are abrupt where his darken over ~20 ms; (v16) the la
 - The rabbit nose (beyond ±15 %), the soft palate's narrowing, and the 5.5-7.5 kHz dip on the voice's path (a new
   element, standing in for the piriform fossae beside his larynx): adopt or not. The nose's recesses are close to
   hum2's, which you heard as "through a window".
+
+**12-24 19:20 UTC.** The replay (started 18:18) runs. Built the moving ũ's renderer for after the round
+(`step8_moving_render.py`): exact against the game's frames for any shape held (0.05 over 104 values), 6.0 for the
+movement in time. Its check found that the game reads each frame re its own first harmonic, so how loud each frame
+is never counts: his ũ gets 2.8 dB louder, and the push movement's loudness goes unchecked (mouth 0's push fits make it
+4 dB louder; mouth 35's push with the tongue makes it 1.3 dB quieter). Numbers in the ledger. Brought to Da Boss:
+keep each frame's loudness (one overall level for the ũ), redo the movement test on a fake made that way, then
+restart the replay. The replay keeps running until he answers.
