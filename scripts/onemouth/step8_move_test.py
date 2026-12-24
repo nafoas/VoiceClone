@@ -19,9 +19,14 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth")
 SCR = ROOT / "out/onemouth"; OUT = ROOT / "analysis/onemouth"
 MF = SCR / "step8_move_fake.npz"
 M_TRUE = dict(lips=0.6, velum=0.08, push=0.2)
+# a movement his ũ's size (his 5th harmonic moves 15 dB; the soft palate closing 0.15 cm^2 moves the fake's 3rd-4th
+# harmonics 14 dB): the soft palate closes, the lips open, the push rises
+MF2 = SCR / "step8_move_fake2.npz"
+M_TRUE2 = dict(push=0.2, lips=0.6, velum=-0.1)
+MOVEFAKES = {"movefake": (MF, M_TRUE, 6011), "movefake2": (MF2, M_TRUE2, 6012)}
 FIT, TEST = [0, 2, 4, 6], [1, 3, 5]
 GRAINS = ["push", "lips", "tongue", "velum", "all"]
-FAKES = ["fake", "movefake", "still1", "still2"]
+FAKES = ["fake", "movefake", "still1", "still2", "movefake2"]
 NOISE = dict(still1=6101, still2=6102)
 _W = {}
 
@@ -35,8 +40,8 @@ def model_for(mode):
         return _W[mode]
     model, th = S._setup()
     model = copy.copy(model); model.data = copy.deepcopy(model.data)
-    if mode == "movefake":
-        y = np.load(MF)["y"]
+    if mode in MOVEFAKES:
+        y = np.load(MOVEFAKES[mode][0])["y"]
     else:
         z = np.load(G.FAKE)
         mf, _ = G._model("fake")
@@ -62,20 +67,21 @@ def sound_for(mode, anat, moves, idx=None):
     return MV.MovingSound(model, t, G.ST, S.widened(model, G.ST), S.stiff_start(model, G.ST), idx=idx, moves=moves)
 
 
-def make_movefake():
+def make_movefake(mode="movefake"):
     import step8_folds as S
     import step8_game as G
+    MFx, MT, seed = MOVEFAKES[mode]
     z = np.load(G.FAKE)
     moves = ("push", "lips", "velum")
     snd = sound_for("fake", z["anat"], moves)
-    x = np.r_[z["x_true"], M_TRUE["push"], M_TRUE["lips"], M_TRUE["velum"]]
+    x = np.r_[z["x_true"], MT["push"], MT["lips"], MT["velum"]]
     r = snd.flow(x, z["F_true"], S.FS_JUDGE)
     r = snd.flow(x, z["F_true"], S.FS_JUDGE, start=r[1])
     p = r[0] + snd.tube_db(x) + snd.mic
-    y = p + np.random.default_rng(6011).normal(0, 1, len(p)) * snd.sig
+    y = p + np.random.default_rng(seed).normal(0, 1, len(p)) * snd.sig
     res, g = snd.resid(r[0], x)
     own = float(np.sum(((p + g - y) / snd.sig_w) ** 2))
-    np.savez(MF, y=y, x=x, moves=np.array(moves), F_true=z["F_true"], anat=z["anat"], L=r[0], own=own)
+    np.savez(MFx, y=y, x=x, moves=np.array(moves), F_true=z["F_true"], anat=z["anat"], L=r[0], own=own)
     return own
 
 
@@ -114,6 +120,27 @@ def stage2_job(task):
                 seconds=round(time.time() - t0))
 
 
+def stage3_job(task):
+    """Movements `base` already kept, plus `grain`: fitted from the fit with `base` alone."""
+    mode, base, grain, prev = task
+    import step8_game as G
+    import step8_move as MV
+    z = np.load(G.FAKE)
+    t0 = time.time()
+    moves = tuple(base) + (grain,)
+    snd = sound_for(mode, z["anat"], moves, idx=FIT)
+    x0 = np.r_[prev["x"], np.zeros(MV.MOVES[grain]["n"])]
+    st = pickle.loads((SCR / f"step8_move_{mode}_still_states.pkl").read_bytes())
+    cur = MV.fit(snd, prev["F"], x0, states=st)
+    if not cur.get("ok"):
+        return dict(mode=mode, grain="+".join(moves), ok=False)
+    test = sound_for(mode, z["anat"], moves, idx=TEST)
+    c_test = MV.predict(test, cur["F"], cur["x"], MV.nearest_states(cur["states"], FIT, TEST))
+    return dict(mode=mode, grain="+".join(moves), ok=True, F=cur["F"].tolist(), x=cur["x"].tolist(),
+                move=cur["x"][9:].tolist(), chi2_fit_start=cur["chi2_start"], chi2_fit=cur["chi2"], chi2_test=c_test,
+                seconds=round(time.time() - t0))
+
+
 def run(fn, tasks, workers, jl):
     import multiprocessing as mp
     with mp.get_context("spawn").Pool(workers) as pool:
@@ -129,12 +156,27 @@ if __name__ == "__main__":
     jl = SCR / "step8_move_test.jsonl"
     done = {(r["mode"], r["grain"]) for r in map(json.loads, filter(str.strip, open(jl)))} if jl.exists() else set()
     if what == "stage1":
-        if not MF.exists():
-            print("movefake: the truth's own misfit", make_movefake(), flush=True)
+        for mf, (path, _, _) in MOVEFAKES.items():
+            if not path.exists():
+                print(mf, ": the truth's own misfit", make_movefake(mf), flush=True)
         run(stage1_job, [m for m in FAKES if (m, "still") not in done], w, jl)
     elif what == "stage2":
         rows = {r["mode"]: r for r in map(json.loads, filter(str.strip, open(jl))) if r["grain"] == "still"}
         tasks = [(m, g, rows[m]) for m in FAKES for g in GRAINS if (m, g) not in done and m in rows]
         run(stage2_job, tasks, w, jl)
+    elif what == "stage3":
+        # for each fake: the best single movement on the fitted frames, then each other added on top (one level)
+        rows = [r for r in map(json.loads, filter(str.strip, open(jl))) if r.get("ok")]
+        tasks = []
+        for m in FAKES:
+            single = [r for r in rows if r["mode"] == m and r["grain"] in GRAINS[:4]]
+            if not single:
+                continue
+            b = min(single, key=lambda r: r["chi2_fit"])
+            for g in GRAINS[:4]:
+                key = "+".join((b["grain"], g))
+                if g != b["grain"] and (m, key) not in done:
+                    tasks.append((m, (b["grain"],), g, b))
+        run(stage3_job, tasks, w, jl)
     rows = [json.loads(l) for l in open(jl) if l.strip()]
     (OUT / "step8_move_test.json").write_text(json.dumps(rows, indent=1))
