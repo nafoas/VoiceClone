@@ -1961,3 +1961,17 @@ computations on mouth 18 with the old code and the new:
   - every exact speed-up;
   - plus the pitch guide (C);
   - plus the slope reuse (Broyden).
+
+**12-24 22:20 UTC. The fake check: a bug found and fixed, and the search's own spread.**
+- **A bug, fixed (commit 44b451d):** the new engine keeps each fold size's fast layout with the folds. A rescaled copy
+  of the base folds (size exactly 1) could carry the base size's layout, which simulates the folds at the wrong size.
+  It showed on mouth 109, which got stuck at its start (961 against round 1's 96), after its second start had used
+  the ledger's size 1. The first five-case check had used one size only. Now fixed and checked against the old engine,
+  including cold starts at three sizes.
+- **The old arithmetic replays round 1 to the last bit:** mouth 109 at 96.0762802453247 and mouth 51 at
+  106.45938441737782, both identical to round 1. It took 184 s and 135 s, against 802 s and 970 s. So the pool, the
+  faster loop, the leaner measuring, the kernel cache and the reuse at the polish (A, B, E, F, G) change nothing.
+- **The last-bit changes alone (the compiled tube products) move some searches' ends by chance:** mouth 109 +0.6,
+  51 +0.3, 18 −6.2, 179 +6.4, 189 +50 (its search ended at 228 instead of 160), 243 +153 (far above the line).
+  So the end of a search depends partly on chance, as in the first round itself. Next: a last-bit nudge with the
+  old arithmetic, to measure that spread, and then the pitch guide and the slope reuse, judged against it.

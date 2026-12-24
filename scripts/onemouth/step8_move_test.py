@@ -7,7 +7,8 @@ Fakes (the round-1 fake's true anatomy, folds and ũ shape; 64-point folds at 17
   still1/2   the round-1 fake's sound with two other noise draws (how much a needless movement wins by chance).
 For each: the still fit on every other frame (0, 2, 4, 6) from the game's start (the ledger's folds, the template's
 shape), then each movement added alone from there; every fit judged on the frames between (1, 3, 5).
-    python scripts/onemouth/step8_move_test.py stage1|stage2 [workers]"""
+    python scripts/onemouth/step8_move_test.py stage1|stage2|joint|forward [workers; 0 = one at a time on all four]
+Since 12-24 the fakes and records carry "_loud" (each frame's loudness kept; STEP8_LOUD=0 for the first test's)."""
 import os
 for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(k, "1")
@@ -17,11 +18,15 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
 SCR = ROOT / "out/onemouth"; OUT = ROOT / "analysis/onemouth"
-MF = SCR / "step8_move_fake.npz"
+# Da Boss 12-24 ("yes"): the movement test redone on fakes remade with each frame's loudness kept (step8_folds.LOUD);
+# their files and records carry "_loud", and the first test's stay as they were
+LOUD = os.environ.get("STEP8_LOUD", "1") == "1"
+TAG = "_loud" if LOUD else ""
+MF = SCR / f"step8_move_fake{TAG}.npz"
 M_TRUE = dict(lips=0.6, velum=0.08, push=0.2)
 # a movement his ũ's size (his 5th harmonic moves 15 dB; the soft palate closing 0.15 cm^2 moves the fake's 3rd-4th
 # harmonics 14 dB): the soft palate closes, the lips open, the push rises
-MF2 = SCR / "step8_move_fake2.npz"
+MF2 = SCR / f"step8_move_fake2{TAG}.npz"
 M_TRUE2 = dict(push=0.2, lips=0.6, velum=-0.1)
 MOVEFAKES = {"movefake": (MF, M_TRUE, 6011), "movefake2": (MF2, M_TRUE2, 6012)}
 FIT, TEST = [0, 2, 4, 6], [1, 3, 5]
@@ -95,7 +100,7 @@ def stage1_job(mode):
     x0 = np.r_[np.zeros(8), model_for(mode)[1].shapes["6_ũ"]["velum"]]
     r = S.search(snd, x0, starts=[G.start_folds(z["anat"]), S.F_LEDGER.copy()])
     st = r.pop("states", None)
-    (SCR / f"step8_move_{mode}_still_states.pkl").write_bytes(pickle.dumps(st))
+    (SCR / f"step8_move_{mode}_still_states{TAG}.pkl").write_bytes(pickle.dumps(st))
     test = sound_for(mode, z["anat"], (), idx=TEST)
     import step8_move as MV
     c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST)) if st else None
@@ -109,7 +114,7 @@ def stage2_job(task):
     import step8_move as MV
     z = np.load(G.FAKE)
     t0 = time.time()
-    st = pickle.loads((SCR / f"step8_move_{mode}_still_states.pkl").read_bytes())
+    st = pickle.loads((SCR / f"step8_move_{mode}_still_states{TAG}.pkl").read_bytes())
     moves = () if grain == "none" else (grain,)
     snd = sound_for(mode, z["anat"], moves, idx=FIT)
     cur = MV.fit(snd, still["F"], still["x"], states=st)
@@ -132,7 +137,7 @@ def stage3_job(task):
     moves = tuple(base) + (grain,)
     snd = sound_for(mode, z["anat"], moves, idx=FIT)
     x0 = np.r_[prev["x"], np.zeros(MV.MOVES[grain]["n"])]
-    st = pickle.loads((SCR / f"step8_move_{mode}_still_states.pkl").read_bytes())
+    st = pickle.loads((SCR / f"step8_move_{mode}_still_states{TAG}.pkl").read_bytes())
     cur = MV.fit(snd, prev["F"], x0, states=st)
     if not cur.get("ok"):
         return dict(mode=mode, grain="+".join(moves), ok=False)
@@ -164,7 +169,7 @@ def joint_job(task):
     r = S.search(snd, x0, starts=F0, iters=24)
     nest = None
     if starts == "game":
-        jj = SCR / "step8_move_joint.jsonl"
+        jj = SCR / f"step8_move_joint{TAG}.jsonl"
         R = {q["grain"]: q for q in map(json.loads, filter(str.strip, open(jj)))
              if q["mode"] == mode and q["starts"] == "game" and q.get("ok")} if jj.exists() else {}
         r, nest = MV.nest(snd, R, grain, r)
@@ -185,7 +190,7 @@ def renest_job(task):
     import step8_game as G
     import step8_move as MV
     t0 = time.time()
-    jj = SCR / "step8_move_joint.jsonl"
+    jj = SCR / f"step8_move_joint{TAG}.jsonl"
     rows = [q for q in map(json.loads, filter(str.strip, open(jj))) if q["mode"] == mode and q["starts"] == "game"]
     R = {q["grain"]: q for q in rows if q.get("ok")}
     old = [q for q in rows if q["grain"] == grain][-1]
@@ -215,18 +220,28 @@ def worse_than_subset(R):
 
 
 def run(fn, tasks, workers, jl):
+    """workers 0: one task at a time, all four processors on it (Da Boss 12-24, one mouth at a time; the speed
+    audit's A); otherwise tasks side by side on that many processes (the first test's way)."""
+    def write(r):
+        with open(jl, "a") as fh:
+            fh.write(json.dumps(r) + "\n")
+        print(json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
+                          if k not in ("x", "F")}), flush=True)
+    if workers == 0:
+        import step8_folds as S
+        S.use_pool(4)
+        for t in tasks:
+            write(fn(t))
+        return
     import multiprocessing as mp
     with mp.get_context("spawn").Pool(workers) as pool:
         for r in pool.imap_unordered(fn, tasks):
-            with open(jl, "a") as fh:
-                fh.write(json.dumps(r) + "\n")
-            print(json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
-                              if k not in ("x", "F")}), flush=True)
+            write(r)
 
 
 if __name__ == "__main__":
     what = sys.argv[1]; w = int(sys.argv[2]) if len(sys.argv) > 2 else 4
-    jl = SCR / "step8_move_test.jsonl"
+    jl = SCR / f"step8_move_test{TAG}.jsonl"
     done = {(r["mode"], r["grain"]) for r in map(json.loads, filter(str.strip, open(jl)))} if jl.exists() else set()
     if what == "stage1":
         for mf, (path, _, _) in MOVEFAKES.items():
@@ -252,19 +267,19 @@ if __name__ == "__main__":
                     tasks.append((m, (b["grain"],), g, b))
         run(stage3_job, tasks, w, jl)
     elif what == "joint":
-        jj = SCR / "step8_move_joint.jsonl"
+        jj = SCR / f"step8_move_joint{TAG}.jsonl"
         dj = {(r["mode"], r["grain"], r["starts"]) for r in map(json.loads, filter(str.strip, open(jj)))} \
             if jj.exists() else set()
         tasks = [(m, g, "truth") for m in ("movefake2",) for g in ("none", "velum", "push+lips+velum")]
         tasks += [(m, g, "game") for m in ("movefake2", "movefake", "fake", "still1", "still2") for g in JOINT]
         run(joint_job, [t for t in tasks if t not in dj], w, jj)
         rows = [json.loads(l) for l in open(jj) if l.strip()]
-        (OUT / "step8_move_joint.json").write_text(json.dumps(rows, indent=1))
+        (OUT / f"step8_move_joint{TAG}.json").write_text(json.dumps(rows, indent=1))
         sys.exit(0)
     elif what == "forward":
         # one at a time with the whole search, on every fake, level by level (the joint run's rows are level 0-1)
         import step8_move as MV
-        jj = SCR / "step8_move_joint.jsonl"
+        jj = SCR / f"step8_move_joint{TAG}.jsonl"
         while True:
             rows = [json.loads(l) for l in open(jj) if l.strip()]
             tasks, ren = [], []
@@ -282,7 +297,7 @@ if __name__ == "__main__":
                 break
             run(joint_job, tasks, w, jj)
         rows = [json.loads(l) for l in open(jj) if l.strip()]
-        (OUT / "step8_move_joint.json").write_text(json.dumps(rows, indent=1))
+        (OUT / f"step8_move_joint{TAG}.json").write_text(json.dumps(rows, indent=1))
         sys.exit(0)
     rows = [json.loads(l) for l in open(jl) if l.strip()]
-    (OUT / "step8_move_test.json").write_text(json.dumps(rows, indent=1))
+    (OUT / f"step8_move_test{TAG}.json").write_text(json.dumps(rows, indent=1))
