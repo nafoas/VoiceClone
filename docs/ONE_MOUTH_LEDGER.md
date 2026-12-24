@@ -125,3 +125,14 @@ survives. Next: the same on his clip.
 ## Round 1 (the ũ) on his clip
 
 **Wave 1** (the same 256 starting mouths, his clip's ũ, his widened bars): running since 12-23 19:34 UTC.
+
+**Seen at 55 of 256 (12-24 00:40 UTC), no cause claimed:** no survivor yet (best 402, an 8.9 cm tube; bound 147).
+The best candidates miss the same way. His ũ's 5th harmonic (~1.33 kHz) is 15 dB stronger in its last four frames
+(0.666-0.700 s) than in its first three (0.632-0.655 s), relative to the 1st; the pitch barely changes (256-268 Hz).
+One fixed ũ shape (the grain Step 7.3 chose on fakes: one shape per sound) cannot do both, and the best candidates
+split the difference: their 5th harmonic 3-8 dB too strong in the first three frames and 2-10 dB too weak in the last
+four; their 4th 5-7 dB too strong throughout. Harmonics 4-5 carry about a third of their misfit, and the first and last
+frames the most. The first frames are 22-45 ms after the m's release: likely the mouth still moving out of the m
+(Step 7: "the motion lives at the joins"). Tube only (no folds): over the whole anatomy range, the nose, nostrils,
+sinus and walls give the 4th harmonic a dip of at most 4 dB below its neighbours; his, in the last four frames, is 10-13
+dB (`out/onemouth/his_wave1_best_resid.json`).
