@@ -567,9 +567,11 @@ lost search cannot eliminate a mouth.
    still result; the better of the two at 176.4 kHz counts. Then it gets its own checks (refine, unsteadiness,
    levels recheck).
 3. If it passes, it is the first climber. If it fails, the next in the ranking is tried.
-4. The other 198 starting mouths are played behind it, still first and then moving, only on the processors the
-   leader does not need. A newly played mouth that ranks above the next one waiting moves up the line. Their
-   results are needed anyway, for the uniqueness check.
+4. **One mouth at a time** (Da Boss 12-24: *"We just do one mouth at a time ... We just focus everything on one
+   mouth at a time, no matter what stage it is in, and we dedicate as much time and energy as possible to this."*).
+   All four processors work on the one mouth being played; nothing is played behind it. The other 198 starting
+   mouths wait their turn, and are played (still first, then moving) only when the climb comes back to round 1 for
+   its next mouth, or for the uniqueness check at the top.
 5. New candidates near the best (12-22, "Build the game") join the line as before.
 6. If none of the 256, or their neighbours, pass: nothing is loosened. It comes to Da Boss (RULE ZERO).
 
@@ -621,9 +623,8 @@ answer):
 
 *At the top: is it the only one?* (the stipulation Da Boss agreed to). A mouth that passes all eight rungs is the
 first answer, not yet the one:
-1. **Every other starting mouth is played up the rungs**, and dropped at the first rung it fails. Most fail early,
-   so this takes a fraction of the full rounds. The line behind the leader will already have played many of their
-   ũ's.
+1. **Every other starting mouth is played up the rungs**, one at a time, and dropped at the first rung it fails.
+   Most fail early, so this takes a fraction of the full rounds.
 2. **Any other mouth that passes all eight** is a look-alike (8.6): the fact that tells them apart is found, or both
    are reported.
 3. **The passing region around the answer** gives its error bars, its size included (8.6).
@@ -633,6 +634,12 @@ first answer, not yet the one:
 - Every pass, fall and audit goes in the ledger and the night log, with the time from the clock.
 - Each rung passed is a REPORT (8.4).
 - Da Boss can ask to hear the climber say what it can so far, with sealed predictions first.
+
+*Speed without less detail* (Da Boss 12-24: *"I want to optimize this process as much as physically possible,
+without losing detail. I want absolutely any and every thing we could possibly do to save time on this to be done.
+Do a full code audit and bring back any bottlenecks, redundancies, or anything that could be costing time. I don't
+want reduced detail, though, don't let time compromise quality."*): the audit is brought to him before the build
+(`docs/ONE_MOUTH_SPEED.md`). Every speed-up must give the same answers as before, checked.
 
 *Built in this order:*
 1. **The loudness measure** (`step8_folds.frame_flow`), checked: a still mouth's misfit with loudness kept must

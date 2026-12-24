@@ -1927,3 +1927,16 @@ loudness checks sharing the 4 CPUs). Nothing is running. Nothing was lost: all w
   found. Round 1 is played best first. The other mouths are played behind the leader on spare processors, and at
   the top every other mouth is played up the rungs until it fails (the uniqueness check, which he agreed to).
 - Nothing is running. Da Boss is not done: he has more to add before work restarts.
+
+**12-24 20:30 UTC. One mouth at a time, and the speed audit (Da Boss).** *"We just do one mouth at a time ... focus
+everything on one mouth at a time, no matter what stage it is in"*: written into the workplan (all four processors
+on the one mouth; nothing played behind it). Then *"Do a full code audit and bring back any bottlenecks, redundancies,
+or anything that could be costing time. I don't want reduced detail"*: measured and written up in
+`docs/ONE_MOUTH_SPEED.md`.
+- A still candidate took 21 min: 116 evaluations of its sound, about 2.1 fold runs per frame for each.
+- The folds' inner loop, laid out for the vector units, is 1.78× faster and identical to the last bit
+  (`fold_loop_fast.py`).
+- Other savings found: all four processors on the one mouth; fewer pitch corrections (3.4 runs per frame when
+  judging); faster tube kernels; leaner measuring; a kernel cache; repeated judge runs; saving progress against
+  restarts.
+- All together, about 8× per mouth (my estimate). Nothing is built into the game yet; it is brought to Da Boss.
