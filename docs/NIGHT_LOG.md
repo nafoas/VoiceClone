@@ -1666,6 +1666,12 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
+**12-24, movement within a sound, built and tested** (ledger, "Movement within a sound"): on fakes it finds a his-size
+movement (the soft palate, −0.102 of −0.1) from the game's own starts and keeps nothing where nothing moves; on his
+clip's two trustworthy mouths of the paused round, the push rises across the ũ (55-74 better on the held-back
+cycles), then the tongue and lips (35) or the soft palate (0). Pending Da Boss: the margin for the ũ alone (about 5;
+the 80 was for the whole clip and cannot be met here) and which movements the replay of round 1 gets.
+
 **Decided 12-24 ("Build the movement"):** each sound may move within itself (the air push, and the mouth along a real
 mouth's own movements), tested on a test recording first, kept on his clip only where the held-back cycles show it;
 round 1 on his clip replayed with it. His clip's wave paused at 58 of 256 (the machine restarted at 01:04 UTC and

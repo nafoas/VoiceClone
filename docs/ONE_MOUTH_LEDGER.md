@@ -276,3 +276,25 @@ The chance spread, single movements on the three still fakes against none: mean 
 1.8 (still2's 3.7 before was a lost search: refitted, its soft palate is −0.008 and it predicts 0.5 worse). Three
 times the spread: about 5. Every kept movement, on the fakes and on his clip, wins by 12 or more; every refused one by
 3 or less: a margin anywhere from 5 to 12 keeps the same.
+
+**The held-back predictions again at the judge's step rate (176.4 kHz;** `scripts/onemouth/step8_move_rejudge.py`; each
+fit's own vibration found again from its saved folds, from rest, or from start-up pushes, checked by its fitted misfit
+to 1 %):
+- **On the fakes** 67 of 69 fits reproduce, and the two rates agree within 1 (movefake2: none 46.0/46.0, soft palate
+  29.5/29.5). The chance spread at the judge's rate: mean +0.1, spread 1.1, the best chance gain 2.0 (three times the
+  spread: about 3).
+- **On his clip** 49 of 65 reproduce. Mouths 35 and 0 reproduce in every fit, and the finer rate keeps their story:
+
+| Mouth | none | + push | next | next |
+|---|---|---|---|---|
+| 35, search / judge | 181.0 / 183.0 | 122.4 / **127.9** | + tongue 116.3 / 121.6 | + lips 110.1 / 115.5 (+ velum 115.4) |
+| 0, search / judge | 317.2 / 314.7 | 228.7 / **240.7** | + soft palate 212.1 / **212.9** | + lips 211.9 / 213.1 |
+
+  Mouths 18, 40 and 51 sit in fragile vibrations: their still fits do not reproduce from any start (18, 40), or their
+  kept movements do not (51's lips), and at the finer rate 18's tongue+soft palate goes from 102.4 to 309.3 (the soft
+  palate's gain on 18 was the coarser rate's). Their numbers are not trusted either way.
+
+**What his ũ shows, on the two mouths that can be trusted** (judge's rate; margin about 5, or 3 at the judge's rate):
+the push rising across the ũ (55.1 and 74.0 better: Da Boss's first idea), then on 35 the tongue's body moving back
+(6.3) and the lips opening (6.1), on 0 the soft palate (27.8). By a margin of 7, 35 keeps the push alone. No cause
+claimed beyond this: which movement a mouth needs depends on its anatomy.
