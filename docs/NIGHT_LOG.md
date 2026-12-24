@@ -1911,3 +1911,8 @@ is never counts: his ũ gets 2.8 dB louder, and the push movement's loudness goe
 4 dB louder; mouth 35's push with the tongue makes it 1.3 dB quieter). Numbers in the ledger. Brought to Da Boss:
 keep each frame's loudness (one overall level for the ũ), redo the movement test on a fake made that way, then
 restart the replay. The replay keeps running until he answers.
+
+**12-24 20:02 UTC. Paused (Da Boss: "pause everything for a moment, I have an idea that could maybe speed this
+up").** The machine had restarted on its own just before (up 1 min at 20:01), which stopped the replay: 0 of 256
+candidates finished in its 1 h 40 min (none written; the first were due at about 60-81 min, slowed by the renderer and
+loudness checks sharing the 4 CPUs). Nothing is running. Nothing was lost: all work was committed.
