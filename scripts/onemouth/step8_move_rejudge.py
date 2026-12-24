@@ -33,11 +33,33 @@ def job(row):
     fit = mk(FIT)
     out = dict({k: row[k] for k in ("cid", "mode", "grain", "starts") if k in row}, chi2_fit=row["chi2_fit"],
                chi2_test=row["chi2_test"])
-    r = fit.flow(x, F, S.FS_SEARCH, keep=False)
+    # the same vibration as the fit: from its saved folds if any, else from rest, else from start-up pushes
+    import pickle
+    tries = []
+    pk = SCR / "step8_move_raw" / f"his_{row.get('cid')}_{row['grain']}.pkl"
+    if "cid" in row and pk.exists():
+        tries.append(("saved", pickle.loads(pk.read_bytes()), None))
+    tries.append(("rest", None, None))
+    tries += [(f"kick {k}", None, k) for k in (1.3, 1.6, 2.0, 0.8, 0.6)]
+    r = None; how = None; c = None
+    for nm, st0, k in tries:
+        if k is not None:
+            Fk = F.copy(); Fk[1] += np.log(k)
+            rk = fit.flow(x, Fk, S.FS_SEARCH, keep=False)
+            if rk is None:
+                continue
+            st0 = rk[1]
+        q = fit.flow(x, F, S.FS_SEARCH, keep=False, start=st0)
+        if q is None:
+            continue
+        cq = fit.resid(q[0], x)[0]; cq = float(cq @ cq)
+        if r is None or abs(cq / row["chi2_fit"] - 1) < abs(c / row["chi2_fit"] - 1):
+            r, how, c = q, nm, cq
+        if abs(cq / row["chi2_fit"] - 1) < 0.01:
+            break
     if r is None:
-        out.update(ok=False, why="silent from cold"); return out
-    c = fit.resid(r[0], x)[0]; c = float(c @ c)
-    out["chi2_fit_again"] = c
+        out.update(ok=False, why="silent from every start"); return out
+    out["chi2_fit_again"] = c; out["how"] = how
     out["same"] = bool(abs(c / row["chi2_fit"] - 1) < 0.01)
     test = mk(TEST)
     st = MV.nearest_states(r[1], FIT, TEST)
@@ -61,7 +83,8 @@ if __name__ == "__main__":
     rows = [r for r in last.values() if r.get("ok")]
     jl = SCR / f"step8_move_rejudge_{what}.jsonl"
     done = {(r.get("cid", r.get("mode")), r["grain"], round(r["chi2_fit"], 3))
-            for r in map(json.loads, filter(str.strip, open(jl)))} if jl.exists() else set()
+            for r in map(json.loads, filter(str.strip, open(jl))) if r.get("same") or r.get("how")} \
+        if jl.exists() else set()          # rows not reproduced before the start-up pushes existed are tried again
     rows = [r for r in rows if (r.get("cid", r.get("mode")), r["grain"], round(r["chi2_fit"], 3)) not in done]
     with mp.get_context("spawn").Pool(w) as pool:
         for r in pool.imap_unordered(job, rows):
