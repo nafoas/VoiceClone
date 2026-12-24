@@ -117,6 +117,48 @@ the exact speed-ups as a whole is whole searches: `scripts/onemouth/step8_speed_
 mouths again (109, 51, 189, 179, 18, 243) and compares their ends with round 1's records. Then the same with the pitch
 guide, then with the slope reuse as well.
 
+## The fake check (12-24, `scripts/onemouth/step8_speed_fake.py`, `analysis/onemouth/step8_speed_fake.json`)
+
+Six of round 1's fake mouths were searched again, one mouth at a time on all four processors, and compared with
+round 1's own records: its best (109), a good one (51), the polished one (189), two near the line (179, 18; the
+bound is 147.3) and one far above it (243).
+
+**Found on the way, and fixed (commit 44b451d):** a rescaled copy of the base folds could carry the base size's fast
+layout, so the folds were simulated at the wrong size. It showed as mouth 109 stuck at its start (961). The first
+check had used one fold size only.
+
+The judge's misfit at 176.4 kHz for each variant:
+
+| mouth | exact (old arithmetic) | nudge (old arithmetic, kernels nudged in the last bit) | base (compiled products and pitch) | + pitch guide | + pitch guide + slope reuse |
+|---|---|---|---|---|---|
+| 109 | **96.08** = round 1 | 95.60 | 96.63 | 95.73 | 93.71 |
+| 51 | **106.46** = round 1 | 106.87 | 106.78 | 106.92 | 106.50 |
+| 189 | **129.45** = round 1 | 163.41 | 179.10 | 176.97 | 136.04 |
+| 179 | **140.55** = round 1 | 151.22 | 146.97 | 148.81 | 141.52 |
+| 18 | **145.49** = round 1 | 143.66 | 139.25 | 143.84 | **160.62** |
+| 243 | **626.83** = round 1 | 696.98 | 779.47 | 696.66 | 530.79 |
+| time for the six | 21 min | 23 min | 21 min | **18 min** | 17 min |
+
+Round 1 took 118 minutes for the same six (one processor each).
+
+What it says:
+1. **The exact speed-ups (A, B, E, F, G) change nothing:** with the old arithmetic, all six come back to round 1 to
+   the last bit, 5.5× faster.
+2. **The search's end depends partly on chance.** A last-bit change alone moves it: the three no-change columns
+   (exact, nudge, base) differ by about 0.5 on the two best mouths, about 5 near the line (179: 140.5, 151.2, 147.0),
+   and by 25-75 on the hard ones (189, 243). **Near the line, chance alone can flip a verdict:** mouth 179 survives in
+   round 1 and falls over the line with the nudge. This is not from the speed-ups (round 1 itself was one such draw).
+   It is a property of the search, and is brought to Da Boss.
+3. **The compiled tube products and pitch (D, E):** within that chance spread; about 1 % faster on a still sound,
+   more on a moving one (where tube builds are 29 % of the time). Kept.
+4. **The pitch guide (C): no loss.** On every mouth it lands inside the no-change draws' range (its distance from their
+   mean is within one of their spreads on all six). It needs 1.2-1.5 runs of the folds per frame instead of 1.4-2.2,
+   and the six took 18 minutes instead of 21. **Kept: on by default since 12-24.**
+5. **The slope reuse: a loss, so dropped (Da Boss's rule: "if it loses anything, it is dropped and he is told").** It
+   changes how the search walks, not only by chance. It ended better than every no-change draw on four mouths (109 by
+   2, 189, 179, 243), but on mouth 18 it ended at 160.6, worse than every no-change draw (139-146) and over the line.
+   Off by default (`STEP8_BROYDEN=1` turns it on).
+
 ## Built in this order, each checked before use
 
 1. B, F, G, E's vibration check, H: identical to the last bit, checked on saved runs.

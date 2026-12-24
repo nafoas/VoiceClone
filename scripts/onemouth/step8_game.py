@@ -29,7 +29,8 @@ SCR = ROOT / "out/onemouth"
 from step7_game_lf import SH, RANGE, TUBE_CM, bound  # noqa: E402
 N0 = int(os.environ.get("GAME8_N0", 256))
 ST = "6"
-FAKE = SCR / "step8_game_fake.npz"
+LOUD = os.environ.get("STEP8_LOUD", "1") == "1"            # as step8_folds.LOUD
+FAKE = SCR / ("step8_game_fake_loud.npz" if LOUD else "step8_game_fake.npz")   # the fake remade with loudness kept
 _W = {}
 
 

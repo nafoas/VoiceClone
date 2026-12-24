@@ -38,6 +38,10 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth")
 OUT = ROOT / "analysis/onemouth"
 SCR = ROOT / "out/onemouth"
 
+# Da Boss 12-24 ("yes"): each frame's loudness counts. The flow is read in dB of the flow itself (LOUD), not re each
+# frame's own first harmonic; one overall level for the sound stays fitted (Sound.resid). STEP8_LOUD=0: the old measure.
+LOUD = os.environ.get("STEP8_LOUD", "1") == "1"
+LKEY = "La" if LOUD else "L"
 FS_SEARCH = 88200.0
 FS_JUDGE = 176400.0
 CUT = (20000.0, 30000.0)
@@ -145,8 +149,8 @@ def use_pool(workers=4):
     return POOL
 
 
-GUIDE = os.environ.get("STEP8_PITCH_GUIDE", "0") == "1"   # ONE_MOUTH_SPEED.md C: on only after its check on the fake
-BROYDEN = os.environ.get("STEP8_BROYDEN", "0") == "1"     # the slope reuse: on only if the fake shows no loss
+GUIDE = os.environ.get("STEP8_PITCH_GUIDE", "1") == "1"   # ONE_MOUTH_SPEED.md C: on since its check on the fake (12-24)
+BROYDEN = os.environ.get("STEP8_BROYDEN", "0") == "1"     # the slope reuse: dropped (the fake showed a loss, 12-24)
 BROYDEN_MAX = 3                                             # accepted steps on updated slopes before measuring again
 
 
@@ -221,7 +225,8 @@ def _w_frame(task):
 
 def frame_flow(M, kern, ps, stiff, zeta, dx0, state, target, K, fs, warm=0.2, cold=0.8, alpha=0.5):
     """One frame: the folds from `state` (or cold), the stiffness corrected to the target pitch. Returns the flow's
-    harmonics (dB re the first), the pitch, the settled state and stiffness, or None if the folds do not sing.
+    harmonics (L: dB re the first; La: dB of the flow itself, the measure since 12-24), the pitch, the settled state
+    and stiffness, or None if the folds do not sing.
     alpha: how the pitch follows the stiffness (pitch ~ stiffness^alpha; 0.5, the old rule, unless the pitch guide
     has measured it). Also returned: the first run's pitch (at the stiffness given; None if that run fell silent)
     and each run's (stiffness, pitch), for the pitch guide (ONE_MOUTH_SPEED.md C)."""
@@ -257,8 +262,8 @@ def frame_flow(M, kern, ps, stiff, zeta, dx0, state, target, K, fs, warm=0.2, co
     if abs(f0 / target - 1) > 10 * TOL:
         return None
     a = FF._amps(U, fs, f0, K, tail=tail)
-    return dict(L=20 * np.log10(np.maximum(a, 1e-30) / a[0]), f0=float(f0), state=state, stiff=float(stiff),
-                runs=runs, f0_first=f0_first, trace=trace)
+    return dict(L=20 * np.log10(np.maximum(a, 1e-30) / a[0]), La=20 * np.log10(np.maximum(a, 1e-30)), f0=float(f0),
+                state=state, stiff=float(stiff), runs=runs, f0_first=f0_first, trace=trace)
 
 
 class Sound:
@@ -406,7 +411,8 @@ class Sound:
                 self.guide.rate[(fs_s, fs)] = np.array([np.nan if v is None else v for v in sh])
 
     def flow(self, x, F, fs=FS_SEARCH, keep=True, start=None, shift=None, aim_start=False, pure=False):
-        """Every frame's folds' flow (dB re first harmonic, at his harmonic numbers) on shape x with fold settings F;
+        """Every frame's folds' flow (dB of the flow, or re each frame's first harmonic if not LOUD; at his harmonic
+        numbers) on shape x with fold settings F;
         None if any frame's folds do not sing. start: per-frame settled folds to start from. shift, aim_start, pure:
         the pitch guide's (_starts, _learn); self.last_info: each frame's start and runs."""
         if POOL is not None:
@@ -430,7 +436,7 @@ class Sound:
                 self.t_flow += time.time() - t0
                 return None
             self.runs += r["runs"]
-            out.append(r["L"][fr["k"] - 1]); new.append((r["state"], r["stiff"], s_f, r["f0"], fs))
+            out.append(r[LKEY][fr["k"] - 1]); new.append((r["state"], r["stiff"], s_f, r["f0"], fs))
             infos.append(dict(sj, used=sj["stiff"], f0_first=r["f0_first"], trace=r["trace"], runs=r["runs"]))
         self.flow_evals += 1; self.t_flow += time.time() - t0
         self._learn(infos, fs, pure)
@@ -489,7 +495,7 @@ class Sound:
                 out.append(None); self.last_infos.append(None)
                 continue
             s_f = float(np.exp(F[0]))
-            out.append((np.concatenate([r["L"][fr["k"] - 1] for r, fr in zip(rs, self.frames)]),
+            out.append((np.concatenate([r[LKEY][fr["k"] - 1] for r, fr in zip(rs, self.frames)]),
                         [(r["state"], r["stiff"], s_f, r["f0"], fs) for r in rs]))
             infos = [dict(sj, used=sj["stiff"], f0_first=r["f0_first"], trace=r["trace"], runs=r["runs"])
                      for sj, r in zip(starts[p], rs)]

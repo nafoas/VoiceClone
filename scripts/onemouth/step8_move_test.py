@@ -243,6 +243,15 @@ if __name__ == "__main__":
     what = sys.argv[1]; w = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     jl = SCR / f"step8_move_test{TAG}.jsonl"
     done = {(r["mode"], r["grain"]) for r in map(json.loads, filter(str.strip, open(jl)))} if jl.exists() else set()
+    if what == "make":            # the fakes (remade with each frame's loudness kept, 12-24): the round-1 fake, then the moving
+        import step8_game as G
+        if not G.FAKE.exists():
+            f = G.make_fake()
+            print(G.FAKE.name, ": the truth's own misfit", f["own"], flush=True)
+        for mf, (path, _, _) in MOVEFAKES.items():
+            if not path.exists():
+                print(mf, ": the truth's own misfit", make_movefake(mf), flush=True)
+        sys.exit(0)
     if what == "stage1":
         for mf, (path, _, _) in MOVEFAKES.items():
             if not path.exists():
