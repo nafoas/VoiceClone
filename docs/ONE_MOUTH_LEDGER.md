@@ -181,3 +181,33 @@ What it says:
    0.1). **So a movement must be free during the whole search, not added to a still fit.** The test continues that
    way (the whole search, from the game's starts, with the movement free from the beginning; and, on `movefake2`, from
    its true folds, to separate what the held-back cycles can see from what the search can find).
+
+**Second test, the whole search with the movement free from the start** (`joint` in the same file; step8_folds.search,
+24 steps downhill in folds, shape and movement together; held-back misfit, fitted misfit in brackets):
+
+| Fake | none | push | lips | tongue | velum | push+lips+velum | all widths |
+|---|---|---|---|---|---|---|---|
+| fake | 36.2 (48.1) | 35.6 (46.7) | 36.1 (47.7) | 37.3 (48.6) | 36.6 (48.2) | 36.3 (47.7) | 36.2 (45.1) |
+| still1 | 42.6 (34.5) | 43.3 (34.3) | 42.9 (34.8) | 40.8 (33.8) | 44.2 (33.9) | 45.5 (33.4) | 44.5 (33.0) |
+| still2 | 48.5 (40.3) | 53.8 (34.3) | 46.0 (42.3) | 48.6 (31.0) | 44.8 (42.8) | 51.7 (33.9) | 47.5 (35.3) |
+| movefake | 37.4 (51.3) | 39.9 (48.3) | 39.1 (42.4) | 38.4 (47.4) | 38.4 (39.2) | 41.8 (28.9) | 41.4 (28.9) |
+| movefake2 | 46.0 (66.3) | 48.5 (64.8) | 47.1 (67.2) | 44.1 (59.9) | **29.4 (36.5)** | 29.5 (33.3) | 30.1 (31.0) |
+
+From movefake2's true folds instead of the game's starts: none 53.6 (65.9); soft palate 29.8 (35.1), closing 0.090;
+push, lips and soft palate 28.4 (32.2), with push +0.23, lips −0.46 (true +0.6), soft palate −0.085.
+
+What it says:
+1. **A his-size movement is found from the game's own starts**, once it is free during the whole search: on movefake2
+   the soft palate closes 0.102 cm² (true 0.1), and the frames between are predicted 16.5 better than with nothing
+   moving. Adding the push and lips on top changes nothing seen (29.5; push +0.26 of the true 0.2, lips +0.10 of the
+   true 0.6): those two are below his bars here, as on movefake.
+2. **The lips are not told apart** at this size: from the true folds their sign came out wrong (−0.46 of +0.6). The
+   soft palate and the push are.
+3. **The chance spread** (each single movement on the three still fakes, against none): mean +0.1, spread 2.3, the
+   best chance gain 3.7, the worst loss 5.3. By Step 7.3's own rule (three times the spread) the margin for the ũ
+   alone is about 7. (The margin of about 80 was set the same way, but for the whole clip's held-back frames; the ũ's
+   held-back misfit is only 30-50 in all.) By about 7, the his-size movement is kept (16.5), movefake's is refused
+   (too small to be seen), and no needless movement is kept. **The margin is Da Boss's call.**
+
+Next: one at a time on every fake (each other movement added to the best set), then his clip's best five mouths of
+the paused round (18, 40, 35, 51, 0) the same way.
