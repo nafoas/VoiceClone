@@ -89,7 +89,7 @@ def scale_folds(M, s):
     to 0.4 %, shapes and forces to ~2 %)."""
     if abs(s - 1.0) < 1e-12:
         return M
-    out = dict(M)
+    out = {k: v for k, v in M.items() if not (isinstance(k, tuple) and k and k[0] == "_layout")}   # not M's layout
     out["freqs"] = M["freqs"] / s
     out["gx"] = M["gx"] * s; out["gz"] = M["gz"] * s; out["w"] = float(M["w"]) * s
     out["PhiX"] = M["PhiX"] * s ** -1.5; out["PhiZ"] = M["PhiZ"] * s ** -1.5

@@ -37,13 +37,16 @@ _set_kernels()
 
 
 def _layout(M, nmodes):
+    """The fast loop's layout of these folds, kept with them. It is kept only for the very arrays it was made from:
+    step8_folds.scale_folds copies the folds' dict, and a copy of base folds that already had a layout once carried
+    the base size's layout into a rescaled copy (found 12-24 on the fake: mouth 109 stuck at its start)."""
     import fold_loop_fast as FL
     key = ("_layout", nmodes)
-    if key not in M:
+    if key not in M or M[key]["src"] is not M["PhiX"] or M[key]["fsrc"] is not M["freqs"]:
         sel = np.argsort(M["freqs"])[:nmodes]
         PXt, PZt, FgT, ns, K_ = FL.layout(M, sel)
         M[key] = dict(sel=sel, PXt=PXt, PZt=PZt, FgT=FgT, ns=ns, K=K_, ftop=np.ascontiguousarray(M["ftop"][sel]),
-                      freqs=M["freqs"][sel])
+                      freqs=M["freqs"][sel], src=M["PhiX"], fsrc=M["freqs"])
     return M[key]
 
 
