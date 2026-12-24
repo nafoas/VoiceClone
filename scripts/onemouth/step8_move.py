@@ -1,0 +1,176 @@
+"""WORKPLAN Step 8, decided by Da Boss 12-24 ("Build the movement"): each sound may move within itself.
+
+Across a sound's frames (his 3-cycle frames, at their own times), a candidate's sound may change smoothly from its
+start to its end, along these movements (each one number: its total change over the sound):
+  push    the air push from the lungs (log of the lungs' pressure);
+  lips    the lips' opening (log area of the region at the lips, c7);
+  tongue  the tongue's body forward or back (log areas: the throat's regions c1-c3 one way, the mouth's c4-c6 the
+          other, as a tongue body moving forward widens the throat and narrows the mouth);
+  velum   the soft palate (the opening into the nose, cm^2 at the template's size);
+  all     every width region and the velum free (Step 7.3's two key shapes per sound), for comparison.
+The path is a straight line in time from the first frame to the last (the fewest assumptions). Each frame's folds move
+against that frame's own tube (its own kernels) at that frame's push; everything else as step8_folds.Sound.
+
+Which movements a sound has is decided by held-back cycles (WORKPLAN 7.3, Da Boss's rule): fitted on every other
+frame, judged on the frames between (they share no cycle); a movement is kept only if it predicts them better by
+the margin."""
+import os
+for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(k, "1")
+import sys
+import time
+from pathlib import Path
+import numpy as np
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
+import step8_folds as S  # noqa: E402
+
+_E = np.eye(8)
+MOVES = {
+    "push": dict(n=1, step=[0.01], lo=[-0.7], hi=[0.7]),
+    "lips": dict(n=1, step=[0.03], lo=[-2.0], hi=[2.0]),
+    "tongue": dict(n=1, step=[0.03], lo=[-1.5], hi=[1.5]),
+    "velum": dict(n=1, step=[0.02], lo=[-1.0], hi=[1.0]),
+    "all": dict(n=9, step=list(S.X_STEP), lo=[-2.0] * 8 + [-1.0], hi=[2.0] * 8 + [1.0]),
+}
+TONGUE = np.r_[0, 1, 1, 1, -1, -1, -1, 0] / np.sqrt(6)       # unit length: one step moves the same as one region
+
+
+class MovingSound(S.Sound):
+    def __init__(self, model, th, st, sig_w, stiff0=None, idx=None, moves=()):
+        super().__init__(model, th, st, sig_w, stiff0, idx)
+        self.moves = list(moves)
+        self.nm = sum(MOVES[m]["n"] for m in self.moves)
+        self.nx = 9 + self.nm
+        self.x_step = np.r_[S.X_STEP, sum((MOVES[m]["step"] for m in self.moves), [])]
+        self.x_lo = np.r_[S.X_LO, sum((MOVES[m]["lo"] for m in self.moves), [])]
+        self.x_hi = np.r_[S.X_HI, sum((MOVES[m]["hi"] for m in self.moves), [])]
+        t_all = np.array([fr["t"] for fr in model.data[st]["frames"]])
+        self.s = (np.array([fr["t"] for fr in self.frames]) - t_all[0]) / (t_all[-1] - t_all[0])
+        self.nk = [len(fr["k"]) for fr in self.frames]
+        self._kc = {}
+        self._mv_args = moves
+
+    def subset(self, idx):
+        sub = MovingSound(*self._args, idx=idx, moves=self._mv_args)
+        sub.fmax = self.fmax
+        return sub
+
+    def delta(self, x):
+        """The total change over the sound: (8 widths, velum, log push)."""
+        dc, dv, dp = np.zeros(8), 0.0, 0.0
+        m = np.asarray(x[9:], float); i = 0
+        for name in self.moves:
+            if name == "push":
+                dp += m[i]
+            elif name == "lips":
+                dc[7] += m[i]
+            elif name == "tongue":
+                dc += m[i] * TONGUE
+            elif name == "velum":
+                dv += m[i]
+            elif name == "all":
+                dc += m[i:i + 8]; dv += m[i + 8]
+            i += MOVES[name]["n"]
+        return dc, dv, dp
+
+    def frame_shape(self, x, j):
+        dc, dv, dp = self.delta(x)
+        s = self.s[j]
+        return np.r_[np.asarray(x[:8], float) + s * dc, max(float(x[8]) + s * dv, 0.0)], s * dp
+
+    def with_x(self, x):                       # the shape at the sound's start (as the still sound's)
+        return super().with_x(np.asarray(x, float)[:9])
+
+    def _th_frame(self, x, j):
+        xj, _ = self.frame_shape(x, j)
+        return S.Sound.with_x(self, xj), xj
+
+    def tube_db(self, x):
+        out = []
+        moving = np.any(np.r_[self.delta(x)[:2][0], self.delta(x)[1]] != 0)
+        cache = {}
+        for j, fr in enumerate(self.frames):
+            th, xj = self._th_frame(x, j)
+            key = tuple(np.round(xj, 12)) if moving else "still"
+            if key not in cache:
+                cache[key] = self.model.H_shape(th, self.shape, [self.st])
+            fs, Hdb = cache[key]
+            out.append(np.interp(fr["k"] * fr["f0"], fs, Hdb))
+        return np.concatenate(out)
+
+    def kern(self, x, j, fs):
+        th, xj = self._th_frame(x, j)
+        key = (fs,) + tuple(np.round(xj, 12))
+        if key not in self._kc:
+            if len(self._kc) > 64:
+                self._kc.clear()
+            self._kc[key] = S.kernels(self.model, th, self.shape, fs)
+        return self._kc[key]
+
+    def flow(self, x, F, fs=S.FS_SEARCH, keep=True, start=None):
+        t0 = time.time()
+        s_f, push, dx0, zeta = float(np.exp(F[0])), float(np.exp(F[1])), float(F[2]), float(np.exp(F[3]))
+        M = S.scale_folds(S.folds_base(), s_f)
+        prev = start if start is not None else self.states.get(fs)
+        out, new = [], []
+        for j, fr in enumerate(self.frames):
+            _, dpj = self.frame_shape(x, j)
+            if prev is not None:
+                state, stiff, s_prev = prev[j]
+                stiff = stiff * (s_f / s_prev) ** 2
+            else:
+                state, stiff = None, self.stiff0[j] * s_f ** 2
+            r = S.frame_flow(M, self.kern(x, j, fs), S.PS0 * push * np.exp(dpj), stiff, zeta, dx0, state,
+                             float(fr["f0"]), int(fr["k"].max()), fs, warm=0.2, cold=0.8)
+            if r is None:
+                self.t_flow += time.time() - t0
+                return None
+            self.runs += r["runs"]
+            out.append(r["L"][fr["k"] - 1]); new.append((r["state"], r["stiff"], s_f))
+        self.flow_evals += 1; self.t_flow += time.time() - t0
+        if keep:
+            self.states[fs] = new
+        return np.concatenate(out), new
+
+
+def sound(mode, anat, moves=(), idx=None):
+    import step8_game as G
+    from step7_game_lf import SH
+    model, th = G._model(mode)
+    t = th.copy()
+    for k, v in zip(SH, anat):
+        t.shared[k] = float(v)
+    return MovingSound(model, t, G.ST, S.widened(model, G.ST), S.stiff_start(model, G.ST), idx=idx, moves=moves)
+
+
+def fit(snd, F0, x0, states=None, iters=12, fs=S.FS_SEARCH, log=None):
+    """From a start (the still fit's folds and shape, no movement), moved downhill in folds, shape and movement
+    together, every slope by the full pass (step8_folds.full_lm)."""
+    x0 = np.r_[np.asarray(x0, float)[:9], np.zeros(snd.nm)] if len(x0) == 9 else np.asarray(x0, float)
+    r = snd.flow(x0, np.asarray(F0, float), fs, keep=False, start=states)
+    if r is None:
+        r = snd.flow(x0, np.asarray(F0, float), fs, keep=False)
+    if r is None:
+        return dict(ok=False)
+    res, g = snd.resid(r[0], x0)
+    cur = dict(ok=True, F=np.asarray(F0, float), x=x0, chi2=float(res @ res), gain=g, L=r[0], states=r[1], res=res)
+    c0 = cur["chi2"]
+    cur = S.full_lm(snd, cur, iters, fs=fs, log=log)
+    cur["chi2_start"] = c0
+    return cur
+
+
+def nearest_states(states_fit, idx_fit, idx_test):
+    """Warm starts for held-back frames: each from the nearest fitted frame's settled folds."""
+    return [states_fit[int(np.argmin(np.abs(np.asarray(idx_fit) - j)))] for j in idx_test]
+
+
+def predict(snd_test, F, x, start, fs=S.FS_SEARCH):
+    r = snd_test.flow(x, F, fs, keep=False, start=start)
+    if r is None:
+        r = snd_test.flow(x, F, fs, keep=False)
+    if r is None:
+        return None
+    res, g = snd_test.resid(r[0], x)
+    return float(res @ res)

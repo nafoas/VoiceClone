@@ -444,9 +444,10 @@ def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003, fs=FS_SEARCH):
     (one-sided steps, warm from the current point): a change of the tube changes the folds' flow too, and with the
     64-point folds that answer is too large to hold the flow while the shape moves (Step 8, diag19: from the ledger's
     folds and the template's shape to 71 on the fake, the truth itself 76). A rejected try reuses the slopes."""
-    idx = ([0, 1, 2, 3] if free_F else []) + list(range(4, 13))
-    steps = np.r_[F_STEP_FINE, X_STEP]
-    lo = np.r_[F_LO, X_LO]; hi = np.r_[F_HI, X_HI]
+    nx = getattr(snd, "nx", 9)                 # a moving sound (step8_move) has more shape unknowns
+    idx = ([0, 1, 2, 3] if free_F else []) + list(range(4, 4 + nx))
+    steps = np.r_[F_STEP_FINE, getattr(snd, "x_step", X_STEP)]
+    lo = np.r_[F_LO, getattr(snd, "x_lo", X_LO)]; hi = np.r_[F_HI, getattr(snd, "x_hi", X_HI)]
     lam = 1.0; need = True; small = 0
     for it in range(iters):
         z0 = np.r_[cur["F"], cur["x"]]
