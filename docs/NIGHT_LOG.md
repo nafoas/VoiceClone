@@ -1666,6 +1666,11 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
+**Da Boss 12-24, on his ũ changing partway through (not yet a decision):** "there are a lot of reasons this could be
+happening. He could just be pushing more air out in that last half, or maybe his little mouth did move a bit in the
+middle- I think that, ideally, the bun mouth we're making shouldn't just mimic the sounds as a macro, but also all the
+individual little delicate bnuy mouth movements that go into each sound."
+
 **Decided 12-23 (Da Boss: "let time be no object for bnuy"), after the estimate of weeks to a month or more for Steps 8-9:** no step is cut short or simplified to save time.
 
 **Decided 12-22 ("Keep the plan"), after onemouth1-3:** the plan stays as it is (the fake, then his clip, then the ABX, then STOP); whether the timing within each cycle matters is checked at the ABX, on the best survivor of his clip; adding it to the game's measure would come back to Da Boss.
