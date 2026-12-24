@@ -1940,3 +1940,24 @@ or anything that could be costing time. I don't want reduced detail"*: measured 
   judging); faster tube kernels; leaner measuring; a kernel cache; repeated judge runs; saving progress against
   restarts.
 - All together, about 8× per mouth (my estimate). Nothing is built into the game yet; it is brought to Da Boss.
+
+**12-24 21:42 UTC. The speed-ups built and checked (Da Boss: "I will give you the ok on that right now as long as
+it amounts to no reduced quality").** Commit eda88e0. `scripts/onemouth/step8_speed_check.py` ran the same five
+computations on mouth 18 with the old code and the new:
+- **Four processors give the same numbers as one, to the last bit** (all five cases).
+- **B, E, F, G: identical to the old code** (with the compiled tube products off).
+- **D, the compiled tube products:** the kernels agree to 1.6e-16. The folds themselves turn out to be sensitive to
+  the last bit: nudging the tube's kernels by 1e-15 moves the judge-rate levels by up to 0.026 dB (rms 0.005 dB) and
+  the misfit by up to 0.16 of 402 (`analysis/onemouth/step8_roundoff_floor.json`). The compiled products sit inside
+  that floor (0.016 dB). So "the same to round-off" means within this floor, not 0.001 dB as I had written.
+- **One thing found on the way:** a moving frame's kernels were kept under its shape rounded to 12 digits, so the
+  answer depended on when the kept kernels were cleared (0.013 dB on one slope). Now kept under the exact shape.
+- **Timings, old code on one processor → all speed-ups on four:** a judge-rate flow 30.8 s → 8.3 s; two downhill
+  steps of a still sound 208 s → 37 s; one downhill step of a moving sound 175 s → 26 s.
+- Through a search, a last-bit difference grows the way any tiny difference does: after two downhill steps the
+  misfit was 355.0 against 355.2. Whether whole searches still end at the same misfit is what the fake check tests.
+- **Running now:** `scripts/onemouth/step8_speed_fake.py`. Six of round 1's fake mouths (109, 51, 189, 179, 18, 243)
+  are searched again three ways and compared with round 1's records:
+  - every exact speed-up;
+  - plus the pitch guide (C);
+  - plus the slope reuse (Broyden).

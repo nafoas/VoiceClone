@@ -12,7 +12,10 @@ running: `scripts/onemouth/step8_speed_audit.py`, `analysis/onemouth/step8_speed
 **The rule for every speed-up:** the same answers as before.
 - **"Identical"** means to the last bit, checked.
 - **"Same to round-off"** means it differs only in the last digits of the arithmetic, far below anything measured.
-  Checked to 0.001 dB on the levels.
+  *Corrected after measuring (12-24 21:40):* I had written "checked to 0.001 dB". The folds themselves are more
+  sensitive than that: nudging the tube's kernels by 10⁻¹⁵ (their last bit) moves the judge-rate levels by up to
+  0.026 dB, rms 0.005 dB, and the misfit by up to 0.16 of 402 (`analysis/onemouth/step8_roundoff_floor.json`). That
+  is the floor of the arithmetic itself; "same to round-off" means within it.
 - **"Same within its tolerance"** means the computation still meets the same requirement, at a different point
   inside it. Checked on the fake: the search must end at the same misfit, within the chance spread.
 
@@ -41,7 +44,7 @@ running: `scripts/onemouth/step8_speed_audit.py`, `analysis/onemouth/step8_speed
 | D | **Building the tube's kernels** | 29 % of a moving sound's evaluation (each frame has its own shape); half of each build is products of the tube's pieces done by numpy's log-depth scan | the products compiled, straight through each frequency | same to round-off | **about 2×** per build |
 | E | **Measuring after each run** | 0.043 s, 17 % of a fast run | compute only what is used (whether it vibrates, and the pitch) with the same code, and the precise pitch compiled | identical for the vibration check; the pitch the same to round-off | **about 1.15×** |
 | F | **Kernels rebuilt for an unchanged shape** | in a still sound, 4 of the 13 slope columns (the folds' settings) rebuild the same tube | keep the last tube | identical | about 2 % |
-| G | **Repeated judge-rate runs** | polishing near the line runs again the judge's own evaluation, then re-judges the point its last step already ran | reuse both | identical | about 1 min per polished mouth |
+| G | **Repeated judge-rate runs** | polishing near the line runs again the judge's own evaluation, then re-judges the point its last step already ran | reuse the first (the judge's own flow is the polish's starting flow); *corrected:* the second is not the same computation (a fresh judge runs its frames again from the step's settled folds), so it stays | identical | about 30 s per polished mouth |
 | H | **Machine restarts** | two so far: the paused wave (58 of 256), and the replay (1 h 40 min lost, nothing saved yet) | save each mouth's progress after every downhill step, resume from it, and check every hour that work is running | identical | hours per restart, now minutes |
 | I | **My own checks** | they shared the processors with the replay and slowed it | run them between mouths, not alongside | — | — |
 
@@ -75,6 +78,44 @@ search that takes worse steps, so it would come only with a test on the fake and
 - A-I are built, each checked as above.
 - The slope reuse (Broyden updates) is built too, and kept only if the fake shows no loss: the same searches must
   end at the same misfit or better, within the chance spread. If it loses anything, it is dropped and he is told.
+
+## Built and measured (12-24, commit eda88e0)
+
+`scripts/onemouth/step8_speed_check.py` runs five computations on round 1's best still fit (mouth 18, from its saved
+folds): its flow at 88.2 and 176.4 kHz, two downhill steps of the still sound, the same mouth moving (its flow, one
+downhill step).
+
+| | Built | Checked |
+|---|---|---|
+| A | `step8_folds.FramePool`: the frames and slope columns of one mouth side by side; each new tube built once | **the same to the last bit as one processor**, all five cases |
+| B | `fold_loop_fast.py` through `step8_engine.run` | **identical to the old code** |
+| C | `step8_folds.PitchGuide` (switch `STEP8_PITCH_GUIDE`): each frame's exponent from its own corrections; each slope's pitch shift from the last set of slopes, and an accepted step's from them; the shift between the two rates, learned at the judge | **off until the fake check** |
+| D | `calc._run_product_fast` (switch `STEP8_FAST_KERNELS`) | kernels to 1.6 × 10⁻¹⁶; levels within the round-off floor (0.016 dB at 176.4 kHz, against the floor's 0.026) |
+| E | `step8_engine.osc_f0`, `step8_engine.precise_f0` (switch `STEP8_FAST_F0`) | the vibration check identical; the precise pitch **the same on all 28 runs tried** (its golden section depends only on which side is lower) |
+| F | kernels kept per exact shape | identical. *Found on the way:* a moving frame's kernels had been kept under its shape rounded to 12 digits, so the answer depended on when the kept kernels were cleared (0.013 dB on one slope). Now the exact shape. |
+| G | the polish starts from the judge's own flow | identical |
+| H | `full_lm(checkpoint=..., lam0=...)`: a save after every accepted step; the climb's driver uses it | to be used by the driver |
+| I | my checks run between mouths | — |
+| slope reuse | `full_lm` with `STEP8_BROYDEN`: after an accepted step the slopes are updated by Broyden's rule instead of measured again, at most 3 times in a row; a failed try on updated slopes measures them again first; a search ends only on measured slopes | **off until the fake check** |
+
+**Measured times, the old code on one processor → all the exact speed-ups on four:**
+
+| | old | new | |
+|---|---|---|---|
+| a flow at 88.2 kHz (7 frames) | 6.8 s | 3.8-5.0 s | too short to share out well |
+| a flow at 176.4 kHz | 30.8 s | 8.3 s | 3.7× |
+| two downhill steps, still (2 sets of 13 slopes and the tries) | 208 s | 37 s | 5.6× |
+| a moving flow at 88.2 kHz | 14.3 s | 2.8 s | 5.1× |
+| one downhill step, moving (17 slopes and a try) | 175 s | 26 s | 6.8× |
+
+(The old code's runs shared the machine with one other run, so its times are a little long; on its own it was about
+15 % faster.)
+
+**A last-bit difference grows along a search**, as any tiny difference does: after two downhill steps of the still
+sound the misfit was 355.0 with the old code and 355.2 with the new, the unknowns up to 0.02 apart. So the test of
+the exact speed-ups as a whole is whole searches: `scripts/onemouth/step8_speed_fake.py` plays six of round 1's fake
+mouths again (109, 51, 189, 179, 18, 243) and compares their ends with round 1's records. Then the same with the pitch
+guide, then with the slope reuse as well.
 
 ## Built in this order, each checked before use
 
