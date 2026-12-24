@@ -98,7 +98,8 @@ def main(mode, cid, workers):
     res0, g0 = snd.resid(sv.L, sv.x)
     sig = snd.sig_w
     d0 = res0 * sig                                           # the steady prediction minus his values (level fitted)
-    Ls = np.array([r["L"] for r in lv if r["setting"][0] == 0.0])
+    Ls = np.array([r["L"] for r in lv if list(r["setting"]) == [0.0, None, None]])   # (a breath-only best has push 0
+    # too; mouth 115's chosen (0.3, 2000, -30) was not affected)
     Lu = np.array([r["L"] for r in lv if tuple(r["setting"]) == best])
     shift = np.nanmean(Lu, 0) - np.nanmean(Ls, 0)
     spread = np.nanstd(Lu, 0, ddof=1)

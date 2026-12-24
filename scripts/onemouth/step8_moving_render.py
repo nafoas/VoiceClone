@@ -326,6 +326,12 @@ def render_levels(sv, seed=1):
     return np.concatenate(L), dt
 
 
+def _tag():
+    """The checks on the fakes remade with each frame's loudness kept (12-24) carry "_loud", as step8_move_test's."""
+    import step8_folds as S
+    return "_loud" if S.LOUD else ""
+
+
 def compare(Lr, model_db, sig, nk):
     """The render's levels against the game's: (1) as they stand, one overall level fitted; (2) each frame re its own
     first harmonic, as the game's flow is (step8_folds.frame_flow); both in the widened bars."""
@@ -382,7 +388,7 @@ def check():
     md = snd0.L + snd0.snd.tube_db(snd0.x) + snd0.snd.mic
     out["still_renderer"] = compare(L0, md, snd0.snd.sig_w, snd0.snd.nk)
     print("still renderer", json.dumps(out["still_renderer"]), flush=True)
-    (OUT / "step8_moving_render_check.json").write_text(json.dumps(out, indent=1))
+    (OUT / f"step8_moving_render_check{_tag()}.json").write_text(json.dumps(out, indent=1))
 
 
 def check_held():
@@ -408,7 +414,7 @@ def check_held():
         d_all[offs[j]:offs[j + 1]] = 20 * np.log10(np.maximum(amp, 1e-30)) - model_db[offs[j]:offs[j + 1]]
     out = compare(d_all + model_db, model_db, sv.snd.sig_w, sv.snd.nk)
     print("held", json.dumps(out), flush=True)
-    f = OUT / "step8_moving_render_check.json"
+    f = OUT / f"step8_moving_render_check{_tag()}.json"
     d = json.loads(f.read_text()) if f.exists() else {}
     d["held"] = out
     f.write_text(json.dumps(d, indent=1))

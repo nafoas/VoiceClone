@@ -371,3 +371,23 @@ played on his clip, one judge-rate run each from their saved vibrations, ranked.
 50 of the 58 are scored; 8 had folds that fell silent at the judge's step rate (1, 12, 14, 21, 25, 33, 42, 49).
 **The leader is mouth 18.** It is played with the four movements once the movement test on the loud fakes is done
 (the workplan's order: the fakes before his clip).
+
+### The moving render with loudness kept (12-24, `step8_moving_render.py check`, `..._check_loud.json`)
+
+The render check again, on the fakes remade with loudness kept, the game's levels now in dB of the flow itself
+(widened bars, 104 values):
+
+| | each frame re its own first harmonic | one overall level (before: the game re first harmonic) |
+|---|---|---|
+| no movement (still fake's truth) | 0.81 | **1.02** (2.36) |
+| movefake2's true movement, in time | 6.0 | **6.5** (38.1) |
+| each frame's shape held, through the blending | 0.05 | (each held render is scaled to his level on its own: not comparable) |
+
+So the render and the game now agree on loudness too: the moving ũ differs from the game's frame-by-frame reading by
+6.5, nearly all of it the folds following a tube that changes under them (6.0 without the loudness). The leader's
+unsteadiness fit and levels recheck use this render (`scripts/onemouth/step8_leader_checks.py`).
+
+**Also built for the leader's checks:** `scripts/onemouth/step8_refine_move.py` (anatomy, folds, shape and movement
+downhill together, every slope of every candidate side by side on the pool; checked to the last bit against one flow
+at a time). Found while building them: the still recheck told the steady renders apart by "no push turbulence", which
+would also take in a breath-only best; fixed (mouth 115's recheck, push 0.3, was not affected).
