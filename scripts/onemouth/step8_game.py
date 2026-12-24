@@ -60,9 +60,17 @@ def make_fake(seed=11):
     return dict(y=y, anat=anat, own=float(res_y @ res_y))
 
 
+MOVES4 = ("push", "lips", "tongue", "velum")      # Da Boss 12-24, "Replay with all four"
+ITERS_MOVE = int(os.environ.get("GAME8_ITERS", 24))
+
+
 def _model(mode):
     import copy
     import step8_folds as S
+    if mode.endswith("move"):
+        return _model(mode[:-4])
+    if mode == "smoke":                      # a test of the moving replay on his clip, under its own file names
+        return _model("his")
     if mode in _W:
         return _W[mode]
     model, th = S._setup()
@@ -114,6 +122,102 @@ def candidate(task):
                bound=float(bound(n)), chi2=chi2, survives=bool(chi2 is not None and chi2 <= bound(n)),
                seconds=round(time.time() - t0))
     out["search"] = {k: v for k, v in r.items() if k != "seconds"}
+    return out
+
+
+def judge_polish(snd, cur, bnd):
+    """The judgement at 176.4 kHz from a point's settled folds, with step8_folds.search's polish near the line."""
+    import step8_folds as S
+    J = snd.judge(np.asarray(cur["F"]), np.asarray(cur["x"]), start=cur["states"])
+    pol = None
+    if J.get("ok") and J["chi2"] > bnd and (cur["chi2"] <= 1.5 * bnd or J["chi2"] <= 2 * bnd):
+        r = snd.flow(np.asarray(cur["x"]), np.asarray(cur["F"]), S.FS_JUDGE, keep=False, start=cur["states"])
+        if r is not None:
+            res, g = snd.resid(r[0], np.asarray(cur["x"]))
+            cj = dict(ok=True, F=np.asarray(cur["F"]), x=np.asarray(cur["x"]), chi2=float(res @ res), gain=g, L=r[0],
+                      states=r[1], res=res)
+            cj = S.full_lm(snd, cj, 4, fs=S.FS_JUDGE)
+            Jp = snd.judge(cj["F"], cj["x"], start=cj["states"])
+            pol = dict(before=J["chi2"], after=Jp.get("chi2"))
+            if Jp.get("ok") and Jp["chi2"] < J["chi2"]:
+                J = Jp; cur = dict(cur, F=cj["F"], x=cj["x"], states=cj["states"])
+    return J, cur, pol
+
+
+def candidate_move(task):
+    """Round 1 replayed with movement (Da Boss 12-24): the candidate's still fit (round 1's, or played now), then
+    (a) the whole search with the four movements free from the game's starts and (b) a fit continuing from the still
+    result (it can only do at least as well as standing still); the better of the two by the judge decides."""
+    mode, cid, anat = task
+    import pickle
+    import step8_folds as S
+    import step8_move as MV
+    t0 = time.time()
+    base = mode[:-4]
+    model, th = _model(base)
+    raw = SCR / "step8_game_raw"; raw.mkdir(exist_ok=True)
+    rs = raw / f"{base}_{cid}.json"
+    if rs.exists() and np.allclose(json.loads(rs.read_text())["anat"], anat):
+        still = json.loads(rs.read_text())["search"]; played_still = False
+    else:                                          # played still now: round 1's own candidate (completes its record)
+        r1 = candidate((base, cid, anat))
+        with open(SCR / f"step8_game_{base}_wave1.jsonl", "a") as fh:
+            fh.write(json.dumps(r1) + "\n")
+        still = r1["search"]; played_still = True
+    pst = raw / f"{base}_{cid}_states.pkl"
+    st_still = pickle.loads(pst.read_bytes()) if pst.exists() else None
+    t = th.copy()
+    for k, v in zip(SH, anat):
+        t.shared[k] = float(v)
+    snd = MV.MovingSound(model, t, ST, S.widened(model, ST), S.stiff_start(model, ST), moves=MOVES4)
+    n = int(len(snd.y)); bnd = float(bound(n))
+    tries = {}
+    # (a) the whole search, movement free from the start
+    x0 = np.r_[np.zeros(8), th.shapes["6_ũ"]["velum"], np.zeros(snd.nm)]
+    starts = [start_folds(anat)]
+    if abs(starts[0][0] - S.F_LEDGER[0]) > 0.05:
+        starts.append(S.F_LEDGER.copy())
+    try:
+        ra = S.search(snd, x0, starts=starts, iters=ITERS_MOVE, polish_bound=bnd)
+        if ra.get("ok") and (ra.get("judge") or {}).get("ok"):
+            tries["search"] = dict(F=ra["F"], x=ra["x"], chi2_search=ra["chi2_search"], chi2=ra["judge"]["chi2"],
+                                   judge=ra["judge"], polished=ra.get("polished"), states=ra["states"])
+        else:
+            tries["search"] = dict(failed=True, error=ra.get("error"))
+    except Exception as e:
+        tries["search"] = dict(failed=True, error=repr(e))
+    # (b) continuing from the still result
+    if still.get("ok"):
+        try:
+            cur = MV.fit(snd, np.array(still["F"]), np.r_[still["x"], np.zeros(snd.nm)], states=st_still,
+                         iters=ITERS_MOVE)
+            if cur.get("ok"):
+                J, cur, pol = judge_polish(snd, cur, bnd)
+                if J.get("ok"):
+                    tries["from_still"] = dict(F=[float(v) for v in cur["F"]], x=[float(v) for v in cur["x"]],
+                                               chi2_search=cur["chi2"], chi2=J["chi2"],
+                                               judge={k: v for k, v in J.items() if k != "L"}, polished=pol,
+                                               states=cur["states"], kick=cur.get("kick"))
+                else:
+                    tries["from_still"] = dict(failed=True, error="judge silent")
+            else:
+                tries["from_still"] = dict(failed=True, error="silent", kick=cur.get("kick"))
+        except Exception as e:
+            tries["from_still"] = dict(failed=True, error=repr(e))
+    good = {k: v for k, v in tries.items() if not v.get("failed")}
+    which = min(good, key=lambda k: good[k]["chi2"]) if good else None
+    if which:
+        (raw / f"{mode}_{cid}_states.pkl").write_bytes(pickle.dumps(good[which]["states"]))
+    slim = {k: {q: w for q, w in v.items() if q != "states"} for k, v in tries.items()}
+    (raw / f"{mode}_{cid}.json").write_text(json.dumps(dict(anat=[float(v) for v in anat], tries=slim,
+                                                            which=which), default=float))
+    chi2 = good[which]["chi2"] if which else None
+    still_j = (still.get("judge") or {}).get("chi2") if still.get("ok") else None
+    out = dict(cid=cid, anat=[float(v) for v in anat], tube_cm=float(TUBE_CM * np.exp(anat[0])), n=n, bound=bnd,
+               chi2=chi2, survives=bool(chi2 is not None and chi2 <= bnd), which=which, chi2_still=still_j,
+               chi2_tries={k: v.get("chi2") for k, v in tries.items()}, played_still=played_still,
+               F=good[which]["F"] if which else None, x=good[which]["x"] if which else None,
+               move=good[which]["x"][9:] if which else None, seconds=round(time.time() - t0))
     return out
 
 
@@ -224,8 +328,9 @@ def wave1(mode, workers):
     tasks = [(mode, i, X[i]) for i in range(N0) if i not in done]
     print(f"{mode}: {len(done)} done, {len(tasks)} to play", flush=True)
     t0 = time.time()
+    fn = candidate_move if mode.endswith("move") else candidate
     with mp.get_context("spawn").Pool(workers) as pool:
-        for k, r in enumerate(pool.imap_unordered(candidate, tasks)):
+        for k, r in enumerate(pool.imap_unordered(fn, tasks)):
             with open(jl, "a") as fh:
                 fh.write(json.dumps(r) + "\n")
             print(f"{time.time() - t0:7.0f}s {k + 1}/{len(tasks)} cand {r['cid']} tube {r['tube_cm']:.1f} cm "
@@ -246,7 +351,7 @@ def save(mode, head):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] in ("fake", "his"):
+    if sys.argv[1] in ("fake", "his", "fakemove", "hismove"):
         wave1(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 4)
 
 
