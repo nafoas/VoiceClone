@@ -9,6 +9,7 @@ is its own candidate (its own tube), so the frames of every slope, of every cand
 where each slope's first run lands, as in step8_folds.full_lm.
 
     python scripts/onemouth/step8_refine_move.py check            (flows_across against flow, to the last bit)
+    python scripts/onemouth/step8_refine_move.py fake_test        (the known-answer test on the loud fake)
     python scripts/onemouth/step8_refine_move.py climb <mode> <cid>  (the climb's round-1 result for this mouth)
 """
 import json
@@ -268,9 +269,41 @@ def check():
     S.POOL.close()
 
 
+def fake_test(iters=16):
+    """The known-answer test: the loud fake's true mouth, its anatomy and folds moved off (size +5 %, length +3 %, the
+    walls, nose and nostrils by 0.15, the push +10 %), the four movements free; refined from there. It should come
+    back near the truth, to a misfit near the truth's own."""
+    import step8_game as G
+    from step7_game_lf import SH
+    S.use_pool(4)
+    z = np.load(G.FAKE)
+    moves = ("push", "lips", "tongue", "velum")
+    a_true, F_true = np.array(z["anat"], float), np.array(z["F_true"], float)
+    x_true = np.r_[z["x_true"], np.zeros(4)]
+    off = np.zeros(8); off[0] = np.log(1.05); off[1] = np.log(1.03); off[2:6] = [0.15, -0.15, 0.15, -0.15]
+    a0 = a_true + off; F0 = F_true.copy(); F0[1] += np.log(1.1)
+    lg = lambda s_: print(time.strftime("%H:%M ") + s_, flush=True)  # noqa: E731
+    m = Mouth("fake", moves)
+    (rt,), _ = flows_across([(m.sound(a_true), x_true, F_true, None, None, False)])
+    c_true = float(np.sum(m.sound(a_true).resid(rt[0], x_true)[0] ** 2))
+    lg(f"the truth's own misfit at the search's rate: {c_true:.1f}")
+    t0 = time.time()
+    cur = refine_move(m, a0, F0, x_true, None, iters=iters, log=lg)
+    a1 = cur["z"][:8]
+    out = dict(truth_chi2=c_true, start_chi2=cur["hist"][0], end_chi2=cur["chi2"], hist=cur["hist"],
+               anat_off_start=dict(zip(SH, off.tolist())), anat_off_end=dict(zip(SH, (a1 - a_true).tolist())),
+               F_end_minus_truth=(cur["z"][8:12] - F_true).tolist(), moves_end=cur["z"][21:].tolist(),
+               seconds=round(time.time() - t0))
+    print(json.dumps(out), flush=True)
+    (OUT / "step8_refine_move_fake_test.json").write_text(json.dumps(out, indent=1))
+    S.POOL.close()
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "check":
         check()
+    elif sys.argv[1] == "fake_test":
+        fake_test()
     elif sys.argv[1] == "climb":
         mode, cid = sys.argv[2], int(sys.argv[3])
         S.use_pool(4)

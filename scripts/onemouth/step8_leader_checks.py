@@ -14,6 +14,7 @@ The same two checks as step8_round1's unsteadiness fit and step8_recheck (Da Bos
 All four processors on the one mouth: the renders side by side.
 
     python scripts/onemouth/step8_leader_checks.py <mode> <cid>
+    python scripts/onemouth/step8_leader_checks.py fake_truth      (the known-answer test, on the fake's true mouth)
       reads analysis/onemouth/step8_climb_<mode>_refine_<cid>.json and its settled folds;
       writes analysis/onemouth/step8_climb_<mode>_checks_<cid>.json
 """
@@ -73,6 +74,33 @@ def job(task):
                 dt_ms=[float(1000 * np.min(np.abs(tf - m["t"]))) for m in sv.frames])
 
 
+def target_for(mode):
+    """His ũ's statistics; on the fake, its true mouth's own with a known unsteadiness (as step8_round1.unsteady), so
+    the fit has a known answer (step8_round1.FAKE_UNSTEADY)."""
+    import step8_irregular as I
+    if mode != "fake":
+        return I.stats_vec(I.his_u()), None
+    import step8_game as G
+    import step8_moving_render as MR
+    from step8_round1 import FAKE_UNSTEADY
+    z = np.load(G.FAKE)
+    tv = MR.MovingSurvivor("fake", z["anat"], z["F_true"], np.r_[z["x_true"], np.zeros(len(MOVES4))], MOVES4)
+    t, fc, a = FAKE_UNSTEADY
+    return np.nanmean(tv.stats((t, fc, 0), a, [11, 12, 13, 14]), 0), list(FAKE_UNSTEADY)
+
+
+MOVES4 = ("push", "lips", "tongue", "velum")
+
+
+def write_fake_truth():
+    """The fake's true mouth as a refine record (cid -1, no movement): the checks' known-answer test."""
+    import step8_game as G
+    z = np.load(G.FAKE)
+    r = dict(cid=-1, ok=True, anat=z["anat"].tolist(), F=z["F_true"].tolist(),
+             x=np.r_[z["x_true"], np.zeros(len(MOVES4))].tolist(), moves=list(MOVES4), note="the fake's true mouth")
+    (OUT / "step8_climb_fake_refine_-1.json").write_text(json.dumps(r, indent=1))
+
+
 def key(s):
     return tuple(None if v is None else float(v) for v in s)
 
@@ -83,7 +111,7 @@ def main(mode, cid, workers=4):
     from step7_game_lf import bound
     t0 = time.time()
     lg = lambda s: print(time.strftime("%H:%M ") + s, flush=True)  # noqa: E731
-    his = I.stats_vec(I.his_u())
+    his, truth = target_for(mode)
     grid = [key(s) for s in I.U_GRID]
     with mp.get_context("spawn").Pool(workers) as pool:
         res = list(pool.imap_unordered(job, [("stats", mode, cid, s, sd) for s in grid for sd in SEEDS_FIT]))
@@ -129,7 +157,7 @@ def main(mode, cid, workers=4):
     n = len(d0)
     fk = snd.fk
     bands = {"0-1k": (0, 1000), "1-2k": (1000, 2000), "2-4k": (2000, 4000), "4-8k": (4000, 8001)}
-    out = dict(mode=mode, cid=cid, moves=list(snd.moves), n=n, bound=float(bound(n)), his=his.tolist(),
+    out = dict(mode=mode, cid=cid, moves=list(snd.moves), n=n, bound=float(bound(n)), his=his.tolist(), truth=truth,
                stats=I.U_STATS, grid=rows, confirm=conf, chosen=list(best),
                chi2_steady=chi(d0, sig), chi2_unsteady_his_bars=chi(d0 + shift, sig),
                chi2_unsteady_bars_raised=chi(d0 + shift, bw), values_without_a_render_frame=int(np.sum(~ok)),
@@ -144,4 +172,8 @@ def main(mode, cid, workers=4):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 4)
+    if sys.argv[1] == "fake_truth":           # the known-answer test: the fake's true mouth
+        write_fake_truth()
+        main("fake", -1, int(sys.argv[2]) if len(sys.argv) > 2 else 4)
+    else:
+        main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 4)
