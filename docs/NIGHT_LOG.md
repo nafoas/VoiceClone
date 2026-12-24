@@ -1666,6 +1666,11 @@ went on with his real folds in place of the textbook pulse (7.5b) and a first te
    - **A room or codec like his would make the margin throw out the true mouth** (3-11 % of values beyond 3 bars).
    - The microphone's colouring and the pulse's shape are the confounds to watch. The size is robust to both.
 
+**Decided 12-24 ("Build the movement"):** each sound may move within itself (the air push, and the mouth along a real
+mouth's own movements), tested on a test recording first, kept on his clip only where the held-back cycles show it;
+round 1 on his clip replayed with it. His clip's wave paused at 58 of 256 (the machine restarted at 01:04 UTC and
+stopped it; every finished candidate saved).
+
 **Da Boss 12-24, on his ũ changing partway through (not yet a decision):** "there are a lot of reasons this could be
 happening. He could just be pushing more air out in that last half, or maybe his little mouth did move a bit in the
 middle- I think that, ideally, the bun mouth we're making shouldn't just mimic the sounds as a macro, but also all the

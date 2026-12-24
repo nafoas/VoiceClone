@@ -136,3 +136,7 @@ frames the most. The first frames are 22-45 ms after the m's release: likely the
 (Step 7: "the motion lives at the joins"). Tube only (no folds): over the whole anatomy range, the nose, nostrils,
 sinus and walls give the 4th harmonic a dip of at most 4 dB below its neighbours; his, in the last four frames, is 10-13
 dB (`out/onemouth/his_wave1_best_resid.json`).
+
+**Paused at 58 of 256** (12-24 00:40 UTC; the machine restarted at 01:04 and stopped it, as Da Boss had just decided to
+pause it): no survivor; best 402 (8.9 cm), 422 (18.7 cm), 426 (10.2 cm), 443 (9.6 cm), 449 (13.5 cm). Kept on record as
+round 1 with one fixed ũ shape and steady air. Next: movement within each sound (WORKPLAN Step 8, decided 12-24).

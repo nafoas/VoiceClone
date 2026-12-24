@@ -468,6 +468,19 @@ the timing within each cycle (not measured by the game), is checked at the ABX (
 its cycle against his, and, if it differs, a swap like onemouth3's. Adding the timing to the game's measure would come
 back to Da Boss.
 
+**Decided by Da Boss, 12-24 ("Build the movement"), on his ũ changing partway through** (docs/ONE_MOUTH_LEDGER.md;
+his words: "the bun mouth we're making shouldn't just mimic the sounds as a macro, but also all the individual little
+delicate bnuy mouth movements that go into each sound"):
+- **Each sound may move within itself:** the air push from the lungs rising or falling smoothly across the sound, and
+  the mouth moving smoothly from its starting shape toward an ending shape, along a real mouth's own movements (the
+  lips, the tongue's body, the soft palate), not every width free.
+- **Tested on a test recording first:** a ũ whose mouth moves and whose air changes (recovered, and told apart), and
+  one where nothing moves (no movement invented).
+- **On his clip, the held-back cycles decide** which movements his ũ shows: each added one at a time, kept only if it
+  predicts held-back cycles better by the margin.
+- **Round 1 on his clip is then replayed** with the movements kept; every later round lets each sound move the same
+  way. The paused wave (58 of 256, one fixed shape, steady air) stays on record.
+
 **8.1 The starting players.**
 - Thousands of anatomies, spread evenly over every size (tube 4-20 cm), proportion, nose and set of side spaces.
 - Each with folds of every size and stiffness.
