@@ -211,3 +211,18 @@ What it says:
 
 Next: one at a time on every fake (each other movement added to the best set), then his clip's best five mouths of
 the paused round (18, 40, 35, 51, 0) the same way.
+
+**Third test, one at a time** (`forward`; each other movement added to the set that predicts the frames between
+best, the whole search each time; the held-back misfit along each fake's path):
+
+| Fake | Path (held-back misfit) | Kept, by a margin of about 7 |
+|---|---|---|
+| fake | none 36.2 → push 35.6 → push+tongue 35.3 → +velum 36.3 → all four 35.9 | nothing |
+| still1 | none 42.6 → tongue 40.8 → lips+tongue 42.1 → +push 45.3 → all four 45.6 | nothing |
+| still2 | none 48.5 → velum 44.8 → lips+velum 46.7 → +tongue 47.9 → all four 50.9 | nothing |
+| movefake | none 37.4 → velum 38.4 → tongue+velum 38.3 → +push 39.5 → all four 39.8 | nothing (too small to see) |
+| movefake2 | none 46.0 → **velum 29.4** → push+velum 29.0 → +tongue 29.2 → all four 28.9 | **the soft palate, −0.102 (true −0.1)** |
+
+So the method keeps the movement his bars can show (and finds its size), keeps nothing on the still fakes, and does
+not invent the movements too small to be seen. On movefake2 the push is found (+0.27 of the true +0.2) but adds only
+0.4; the lips are not pinned (+0.95 with all four free, true +0.6).
