@@ -1,0 +1,15 @@
+{
+ "one_item_per_sound_vs_flow": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "several_items_one_sound_vs_flow_many": [
+  true,
+  true,
+  true
+ ],
+ "seconds_one_by_one": 22.6,
+ "seconds_side_by_side": 15.5
+}
