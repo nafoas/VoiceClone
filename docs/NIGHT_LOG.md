@@ -1975,3 +1975,20 @@ computations on mouth 18 with the old code and the new:
   51 +0.3, 18 −6.2, 179 +6.4, 189 +50 (its search ended at 228 instead of 160), 243 +153 (far above the line).
   So the end of a search depends partly on chance, as in the first round itself. Next: a last-bit nudge with the
   old arithmetic, to measure that spread, and then the pitch guide and the slope reuse, judged against it.
+
+**12-24 23:45 UTC. The fake check done; the loudness measure on; the movement test on the loud fakes running.**
+- **The pitch guide (C): kept.** On all six fake mouths it ends inside the range of the three no-change draws, and
+  it needs 1.2-1.5 runs of the folds per frame instead of 1.4-2.2.
+- **The slope reuse: dropped (Da Boss's rule).** It ended better than every no-change draw on four mouths, but on
+  mouth 18 it ended at 160.6: worse than every no-change draw (139-146) and over the line (147.3).
+- **The search's own chance (not from the speed-ups):** a last-bit nudge alone moves a search's end by about 0.5 on
+  the best mouths, about 5 near the line, and 25-75 on hard ones. Mouth 179 survives in round 1 (140.5) and falls
+  over the line with the nudge (151.2). Brought to Da Boss.
+- **Measured total:** a still mouth's search took 1.5-5 min (six in 18 min), against round 1's 13-35 min (118 min),
+  so about **6.5× per mouth**. Round 1 ran four mouths side by side, so the machine as a whole does about **1.8×** more
+  mouths per hour. One moving downhill step: 175 s → 26 s.
+- **The loudness measure is on** (checked against `step8_loudness.py`). His 58 still fits were re-judged loud and
+  ranked; the leader is mouth 18 (411.6). See the ledger.
+- **Running:** `scripts/onemouth/step8_move_test.py` make, joint, forward on the fakes remade with loudness kept, one
+  search at a time on all four processors (log `out/onemouth/step8_move_loud.log`). The first test took 18 CPU-hours;
+  this one should take about 3 hours.

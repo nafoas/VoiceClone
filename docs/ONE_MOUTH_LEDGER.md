@@ -345,3 +345,29 @@ movements were chosen for what they do to the sound's shape alone; their loudnes
 right way (mouth 35 with the soft palate, +2.0 dB) and sometimes the wrong way (mouth 35 with the tongue, −1.3 dB) or
 too far (mouth 0, +4 dB). The fakes were made with the same measure, so the movement test on fakes could not catch
 this. **Brought to Da Boss 12-24 (RULE ZERO); the replay keeps running meanwhile.**
+
+### The climb's round 1, step 1: the still fits judged again with loudness kept (12-24)
+
+Decided by Da Boss 12-24 ("yes": each frame's loudness counts; the climb, best first). The game now reads the flow in
+dB of itself (`step8_folds.LOUD`). Checked against `step8_loudness.py` on its five mouths: within 0.03 (the folds'
+last-bit floor), three of them to 10⁻¹⁰.
+
+`scripts/onemouth/step8_rejudge_loud.py` (`analysis/onemouth/step8_rejudge_loud.json`): the 58 still fits already
+played on his clip, one judge-rate run each from their saved vibrations, ranked. Bound 147.3 (7 frames, 104 values).
+
+| rank | mouth | tube | still, loudness kept | still, re first harmonic (round 1) |
+|---|---|---|---|---|
+| 1 | **18** | 8.87 cm | **411.6** | 402.0 |
+| 2 | 35 | 10.24 cm | 433.3 | 426.0 |
+| 3 | 40 | 18.67 cm | 446.8 | 422.3 |
+| 4 | 51 | 9.59 cm | 450.4 | 442.6 |
+| 5 | 3 | 10.50 cm | 465.7 | 462.7 |
+| 6 | 27 | 13.32 cm | 472.1 | 459.2 |
+| 7 | 0 | 13.49 cm | 472.3 | 449.2 |
+| 8 | 20 | 11.57 cm | 513.6 | 505.4 |
+| 9 | 15 | 15.45 cm | 527.8 | 510.7 |
+| 10 | 36 | 12.92 cm | 545.6 | 532.2 |
+
+50 of the 58 are scored; 8 had folds that fell silent at the judge's step rate (1, 12, 14, 21, 25, 33, 42, 49).
+**The leader is mouth 18.** It is played with the four movements once the movement test on the loud fakes is done
+(the workplan's order: the fakes before his clip).
