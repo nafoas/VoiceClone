@@ -98,6 +98,46 @@ def renest_job(task):
                 chi2_test=c_test, judge_fit=None, nest=nest, seconds=round(time.time() - t0))
 
 
+def at_bound(R):
+    """Rows whose movement sits at the edge of its range (the range is a search setting, not a rule of his mouth):
+    refitted with the range doubled, up to 4 times the first."""
+    import step8_move as MV
+    out = []
+    for g, r in R.items():
+        if g == "none" or not r.get("ok") or r.get("range", 1) >= 4:
+            continue
+        f = r.get("range", 1)
+        moves = g.split("+")
+        lo = np.array(sum((MV.MOVES[m]["lo"] for m in moves), [])) * f
+        hi = np.array(sum((MV.MOVES[m]["hi"] for m in moves), [])) * f
+        v = np.array(r["move"])
+        if np.any(v <= lo + 1e-3) or np.any(v >= hi - 1e-3):
+            out.append((g, 2 * f))
+    return out
+
+
+def widen_job(task):
+    cid, grain, f = task
+    import step8_move as MV
+    t0 = time.time()
+    for m in grain.split("+"):
+        MV.MOVES[m] = dict(MV.MOVES[m], lo=[v * f for v in MV.MOVES[m]["lo"]], hi=[v * f for v in MV.MOVES[m]["hi"]])
+    old = [q for q in map(json.loads, filter(str.strip, open(JL))) if q["cid"] == cid and q["grain"] == grain][-1]
+    anat = np.array(json.loads((RAW / f"his_{cid}.json").read_text())["anat"])
+    moves = tuple(grain.split("+"))
+    snd = MV.sound("his", anat, moves, idx=FIT)
+    cur = MV.fit(snd, np.array(old["F"]), np.array(old["x"]), states=states_for(cid)(grain), iters=24)
+    if not cur.get("ok") or cur["chi2"] >= old["chi2_fit"]:
+        return dict(old, range=f, widen=dict(fit=cur.get("chi2"), used="old"), seconds=round(time.time() - t0))
+    save_states(cid, grain, cur["states"])
+    test = MV.sound("his", anat, moves, idx=TEST)
+    c_test = MV.predict(test, cur["F"], cur["x"], MV.nearest_states(cur["states"], FIT, TEST))
+    return dict(cid=cid, grain=grain, ok=True, F=cur["F"].tolist(), x=cur["x"].tolist(), move=cur["x"][9:].tolist(),
+                chi2_fit=cur["chi2"], chi2_test=c_test, judge_fit=None, nest=old.get("nest"), range=f,
+                widen=dict(old_fit=old["chi2_fit"], old_test=old["chi2_test"], used="widened"),
+                seconds=round(time.time() - t0))
+
+
 def run(tasks, w, fn=None):
     import multiprocessing as mp
     with mp.get_context("spawn").Pool(w) as pool:
@@ -118,15 +158,19 @@ if __name__ == "__main__":
     if first:
         run(first, w)
     while True:
-        tasks, ren = [], []
+        tasks, ren, wid = [], [], []
         for c in cids:
             R = {r["grain"]: r for r in rows() if r["cid"] == c}
             ren += [(c, g) for g in worse_than_subset(R)]
+            wid += [(c, g, f) for g, f in at_bound(R)]
             R = {g: r for g, r in R.items() if r.get("ok")}
             if "none" in R:
                 tasks += [(c, MV.key(s)) for s in MV.next_sets(R)]
         if ren:
             run(ren, w, renest_job)
+            continue
+        if wid:
+            run(wid, w, widen_job)
             continue
         if not tasks:
             break
