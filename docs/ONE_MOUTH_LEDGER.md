@@ -261,3 +261,18 @@ What it says (preliminary):
 4. Mouth 35's tongue sits at the edge of its range (−1.5; the range is a search setting); refitted with it doubled.
 5. No mouth reaches the bound yet: mouth 18 with its kept movements is about 255 over the whole ũ (152.3 + 102.4)
    against 147.3; without movement its round-1 judgement was 402.
+
+**The fakes again, with the nesting rule** (19 rows refitted; the one-at-a-time paths then rerun where they changed):
+
+| Fake | Path (held-back misfit) | Kept |
+|---|---|---|
+| fake | none 36.2 → tongue 35.4 (−0.008) → lips+tongue 33.4 → +velum 35.6 → all four 36.9 | nothing |
+| still1 | none 42.6 → tongue 40.8 → lips+tongue 42.1 → +push 41.8 → all four 41.9 | nothing |
+| still2 | none 48.5 → tongue 48.6 → lips+tongue 46.3 → +velum 47.9 → all four 47.9 | nothing |
+| movefake | none 37.4 → velum 38.4 → tongue+velum 38.3 → +push 39.5 → all four 39.8 | nothing |
+| movefake2 | none 46.0 → **velum 29.4** (−0.102) → push+velum 29.0 → +tongue 29.3 → all four 29.3 | the soft palate |
+
+The chance spread, single movements on the three still fakes against none: mean +0.5, spread 1.8, the best chance gain
+1.8 (still2's 3.7 before was a lost search: refitted, its soft palate is −0.008 and it predicts 0.5 worse). Three
+times the spread: about 5. Every kept movement, on the fakes and on his clip, wins by 12 or more; every refused one by
+3 or less: a margin anywhere from 5 to 12 keeps the same.
