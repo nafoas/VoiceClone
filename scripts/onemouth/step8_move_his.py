@@ -118,8 +118,12 @@ def at_bound(R):
 
 def widen_job(task):
     cid, grain, f = task
+    import copy
     import step8_move as MV
     t0 = time.time()
+    if not hasattr(MV, "_MOVES0"):
+        MV._MOVES0 = copy.deepcopy(MV.MOVES)
+    MV.MOVES = copy.deepcopy(MV._MOVES0)            # a pool's worker is reused: start from the first ranges
     for m in grain.split("+"):
         MV.MOVES[m] = dict(MV.MOVES[m], lo=[v * f for v in MV.MOVES[m]["lo"]], hi=[v * f for v in MV.MOVES[m]["hi"]])
     old = [q for q in map(json.loads, filter(str.strip, open(JL))) if q["cid"] == cid and q["grain"] == grain][-1]
