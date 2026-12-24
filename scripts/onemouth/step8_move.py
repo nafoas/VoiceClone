@@ -213,3 +213,40 @@ def path(R, phys=PHYS):
         out.append((b, R[key(b)]))
         sets = [tuple(sorted(b + (g,), key=phys.index)) for g in phys if g not in b]
     return out
+
+
+def subsets(grain):
+    """The sets with one movement fewer ('none' for a single movement or 'all')."""
+    if grain in ("none",):
+        return []
+    if grain == "all" or "+" not in grain:
+        return ["none"]
+    ms = grain.split("+")
+    return ["+".join(m for m in ms if m != g) for g in ms]
+
+
+def nest(snd, R, grain, r, log=None):
+    """A fit with one more movement must fit its own frames at least as well as the same mouth with one fewer (it can
+    always do what that one did). If the search came out worse (it got lost), the mouth is fitted again from the best
+    fitting such subset (its folds, shape and movements, the new one at zero), and the better of the two BY THE
+    FITTED FRAMES ONLY is kept (the held-back frames never choose). r: the search's result (step8_folds.search)."""
+    par = [R[k] for k in subsets(grain) if k in R and R[k].get("ok")]
+    if not par:
+        return r, None
+    p = min(par, key=lambda q: q["chi2_fit"])
+    if r.get("ok") and r["chi2_search"] <= p["chi2_fit"]:
+        return r, None
+    pm = [] if p["grain"] == "none" else p["grain"].split("+")
+    val = {m: [float(v)] for m, v in zip(pm, p["x"][9:])}
+    moves = snd.moves
+    x0 = np.r_[np.asarray(p["x"], float)[:9], sum((val.get(m, [0.0] * MOVES[m]["n"]) for m in moves), [])]
+    cur = fit(snd, np.asarray(p["F"], float), x0, states=None, iters=24, log=log)
+    info = dict(parent=p["grain"], parent_fit=p["chi2_fit"], search_fit=r.get("chi2_search"),
+                nest_fit=cur.get("chi2") if cur.get("ok") else None)
+    if cur.get("ok") and (not r.get("ok") or cur["chi2"] < r["chi2_search"]):
+        out = dict(r, ok=True, F=[float(v) for v in cur["F"]], x=[float(v) for v in cur["x"]], chi2_search=cur["chi2"],
+                   states=cur["states"], judge={})
+        info["used"] = "nest"
+        return out, info
+    info["used"] = "search"
+    return r, info

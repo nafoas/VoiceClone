@@ -34,19 +34,56 @@ def job(task):
     snd = MV.sound("his", anat, moves, idx=FIT)
     x0 = np.r_[np.zeros(8), th.shapes["6_ũ"]["velum"], np.zeros(snd.nm)]
     r = S.search(snd, x0, starts=[G.start_folds(anat), S.F_LEDGER.copy()], iters=24)
+    R = {q["grain"]: q for q in map(json.loads, filter(str.strip, open(JL))) if q["cid"] == cid and q.get("ok")} \
+        if JL.exists() else {}
+    r, nest = MV.nest(snd, R, grain, r)
     if not r.get("ok"):
-        return dict(cid=cid, grain=grain, ok=False, seconds=round(time.time() - t0))
+        return dict(cid=cid, grain=grain, ok=False, nest=nest, seconds=round(time.time() - t0))
     st = r.pop("states")
     test = MV.sound("his", anat, moves, idx=TEST)
     c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST))
     return dict(cid=cid, grain=grain, ok=True, F=r["F"], x=r["x"], move=r["x"][9:], chi2_fit=r["chi2_search"],
-                chi2_test=c_test, judge_fit=r["judge"].get("chi2"), seconds=round(time.time() - t0))
+                chi2_test=c_test, judge_fit=r["judge"].get("chi2"), nest=nest, seconds=round(time.time() - t0))
 
 
-def run(tasks, w):
+def worse_than_subset(R):
+    """Rows (grains) that fit their own frames worse than the same mouth with one movement fewer."""
+    import step8_move as MV
+    out = []
+    for g, r in R.items():
+        par = [R[k]["chi2_fit"] for k in MV.subsets(g) if k in R and R[k].get("ok")]
+        if par and (not r.get("ok") or r["chi2_fit"] > min(par)) and not (r.get("nest") or {}).get("used"):
+            out.append(g)
+    return out
+
+
+def renest_job(task):
+    """The nesting rule (step8_move.nest) on a row made without it: no new search, only the refit from the subset."""
+    cid, grain = task
+    import step8_move as MV
+    t0 = time.time()
+    rows = [q for q in map(json.loads, filter(str.strip, open(JL))) if q["cid"] == cid]
+    R = {q["grain"]: q for q in rows if q.get("ok")}
+    old = [q for q in rows if q["grain"] == grain][-1]
+    anat = np.array(json.loads((RAW / f"his_{cid}.json").read_text())["anat"])
+    moves = () if grain == "none" else tuple(grain.split("+"))
+    snd = MV.sound("his", anat, moves, idx=FIT)
+    r0 = dict(ok=bool(old.get("ok")), chi2_search=old.get("chi2_fit"), F=old.get("F"), x=old.get("x"),
+              judge=dict(chi2=old.get("judge_fit")))
+    r, nest = MV.nest(snd, R, grain, r0)
+    if nest is None or nest.get("used") != "nest":
+        return dict(old, nest=nest or dict(used="search"), seconds=round(time.time() - t0))
+    st = r.pop("states")
+    test = MV.sound("his", anat, moves, idx=TEST)
+    c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST))
+    return dict(cid=cid, grain=grain, ok=True, F=r["F"], x=r["x"], move=r["x"][9:], chi2_fit=r["chi2_search"],
+                chi2_test=c_test, judge_fit=None, nest=nest, seconds=round(time.time() - t0))
+
+
+def run(tasks, w, fn=None):
     import multiprocessing as mp
     with mp.get_context("spawn").Pool(w) as pool:
-        for r in pool.imap_unordered(job, tasks):
+        for r in pool.imap_unordered(fn or job, tasks):
             with open(JL, "a") as fh:
                 fh.write(json.dumps(r) + "\n")
             print(json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()
@@ -63,11 +100,16 @@ if __name__ == "__main__":
     if first:
         run(first, w)
     while True:
-        tasks = []
+        tasks, ren = [], []
         for c in cids:
-            R = {r["grain"]: r for r in rows() if r["cid"] == c and r.get("ok")}
+            R = {r["grain"]: r for r in rows() if r["cid"] == c}
+            ren += [(c, g) for g in worse_than_subset(R)]
+            R = {g: r for g, r in R.items() if r.get("ok")}
             if "none" in R:
                 tasks += [(c, MV.key(s)) for s in MV.next_sets(R)]
+        if ren:
+            run(ren, w, renest_job)
+            continue
         if not tasks:
             break
         run(tasks, w)
