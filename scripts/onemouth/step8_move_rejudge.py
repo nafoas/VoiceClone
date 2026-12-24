@@ -54,11 +54,15 @@ if __name__ == "__main__":
     import multiprocessing as mp
     what = sys.argv[1]; w = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     src = SCR / ("step8_move_his.jsonl" if what == "his" else "step8_move_joint.jsonl")
-    rows = [r for r in map(json.loads, filter(str.strip, open(src))) if r.get("ok") and r.get("starts", "game") == "game"]
+    last = {}
+    for r in map(json.loads, filter(str.strip, open(src))):       # a fit's latest row (a refit overrides)
+        if r.get("starts", "game") == "game":
+            last[(r.get("cid", r.get("mode")), r["grain"])] = r
+    rows = [r for r in last.values() if r.get("ok")]
     jl = SCR / f"step8_move_rejudge_{what}.jsonl"
-    done = {(r.get("cid", r.get("mode")), r["grain"]) for r in map(json.loads, filter(str.strip, open(jl)))} \
-        if jl.exists() else set()
-    rows = [r for r in rows if (r.get("cid", r.get("mode")), r["grain"]) not in done]
+    done = {(r.get("cid", r.get("mode")), r["grain"], round(r["chi2_fit"], 3))
+            for r in map(json.loads, filter(str.strip, open(jl)))} if jl.exists() else set()
+    rows = [r for r in rows if (r.get("cid", r.get("mode")), r["grain"], round(r["chi2_fit"], 3)) not in done]
     with mp.get_context("spawn").Pool(w) as pool:
         for r in pool.imap_unordered(job, rows):
             with open(jl, "a") as fh:

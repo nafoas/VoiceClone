@@ -148,16 +148,26 @@ def fit(snd, F0, x0, states=None, iters=12, fs=S.FS_SEARCH, log=None):
     """From a start (the still fit's folds and shape, no movement), moved downhill in folds, shape and movement
     together, every slope by the full pass (step8_folds.full_lm)."""
     x0 = np.r_[np.asarray(x0, float)[:9], np.zeros(snd.nm)] if len(x0) == 9 else np.asarray(x0, float)
-    r = snd.flow(x0, np.asarray(F0, float), fs, keep=False, start=states)
+    F0 = np.asarray(F0, float)
+    r = snd.flow(x0, F0, fs, keep=False, start=states)
+    if r is None and states is not None:
+        r = snd.flow(x0, F0, fs, keep=False)
+    kick = None
+    if r is None:                  # silent from rest: start the folds with a harder push, then settle at their own
+        for kick in (1.3, 1.6, 2.0):
+            Fk = F0.copy(); Fk[1] += np.log(kick)
+            rk = snd.flow(x0, Fk, fs, keep=False)
+            if rk is not None:
+                r = snd.flow(x0, F0, fs, keep=False, start=rk[1])
+                if r is not None:
+                    break
     if r is None:
-        r = snd.flow(x0, np.asarray(F0, float), fs, keep=False)
-    if r is None:
-        return dict(ok=False)
+        return dict(ok=False, kick=kick)
     res, g = snd.resid(r[0], x0)
     cur = dict(ok=True, F=np.asarray(F0, float), x=x0, chi2=float(res @ res), gain=g, L=r[0], states=r[1], res=res)
     c0 = cur["chi2"]
     cur = S.full_lm(snd, cur, iters, fs=fs, log=log)
-    cur["chi2_start"] = c0
+    cur["chi2_start"] = c0; cur["kick"] = kick
     return cur
 
 
@@ -225,7 +235,7 @@ def subsets(grain):
     return ["+".join(m for m in ms if m != g) for g in ms]
 
 
-def nest(snd, R, grain, r, log=None):
+def nest(snd, R, grain, r, log=None, states_of=None):
     """A fit with one more movement must fit its own frames at least as well as the same mouth with one fewer (it can
     always do what that one did). If the search came out worse (it got lost), the mouth is fitted again from the best
     fitting such subset (its folds, shape and movements, the new one at zero), and the better of the two BY THE
@@ -240,9 +250,11 @@ def nest(snd, R, grain, r, log=None):
     val = {m: [float(v)] for m, v in zip(pm, p["x"][9:])}
     moves = snd.moves
     x0 = np.r_[np.asarray(p["x"], float)[:9], sum((val.get(m, [0.0] * MOVES[m]["n"]) for m in moves), [])]
-    cur = fit(snd, np.asarray(p["F"], float), x0, states=None, iters=24, log=log)
+    pst = states_of(p["grain"]) if states_of else None
+    cur = fit(snd, np.asarray(p["F"], float), x0, states=pst, iters=24, log=log)
     info = dict(parent=p["grain"], parent_fit=p["chi2_fit"], search_fit=r.get("chi2_search"),
-                nest_fit=cur.get("chi2") if cur.get("ok") else None)
+                nest_fit=cur.get("chi2") if cur.get("ok") else None, kicked=True, kick=cur.get("kick"),
+                warm=pst is not None)
     if cur.get("ok") and (not r.get("ok") or cur["chi2"] < r["chi2_search"]):
         out = dict(r, ok=True, F=[float(v) for v in cur["F"]], x=[float(v) for v in cur["x"]], chi2_search=cur["chi2"],
                    states=cur["states"], judge={})
@@ -250,3 +262,9 @@ def nest(snd, R, grain, r, log=None):
         return out, info
     info["used"] = "search"
     return r, info
+
+
+def retry_nest(r):
+    """A row to refit by the nesting rule: never tried, or tried before the kick start existed and failed."""
+    n = r.get("nest") or {}
+    return not n.get("used") or (n.get("nest_fit") is None and not n.get("kicked"))

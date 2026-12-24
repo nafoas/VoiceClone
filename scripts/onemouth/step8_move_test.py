@@ -209,7 +209,7 @@ def worse_than_subset(R):
     out = []
     for g, r in R.items():
         par = [R[k]["chi2_fit"] for k in MV.subsets(g) if k in R and R[k].get("ok")]
-        if par and (not r.get("ok") or r["chi2_fit"] > min(par)) and not (r.get("nest") or {}).get("used"):
+        if par and (not r.get("ok") or r["chi2_fit"] > min(par)) and MV.retry_nest(r):
             out.append(g)
     return out
 

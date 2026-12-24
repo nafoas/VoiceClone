@@ -18,6 +18,22 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
 SCR = ROOT / "out/onemouth"; OUT = ROOT / "analysis/onemouth"; RAW = SCR / "step8_game_raw"
 JL = SCR / "step8_move_his.jsonl"
+ST_DIR = SCR / "step8_move_raw"
+
+
+def save_states(cid, grain, st):
+    import pickle
+    ST_DIR.mkdir(exist_ok=True)
+    (ST_DIR / f"his_{cid}_{grain}.pkl").write_bytes(pickle.dumps(st))
+
+
+def states_for(cid):
+    import pickle
+
+    def f(grain):
+        q = ST_DIR / f"his_{cid}_{grain}.pkl"
+        return pickle.loads(q.read_bytes()) if q.exists() else None
+    return f
 FIT, TEST = [0, 2, 4, 6], [1, 3, 5]
 CIDS = [18, 40, 35, 51, 0]          # the paused round's best five (402, 422, 426, 443, 449)
 
@@ -36,10 +52,11 @@ def job(task):
     r = S.search(snd, x0, starts=[G.start_folds(anat), S.F_LEDGER.copy()], iters=24)
     R = {q["grain"]: q for q in map(json.loads, filter(str.strip, open(JL))) if q["cid"] == cid and q.get("ok")} \
         if JL.exists() else {}
-    r, nest = MV.nest(snd, R, grain, r)
+    r, nest = MV.nest(snd, R, grain, r, states_of=states_for(cid))
     if not r.get("ok"):
         return dict(cid=cid, grain=grain, ok=False, nest=nest, seconds=round(time.time() - t0))
     st = r.pop("states")
+    save_states(cid, grain, st)
     test = MV.sound("his", anat, moves, idx=TEST)
     c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST))
     return dict(cid=cid, grain=grain, ok=True, F=r["F"], x=r["x"], move=r["x"][9:], chi2_fit=r["chi2_search"],
@@ -52,7 +69,7 @@ def worse_than_subset(R):
     out = []
     for g, r in R.items():
         par = [R[k]["chi2_fit"] for k in MV.subsets(g) if k in R and R[k].get("ok")]
-        if par and (not r.get("ok") or r["chi2_fit"] > min(par)) and not (r.get("nest") or {}).get("used"):
+        if par and (not r.get("ok") or r["chi2_fit"] > min(par)) and MV.retry_nest(r):
             out.append(g)
     return out
 
@@ -70,10 +87,11 @@ def renest_job(task):
     snd = MV.sound("his", anat, moves, idx=FIT)
     r0 = dict(ok=bool(old.get("ok")), chi2_search=old.get("chi2_fit"), F=old.get("F"), x=old.get("x"),
               judge=dict(chi2=old.get("judge_fit")))
-    r, nest = MV.nest(snd, R, grain, r0)
+    r, nest = MV.nest(snd, R, grain, r0, states_of=states_for(cid))
     if nest is None or nest.get("used") != "nest":
         return dict(old, nest=nest or dict(used="search"), seconds=round(time.time() - t0))
     st = r.pop("states")
+    save_states(cid, grain, st)
     test = MV.sound("his", anat, moves, idx=TEST)
     c_test = MV.predict(test, np.array(r["F"]), np.array(r["x"]), MV.nearest_states(st, FIT, TEST))
     return dict(cid=cid, grain=grain, ok=True, F=r["F"], x=r["x"], move=r["x"][9:], chi2_fit=r["chi2_search"],
