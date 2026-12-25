@@ -14,6 +14,7 @@ Each stretch of his clip is its own sound here: the four iː's are fitted each o
 A rung: its sounds' summed misfit at 176.4 kHz in the widened bars within its bound (n + 3 sqrt(2n), n its values).
 
     python scripts/onemouth/step8_rungs.py make_fake2          (round 2's fake: the loud fake's mouth saying four iː's)
+    python scripts/onemouth/step8_rungs.py fake2_test [truth|<cid>]   (rung 2 on it: its true mouth, or a survivor)
 """
 import copy
 import json
@@ -99,7 +100,7 @@ class Climber:
         return self._snd[key]
 
     def block(self, st):
-        i = NS + self.np * self.sts.index(st)
+        i = NS + self.np * self.sts.index(st)          # self.sts: the layout of z (every stretch of the mouth)
         return list(range(i, i + self.np))
 
     def owner(self, j):
@@ -119,9 +120,11 @@ class Climber:
             z[b[0]:b[-1] + 1] = np.r_[F[1], F[2], np.asarray(x, float)]
         return z
 
-    def affects(self, j):
+    def affects(self, j, scored=None):
+        """The stretches whose flow unknown j changes, among those scored (all of the mouth's if None)."""
+        scored = list(self.sts) if scored is None else [st for st in self.sts if st in scored]
         o = self.owner(j)
-        return list(self.sts) if o is None else [o]
+        return scored if o is None else [o] if o in scored else []
 
 
 def _score(cl, z, st, r):
@@ -142,12 +145,13 @@ def flows(cl, z, sts, starts, fs=S.FS_SEARCH, shifts=None, aim=False):
     return {st: (None if r is None else _score(cl, z, st, r)) for st, r in zip(sts, rs)}
 
 
-def start_point(cl, z, states=None, fs=S.FS_SEARCH):
-    """The point z scored on all its stretches; a stretch silent from its start is started with a harder push
-    (1.3, 1.6, 2x) and settled back at its own (as step8_move.fit)."""
-    per = flows(cl, z, cl.sts, states, fs)
+def start_point(cl, z, states=None, fs=S.FS_SEARCH, sts=None):
+    """The point z scored on these stretches (all of the mouth's if None); a stretch silent from its start is started
+    with a harder push (1.3, 1.6, 2x) and settled back at its own (as step8_move.fit)."""
+    sts = list(cl.sts) if sts is None else list(sts)
+    per = flows(cl, z, sts, states, fs)
     kicks = {}
-    for st in cl.sts:
+    for st in sts:
         if per[st] is None and states and states.get(st) is not None:
             per[st] = flows(cl, z, [st], None, fs)[st]
         if per[st] is None:
@@ -160,8 +164,8 @@ def start_point(cl, z, states=None, fs=S.FS_SEARCH):
                     if per[st] is not None:
                         kicks[st] = kick
                         break
-    if any(per[st] is None for st in cl.sts):
-        return dict(ok=False, silent=[st for st in cl.sts if per[st] is None])
+    if any(per[st] is None for st in sts):
+        return dict(ok=False, silent=[st for st in sts if per[st] is None])
     return dict(ok=True, z=np.asarray(z, float).copy(), per=per, chi2=sum(p["chi2"] for p in per.values()),
                 kicks=kicks)
 
@@ -172,7 +176,9 @@ def lm(cl, cur, free, iters=24, fs=S.FS_SEARCH, tol=0.003, lam0=1.0, log=None, c
     on the pool. The pitch guide as step8_folds.full_lm (each stretch's own)."""
     import step8_refine_move as RM
     free = list(free)
-    act = [st for st in cl.sts if any(st in cl.affects(j) for j in free)]
+    scored = list(cur["per"])
+    aff = {j: cl.affects(j, scored) for j in free}
+    act = [st for st in cl.sts if any(st in aff[j] for j in free)]
     offs = {}; o = 0
     for st in act:
         offs[st] = (o, o + len(cur["per"][st]["res"])); o += len(cur["per"][st]["res"])
@@ -186,7 +192,7 @@ def lm(cl, cur, free, iters=24, fs=S.FS_SEARCH, tol=0.003, lam0=1.0, log=None, c
             for c, j in enumerate(free):
                 z = zc.copy(); h = cl.steps[j] if z[j] + cl.steps[j] <= cl.hi[j] else -cl.steps[j]
                 z[j] += h
-                for st in cl.affects(j):
+                for st in aff[j]:
                     F, x = cl.parts(z, st)
                     sh = cl.guides[st].col_pred(fs, j, h) if guide_on else None
                     items.append((cl.sound(z[:8], st), x, F, cur["per"][st]["states"], sh, guide_on))
@@ -206,10 +212,10 @@ def lm(cl, cur, free, iters=24, fs=S.FS_SEARCH, tol=0.003, lam0=1.0, log=None, c
         stp = -np.linalg.solve(A + lam * np.diag(np.maximum(np.diag(A), 1e-9)), g) * D
         z = zc.copy(); z[free] = np.clip(zc[free] + stp, cl.lo[free], cl.hi[free])
         moved = [j for j in free if z[j] != zc[j]]
-        sts = sorted({st for j in moved for st in cl.affects(j)}, key=cl.sts.index)
+        sts = sorted({st for j in moved for st in aff[j]}, key=cl.sts.index)
         shifts = None
         if guide_on:
-            shifts = {st: cl.guides[st].step_pred(fs, {j: float(z[j] - zc[j]) for j in moved if st in cl.affects(j)})
+            shifts = {st: cl.guides[st].step_pred(fs, {j: float(z[j] - zc[j]) for j in moved if st in aff[j]})
                       for st in sts}
         new = flows(cl, z, sts, {st: cur["per"][st]["states"] for st in sts}, fs, shifts)
         c = np.inf
@@ -239,7 +245,7 @@ def judge(cl, cur):
     """Each stretch at 176.4 kHz from its settled folds, in the widened bars (and plain), summed by rung."""
     from step7_game_lf import bound
     out = {}
-    for st in cl.sts:
+    for st in [q for q in cl.sts if q in cur["per"]]:
         F, x = cl.parts(cur["z"], st)
         out[st] = cl.sound(cur["z"][:8], st).judge(F, x, start=cur["per"][st]["states"])
         out[st].pop("L", None)
@@ -252,6 +258,44 @@ def judge(cl, cur):
             rungs[k] = dict(ok=ok, chi2=c, n=n, bound=None if n is None else float(bound(n)),
                             within=bool(ok and c <= bound(n)))
     return dict(stretches=out, rungs=rungs)
+
+
+def play_new(cl, z, st, starts, iters=24, log=None, shape=None):
+    """A new stretch for the mouth at z (its shared part and earlier sounds held, as the climb's rule: "the new sound's
+    shape, folds and movement are found for it"): each start (log push, rest gap) with the template's shape for
+    the sound (or `shape`) and no movement is tried; the best that sings is moved downhill in that stretch's own
+    unknowns. Returns its point (only this stretch scored)."""
+    b = cl.block(st)
+    x0 = np.r_[np.zeros(8), cl.th.shapes[cl.model.data[st]["shape"]]["velum"]] if shape is None else np.asarray(shape)
+    best, tried = None, []
+    for lp, gap in starts:
+        zz = np.asarray(z, float).copy()
+        zz[b[0]], zz[b[1]] = lp, gap
+        zz[b[2]:b[2] + 9] = x0; zz[b[11]:b[-1] + 1] = 0.0
+        p = start_point(cl, zz, sts=[st])
+        tried.append(dict(push=float(lp), gap=float(gap), chi2=p.get("chi2"), kicks=p.get("kicks")))
+        if p.get("ok") and (best is None or p["chi2"] < best["chi2"]):
+            best = p
+    if best is None:
+        return dict(ok=False, tried=tried)
+    c0 = best["chi2"]
+    best = lm(cl, best, b, iters=iters, log=log)
+    best.update(ok=True, tried=tried, chi2_start=c0)
+    return best
+
+
+def merge(cl, z_base, points):
+    """Points of the same mouth (the same shared part as z_base), each scoring its own stretches, as one point: each
+    stretch's own unknowns taken from the point that scored it."""
+    z = np.asarray(z_base, float).copy()
+    per = {}
+    for p in points:
+        assert np.array_equal(p["z"][:NS], z[:NS]), "not the same mouth"
+        for st, v in p["per"].items():
+            b = cl.block(st)
+            z[b[0]:b[-1] + 1] = p["z"][b[0]:b[-1] + 1]
+            per[st] = v
+    return dict(ok=True, z=z, per=per, chi2=sum(v["chi2"] for v in per.values()))
 
 
 def make_fake2(seed=21):
@@ -297,6 +341,94 @@ def make_fake2(seed=21):
     return info
 
 
+def describe(cl, cur):
+    """Each stretch's own unknowns, readable."""
+    out = {}
+    for st in [q for q in cl.sts if q in cur["per"]]:
+        F, x = cl.parts(cur["z"], st)
+        out[st] = dict(push=float(np.exp(F[1])), rest_gap=float(F[2]), shape=[round(float(v), 3) for v in x[:9]],
+                       moves=dict(zip(cl.moves, [round(float(v), 3) for v in x[9:]])), chi2_search=cur["per"][st]["chi2"])
+    return dict(anat=[float(v) for v in cur["z"][:8]], fold_size=float(np.exp(cur["z"][8])),
+                fold_damping=float(np.exp(cur["z"][9])), stretches=out)
+
+
+def rung2(mode, src, iters=24, name="r2", log=print):
+    """Rung 2 for a mouth that passed rung 1 (src: its anatomy, folds F, ũ shape and movements x, the ũ's settled folds):
+    each iː found for it from two starts (its ũ's push and rest gap; the ledger's), every other unknown held; then the
+    whole mouth moved downhill on rungs 1 and 2 together (one anatomy: the anatomy, the folds' build and every sound's
+    own unknowns); judged at 176.4 kHz, before and after. Resumable: each stage's result is kept as it is done."""
+    import pickle
+    t0 = time.time()
+    raw = SCR / "step8_climb_raw"; raw.mkdir(exist_ok=True)
+    cl = Climber(mode, RUNGS[1] + RUNGS[2])
+    F_u = np.asarray(src["F"], float); x_u = np.asarray(src["x"], float)
+    z = cl.pack(src["anat"], F_u[0], F_u[3], {"6": (F_u, x_u)})
+    p_u = start_point(cl, z, {"6": src.get("states")}, sts=["6"])
+    if not p_u.get("ok"):
+        return dict(ok=False, why="the ũ silent", seconds=round(time.time() - t0))
+    log(f"{name}: the ũ at the search's rate {p_u['chi2']:.1f}")
+    pts = [p_u]; new = {}
+    starts = [(F_u[1], F_u[2]), (S.F_LEDGER[1], S.F_LEDGER[2])]
+    for st in RUNGS[2]:
+        f = raw / f"{mode}_{name}_{st}.pkl"
+        if f.exists():
+            p = pickle.loads(f.read_bytes())
+        else:
+            p = play_new(cl, z, st, starts, iters, log=None)
+            f.write_bytes(pickle.dumps(p))
+        new[st] = dict(ok=p.get("ok"), tried=p.get("tried"), chi2_start=p.get("chi2_start"),
+                       chi2=p.get("chi2"), hist=p.get("hist"))
+        log(f"{name}: iː {st} found: {p.get('chi2')} (from {p.get('chi2_start')}) ({time.time() - t0:.0f} s)")
+        if not p.get("ok"):
+            return dict(ok=False, why=f"iː {st} silent", new=new, seconds=round(time.time() - t0))
+        pts.append(p)
+    cur = merge(cl, z, pts)
+    J0 = judge(cl, cur)
+    log(f"{name}: before the joint refine: {json.dumps({k: (round(v['chi2'], 1) if v['chi2'] else None, round(v['bound'], 1) if v['bound'] else None) for k, v in J0['rungs'].items()})}")
+    d0 = describe(cl, cur)
+    ck = raw / f"{mode}_{name}_joint_ckpt.pkl"
+    lam0 = 1.0
+    if ck.exists():
+        c = pickle.loads(ck.read_bytes()); cur = c["cur"]; lam0 = c["lam"]
+        log(f"{name}: the joint refine resumed ({cur['chi2']:.1f})")
+
+    def checkpoint(cc, lam, it):
+        ck.write_bytes(pickle.dumps(dict(cur=cc, lam=lam)))
+
+    cur = lm(cl, cur, list(range(cl.n)), iters=iters, lam0=lam0, log=log, checkpoint=checkpoint)
+    J = judge(cl, cur)
+    log(f"{name}: after the joint refine: {json.dumps({k: (round(v['chi2'], 1) if v['chi2'] else None, round(v['bound'], 1) if v['bound'] else None) for k, v in J['rungs'].items()})}")
+    (raw / f"{mode}_{name}_final.pkl").write_bytes(pickle.dumps(cur))
+    return dict(ok=True, mode=mode, name=name, new=new, before=dict(judge=J0, mouth=d0),
+                after=dict(judge=J, mouth=describe(cl, cur)), hist=cur.get("hist"),
+                passes=bool(all(v["within"] for v in J["rungs"].values())), seconds=round(time.time() - t0))
+
+
+def fake2_test(which="truth"):
+    """Round 2 on its fake: the fake's own true mouth (which="truth") must pass rung 2 and find the four iː's one shape
+    near the truth's; then (which=<cid>) a round-1 fake survivor climbs it."""
+    import step8_game as G
+    S.use_pool(4)
+    z1 = np.load(G.FAKE)
+    if which == "truth":
+        src = dict(anat=z1["anat"], F=z1["F_true"], x=np.r_[z1["x_true"], np.zeros(4)], states=None)
+    else:
+        src = json.loads((OUT / f"step8_climb_fake_refine_{which}.json").read_text())
+    out = rung2("fake", src, name=f"r2_{which}")
+    zt = np.load(FAKE2)["z_true"]
+    cl = Climber("fake", RUNGS[1] + RUNGS[2])
+    out["truth"] = dict(anat=zt[:8].tolist(), fold_size=float(np.exp(zt[8])), fold_damping=float(np.exp(zt[9])),
+                        stretches={st: dict(push=float(np.exp(cl.parts(zt, st)[0][1])),
+                                            shape=[round(float(v), 3) for v in cl.parts(zt, st)[1][:9]],
+                                            moves=[round(float(v), 3) for v in cl.parts(zt, st)[1][9:]])
+                                   for st in RUNGS[2]})
+    (OUT / f"step8_round2_fake_{which}.json").write_text(json.dumps(out, indent=1, default=float))
+    print(json.dumps(dict(passes=out.get("passes"), seconds=out.get("seconds")), default=float), flush=True)
+    S.POOL.close()
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "make_fake2":
         make_fake2()
+    elif sys.argv[1] == "fake2_test":
+        fake2_test(sys.argv[2] if len(sys.argv) > 2 else "truth")
