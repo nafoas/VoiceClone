@@ -1992,3 +1992,18 @@ computations on mouth 18 with the old code and the new:
 - **Running:** `scripts/onemouth/step8_move_test.py` make, joint, forward on the fakes remade with loudness kept, one
   search at a time on all four processors (log `out/onemouth/step8_move_loud.log`). The first test took 18 CPU-hours;
   this one should take about 3 hours.
+
+**12-25 02:50 UTC. The movement test with loudness kept, the new tools' fake tests, and the climb started.**
+- **The movement test on the loud fakes** (68 searches, 2 h 50 min, one at a time on all four processors):
+  - nothing is invented on the still fakes;
+  - on movefake2 the push is now found along with the soft palate (+0.27 and −0.100; true +0.2 and −0.1);
+  - on movefake the one-at-a-time choice picks a stand-in, the tongue. The true set fits its own frames far better,
+    but predicts the frames between 4 worse.
+  - With all four free (as the climb plays) the true movement is found on both. Brought to Da Boss; nothing changed.
+- **The moving refine** (fake test) goes downhill to the noise floor. The size comes back to 2.6 %; the walls, nose
+  and sinuses do not, since the ũ alone cannot pin them.
+- **The leader's checks** (fake test) recover the true unsteadiness and pass the true mouth (89.8 against 147.3).
+- **Round 2's fake** is made: the loud fake's mouth saying the four iː's, with the truth at 870 against the bound 1392.
+- **The climb's round 1 on his clip began at 02:47:** the leader, mouth 18 (8.87 cm; still 411.6 with loudness kept),
+  with the four movements, (a) then (b), then its refine, unsteadiness and levels recheck
+  (`out/onemouth/step8_climb_r1_chain.sh`).
