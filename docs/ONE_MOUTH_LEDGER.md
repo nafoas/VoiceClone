@@ -486,3 +486,19 @@ in log. Mouth 18's refine with Step 7.2's ranges stays on record (`step8_climb_h
 Mouth 18's unsteadiness with the wide ranges was again breath noise only. Mouth 35's first refine (24 steps) is kept as
 `step8_climb_his_refine_35_short.json`. It reached the bottom of the push's range and the end of the tongue's movement,
 which were then widened too (WORKPLAN, 12-25).
+
+**Mouth 35's continued refine and its checks (12-25):**
+- Its refine converged at 164.5, after 16 more steps with the wide ranges. Nothing is at a range's end, and nothing is
+  past Step 7.2's ranges. Tube 10.17 cm. Movements: push +0.17, lips −0.37, tongue −1.47, soft palate +0.02.
+- **The check code passed it, 113.2 against 147.3, but the pass rests on an unsteadiness his clip does not have:**
+  - the unsteadiness fit chose the grid's roughest push turbulence, 1.0 to 0.5 kHz;
+  - its statistics against his: jitter 1.79 % (his 0.23 %), shimmer 0.79 dB (his 0.15), frame unsteadiness
+    1.69 / 3.89 / 3.63 / 4.05 dB (his 0.56 / 1.73 / 3.24 / 3.58);
+  - its misfit there is 39.4 over 6 values, against the line of 16.4 for 6;
+  - its renders' own spread (median 1.3 / 4.1 / 2.9 / 5.7 dB by band) then raised 74 of the 104 bars;
+  - unraised: 164.5 steady and 297.6 with that unsteadiness's shift, both over the line.
+- The plan says each survivor's unsteadiness is "set so their jitter, shimmer and frame-to-frame spread match his".
+  The code takes the grid's closest setting, but never asks whether it matches.
+- **So it is not counted as a pass:** no sealed predictions and no ABX yet. Brought to Da Boss.
+- A finer grid on mouth 35 (push 0.01-0.05, breath noise to −14 dB) is a diagnostic only:
+  `step8_climb_his_unsteady_fine_35.json`.
