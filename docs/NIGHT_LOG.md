@@ -2014,3 +2014,13 @@ computations on mouth 18 with the old code and the new:
 - The refine reached 227.7, with the tube's length and the sinuses at the ends of the search's ranges.
 - Its checks gave 224.1.
 - The loop goes on to mouth 35 (rank 2), one mouth at a time, until a mouth passes.
+
+**12-25 04:43 UTC. The ranges widened (Da Boss: "Widen the ranges"); the climb restarted after a machine restart.**
+- **The machine restarted while the session was idle:**
+  - the container is reclaimed when nobody is active, and its running processes go with it;
+  - mouth 35's moving play, started at 03:17, was lost (nothing of it had been saved yet);
+  - everything already saved was kept.
+  - From now on the climb is watched while it runs, so the session stays active.
+- **The refine's anatomy ranges are now twice as wide in log** (WORKPLAN, 12-25). Mouth 18's first refine is kept on
+  record as `..._narrow`. It is refined again from where it stopped (225.5): 213.8 after three steps, still going.
+- The loop then checks 18 again and goes on to mouth 35.

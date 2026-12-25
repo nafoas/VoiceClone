@@ -31,6 +31,21 @@ OUT = ROOT / "analysis/onemouth"
 SCR = ROOT / "out/onemouth"
 
 
+def range_climb():
+    """The anatomy's ranges for the refine (Da Boss 12-25, "Widen the ranges", after mouth 18's refine reached the
+    shortest tube and the largest sinuses allowed): Step 7.2's ranges (step7_game_lf.RANGE, the search's own settings,
+    not his) twice as wide in log about each centre. Every one is a factor on the template (lengths, areas, volumes,
+    the walls' mass and loss) or the microphone's tilt, so the physics is the same at any of them. The starting mouths
+    keep Step 7.2's spread."""
+    from step7_game_lf import SH, RANGE
+    out = {}
+    for k in SH:
+        lo, hi = RANGE[k]
+        c, h = (lo + hi) / 2, (hi - lo) / 2
+        out[k] = (c - 2 * h, c + 2 * h)
+    return out
+
+
 def flows_across(items, fs=S.FS_SEARCH):
     """items: [(snd, x, F, start, shift, aim_start)], the sounds possibly different candidates. With the pool, every
     frame of every item side by side; each item's answer is what snd.flow_many([(x, F)], fs, start, [shift],
@@ -130,7 +145,8 @@ def refine_move(mouth, anat, F, x, states, iters=24, fs=S.FS_SEARCH, tol=0.003, 
     by the full pass (one-sided steps, warm from the current point), as step8_game.refine and step8_folds.full_lm.
     Returns the best point (its flow, settled folds, misfit at the search's rate)."""
     import step8_game as G
-    from step7_game_lf import SH, RANGE
+    from step7_game_lf import SH
+    RANGE = range_climb()
     snd0 = mouth.sound(anat)
     nx = snd0.nx
     lo = np.r_[[RANGE[k][0] for k in SH], S.F_LO, snd0.x_lo]
@@ -224,8 +240,13 @@ def refine_and_judge(mode, cid, anat, F, x, states, moves, iters=24, log=print, 
     pt = dict(F=cur["z"][8:12], x=cur["z"][12:], states=cur["states"], chi2=cur["chi2"])
     J, pt, pol = G.judge_polish(snd, pt, bnd)
     chi2 = J.get("chi2") if J.get("ok") else None
+    rng = range_climb()
+    from step7_game_lf import SH
+    edges = [k for k, v in zip(SH, a) if v <= rng[k][0] + 1e-9 or v >= rng[k][1] - 1e-9]
+    from step7_game_lf import RANGE as R72
+    past = [k for k, v in zip(SH, a) if v < R72[k][0] or v > R72[k][1]]     # outside Step 7.2's ranges (recorded)
     return dict(cid=cid, ok=True, anat=a.tolist(), F=np.asarray(pt["F"]).tolist(), x=np.asarray(pt["x"]).tolist(),
-                moves=list(moves), tube_cm=float(TUBE_CM * np.exp(a[0])), hist=cur["hist"],
+                ranges="wide (12-25)", at_range_edges=edges, past_step72_ranges=past, moves=list(moves), tube_cm=float(TUBE_CM * np.exp(a[0])), hist=cur["hist"],
                 chi2_search=cur["chi2"], chi2=chi2, n=n, bound=bnd, within_bound=bool(chi2 is not None and chi2 <= bnd),
                 polished=pol, judge={k: v for k, v in J.items() if k != "L"}, states=pt["states"],
                 seconds=round(time.time() - t0))

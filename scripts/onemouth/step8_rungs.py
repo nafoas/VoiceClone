@@ -72,8 +72,10 @@ class Climber:
         nm = sum(MV.MOVES[m]["n"] for m in self.moves)
         self.np = 2 + 9 + nm
         self.n = NS + self.np * len(self.sts)
-        from step7_game_lf import SH, RANGE
+        from step7_game_lf import SH
         import step8_game as G
+        import step8_refine_move as RM
+        RANGE = RM.range_climb()                         # Da Boss 12-25, "Widen the ranges"
         x_lo = np.r_[S.X_LO, sum((MV.MOVES[m]["lo"] for m in self.moves), [])]
         x_hi = np.r_[S.X_HI, sum((MV.MOVES[m]["hi"] for m in self.moves), [])]
         x_st = np.r_[S.X_STEP, sum((MV.MOVES[m]["step"] for m in self.moves), [])]

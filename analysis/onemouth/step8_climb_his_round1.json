@@ -1,5 +1,5 @@
 {
- "18": {
+ "18_narrow": {
   "cid": 18,
   "refined": 227.70484616311984,
   "bound": 147.26661530556788,
@@ -14,6 +14,7 @@
   "tube_cm": 8.983509740425065,
   "rank": 1,
   "moving": 258.81290057858365,
-  "still_loud": 411.6138640006645
+  "still_loud": 411.6138640006645,
+  "note": "with Step 7.2's ranges (refine at two of their ends); refined again with the wide ranges"
  }
 }

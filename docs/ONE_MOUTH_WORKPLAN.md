@@ -641,6 +641,17 @@ Do a full code audit and bring back any bottlenecks, redundancies, or anything t
 want reduced detail, though, don't let time compromise quality."*): the audit is brought to him before the build
 (`docs/ONE_MOUTH_SPEED.md`). Every speed-up must give the same answers as before, checked.
 
+**Decided by Da Boss, 12-25 ("Widen the ranges"),** after the leader's refine took mouth 18's tube to the shortest
+length allowed (0.8×) and its sinuses to the largest (4.5×): the refine's anatomy ranges are Step 7.2's (the search's
+own settings, not his) made twice as wide in log about each centre (`step8_refine_move.range_climb`):
+- the tube's length 0.64-1.56×;
+- the walls' mass and loss, the nose's and nostrils' width and the sinuses' volume each 0.05-20×;
+- the microphone's tilt ±12 dB per octave;
+- the size 1.8-45 cm.
+Every one is a factor on the template, so the physics is the same at any of them. Each refine's record says which
+numbers ended past Step 7.2's ranges, and which at the new ends. The starting mouths keep Step 7.2's spread. Mouth 18 is
+refined again from where its first refine stopped.
+
 *Built in this order:*
 1. **The loudness measure** (`step8_folds.frame_flow`), checked: a still mouth's misfit with loudness kept must
    match `step8_loudness.py`'s reading.

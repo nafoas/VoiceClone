@@ -473,3 +473,7 @@ Mouth 18 (30 minutes in all):
   search's settings from Step 7.2, not his; brought to Da Boss.
 - Its unsteadiness: breath noise at −30 dB, no push turbulence (15.9 over his 6 statistics). That raised 5 bars
   (spread 1.8-2.1 dB above 2 kHz) and moved the levels by under 0.1 dB.
+
+**The ranges widened (Da Boss 12-25, "Widen the ranges"; WORKPLAN):** the refine's anatomy ranges are twice as wide
+in log. Mouth 18's refine with Step 7.2's ranges stays on record (`step8_climb_his_refine_18_narrow.json`, checks
+`..._checks_18_narrow.json`). It is refined again from where that one stopped, then checked again.
