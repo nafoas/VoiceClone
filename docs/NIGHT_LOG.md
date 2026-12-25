@@ -2024,3 +2024,18 @@ computations on mouth 18 with the old code and the new:
 - **The refine's anatomy ranges are now twice as wide in log** (WORKPLAN, 12-25). Mouth 18's first refine is kept on
   record as `..._narrow`. It is refined again from where it stopped (225.5): 213.8 after three steps, still going.
 - The loop then checks 18 again and goes on to mouth 35.
+
+**12-25 05:25 UTC. Mouth 18 again, with the wide ranges: out. Mouth 35: the nearest yet, its refine continued.**
+- **Mouth 18 with the wide ranges:**
+  - refine 215.8 (was 227.7);
+  - its length (0.76×), its walls' mass (0.10×) and its sinuses (5.8×) are past Step 7.2's ranges, but none at the new ends;
+  - its checks gave 227.6 against 147.3: out.
+  - One of its shape's widths sits at the end of its range. That end is where the tube's one-dimensional sound stops
+    holding within his band, so it was not widened (WORKPLAN).
+- **Mouth 35 (10.3 cm):**
+  - (a) 269.5; (b), from its still fit, 251.0, which won;
+  - refine 166.2 after 24 steps (in `..._refine_35_short.json`), still going down at its last step, with the push at the
+    bottom of its range and the tongue's movement at its end.
+- I stopped the loop, which was running 35's checks, and widened those ranges too (WORKPLAN).
+  - The refine may now take up to 60 steps.
+  - 35's refine resumed from where it stopped: 164.5 by its fifth step.

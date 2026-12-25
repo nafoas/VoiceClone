@@ -477,3 +477,12 @@ Mouth 18 (30 minutes in all):
 **The ranges widened (Da Boss 12-25, "Widen the ranges"; WORKPLAN):** the refine's anatomy ranges are twice as wide
 in log. Mouth 18's refine with Step 7.2's ranges stays on record (`step8_climb_his_refine_18_narrow.json`, checks
 `..._checks_18_narrow.json`). It is refined again from where that one stopped, then checked again.
+
+| Rank | Mouth | Still, loud | (a) / (b) | Refined | Checked | Verdict |
+|---|---|---|---|---|---|---|
+| 1 | 18, wide ranges (9.10 cm) | 411.6 | (as above) | 215.8 | 227.6 | out |
+| 2 | 35 (10.24 cm → 10.28 cm) | 433.3 | 269.5 / **251.0** | 166.2 after 24 steps, still going down | (stopped) | refine continued |
+
+Mouth 18's unsteadiness with the wide ranges was again breath noise only. Mouth 35's first refine (24 steps) is kept as
+`step8_climb_his_refine_35_short.json`. It reached the bottom of the push's range and the end of the tongue's movement,
+which were then widened too (WORKPLAN, 12-25).

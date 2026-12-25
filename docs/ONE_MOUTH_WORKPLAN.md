@@ -652,6 +652,18 @@ Every one is a factor on the template, so the physics is the same at any of them
 numbers ended past Step 7.2's ranges, and which at the new ends. The starting mouths keep Step 7.2's spread. Mouth 18 is
 refined again from where its first refine stopped.
 
+Taken to every range a refine reached (12-25, the same decision): mouth 35's refine reached the bottom of the push's
+range (0.5×) and the end of the tongue's movement.
+- The folds' size, push and damping are also twice as wide in log, and the movements twice as wide.
+- The rest gap may now open to 0.08; folds closed at rest are still left out.
+- The polish uses the same ranges.
+- The refine may take up to 60 steps (was 24), so that it ends where it stops going down, not where its count runs out.
+  Mouth 35's refine was still going down at step 24.
+- **Not widened: the shape's widths.** At the end of their range (20× the template's area), mouth 18's widest part is
+  5.9 cm² across. A part that wide carries its first sideways mode at 7.5 kHz, inside his band (to 8 kHz). Wider, the
+  tube's one-dimensional sound would no longer hold there, so the physics would not be valid; going wider needs the 3D
+  tube. Brought to Da Boss.
+
 *Built in this order:*
 1. **The loudness measure** (`step8_folds.frame_flow`), checked: a still mouth's misfit with loudness kept must
    match `step8_loudness.py`'s reading.

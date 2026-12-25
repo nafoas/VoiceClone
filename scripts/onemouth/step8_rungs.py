@@ -76,13 +76,15 @@ class Climber:
         import step8_game as G
         import step8_refine_move as RM
         RANGE = RM.range_climb()                         # Da Boss 12-25, "Widen the ranges"
-        x_lo = np.r_[S.X_LO, sum((MV.MOVES[m]["lo"] for m in self.moves), [])]
-        x_hi = np.r_[S.X_HI, sum((MV.MOVES[m]["hi"] for m in self.moves), [])]
+        wide = np.r_[np.ones(9), np.full(nm, 2.0)]       # the movements twice as wide (12-25), as in the refine
+        x_lo = np.r_[S.X_LO, sum((MV.MOVES[m]["lo"] for m in self.moves), [])] * wide
+        x_hi = np.r_[S.X_HI, sum((MV.MOVES[m]["hi"] for m in self.moves), [])] * wide
         x_st = np.r_[S.X_STEP, sum((MV.MOVES[m]["step"] for m in self.moves), [])]
-        p_lo = np.r_[S.F_LO[1], S.F_LO[2], x_lo]; p_hi = np.r_[S.F_HI[1], S.F_HI[2], x_hi]
+        F_lo, F_hi = RM.fold_range_climb()                # the folds' ranges as in the refine (12-25)
+        p_lo = np.r_[F_lo[1], F_lo[2], x_lo]; p_hi = np.r_[F_hi[1], F_hi[2], x_hi]
         p_st = np.r_[S.F_STEP_FINE[1], S.F_STEP_FINE[2], x_st]
-        self.lo = np.r_[[RANGE[k][0] for k in SH], S.F_LO[0], S.F_LO[3], np.tile(p_lo, len(self.sts))]
-        self.hi = np.r_[[RANGE[k][1] for k in SH], S.F_HI[0], S.F_HI[3], np.tile(p_hi, len(self.sts))]
+        self.lo = np.r_[[RANGE[k][0] for k in SH], F_lo[0], F_lo[3], np.tile(p_lo, len(self.sts))]
+        self.hi = np.r_[[RANGE[k][1] for k in SH], F_hi[0], F_hi[3], np.tile(p_hi, len(self.sts))]
         self.steps = np.r_[G.A_STEP, S.F_STEP_FINE[0], S.F_STEP_FINE[3], np.tile(p_st, len(self.sts))]
 
     def sound(self, anat, st):
@@ -98,6 +100,9 @@ class Climber:
             snd = MV.MovingSound(self.model, t, st, S.widened(self.model, st), S.stiff_start(self.model, st),
                                  moves=self.moves)
             snd.guide = self.guides[st]
+            import step8_refine_move as RM
+            snd.F_lo, snd.F_hi = RM.fold_range_climb()       # the climb's ranges (12-25), the polish's too
+            snd.x_lo, snd.x_hi = RM.x_range_climb(snd)
             self._snd[key] = snd
         return self._snd[key]
 

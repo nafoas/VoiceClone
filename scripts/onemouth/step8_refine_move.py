@@ -46,6 +46,28 @@ def range_climb():
     return out
 
 
+def fold_range_climb():
+    """The folds' ranges for the refine (Da Boss 12-25, "Widen the ranges", taken to every range a refine reached:
+    mouth 35's push reached the bottom of its range): their size, push and damping twice as wide in log about each
+    centre; the rest gap 0-0.08 (folds closed at rest are left out: a regime the folds have not been tested in)."""
+    lo, hi = S.F_LO.copy(), S.F_HI.copy()
+    for i in (0, 1, 3):
+        c, h = (S.F_LO[i] + S.F_HI[i]) / 2, (S.F_HI[i] - S.F_LO[i]) / 2
+        lo[i], hi[i] = c - 2 * h, c + 2 * h
+    hi[2] = 2 * S.F_HI[2]
+    return lo, hi
+
+
+def x_range_climb(snd):
+    """The shape's and movements' ranges for the refine: the movements twice as wide (mouth 35's tongue reached the end
+    of its range); the shape's widths and soft palate as before (0.05-20x the template's areas; wider, a region would
+    be wide enough for the tube's one-dimensional sound to fail within his band: brought to Da Boss)."""
+    import step8_move as MV
+    lo = np.r_[S.X_LO, sum((MV.MOVES[m]["lo"] for m in snd.moves), [])] * np.r_[np.ones(9), np.full(snd.nm, 2.0)]
+    hi = np.r_[S.X_HI, sum((MV.MOVES[m]["hi"] for m in snd.moves), [])] * np.r_[np.ones(9), np.full(snd.nm, 2.0)]
+    return lo, hi
+
+
 def flows_across(items, fs=S.FS_SEARCH):
     """items: [(snd, x, F, start, shift, aim_start)], the sounds possibly different candidates. With the pool, every
     frame of every item side by side; each item's answer is what snd.flow_many([(x, F)], fs, start, [shift],
@@ -135,6 +157,8 @@ class Mouth:
             snd = MV.MovingSound(self.model, t, "6", S.widened(self.model, "6"), S.stiff_start(self.model, "6"),
                                  moves=self.moves)
             snd.guide = self.guide
+            snd.F_lo, snd.F_hi = fold_range_climb()          # the refine's ranges, the polish's too (full_lm)
+            snd.x_lo, snd.x_hi = x_range_climb(snd)
             self._snd[key] = snd
         return self._snd[key]
 
@@ -149,8 +173,10 @@ def refine_move(mouth, anat, F, x, states, iters=24, fs=S.FS_SEARCH, tol=0.003, 
     RANGE = range_climb()
     snd0 = mouth.sound(anat)
     nx = snd0.nx
-    lo = np.r_[[RANGE[k][0] for k in SH], S.F_LO, snd0.x_lo]
-    hi = np.r_[[RANGE[k][1] for k in SH], S.F_HI, snd0.x_hi]
+    F_lo, F_hi = fold_range_climb()
+    x_lo, x_hi = x_range_climb(snd0)
+    lo = np.r_[[RANGE[k][0] for k in SH], F_lo, x_lo]
+    hi = np.r_[[RANGE[k][1] for k in SH], F_hi, x_hi]
     steps = np.r_[G.A_STEP, S.F_STEP_FINE, snd0.x_step]
     keys = [("anat", i) for i in range(8)] + list(range(4 + nx))      # the guide's slope names (full_lm's for F, x)
     guide = mouth.guide if S.GUIDE else None
@@ -212,7 +238,7 @@ def refine_move(mouth, anat, F, x, states, iters=24, fs=S.FS_SEARCH, tol=0.003, 
     return cur
 
 
-def refine_and_judge(mode, cid, anat, F, x, states, moves, iters=24, log=print, ckpt=None):
+def refine_and_judge(mode, cid, anat, F, x, states, moves, iters=60, log=print, ckpt=None):
     """The refine, resumable from its last accepted step (ckpt: a pickle path), then judged at 176.4 kHz from its
     settled folds (with step8_game.judge_polish's polish near the line)."""
     import step8_game as G
@@ -243,10 +269,16 @@ def refine_and_judge(mode, cid, anat, F, x, states, moves, iters=24, log=print, 
     rng = range_climb()
     from step7_game_lf import SH
     edges = [k for k, v in zip(SH, a) if v <= rng[k][0] + 1e-9 or v >= rng[k][1] - 1e-9]
+    F_lo, F_hi = fold_range_climb(); x_lo, x_hi = x_range_climb(snd)
+    Fz, xz = np.asarray(pt["F"], float), np.asarray(pt["x"], float)
+    names = ["fold_size", "push", "rest_gap", "damping"]
+    edges += [n_ for n_, v, l_, h_ in zip(names, Fz, F_lo, F_hi) if v <= l_ + 1e-9 or v >= h_ - 1e-9]
+    xn = [f"width_{i + 1}" for i in range(8)] + ["velum"] + [f"move_{m}" for m in moves]
+    edges += [n_ for n_, v, l_, h_ in zip(xn, xz, x_lo, x_hi) if v <= l_ + 1e-9 or v >= h_ - 1e-9]
     from step7_game_lf import RANGE as R72
     past = [k for k, v in zip(SH, a) if v < R72[k][0] or v > R72[k][1]]     # outside Step 7.2's ranges (recorded)
     return dict(cid=cid, ok=True, anat=a.tolist(), F=np.asarray(pt["F"]).tolist(), x=np.asarray(pt["x"]).tolist(),
-                ranges="wide (12-25)", at_range_edges=edges, past_step72_ranges=past, moves=list(moves), tube_cm=float(TUBE_CM * np.exp(a[0])), hist=cur["hist"],
+                ranges="wide (12-25): anatomy, folds, movements", iters=iters, at_range_edges=edges, past_step72_ranges=past, moves=list(moves), tube_cm=float(TUBE_CM * np.exp(a[0])), hist=cur["hist"],
                 chi2_search=cur["chi2"], chi2=chi2, n=n, bound=bnd, within_bound=bool(chi2 is not None and chi2 <= bnd),
                 polished=pol, judge={k: v for k, v in J.items() if k != "L"}, states=pt["states"],
                 seconds=round(time.time() - t0))

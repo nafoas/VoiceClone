@@ -729,7 +729,8 @@ def full_lm(snd, cur, iters=12, free_F=True, log=None, tol=0.003, fs=FS_SEARCH, 
     nx = getattr(snd, "nx", 9)                 # a moving sound (step8_move) has more shape unknowns
     idx = ([0, 1, 2, 3] if free_F else []) + list(range(4, 4 + nx))
     steps = np.r_[F_STEP_FINE, getattr(snd, "x_step", X_STEP)]
-    lo = np.r_[F_LO, getattr(snd, "x_lo", X_LO)]; hi = np.r_[F_HI, getattr(snd, "x_hi", X_HI)]
+    lo = np.r_[getattr(snd, "F_lo", F_LO), getattr(snd, "x_lo", X_LO)]       # a sound may carry its own ranges
+    hi = np.r_[getattr(snd, "F_hi", F_HI), getattr(snd, "x_hi", X_HI)]       # (the climb's refine, 12-25)
     lam = lam0; need = True; small = 0
     guide = snd.guide if GUIDE else None
     fresh, nb, n_jac = False, 0, 0             # the slopes measured (not updated), updates since, slope passes

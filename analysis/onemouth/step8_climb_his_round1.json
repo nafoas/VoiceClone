@@ -16,5 +16,22 @@
   "moving": 258.81290057858365,
   "still_loud": 411.6138640006645,
   "note": "with Step 7.2's ranges (refine at two of their ends); refined again with the wide ranges"
+ },
+ "18": {
+  "cid": 18,
+  "refined": 215.7680360341964,
+  "bound": 147.26661530556788,
+  "checked": 227.6383807115878,
+  "steady": 215.75183727630812,
+  "unsteadiness": [
+   0.1,
+   2000.0,
+   -30.0
+  ],
+  "passes": false,
+  "tube_cm": 9.096416548167166,
+  "rank": 1,
+  "moving": 258.81290057858365,
+  "still_loud": 411.6138640006645
  }
 }
