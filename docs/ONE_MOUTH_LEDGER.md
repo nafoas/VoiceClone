@@ -391,3 +391,49 @@ unsteadiness fit and levels recheck use this render (`scripts/onemouth/step8_lea
 downhill together, every slope of every candidate side by side on the pool; checked to the last bit against one flow
 at a time). Found while building them: the still recheck told the steady renders apart by "no push turbulence", which
 would also take in a breath-only best; fixed (mouth 115's recheck, push 0.3, was not affected).
+
+### The movement test again, on the fakes remade with loudness kept (12-25, `step8_move_test.py`, `step8_move_loud_summary.py`)
+
+Decided by Da Boss 12-24 ("yes"): the movement test redone on fakes made with each frame's loudness kept, before his
+clip is played again. The same fakes, frames and searches as the first test (fitted on frames 0, 2, 4, 6; judged on 1,
+3, 5; the whole search with the movements free from the start, then one at a time; the nesting rule), one search at
+a time on all four processors (68 searches, 2 h 50 min; the first test took 18 CPU-hours). The one-at-a-time paths
+(held-back misfit), the movements kept by the margin of about 5:
+
+| Fake | Path, loudness kept | Kept | First test's kept |
+|---|---|---|---|
+| fake | none 35.0 → lips 35.0 → lips+tongue 36.3 → +push 36.9 → all four 37.0 | nothing | nothing |
+| still1 | none 43.8 → tongue 41.5 → lips+tongue 42.1 → +push 42.1 → all four 43.3 | nothing | nothing |
+| still2 | none 43.9 → lips 44.9 → push+lips 43.4 → +velum 44.2 → all four 47.0 | nothing | nothing |
+| movefake (lips +0.6, soft palate +0.08, push +0.2) | none 48.0 → **tongue 38.6** (−1.00) → tongue+velum 38.8 → +push 40.4 → all four 42.3 | **the tongue (wrong)** | nothing (too small to see) |
+| movefake2 (soft palate −0.1, lips +0.6, push +0.2) | none 74.5 → **push 44.4** (+0.32) → **push+velum 29.4** (+0.27, −0.100) → +lips 29.5 → all four 29.3 | **the push and the soft palate** | the soft palate |
+
+The chance spread (single movements on the three still fakes, against none): mean +0.5, spread 1.5, the best chance
+gain 2.3, the worst loss 2.3; three times the spread is still about 5.
+
+What it says:
+1. **No movement invented where none is**, as before.
+2. **The push is now found** on movefake2 (+0.27 of the true +0.2, and the soft palate −0.100 of −0.1), because the
+   push mainly changes loudness and loudness now counts. The lips stay unpinned at this size (+0.02 with all four).
+3. **On movefake the movement is now visible** (the held-back frames 48.0 with nothing moving against 38-42 with
+   movement), **but the one-at-a-time choice picks a stand-in:** the tongue alone predicts the frames between best
+   (38.6) while fitting its own frames far worse (58.4) than the true set (push, lips, soft palate: 28.4, found at
+   +0.23, +0.65, +0.11 of the true +0.2, +0.6, +0.08). The true set predicts the frames between at 42.6: 4.0 worse than
+   the tongue, about 2.6 times the chance spread, so the choice between near-equal single movements is partly chance.
+4. **With all four free (as the climb plays every mouth)** the fit finds the true movement on movefake: push +0.22,
+   lips +0.62, tongue −0.03, soft palate +0.11. On movefake2: push +0.29, lips +0.02, tongue +0.07, soft palate −0.094.
+
+So for the climb (all four free on every mouth, Da Boss 12-24) the movements are found. Which movements his ũ "shows"
+by the one-at-a-time rule is less certain than the first test suggested: the earlier his-clip choices (18's tongue,
+35's push, 51's lips, 0's push and soft palate) can be stand-ins for each other. **Brought to Da Boss; nothing
+changed.**
+
+### The moving refine's known-answer test (12-25, `step8_refine_move.py fake_test`)
+
+The loud fake's true mouth, its size moved +5 %, length +3 %, walls, nose and nostrils by 0.15, push +10 %, the four
+movements free: refined from 256.3 to 64.4 in 16 steps (6 min). The truth's own misfit is 84.5, so the refine reaches
+the noise floor and goes 20 below the truth by fitting the noise with its 25 extra unknowns (as expected). Size came
+back to +2.6 % (length −1.5 %), but the walls, nose and nostrils did not (wall mass −1.51 at its range's end, wall loss
+−1.02, nose +0.32, nostrils +0.32, sinuses −0.39), and the lips moved +0.58 on a fake where nothing moves. **The ũ
+alone does not pin the walls, nose and sinuses** (as Step 7 found: that is what the other sounds are for). The
+refine works as a downhill search; a mouth it moves within the ũ's own valley is checked again by every later rung.
