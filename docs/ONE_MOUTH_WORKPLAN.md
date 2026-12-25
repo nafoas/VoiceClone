@@ -664,6 +664,18 @@ range (0.5×) and the end of the tongue's movement.
   tube's one-dimensional sound would no longer hold there, so the physics would not be valid; going wider needs the 3D
   tube. Brought to Da Boss.
 
+**Decided by Da Boss, 12-25 ("Count it, and if it doesn't turn out well, then require a match"),** on mouth 35.
+- The check code passed mouth 35 at 113.2, but only on an unsteadiness far rougher than his: jitter 1.79 % against his
+  0.23 %, and 39.4 over his 6 statistics against the line of 16.4. That unsteadiness's own spread raised 74 of its
+  104 bars.
+- The pass is counted: sealed predictions, the ABX (8.3), then STOP for his go.
+- **If it doesn't turn out well at the ABX,** a match is required from then on, and mouth 35 is re-judged by it:
+  - a mouth's unsteadiness must match his, its 6 statistics within the line for 6 values, before its spread may raise
+    any bar;
+  - when the first grid has no match, a finer grid is tried before the mouth fails, so a coarse grid cannot eliminate
+    a mouth;
+  - then the climb goes on to rank 3 (mouth 40).
+
 *Built in this order:*
 1. **The loudness measure** (`step8_folds.frame_flow`), checked: a still mouth's misfit with loudness kept must
    match `step8_loudness.py`'s reading.

@@ -2037,3 +2037,53 @@ the tones are higher definition compared to before, like it's slowly becoming le
 textured bnuy mouth sound."** Predictions: much closer than the test mouth, right; still not quite him, right (the
 1 kHz part not named); the longer breath still "tones", right; "oo"-like, not said. Nothing adopted: candidate 18 is
 eliminated (402 against 147).
+
+## onemouth5.wav (2026-12-25 morning: the ABX on the climb's first ũ pass, mouth 35; WORKPLAN 8.3; nothing adopted)
+Mouth 35 of round 1 (a 10.17 cm tube; its own folds, shape and four movements across the ũ, refined).
+- **How it passed:** the check code passed it at 113.2 against the bound of 147.3, and Da Boss counted that ("Count
+  it"). Its steady misfit is 164.5, over the line. The pass came from its unsteadiness's own spread raising 74 bars.
+- **Its unsteadiness**, as its checks chose it, is push turbulence at 1.0 of the jet's pressure, to 0.5 kHz:
+  - jitter 1.79 % (his 0.23 %), shimmer 0.79 dB (his 0.15).
+  - This render is seed 5, the first of its level renders.
+
+**Pieces** (0.6 s of silence between, 1.2 s between sections):
+1. A, his clip.
+2. B, his clip with mouth 35's ũ in place of his:
+   - his 0.61-0.73 s is replaced, cut at the upward zero crossings nearest both ends;
+   - the mouth's ũ is 116.4 ms against his 117.9 ms;
+   - the ũ is as the mouth made it, with no room, no background and one gain to his ũ's loudness.
+3. X1 to X6, each A or B (the key is below).
+4. His ũ in its word (0.56-0.78 s), then the same with mouth 35's ũ in place.
+5. His ũ alone; mouth 35's ũ alone, with its unsteadiness; mouth 35's ũ alone, steady.
+6. The timing within a cycle (8.3, as in onemouth3):
+   - his cycle at the middle of his ũ, repeated 32 times;
+   - his cycle's harmonic levels with mouth 35's timing within the cycle (its steady cycle at the same instant), 32
+     times.
+
+Nothing else is done to any sound. His clip is used only as the test.
+
+**Measured before the file was made:**
+- Energy above 2 kHz: his ũ −33.9 dB; mouth 35 −32.6 dB with its unsteadiness, −31.4 dB steady. (Candidate 18 in
+  onemouth4 was −31.2 dB.)
+- The cycle timing against his:
+  - after the best shift, the correlation with his own cycle is 0.984 (onemouth3's test mouth: 0.969);
+  - peak over RMS is 1.75 (his 1.77; the test mouth 1.86).
+
+Made by:
+- `python scripts/onemouth/step8_listen5.py measure`
+- then `python scripts/onemouth/step8_listen5.py make`
+
+**Sealed predictions (written 05:52 UTC, before the file is made):**
+- He picks X right in at least 5 of the 6 (~70 %): its steady misfit is over the line, and its unsteadiness is 8× his
+  jitter.
+- Mouth 35's ũ is heard as rougher than his: gravelly, hoarse or buzzy (~60 %).
+- Its tone colour is heard as closer to his than onemouth4's candidate 18 (~65 %): the misfit is 164.5 against 402,
+  and it is about as dark.
+- The joins are heard: a click, or the room's background stopping for the 0.12 s (~50 %).
+- Its steady ũ alone is still heard as "tones", but higher definition than onemouth4 (~55 %).
+- The two timing pieces are heard as alike (~65 %).
+- No squeak (~75 %).
+- Overall, it does not turn out well: he hears B's ũ as not him (~65 %). By Da Boss's rule, a match is then required,
+  and mouth 35 is re-judged by it.
+
+Answer key (blind for him; written here before he listens): X1 = B, X2 = B, X3 = A, X4 = A, X5 = B, X6 = A.
