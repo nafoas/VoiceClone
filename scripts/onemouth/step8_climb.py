@@ -11,7 +11,8 @@ Round 1, best first (the workplan's "Round 1, best first"):
 Each mouth's result is one line of out/onemouth/step8_climb_<mode>.jsonl, written as soon as it is done (a restart
 loses at most the mouth being played), its settled folds beside it in step8_climb_raw/.
 
-    python scripts/onemouth/step8_climb.py round1 his [max_mouths]
+    python scripts/onemouth/step8_climb.py round1 his [max_mouths]   (play the next mouths of the ranking)
+    python scripts/onemouth/step8_climb.py loop his                  (play, refine, check, one mouth at a time, to a pass)
 """
 import json
 import os
@@ -108,10 +109,6 @@ def round1(mode, max_mouths=None):
     S.use_pool(4)
     jl = SCR / f"step8_climb_{mode}.jsonl"
     done = {json.loads(l)["cid"]: json.loads(l) for l in open(jl) if l.strip()} if jl.exists() else {}
-    for r in done.values():
-        if r.get("within_bound"):
-            log(f"mouth {r['cid']} is already within the bound ({r['chi2']:.1f}): its checks come next")
-            return
     played = 0
     for row in rank["ranking"]:
         cid = row["cid"]
@@ -129,12 +126,65 @@ def round1(mode, max_mouths=None):
             fh.write(json.dumps(out, default=float) + "\n")
         played += 1
         log(f"mouth {cid}: {out['chi2']} against the bound {out['bound']:.1f} ({out['which']}); {out['seconds']} s")
-        if out["within_bound"]:
-            log(f"mouth {cid} is within the bound: the climb stops for its checks (refine, unsteadiness, levels)")
-            break
     S.POOL.close()
+
+
+def verdict(mode, cid):
+    """A played mouth's round-1 verdict, once its own checks are done: it passes when its refined ũ, with its
+    unsteadiness fitted, is within the bound with each bar raised to its own spread (step8_leader_checks)."""
+    rf = OUT / f"step8_climb_{mode}_refine_{cid}.json"
+    ck = OUT / f"step8_climb_{mode}_checks_{cid}.json"
+    if not (rf.exists() and ck.exists()):
+        return None
+    r, c = json.loads(rf.read_text()), json.loads(ck.read_text())
+    return dict(cid=cid, refined=r.get("chi2"), bound=c["bound"], checked=c["chi2_unsteady_bars_raised"],
+                steady=c["chi2_steady"], unsteadiness=c["chosen"], passes=bool(c["passes"]), tube_cm=r.get("tube_cm"))
+
+
+def loop(mode):
+    """Round 1, best first, one mouth at a time (each stage its own process, all four processors): the next mouth in
+    the ranking played with the four movements, refined, checked; the first that passes is the first climber, and
+    the climb stops there (the first ũ pass: sealed predictions, the ABX, then Da Boss's go)."""
+    import subprocess
+    py = sys.executable
+    rank = json.loads((OUT / "step8_rejudge_loud.json").read_text())["ranking"]
+    jl = SCR / f"step8_climb_{mode}.jsonl"
+    for row in rank:
+        cid = row["cid"]
+        done = {json.loads(l)["cid"]: json.loads(l) for l in open(jl) if l.strip()} if jl.exists() else {}
+        if cid not in done:
+            subprocess.run([py, str(ROOT / "scripts/onemouth/step8_climb.py"), "round1", mode, "1"], check=False)
+            done = {json.loads(l)["cid"]: json.loads(l) for l in open(jl) if l.strip()}
+        if cid not in done or done[cid].get("which") is None:
+            log(f"mouth {cid}: no moving fit sang; out of round 1 (both fits failed)")
+            continue
+        if not (OUT / f"step8_climb_{mode}_refine_{cid}.json").exists():
+            with open(SCR / f"step8_climb_{mode}_refine_{cid}.log", "w") as fh:
+                subprocess.run([py, str(ROOT / "scripts/onemouth/step8_refine_move.py"), "climb", mode, str(cid)],
+                               stdout=fh, stderr=subprocess.STDOUT, check=False)
+        if not (OUT / f"step8_climb_{mode}_checks_{cid}.json").exists():
+            with open(SCR / f"step8_climb_{mode}_checks_{cid}.log", "w") as fh:
+                subprocess.run([py, str(ROOT / "scripts/onemouth/step8_leader_checks.py"), mode, str(cid)],
+                               stdout=fh, stderr=subprocess.STDOUT, check=False)
+        v = verdict(mode, cid)
+        if v is None:
+            log(f"mouth {cid}: its refine or checks did not finish; see its logs")
+            continue
+        rec = OUT / f"step8_climb_{mode}_round1.json"
+        R = json.loads(rec.read_text()) if rec.exists() else {}
+        R[str(cid)] = dict(v, rank=row["rank"], moving=done[cid]["chi2"], still_loud=row["chi2"])
+        rec.write_text(json.dumps(R, indent=1, default=float))
+        log(f"mouth {cid}: refined {v['refined']}, checked {v['checked']:.1f} against {v['bound']:.1f}: "
+            + ("PASSES round 1" if v["passes"] else "out"))
+        if v["passes"]:
+            log(f"mouth {cid} is the first climber: the climb stops for the sealed predictions, the ABX and Da Boss's go")
+            return cid
+    log("no mouth of the ranking passes round 1: to Da Boss (nothing is loosened)")
+    return None
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "round1":
         round1(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else None)
+    elif sys.argv[1] == "loop":
+        loop(sys.argv[2])
