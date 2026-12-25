@@ -2039,3 +2039,12 @@ computations on mouth 18 with the old code and the new:
 - I stopped the loop, which was running 35's checks, and widened those ranges too (WORKPLAN).
   - The refine may now take up to 60 steps.
   - 35's refine resumed from where it stopped: 164.5 by its fifth step.
+
+**12-25 05:48 UTC. Mouth 35: the check code passed it (113.2), but the pass is not counted; brought to Da Boss.**
+- Its refine converged at 164.5, with nothing at a range's end.
+- **What the checks did:**
+  - they chose the unsteadiness grid's roughest setting, at 8× his jitter and 5× his shimmer;
+  - its own spread raised 74 of the 104 bars, and the misfit fell from 164.5 to 113.2.
+- The plan says the unsteadiness is set to match his. The code never checked a match.
+- A finer grid (33 more settings) found no setting within the line for his 6 values: the best is 90.9 against 16.4.
+- **The loop has stopped.** No sealed predictions and no ABX until Da Boss decides.

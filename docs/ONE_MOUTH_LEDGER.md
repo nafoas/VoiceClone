@@ -502,3 +502,15 @@ which were then widened too (WORKPLAN, 12-25).
 - **So it is not counted as a pass:** no sealed predictions and no ABX yet. Brought to Da Boss.
 - A finer grid on mouth 35 (push 0.01-0.05, breath noise to −14 dB) is a diagnostic only:
   `step8_climb_his_unsteady_fine_35.json`.
+
+**The finer unsteadiness grid on mouth 35 (diagnostic; `step8_climb_his_unsteady_fine_35.json`):**
+- 33 more settings: push turbulence 0.01 to 0.05 of the jet's pressure, to 0.5 or 2 kHz, with breath noise from none to
+  −18 dB, plus breath noise alone at −26, −18 and −14 dB.
+- None matches his. The best, breath noise at −18 dB, gives 90.9 over his 6 values (the line is 16.4).
+  - jitter 0.16 % (his 0.23); shimmer 0.08 dB (his 0.15);
+  - frame unsteadiness 0.24 / 0.99 / 2.24 / 3.49 dB (his 0.56 / 1.73 / 3.24 / 3.58).
+- **Mouth 35's ũ is either too steady or far too rough:**
+  - any push turbulence strong enough to give his frame unsteadiness below 2 kHz gives 3-8× his jitter;
+  - anything gentler leaves it steadier than him.
+- His clip pairs low jitter with large frame-to-frame unsteadiness below 2 kHz. Mouth 18 came close to that pairing
+  (15.9 over the 6, within the line).
