@@ -2092,3 +2092,20 @@ Answer key (blind for him; written here before he listens): X1 = B, X2 = B, X3 =
 onemouth5's section 5, cut from that file sample for sample at the same scale, then played twice (1.2 s apart):
 his ũ alone; mouth 35's ũ alone, with its unsteadiness; mouth 35's ũ alone, steady. Nothing new, so it has no new
 predictions (onemouth5's still hold). Made by `python scripts/onemouth/step8_listen5.py part5`.
+
+**Da Boss's verdict (12-25): "It sounds rough and tonally, but it is leaps and bounds better than all the previous
+iterations of this project. The tones are getting richer, more bnuy, and are slowly forming into a shape that is
+reminiscent of a little bun."**
+
+The predictions against it:
+- Picks X right in 5 of 6: not answered (no picks given).
+- Rougher than his: **right** ("rough"). This is the unsteadiness its checks chose, 8× his jitter.
+- Tone colour closer than onemouth4's candidate 18: **right**, and more than predicted: "leaps and bounds better than
+  all the previous iterations".
+- The joins heard: not said.
+- The steady ũ still "tones", but higher definition: **right** in substance ("tonally", "the tones are getting richer").
+- The timing pieces alike: not said.
+- No squeak: not said (no squeak named).
+- Overall not him: **right** in part. Rough and tonal, but "reminiscent of a little bun".
+
+Nothing adopted. The climb waits for his go.

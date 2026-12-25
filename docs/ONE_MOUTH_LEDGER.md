@@ -514,3 +514,10 @@ which were then widened too (WORKPLAN, 12-25).
   - anything gentler leaves it steadier than him.
 - His clip pairs low jitter with large frame-to-frame unsteadiness below 2 kHz. Mouth 18 came close to that pairing
   (15.9 over the 6, within the line).
+
+**The ABX on mouth 35 (onemouth5.wav, 12-25).** Da Boss: "It sounds rough and tonally, but it is leaps and bounds
+better than all the previous iterations of this project. The tones are getting richer, more bnuy, and are slowly
+forming into a shape that is reminiscent of a little bun."
+- The roughness he hears is what the numbers flagged: its unsteadiness is 8× his jitter and 5× his shimmer.
+- Its tone colour (steady misfit 164.5, the nearest yet) is heard as the best so far.
+- The climb waits for his go: mouth 35 climbs, or a match is required and the climb goes on to mouth 40.

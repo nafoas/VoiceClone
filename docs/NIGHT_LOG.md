@@ -2048,3 +2048,7 @@ computations on mouth 18 with the old code and the new:
 - The plan says the unsteadiness is set to match his. The code never checked a match.
 - A finer grid (33 more settings) found no setting within the line for his 6 values: the best is 90.9 against 16.4.
 - **The loop has stopped.** No sealed predictions and no ABX until Da Boss decides.
+
+**12-25 22:20 UTC. The ABX on mouth 35 (onemouth5.wav): "rough and tonally, but leaps and bounds better than all the
+previous iterations".** Da Boss's words are in the archive README, with the predictions scored. The climb waits for
+his go.
