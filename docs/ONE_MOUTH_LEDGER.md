@@ -437,3 +437,19 @@ back to +2.6 % (length −1.5 %), but the walls, nose and nostrils did not (wall
 −1.02, nose +0.32, nostrils +0.32, sinuses −0.39), and the lips moved +0.58 on a fake where nothing moves. **The ũ
 alone does not pin the walls, nose and sinuses** (as Step 7 found: that is what the other sounds are for). The
 refine works as a downhill search; a mouth it moves within the ũ's own valley is checked again by every later rung.
+
+### The leader's checks' known-answer test (12-25, `step8_leader_checks.py fake_truth`)
+
+The loud fake's true mouth (the four movements free, at zero), its unsteadiness made known (push turbulence 0.3 to
+500 Hz, breath −30 dB, as step8_round1's fake test): the unsteadiness fit, rendered moving in one piece, **chose the
+true setting** (0.3, 500, −30; confirmed with 8 more renders at 1.4, the next 9.7). The levels recheck: steady 85.0,
+with the unsteadiness 89.9 in his bars, 89.8 with each bar raised to the renders' own spread (one bar raised), bound
+147.3: **passes**. 13 minutes on all four processors.
+
+### Round 2's fake (12-25, `step8_rungs.py make_fake2`)
+
+The loud fake's mouth (its anatomy, fold size and damping) saying his four iː's (stretches 8, 11, 14, 17; 16, 11, 16 and
+24 frames; 1242 values): one iː shape (the template's widths 1.3 dB rms off), each stretch's own push (1.3× the
+ledger's, spread 0.1), the fake's rest gap; the last iː moving (lips +0.3, push +0.15). Made by the 64-point folds at
+176.4 kHz from cold, settled once more, noise at his plain bars (2.4 min). The truth's own misfit in the widened bars:
+252.6, 112.2, 243.0, 262.6 (870.4 in all; rung 2's bound 1391.5).
