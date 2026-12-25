@@ -2087,3 +2087,8 @@ Made by:
   and mouth 35 is re-judged by it.
 
 Answer key (blind for him; written here before he listens): X1 = B, X2 = B, X3 = A, X4 = A, X5 = B, X6 = A.
+
+### onemouth5_part5.wav (Da Boss 12-25, "may I hear 5 again?")
+onemouth5's section 5, cut from that file sample for sample at the same scale, then played twice (1.2 s apart):
+his ũ alone; mouth 35's ũ alone, with its unsteadiness; mouth 35's ũ alone, steady. Nothing new, so it has no new
+predictions (onemouth5's still hold). Made by `python scripts/onemouth/step8_listen5.py part5`.

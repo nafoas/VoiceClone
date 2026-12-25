@@ -115,7 +115,7 @@ def measure():
     print(json.dumps(info, indent=1))
 
 
-def make():
+def make(part5=False):
     x, sr, _ = C.load()
     z = np.load(PARTS)
     i0, i1, lvl = int(z["i0"]), int(z["i1"]), float(z["lvl"])
@@ -132,10 +132,19 @@ def make():
         + [word_his, gap, word_b, sec, g(z["his"]), gap, mu, gap, ms, sec, reps(z["cA"]), gap, reps(z["cB"])]
     y = np.concatenate(pieces)
     y *= 0.9 / np.max(np.abs(y))
+    if part5:              # Da Boss 12-25, "may I hear 5 again?": the ũ alone (his; mouth 35's unsteady; steady),
+        n_pre = sum(len(q) for q in pieces[:20])          # cut from the same file at the same scale, played twice
+        sec5 = y[n_pre:n_pre + sum(len(q) for q in pieces[20:25])]
+        assert pieces[19] is sec and pieces[25] is sec and pieces[22] is mu and pieces[24] is ms
+        y5 = np.concatenate([sec5, sec, sec5])
+        out = ROOT / "reference/archive/onemouth5_part5.wav"
+        sf.write(out, y5.astype(np.float32), sr, subtype="PCM_16")
+        print("written", out, round(len(y5) / sr, 2), "s")
+        return
     out = ROOT / "reference/archive/onemouth5.wav"
     sf.write(out, y.astype(np.float32), sr, subtype="PCM_16")
     print("written", out, round(len(y) / sr, 2), "s; key", "".join(KEY), "finite", bool(np.all(np.isfinite(y))))
 
 
 if __name__ == "__main__":
-    {"measure": measure, "make": make}[sys.argv[1]]()
+    {"measure": measure, "make": make, "part5": lambda: make(True)}[sys.argv[1]]()
