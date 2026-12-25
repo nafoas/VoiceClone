@@ -453,3 +453,23 @@ The loud fake's mouth (its anatomy, fold size and damping) saying his four iː's
 ledger's, spread 0.1), the fake's rest gap; the last iː moving (lips +0.3, push +0.15). Made by the 64-point folds at
 176.4 kHz from cold, settled once more, noise at his plain bars (2.4 min). The truth's own misfit in the widened bars:
 252.6, 112.2, 243.0, 262.6 (870.4 in all; rung 2's bound 1391.5).
+
+### The climb's round 1 on his clip, best first (from 12-25 02:47 UTC; `step8_climb.py loop his`, `step8_climb_his_round1.json`)
+
+One mouth at a time on all four processors: (a) the whole search with the four movements free from the game's
+starts, (b) a fit from its still result, the better at 176.4 kHz; then its refine (anatomy, folds, shape and
+movements together), its unsteadiness fitted to his, its levels rechecked with each bar raised to its own spread.
+Bound 147.3 (104 values).
+
+| Rank | Mouth | Still, loud | (a) / (b) | Refined | Checked | Verdict |
+|---|---|---|---|---|---|---|
+| 1 | 18 (8.87 cm → 8.98 cm) | 411.6 | **258.8** / 745.2 | 227.7 | 224.1 | out |
+
+Mouth 18 (30 minutes in all):
+- Its movements: tongue back −1.08, lips −0.28, push +0.02, soft palate −0.05.
+- The refine took it from 300.5 to 225.5 at the search's rate, and the polish to 227.7 at the judge's rate. It took
+  two of the anatomy's numbers to the ends of the search's ranges: the tube's length to 0.8× (the shortest allowed)
+  and the sinuses to 4.5× (the largest). **The best mouth near 18 may lie outside the ranges.** The ranges are the
+  search's settings from Step 7.2, not his; brought to Da Boss.
+- Its unsteadiness: breath noise at −30 dB, no push turbulence (15.9 over his 6 statistics). That raised 5 bars
+  (spread 1.8-2.1 dB above 2 kHz) and moved the levels by under 0.1 dB.
