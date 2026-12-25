@@ -2008,7 +2008,7 @@ computations on mouth 18 with the old code and the new:
   with the four movements, (a) then (b), then its refine, unsteadiness and levels recheck
   (`out/onemouth/step8_climb_r1_chain.sh`).
 
-**12-25 03:20 UTC. Round 1's leader, mouth 18: out (224.1 against 147.3).**
+**12-25 03:18 UTC. Round 1's leader, mouth 18: out (224.1 against 147.3).**
 - The whole search with the four movements reached 258.8, against 411.6 still.
 - The fit from its still result got lost (745.2).
 - The refine reached 227.7, with the tube's length and the sinuses at the ends of the search's ranges.
