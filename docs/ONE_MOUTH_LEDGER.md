@@ -580,3 +580,23 @@ stretch):
 **A fix found here:** the iː's were first read at the ũ's place in the clip (silence) and at the ũ's level, because
 two helpers assumed the ũ. They now read each stretch in its own segment, at his level there. Nothing on the ũ
 changed (checked again after the fix).
+
+### Mouth 35 on rung 2 of his clip, first try (12-26; `out/onemouth/step8_climb2_his_35_first.log`)
+
+| | Starts tried | Result |
+|---|---|---|
+| iː 8 (16 frames, f0 262-268 Hz) | 17649 from the ũ's push and gap; 17341 from the ledger's | the better start moved downhill: **2544.6** (bound for its 338 values about 416) |
+| iː 11 (11 frames, f0 371-392 Hz, his highest) | both | **silent**: the folds would not start, even pushed 1.3×, 1.6× and 2× |
+
+**The rule wasn't fully followed:** each new sound had been fitted only from its better start, with no space-filling
+starts when every start was silent. The climb's rule is that a mouth is out only after its fit from its parent's
+result and its fit from the game's own starts both fail. Round 1 gives every candidate both:
+- the game's starts;
+- space-filling fold settings when it is silent at all of them.
+
+**Fixed (`step8_rungs.play_new`)**:
+- every start that sings is now fitted on its own, and the better fit is kept;
+- when every start is silent, up to 16 space-filling (push, rest gap) points are tried, as `step8_folds.search` does.
+
+The first attempts are kept as `his_r2_35_{8,11}_first.pkl`. Mouth 35's iː's are replayed with the fix. The fake's
+rung 2 had passed with the narrower version; the fix only adds fits.
