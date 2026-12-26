@@ -358,6 +358,17 @@ def summarize(frames, marks, x, sr, a, b, edge=0.02):
     return dict(frames=len(fr), f0=f0, jitter_pct=jit, shimmer_dB=shim, unsteadiness_db=by)
 
 
+def his_stats(st):
+    """Stretch st of his clip read by the same summary (Step 1's frames and marks of his clip); his_u for st 6."""
+    from prince_voice.onemouth import clip as C
+    z = np.load(OUT / "step1_clip.npz")
+    x, sr, _ = C.load()
+    lab, a, b = C.SEGMENTS[int(st)]
+    frames = [dict(t=z["t"][j], f=z["f"][j], K=int(z["K"][j]), amp=z["amp"][j], floor=z["floor"][j])
+              for j in np.where(z["seg"] == int(st))[0]]
+    return summarize(frames, z["marks_praat"], x, sr, a, b, edge=0.0)
+
+
 def his_u():
     """His ũ read by the same summary (Step 1's frames and marks of his clip)."""
     from prince_voice.onemouth import clip as C

@@ -676,6 +676,22 @@ range (0.5×) and the end of the tongue's movement.
     a mouth;
   - then the climb goes on to rank 3 (mouth 40).
 
+**Decided by Da Boss, 12-26 ("Climb with mouth 35"),** after onemouth5 ("It sounds rough and tonally, but it is leaps
+and bounds better than all the previous iterations of this project"): mouth 35 is the first climber, as it is, with
+the checks as they are (no match required).
+- Rung 2 (the four iː's) is tried on the fake first: the fake's true mouth must pass it, its four iː's coming out as
+  one shape (8.7).
+- **Each rung's checks are made for every sound of the rungs climbed** (`step8_rung_checks.py`), as the ũ's were:
+  - each stretch's unsteadiness fitted to his same stretch's jitter, shimmer and frame unsteadiness;
+  - its levels rechecked with each bar raised to its own spread;
+  - each sound gets its own unsteadiness setting, as it has its own push and rest gap. Whether one setting would do
+    for every sound is recorded beside it.
+  - A rung passes when its stretches' checked misfits, summed, are within the bound for their values together. The
+    ũ (rung 1) is checked again after the joint refine.
+  - The module is first checked against `step8_leader_checks` on mouth 35's ũ, number for number.
+- If mouth 35 fails rung 2, its slight variations and the falling back (above) come next. Those are built only then,
+  and reported first.
+
 *Built in this order:*
 1. **The loudness measure** (`step8_folds.frame_flow`), checked: a still mouth's misfit with loudness kept must
    match `step8_loudness.py`'s reading.

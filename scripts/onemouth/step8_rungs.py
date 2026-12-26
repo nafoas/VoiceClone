@@ -359,7 +359,7 @@ def describe(cl, cur):
                 fold_damping=float(np.exp(cur["z"][9])), stretches=out)
 
 
-def rung2(mode, src, iters=24, name="r2", log=print):
+def rung2(mode, src, iters=40, name="r2", log=print, iters_joint=60):
     """Rung 2 for a mouth that passed rung 1 (src: its anatomy, folds F, ũ shape and movements x, the ũ's settled folds):
     each iː found for it from two starts (its ũ's push and rest gap; the ledger's), every other unknown held; then the
     whole mouth moved downhill on rungs 1 and 2 together (one anatomy: the anatomy, the folds' build and every sound's
@@ -378,14 +378,16 @@ def rung2(mode, src, iters=24, name="r2", log=print):
     starts = [(F_u[1], F_u[2]), (S.F_LEDGER[1], S.F_LEDGER[2])]
     for st in RUNGS[2]:
         f = raw / f"{mode}_{name}_{st}.pkl"
-        if f.exists():
+        kept = f.exists()
+        if kept:
             p = pickle.loads(f.read_bytes())
         else:
             p = play_new(cl, z, st, starts, iters, log=None)
             f.write_bytes(pickle.dumps(p))
         new[st] = dict(ok=p.get("ok"), tried=p.get("tried"), chi2_start=p.get("chi2_start"),
                        chi2=p.get("chi2"), hist=p.get("hist"))
-        log(f"{name}: iː {st} found: {p.get('chi2')} (from {p.get('chi2_start')}) ({time.time() - t0:.0f} s)")
+        log(f"{name}: iː {st} {'kept' if kept else 'found'}: {p.get('chi2')} (from {p.get('chi2_start')}) "
+            f"({time.time() - t0:.0f} s)")
         if not p.get("ok"):
             return dict(ok=False, why=f"iː {st} silent", new=new, seconds=round(time.time() - t0))
         pts.append(p)
@@ -402,7 +404,7 @@ def rung2(mode, src, iters=24, name="r2", log=print):
     def checkpoint(cc, lam, it):
         ck.write_bytes(pickle.dumps(dict(cur=cc, lam=lam)))
 
-    cur = lm(cl, cur, list(range(cl.n)), iters=iters, lam0=lam0, log=log, checkpoint=checkpoint)
+    cur = lm(cl, cur, list(range(cl.n)), iters=iters_joint, lam0=lam0, log=log, checkpoint=checkpoint)
     J = judge(cl, cur)
     log(f"{name}: after the joint refine: {json.dumps({k: (round(v['chi2'], 1) if v['chi2'] else None, round(v['bound'], 1) if v['bound'] else None) for k, v in J['rungs'].items()})}")
     (raw / f"{mode}_{name}_final.pkl").write_bytes(pickle.dumps(cur))
@@ -434,8 +436,25 @@ def fake2_test(which="truth"):
     S.POOL.close()
 
 
+def climb2(mode, cid):
+    """Rung 2 for round 1's climber (Da Boss 12-26, "Climb with mouth 35"): its refined anatomy, folds, ũ shape and
+    movements, and its ũ's settled folds, from step8_refine_move's record."""
+    import pickle
+    S.use_pool(4)
+    r = json.loads((OUT / f"step8_climb_{mode}_refine_{cid}.json").read_text())
+    stf = SCR / f"step8_climb_raw/{mode}_r1_{cid}_refined_states.pkl"
+    src = dict(anat=r["anat"], F=r["F"], x=r["x"], states=pickle.loads(stf.read_bytes()) if stf.exists() else None)
+    out = rung2(mode, src, name=f"r2_{cid}")
+    out["cid"] = cid
+    (OUT / f"step8_climb_{mode}_r2_{cid}.json").write_text(json.dumps(out, indent=1, default=float))
+    print(json.dumps(dict(passes_unchecked=out.get("passes"), seconds=out.get("seconds")), default=float), flush=True)
+    S.POOL.close()
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "make_fake2":
+    if sys.argv[1] == "climb2":
+        climb2(sys.argv[2], int(sys.argv[3]))
+    elif sys.argv[1] == "make_fake2":
         make_fake2()
     elif sys.argv[1] == "fake2_test":
         fake2_test(sys.argv[2] if len(sys.argv) > 2 else "truth")

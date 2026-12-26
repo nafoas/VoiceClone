@@ -255,17 +255,22 @@ class MovingSurvivor:
     """A survivor of round 1 replayed with movement (its anatomy, folds, ũ shape and movements), ready to render its
     ũ along his pitch; the same interface as step8_irregular.Survivor."""
 
-    def __init__(self, mode, anat, F, x, moves, start=None):
+    def __init__(self, mode, anat, F, x, moves, start=None, st="6", model=None):
+        """st: the stretch of his clip (the climb's rungs, 12-26; the ũ by default); model: (model, theta) in place
+        of step8_game._model(mode) (round 2's fake, whose iː's are step8_rungs.model_for's)."""
         import step8_folds as S
         import step8_game as G
         import step8_move as MV
         from step7_game_lf import SH
-        self.model, th = G._model(mode)
+        from prince_voice.onemouth import clip as C
+        self.model, th = G._model(mode) if model is None else model
+        self.st = st
+        self.seg = tuple(C.SEGMENTS[int(st)][1:])
         self.th = th.copy()
         for k, v in zip(SH, anat):
             self.th.shared[k] = float(v)
         self.F, self.x = np.asarray(F, float), np.asarray(x, float)
-        self.snd = MV.MovingSound(self.model, self.th, "6", S.widened(self.model, "6"), S.stiff_start(self.model, "6"),
+        self.snd = MV.MovingSound(self.model, self.th, st, S.widened(self.model, st), S.stiff_start(self.model, st),
                                   moves=tuple(moves))
         snd = self.snd
         r = snd.flow(self.x, self.F, S.FS_JUDGE, start=start)
@@ -279,7 +284,7 @@ class MovingSurvivor:
                     if r is not None:
                         break
         r = snd.flow(self.x, self.F, S.FS_JUDGE, start=r[1])
-        self.frames = self.model.data["6"]["frames"]
+        self.frames = self.model.data[st]["frames"]
         self.states0 = r[1][0][0]
         self.stiffs = np.array([st[1] for st in r[1]])
         self.L = r[0]
@@ -295,8 +300,8 @@ class MovingSurvivor:
 
     def render(self, turb, asp_db, seed, t_a=None, t_b=None):
         import step8_irregular as I
-        t_a = I.U_SEG[0] - 0.05 if t_a is None else t_a
-        t_b = I.U_SEG[1] + 0.05 if t_b is None else t_b
+        t_a = self.seg[0] - 0.05 if t_a is None else t_a        # self.seg: I.U_SEG for the ũ
+        t_b = self.seg[1] + 0.05 if t_b is None else t_b
         return render_moving(self, t_a, t_b, turb=turb, asp_db=asp_db, seed=seed)
 
     def stats(self, turb, asp_db, seeds, chain=True):
