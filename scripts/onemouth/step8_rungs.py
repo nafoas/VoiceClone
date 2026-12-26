@@ -267,27 +267,52 @@ def judge(cl, cur):
     return dict(stretches=out, rungs=rungs)
 
 
-def play_new(cl, z, st, starts, iters=24, log=None, shape=None):
+def play_new(cl, z, st, starts, iters=24, log=None, shape=None, n_spread=16):
     """A new stretch for the mouth at z (its shared part and earlier sounds held, as the climb's rule: "the new sound's
-    shape, folds and movement are found for it"): each start (log push, rest gap) with the template's shape for
-    the sound (or `shape`) and no movement is tried; the best that sings is moved downhill in that stretch's own
-    unknowns. Returns its point (only this stretch scored)."""
+    shape, folds and movement are found for it"), with the template's shape for the sound (or `shape`) and no
+    movement. As round 1 (the climb's rule: a mouth is out only after its fit from its parent's result and its fit
+    from the game's own starts both fail): every start (log push, rest gap) that sings is moved downhill in that
+    stretch's own unknowns, each on its own, and the better kept; if none sings, space-filling (push, rest gap) points
+    are tried, as step8_folds.search's sobol_folds (until 4 more after the first that sings), and the best moved
+    downhill. Returns its point (only this stretch scored), with every fit tried."""
+    from scipy.stats import qmc
     b = cl.block(st)
     x0 = np.r_[np.zeros(8), cl.th.shapes[cl.model.data[st]["shape"]]["velum"]] if shape is None else np.asarray(shape)
-    best, tried = None, []
-    for lp, gap in starts:
+
+    def at(lp, gap):
         zz = np.asarray(z, float).copy()
         zz[b[0]], zz[b[1]] = lp, gap
         zz[b[2]:b[2] + 9] = x0; zz[b[11]:b[-1] + 1] = 0.0
-        p = start_point(cl, zz, sts=[st])
-        tried.append(dict(push=float(lp), gap=float(gap), chi2=p.get("chi2"), kicks=p.get("kicks")))
-        if p.get("ok") and (best is None or p["chi2"] < best["chi2"]):
-            best = p
-    if best is None:
+        return zz
+
+    tried, singing = [], []
+    for lp, gap in starts:
+        p = start_point(cl, at(lp, gap), sts=[st])
+        tried.append(dict(push=float(lp), gap=float(gap), chi2=p.get("chi2"), kicks=p.get("kicks"), kind="start"))
+        if p.get("ok"):
+            singing.append(p)
+    if not singing:                                      # silent at every start: space-filling, as round 1
+        u = qmc.Sobol(2, scramble=True, seed=0).random(n_spread)
+        lo, hi = cl.lo[[b[0], b[1]]], cl.hi[[b[0], b[1]]]
+        best = None
+        for lp, gap in lo + u * (hi - lo):
+            p = start_point(cl, at(lp, gap), sts=[st])
+            tried.append(dict(push=float(lp), gap=float(gap), chi2=p.get("chi2"), kicks=p.get("kicks"), kind="spread"))
+            if p.get("ok") and (best is None or p["chi2"] < best["chi2"]):
+                best = p
+            if best is not None and len(tried) >= len(starts) + 4:
+                break
+        singing = [best] if best is not None else []
+    if not singing:
         return dict(ok=False, tried=tried)
-    c0 = best["chi2"]
-    best = lm(cl, best, b, iters=iters, log=log)
-    best.update(ok=True, tried=tried, chi2_start=c0)
+    fits = []
+    for p in singing:
+        c0 = p["chi2"]
+        q = lm(cl, p, b, iters=iters, log=log)
+        q.update(chi2_start=c0)
+        fits.append(q)
+    best = min(fits, key=lambda q: q["chi2"])
+    best.update(ok=True, tried=tried, fits=[dict(chi2_start=q["chi2_start"], chi2=q["chi2"]) for q in fits])
     return best
 
 
@@ -384,7 +409,7 @@ def rung2(mode, src, iters=40, name="r2", log=print, iters_joint=60):
         else:
             p = play_new(cl, z, st, starts, iters, log=None)
             f.write_bytes(pickle.dumps(p))
-        new[st] = dict(ok=p.get("ok"), tried=p.get("tried"), chi2_start=p.get("chi2_start"),
+        new[st] = dict(ok=p.get("ok"), tried=p.get("tried"), fits=p.get("fits"), chi2_start=p.get("chi2_start"),
                        chi2=p.get("chi2"), hist=p.get("hist"))
         log(f"{name}: iː {st} {'kept' if kept else 'found'}: {p.get('chi2')} (from {p.get('chi2_start')}) "
             f"({time.time() - t0:.0f} s)")
