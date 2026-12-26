@@ -552,3 +552,31 @@ What it found, against the truth:
 
 It took 37 minutes: 31 for the four iː's, 6 for the joint refine. (The first run crashed after the joint refine, while
 reading the truth with the wrong layout; it was fixed, and the run resumed from its record.)
+
+### The rung checks on the fake's rung-2 result (12-26; `step8_climb_fake_r2_truth_checks.json`)
+
+`step8_rung_checks.py` first reproduced `step8_leader_checks` on mouth 35's ũ, number for number: 164.5, 297.6 and
+113.2, the same setting, 74 bars. It did so before and after the fix below.
+
+On the fake's true mouth after rung 2 (the true unsteadiness is push 0.3 to 0.5 kHz with breath noise −30 dB, in every
+stretch):
+
+| Stretch | Chosen unsteadiness | Its misfit (6 values; line 16.4) | Steady | Checked | Bound | Bars raised |
+|---|---|---|---|---|---|---|
+| ũ 6 | 0.1, 0.5 kHz, −22 dB | 5.4 | 72.2 | 78.1 | 147.3 | 7 |
+| iː 8 | breath −30 dB only | 1.7 | 249.3 | 315.7 | 416.0 | 43 |
+| iː 11 | 0.1, 2 kHz, −22 dB | 2.0 | 100.7 | 129.7 | 223.0 | 40 |
+| iː 14 | 0.3, 2 kHz, −22 dB | 0.6 | 226.2 | 244.5 | 381.3 | 91 |
+| iː 17 | **0.3, 0.5 kHz, −30 dB (the truth's)** | 4.6 | 259.3 | 262.2 | 516.9 | 71 |
+
+- **Rung 1: 78.1 against 147.3. Rung 2: 952.1 against 1391.5. It passes**, and every stretch's unsteadiness matches.
+- **The setting itself is not pinned down:** settings near the truth's match as well, and only iː 17 chose the truth's
+  own. The statistics fix how unsteady a sound is, not which mix of push turbulence and breath noise makes it.
+- **The checked misfit rises above the steady one on this fake** (835 → 952 on rung 2). The fake's levels were made
+  steady, while its unsteadiness targets come from unsteady renders, so adding the unsteadiness's shift moves the
+  prediction away from levels that never had it. In his clip, his levels carry his own unsteadiness. This is a limit
+  of the fake, recorded.
+
+**A fix found here:** the iː's were first read at the ũ's place in the clip (silence) and at the ũ's level, because
+two helpers assumed the ũ. They now read each stretch in its own segment, at his level there. Nothing on the ũ
+changed (checked again after the fix).
