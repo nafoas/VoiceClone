@@ -2116,3 +2116,12 @@ his go.
     nostrils' range.
   - A variation that is the same mouth as an earlier one now takes that one's result.
   - Variation 2 was played anyway before this was seen, and came out identical to the last digit.
+- **19:36: variations 4-12 out at rung 1** (checked 221.0, 305.6, 221.5, 305.6 (7 = 5), 183.7, 206.8, silent, 174.5).
+  - **Every variation is far over what the curvature foretold** (2.5 to 34 points). Each direction runs a long way:
+    the sinus volume changes up to 39×. Over that distance the ũ's misfit does not grow as the curvature at mouth 35
+    says.
+  - **Da Boss's rule, which I had missed for the variations:** a mouth is out only after its fit from its parent and
+    its fit from the game's own starts both fail.
+  - **Now each variation's ũ is also fitted from the game's starts:** round 1's template ũ and the ledger's push and
+    rest gap, space-filling if silent. The better fit is kept and checked.
+  - **Variations 0-12 are being redone for their game's fit.** Their fits from the parent are kept.

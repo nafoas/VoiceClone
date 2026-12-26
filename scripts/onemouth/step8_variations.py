@@ -15,8 +15,10 @@ Here k = 1 (the ũ), for round 1's climber (mouth 35):
     checked misfit: 147.3 - 113.2 = 34.1, Da Boss 12-25, "Count it");
   - the 8 directions in which the misfit grows slowest, in the order of how slowly; each +1/2, -1/2, +1, -1 of the
     way to the edge (kept inside the ranges by shortening the step, recorded);
-  - each variation: its ũ refitted in its own unknowns (warm: from the lower of the climber's ũ fit as it is and as
-    it follows the change), to its end; judged at 176.4 kHz, checked
+  - each variation: its ũ fitted in its own unknowns, to its end, from its parent's fit (warm: the lower of the
+    climber's ũ fit as it is and as it follows the change) and from the game's own starts (round 1's: the template ũ
+    and the ledger's push and rest gap, space-filling if silent), the better kept (Da Boss's rule: a mouth is out only
+    after both its fits fail); judged at 176.4 kHz, checked
     (step8_rung_checks, k = 1); if it passes, rung 2 (step8_rungs.rung2_core), each iː from the climber's own fit of
     it and from the game's start (the ledger's; space-filling if silent), the joint refine, then the checks on every
     sound (k = 2).
@@ -154,7 +156,8 @@ def directions(mode, cid, out_path=None):
 
 
 def play(mode, cid, i):
-    """One variation: its ũ refitted warm and checked (rung 1); if it passes, rung 2 and its checks."""
+    """One variation: its ũ fitted from its parent's fit (warm) and from the game's own starts, the better kept and
+    checked (rung 1); if it passes, rung 2 and its checks."""
     import step8_rungs as R
     import step8_rung_checks as RC
     t0 = time.time()
@@ -169,19 +172,22 @@ def play(mode, cid, i):
     zv = np.asarray(V["z"], float)
     allv = json.loads((OUT / f"step8_climb_{mode}_variations_{cid}.json").read_text())["variations"]
     same = [j for j in range(i) if np.max(np.abs(np.asarray(allv[j]["z"], float) - zv)) < 1e-9]
-    if same and "rung1" not in rec:                      # the same mouth (both stopped at the same range end)
+    if same and not rec.get("rung1", {}).get("both_fits"):   # the same mouth (both stopped at the same range end)
         prev = json.loads((OUT / f"step8_climb_{mode}_v{cid}_{same[0]:02d}.json").read_text())
-        rec.update({k: prev[k] for k in ("rung1", "rung2") if k in prev}, same_as=same[0])
-        rec_f.write_text(json.dumps(rec, indent=1, default=float))
-        say(f"the same mouth as variation {same[0]} (both at the same range end): its result")
-    uf = RAW / f"{mode}_{name}_u.pkl"
-    if "rung1" not in rec:
+        if prev.get("rung1", {}).get("both_fits"):
+            rec.update({k: prev[k] for k in ("rung1", "rung2") if k in prev}, same_as=same[0])
+            rec_f.write_text(json.dumps(rec, indent=1, default=float))
+            say(f"the same mouth as variation {same[0]} (both at the same range end): its result")
+    uf = RAW / f"{mode}_{name}_u.pkl"                    # its fit from the parent's (warm)
+    ug = RAW / f"{mode}_{name}_u_game.pkl"               # its fit from the game's own starts
+    if not rec.get("rung1", {}).get("both_fits"):
+        # (a) from its parent's fit: the lower of mouth 35's ũ fit as it is and as it follows the change
         if uf.exists():
-            cur = pickle.loads(uf.read_bytes())
+            cw = pickle.loads(uf.read_bytes())
         else:
             S.use_pool(4)
             _, z35, _ = base(mode, cid)
-            zu = zv.copy(); b6 = cl.block("6"); zu[b6] = z35[b6]   # the parent's ũ fit as it is
+            zu = zv.copy(); b6 = cl.block("6"); zu[b6] = z35[b6]
             starts = {}
             for kind, zz in (("followed", zv), ("parent", zu)):
                 q = R.start_point(cl, zz, {"6": states}, sts=["6"])
@@ -189,27 +195,52 @@ def play(mode, cid, i):
                 say(f"ũ start ({kind}): {q.get('chi2')}")
             ok = {k: q for k, q in starts.items() if q.get("ok")}
             if not ok:
-                rec["rung1"] = dict(ok=False, why="the ũ silent"); rec_f.write_text(json.dumps(rec, indent=1))
-                say("the ũ silent: out"); return rec
-            kind = min(ok, key=lambda k: ok[k]["chi2"]); p = ok[kind]
-            c0 = p["chi2"]
-            cur = R.lm(cl, p, cl.block("6"), iters=ITERS_U)        # to its end (two small steps running)
-            cur["chi2_start"] = c0; cur["start_kind"] = kind
-            cur["starts"] = {k: q.get("chi2") for k, q in starts.items()}
-            J1 = R.judge(cl, cur)
-            cur["judge1"] = J1
-            uf.write_bytes(pickle.dumps(cur))
-        say(f"ũ refitted: {cur['chi2_start']:.1f} -> {cur['chi2']:.1f} (search rate); judged "
-            f"{cur['judge1']['rungs'][1]['chi2']:.1f}")
-        S.use_pool(4)
-        specs = RC.specs_from_climber(mode, f"{name}_r1", cur, ["6"])      # (closes the pool)
-        c1 = RC.run(mode, name, specs, k=1, out_name=f"{name}_r1")
-        rec["rung1"] = dict(ok=True, chi2_start=cur["chi2_start"], start_kind=cur.get("start_kind"),
-                            starts=cur.get("starts"), steps=len(cur.get("hist", [])) - 1,
-                            converged=bool(len(cur.get("hist", [])) >= 3 and
-                                           (cur["hist"][-2] - cur["hist"][-1]) / cur["hist"][-2] < 0.003),
-                            chi2_search=cur["chi2"],
-                            chi2_steady=cur["judge1"]["rungs"][1]["chi2"],
+                cw = dict(ok=False, starts={k: q.get("chi2") for k, q in starts.items()})
+            else:
+                kind = min(ok, key=lambda k: ok[k]["chi2"]); p = ok[kind]
+                c0 = p["chi2"]
+                cw = R.lm(cl, p, cl.block("6"), iters=ITERS_U)     # to its end (two small steps running)
+                cw.update(ok=True, chi2_start=c0, start_kind=kind, starts={k: q.get("chi2") for k, q in starts.items()})
+                cw["judge1"] = R.judge(cl, cw)
+            uf.write_bytes(pickle.dumps(cw))
+        say(f"ũ from its parent's fit: " + (f"{cw['chi2_start']:.1f} -> {cw['chi2']:.1f} (search rate); judged "
+                                           f"{cw['judge1']['rungs'][1]['chi2']:.1f}" if cw.get("ok") else "silent"))
+        # (b) from the game's own starts (round 1's: the template ũ, the ledger's push and rest gap; space-filling
+        # if silent), as Da Boss's rule: a mouth is out only after both its fits fail
+        if ug.exists():
+            cg = pickle.loads(ug.read_bytes())
+        else:
+            S.use_pool(4)
+            cg = R.play_new(cl, zv, "6", [(S.F_LEDGER[1], S.F_LEDGER[2])], iters=ITERS_U)
+            if cg.get("ok"):
+                cg["judge1"] = R.judge(cl, cg)
+            ug.write_bytes(pickle.dumps(cg))
+        say(f"ũ from the game's starts: " + (f"{cg['chi2_start']:.1f} -> {cg['chi2']:.1f} (search rate); judged "
+                                            f"{cg['judge1']['rungs'][1]['chi2']:.1f}" if cg.get("ok") else "silent"))
+        fits = {k: c for k, c in (("parent", cw), ("game", cg)) if c.get("ok")}
+        desc = lambda c: None if not c.get("ok") else dict(  # noqa: E731
+            chi2_start=c.get("chi2_start"), start_kind=c.get("start_kind"), starts=c.get("starts"),
+            tried=c.get("tried"), steps=len(c.get("hist", [])) - 1, chi2_search=c["chi2"],
+            chi2_steady=c["judge1"]["rungs"][1]["chi2"],
+            last_gain=None if len(c.get("hist", [])) < 2 else (c["hist"][-2] - c["hist"][-1]) / c["hist"][-2])
+        both = dict(parent=desc(cw), game=desc(cg))
+        if not fits:
+            rec["rung1"] = dict(ok=False, why="the ũ silent from every start", both_fits=True, fits=both,
+                                passes=False)
+            rec_f.write_text(json.dumps(rec, indent=1, default=float))
+            say("the ũ silent from every start: out"); S.close_pool(); return rec
+        kept = min(fits, key=lambda k: fits[k]["chi2"]); cur = fits[kept]   # the better kept (as round 1)
+        on = f"{name}_r1" if kept == "parent" else f"{name}_r1g"
+        cf = OUT / f"step8_climb_{mode}_{on}_checks.json"
+        done = cf.exists() and "6" in json.loads(cf.read_text()).get("stretches", {})
+        if done:
+            specs = {}; S.close_pool()
+        else:
+            S.use_pool(4)
+            specs = RC.specs_from_climber(mode, on, cur, ["6"])          # (closes the pool)
+        c1 = RC.run(mode, name, specs, k=1, out_name=on)
+        rec["rung1"] = dict(ok=True, both_fits=True, fits=both, kept=kept, kept_file=str(uf if kept == "parent" else ug),
+                            chi2_search=cur["chi2"], chi2_steady=cur["judge1"]["rungs"][1]["chi2"],
                             chi2_checked=c1["rungs"]["1"]["chi2_checked"], bound=c1["rungs"]["1"]["bound"],
                             unsteadiness=c1["stretches"]["6"]["chosen"],
                             unsteadiness_misfit=c1["stretches"]["6"]["unsteadiness_misfit"], passes=c1["passes"],
@@ -221,7 +252,7 @@ def play(mode, cid, i):
     if not r1.get("passes"):
         return rec
     if "rung2" not in rec:
-        cur = pickle.loads(uf.read_bytes())
+        cur = pickle.loads(Path(rec["rung1"]["kept_file"]).read_bytes())
         S.use_pool(4)
         fin35 = pickle.loads((RAW / f"{mode}_r2_{cid}_final.pkl").read_bytes())
         warm = {}
@@ -260,7 +291,7 @@ def loop(mode, cid):
         name = f"v{cid}_{i:02d}"
         rec_f = OUT / f"step8_climb_{mode}_{name}.json"
         rec = json.loads(rec_f.read_text()) if rec_f.exists() else {}
-        done = ("rung1" in rec and not rec["rung1"].get("passes")) or "rung2" in rec
+        done = (rec.get("rung1", {}).get("both_fits") and not rec["rung1"].get("passes")) or "rung2" in rec
         if not done:
             subprocess.run([sys.executable, "-u", __file__, "play", mode, str(cid), str(i)], cwd=ROOT,
                            stdout=open(SCR / f"step8_variations_{cid}_{i:02d}.log", "a"), stderr=subprocess.STDOUT)
