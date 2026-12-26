@@ -521,3 +521,34 @@ forming into a shape that is reminiscent of a little bun."
 - The roughness he hears is what the numbers flagged: its unsteadiness is 8× his jitter and 5× his shimmer.
 - Its tone colour (steady misfit 164.5, the nearest yet) is heard as the best so far.
 - The climb waits for his go: mouth 35 climbs, or a match is required and the climb goes on to mouth 40.
+
+### Rung 2 (the four iː's) on the fake, its true mouth (12-26; `step8_round2_fake_truth.json`)
+
+The fake's true ũ mouth starts the climb. Each iː is found for it, with the template's shape, from two starts, and the
+other unknowns held. Then the whole mouth (85 unknowns) is moved downhill on rungs 1 and 2 together.
+
+| | Rung 1 (ũ) | Rung 2 (4 iː's) |
+|---|---|---|
+| The truth's own misfit | 84.5 | 870.4 |
+| Each iː found, the rest held | 85.0 | 836.2 |
+| After the joint refine (4 steps, then it stopped going down) | 72.3 | 835.5 |
+| Bound | 147.3 | 1391.5 |
+
+Each iː: 249.5, 100.5, 226.2, 259.4. **It passes.**
+
+What it found, against the truth:
+- **The folds:** size 1.206 (truth 1.2), damping 0.0803 (0.08).
+- **The anatomy** stays near the truth (it started there). The walls' mass moved −0.18 (log). Nose, nostrils, sinuses
+  and tilt are within 0.03.
+- **The four iː shapes (8.7: one shape?):**
+  - each is 0.05 / 0.16 / 0.12 / 0.06 rms (log width) from the truth's one shape;
+  - each is 0.06-0.12 from their own mean, and that mean is 0.06 from the truth;
+  - for scale, the truth's shape is 0.15 rms from the template.
+- **The pushes:** 1.30 / 1.39 / 1.31 / 1.56 (truth 1.27 / 1.41 / 1.38 / 1.39).
+- **The movements are not pinned down on the iː's:**
+  - the moving iː (17) found push +0.11 and lips +0.64 (truth +0.15 and +0.30);
+  - two still iː's found lip movements of +0.33 and +0.58, which they do not have.
+  - This is the stand-in seen on the ũ's fakes: the iː's levels hold the movements loosely.
+
+It took 37 minutes: 31 for the four iː's, 6 for the joint refine. (The first run crashed after the joint refine, while
+reading the truth with the wrong layout; it was fixed, and the run resumed from its record.)
