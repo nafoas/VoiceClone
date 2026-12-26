@@ -2101,3 +2101,13 @@ his go.
 
 **12-26 17:10 UTC. Mouth 35's 32 variations started** (Da Boss: "Try its variations"; the ledger has how they are found).
 - Variation 0 (the sinus volume, +½) is playing.
+- **17:30: two fixes; variation 0 restarted under them.**
+  - **The bug:** the variation's play read the rung's key as text; it is a number. Variation 0 crashed after its ũ
+    refit.
+  - **The refit's limit:** variation 1's ũ refit was cut off at 40 steps while still going down (2402.7 to 343.3,
+    the last steps 355 to 346 to 343). That was a lost search, not a verdict, so the ũ refit now runs to its end
+    (two small steps running).
+  - **Its start:** the lower of the parent's ũ fit as it is and as it follows the change (variation 0: 333.6 as it
+    is, 926.8 followed).
+  - **Variation 0's first try** (followed start, 166.7 at the search rate, checked 165.5 against 147.3, out) is set
+    aside in out/; it is redone under the one rule.

@@ -302,13 +302,13 @@ def play_new(cl, z, st, starts, iters=24, log=None, shape=None, n_spread=16, war
     if not singing:                                      # silent at every start: space-filling, as round 1
         u = qmc.Sobol(2, scramble=True, seed=0).random(n_spread)
         lo, hi = cl.lo[[b[0], b[1]]], cl.hi[[b[0], b[1]]]
-        best = None
+        best, n0 = None, len(tried)
         for lp, gap in lo + u * (hi - lo):
             p = start_point(cl, at(lp, gap), sts=[st])
             tried.append(dict(push=float(lp), gap=float(gap), chi2=p.get("chi2"), kicks=p.get("kicks"), kind="spread"))
             if p.get("ok") and (best is None or p["chi2"] < best["chi2"]):
                 best = p
-            if best is not None and len(tried) >= len(parent) + len(starts) + 4 + (warm is not None and not parent):
+            if best is not None and len(tried) >= n0 + 4:  # (as before: at least 4 spread points)
                 break
         singing = [best] if best is not None else []
     singing = parent + singing

@@ -664,7 +664,8 @@ together (the joint refine), then the checks were run on all five sounds.
 - **Played in that order** (each direction +½, −½, +1, −1), one at a time on all four processors. The first to pass
   rung 2 is the new climber.
 - **Each variation:**
-  1. its ũ refitted (40 steps, warm from mouth 35's), judged, then checked (rung 1);
+  1. its ũ refitted to its end (warm, from the lower of mouth 35's ũ fit as it is and as it follows the change),
+     judged, then checked (rung 1);
   2. if it passes, each iː found from mouth 35's own fit of it and from the ledger's start (space-filling if silent);
   3. the joint refine;
   4. the checks on every sound.
