@@ -2074,3 +2074,21 @@ his go.
   3. the fake's true mouth must pass its checks;
   4. then mouth 35's rung 2 on his clip;
   5. then its checks.
+
+**12-26 09:43 UTC. Rung 2: the fake passes; mouth 35 is far off on his iː's so far.**
+- **The fake's true mouth passes rung 2:** 72.3 and 835.5, then 78.1 and 952.1 after its checks.
+- **The new checks** gave the leader checks' numbers on mouth 35's ũ.
+- **Fixed on the way:**
+  - the checks had read the iː's at the ũ's place in the clip;
+  - each new sound is now fitted from every start that sings, with space-filling starts when all are silent, as
+    round 1 does.
+- **Mouth 35's iː's, each found with its anatomy held (bounds in brackets):**
+
+  | iː | misfit | bound |
+  |---|---|---|
+  | 8 | 2516.6 | 416 |
+  | 11 | 817.2 | 223 |
+  | 14 | 3397.7 | 381 |
+
+  - iː 11 sang only from a space-filling start.
+- **Still to come:** iː 17, then the joint refine (the anatomy free), then the checks.
