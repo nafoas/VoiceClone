@@ -2092,3 +2092,9 @@ his go.
 
   - iː 11 sang only from a space-filling start.
 - **Still to come:** iː 17, then the joint refine (the anatomy free), then the checks.
+
+**12-26 10:59 UTC. Mouth 35 is out at rung 2: 158.1 against 147.3 on the ũ, 7670.4 against 1391.5 on the four iː's.**
+- **Its folds** (damping 3× the ledger's, from the ũ alone) only vibrate at the iː's pitches when pushed 4-5.6×.
+- **Its iː shapes** reach the widths' limit.
+- **Its ũ check flipped from pass to fail** (113.2 → 158.1) when another unsteadiness setting won the noisy choice.
+- **The climb is stopped for Da Boss:** mouth 35's variations, or round 1's next mouth (40).

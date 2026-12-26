@@ -49,6 +49,13 @@
   "tube_cm": 10.167423923251173,
   "rank": 2,
   "moving": 250.98879695491019,
-  "still_loud": 433.27155704585476
+  "still_loud": 433.27155704585476,
+  "rung2": {
+   "checked_rung1": 158.1,
+   "checked_rung2": 7670.4,
+   "bound1": 147.3,
+   "bound2": 1391.5,
+   "verdict": "out at rung 2 (12-26)"
+  }
  }
 }

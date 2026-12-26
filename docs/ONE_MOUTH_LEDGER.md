@@ -600,3 +600,35 @@ result and its fit from the game's own starts both fail. Round 1 gives every can
 
 The first attempts are kept as `his_r2_35_{8,11}_first.pkl`. Mouth 35's iː's are replayed with the fix. The fake's
 rung 2 had passed with the narrower version; the fix only adds fits.
+
+### Mouth 35 on rung 2 of his clip, with the fix (12-26; `step8_climb_his_r2_35.json`, `..._r2_35_checks.json`)
+
+Each iː was found with mouth 35's anatomy and folds held, from every start that sang. Then all 85 unknowns were moved
+together (the joint refine), then the checks were run on all five sounds.
+
+| Stretch | How it sang | Found | After the joint refine | Checked (its unsteadiness, misfit over 6) | Bound |
+|---|---|---|---|---|---|
+| ũ 6 | (rung 1) | 164.5 | 164.5 | **158.1** (0.3 to 0.5 kHz, −22 dB; 17.2), 20 bars raised | 147.3 |
+| iː 8 | both starts; the ledger's better | 2516.6 | 2503.7 | 1776.6 (breath −30 dB; 47.7) | 416.0 |
+| iː 11 | only a space-filling start, push 4× | 817.2 | 820.4 | 231.4 (1.0 to 0.5 kHz, −30 dB; 18.8), 147 of 168 raised | 223.0 |
+| iː 14 | only a space-filling start, push 4× | 3397.7 | 3423.2 | 2476.2 (breath −30 dB; 23.8) | 381.3 |
+| iː 17 | only a space-filling start, push 4× | 3546.6 | 3722.2 | 3186.2 (0.1 to 2 kHz, −30 dB; 10.1) | 516.9 |
+
+- **Rung 1: 158.1 against 147.3. Rung 2: 7670.4 against 1391.5. Mouth 35 is out** (both its fits, from the parent's
+  start and from the game's, failed on every iː).
+- **The joint refine found no step downhill:** every step it tried was worse, down to the smallest, so it stopped at
+  its start. The fake's joint refine, which started close to its answer, did go down.
+- **Why the iː's fail:**
+  - **Its folds:** mouth 35's folds, fitted on the ũ alone, are heavily damped (0.175, about 3× the ledger's 0.06). At
+    the iː's higher pitches (331-389 Hz against the ũ's ~270), they only vibrated when pushed 4× the ledger's push.
+    They ended at 4.8-5.6×, and iː 17's push is at the top of its range.
+  - **Its tube:** the iː shapes reach the end of the widths' range (20× the template's area) in one or two regions
+    each. That end is the 1-D tube's limit in his band.
+- **The ũ's verdict did not hold on its re-check:** 113.2 in its first checks, 158.1 here.
+  - The mouth is the same (the joint refine did not move it). Its settled folds were carried to 176.4 kHz another way,
+    so the renders differed in their last bits.
+  - The unsteadiness that won changed: (1.0, 0.5 kHz, none), 39.4 over his 6 values, in the first; (0.3, 0.5 kHz,
+    −22 dB), 17.2, here.
+  - The rough setting's spread had raised 74 bars; this one raises 20.
+  - **So the pass at rung 1 rested on a choice between unsteadiness settings that chance can flip.** iː 11 shows the
+    same: the roughest push turbulence raised 147 of its 168 bars and cut 820 to 231.
