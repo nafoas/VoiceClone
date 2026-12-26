@@ -27,14 +27,42 @@
  },
  "rung1": {
   "ok": true,
-  "chi2_start": 1967.5858095622966,
-  "start_kind": "parent",
-  "starts": {
-   "followed": 2573.7600832967382,
-   "parent": 1967.5858095622966
+  "both_fits": true,
+  "fits": {
+   "parent": {
+    "chi2_start": 1967.5858095622966,
+    "start_kind": "parent",
+    "starts": {
+     "followed": 2573.7600832967382,
+     "parent": 1967.5858095622966
+    },
+    "tried": null,
+    "steps": 15,
+    "chi2_search": 207.27347317006502,
+    "chi2_steady": 207.3035550360165,
+    "last_gain": 0.0015911667071014956
+   },
+   "game": {
+    "chi2_start": 3861.1856333990545,
+    "start_kind": null,
+    "starts": null,
+    "tried": [
+     {
+      "push": 0.0,
+      "gap": 0.016,
+      "chi2": 3861.1856333990545,
+      "kicks": {},
+      "kind": "start"
+     }
+    ],
+    "steps": 23,
+    "chi2_search": 252.25141202707292,
+    "chi2_steady": 268.7030483434663,
+    "last_gain": 4.835751184112259e-05
+   }
   },
-  "steps": 15,
-  "converged": true,
+  "kept": "parent",
+  "kept_file": "/home/user/VoiceClone/out/onemouth/step8_climb_raw/his_v35_10_u.pkl",
   "chi2_search": 207.27347317006502,
   "chi2_steady": 207.3035550360165,
   "chi2_checked": 175.66704193084348,

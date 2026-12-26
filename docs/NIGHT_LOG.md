@@ -2125,3 +2125,17 @@ his go.
   - **Now each variation's ũ is also fitted from the game's starts:** round 1's template ũ and the ledger's push and
     rest gap, space-filling if silent. The better fit is kept and checked.
   - **Variations 0-12 are being redone for their game's fit.** Their fits from the parent are kept.
+
+**12-26 20:53 UTC. Variation 13 passes rung 1, on a rough unsteadiness.**
+- **The variation:** direction 4, −½. The mic tilt is −1.86, the walls' mass −0.58, the fold size +0.13.
+- **Its ũ:** 193.3 steady; 134.2 checked against 147.3.
+- **The unsteadiness that won:** (1.0, 0.5 kHz, −22 dB), 36.8 over his 6 values against the line's 16.4. It raises
+  68 bars; with his own bars the unsteady render misfits at 301.0.
+- **Not matched, as mouth 35's counted pass was not.** Da Boss's 12-25 rule ("if it doesn't turn out well, then
+  require a match") would void it, but "Try its variations" (12-26) did not say whether the variations need the
+  match.
+- **So it plays on:**
+  - It is on rung 2 now.
+  - A variation that fails stays out under either rule.
+  - If it, or another variation that passes the same way, passes rung 2, Da Boss decides whether it counts before
+    anything is built on it.
