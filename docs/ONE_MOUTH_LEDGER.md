@@ -632,3 +632,39 @@ together (the joint refine), then the checks were run on all five sounds.
   - The rough setting's spread had raised 74 bars; this one raises 20.
   - **So the pass at rung 1 rested on a choice between unsteadiness settings that chance can flip.** iː 11 shows the
     same: the roughest push turbulence raised 147 of its 168 bars and cut 820 to 231.
+
+### Mouth 35's 32 variations (Da Boss 12-26, "Try its variations"; `step8_variations.py`, `..._variations_35.json`)
+
+- **How they are found:**
+  - The curvature is the refine's own, measured at mouth 35's ũ point: the ũ's misfit at 88.2 kHz in the widened bars,
+    every slope by the full pass.
+  - It is taken over the mouth's shared part: the anatomy (8), the folds' size and damping.
+  - The ũ's own unknowns are solved out, so each direction is a change of mouth with its ũ refitted.
+  - The region's edge is where the misfit has grown by mouth 35's counted margin at rung 1: 147.3 − 113.2 = 34.1.
+- **Shortening:** a variation is shortened only where the mouth itself would leave its ranges. 7 of the 32 are
+  shortened: the sinus volume or the nostrils, at their ends. The ũ's own part is only clipped, since it is refitted
+  anyway.
+  - The first build had also shortened 15 more, because the ũ's shape at the lips end (2.82 of 3) or its rest gap
+    (0.0005) was near its end; some came out at 4 % of their length.
+  - Recomputed (12-26): the curvatures were identical to the last bit, and so were the 17 variations the fix does not
+    touch.
+- **The 8 directions, slowest-growing first** (curvature; the main parts):
+
+| | Curvature | Main parts |
+|---|---|---|
+| 1 | 0.009 | the sinus volume |
+| 2 | 0.017 | the nostrils and nose |
+| 3 | 0.036 | the folds' size down with their damping up (or the reverse), the walls' mass |
+| 4 | 0.104 | the mic tilt, the walls' mass, the fold size |
+| 5 | 0.118 | the nose against the nostrils, the damping |
+| 6 | 0.213 | the fold size and damping together, the nose |
+| 7 | 0.594 | the scale against the length, the walls' damping |
+| 8 | 1.645 | the length against the walls' damping |
+
+- **Played in that order** (each direction +½, −½, +1, −1), one at a time on all four processors. The first to pass
+  rung 2 is the new climber.
+- **Each variation:**
+  1. its ũ refitted (40 steps, warm from mouth 35's), judged, then checked (rung 1);
+  2. if it passes, each iː found from mouth 35's own fit of it and from the ledger's start (space-filling if silent);
+  3. the joint refine;
+  4. the checks on every sound.

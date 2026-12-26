@@ -149,6 +149,15 @@ def use_pool(workers=4):
     return POOL
 
 
+def close_pool():
+    """Close the pool and forget it, so use_pool can start another (a stage that needs the processors for its own
+    pool in between, as the rung checks)."""
+    global POOL
+    if POOL is not None:
+        POOL.close()
+        POOL = None
+
+
 GUIDE = os.environ.get("STEP8_PITCH_GUIDE", "1") == "1"   # ONE_MOUTH_SPEED.md C: on since its check on the fake (12-24)
 BROYDEN = os.environ.get("STEP8_BROYDEN", "0") == "1"     # the slope reuse: dropped (the fake showed a loss, 12-24)
 BROYDEN_MAX = 3                                             # accepted steps on updated slopes before measuring again

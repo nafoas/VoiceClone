@@ -267,14 +267,15 @@ def judge(cl, cur):
     return dict(stretches=out, rungs=rungs)
 
 
-def play_new(cl, z, st, starts, iters=24, log=None, shape=None, n_spread=16):
+def play_new(cl, z, st, starts, iters=24, log=None, shape=None, n_spread=16, warm=None):
     """A new stretch for the mouth at z (its shared part and earlier sounds held, as the climb's rule: "the new sound's
     shape, folds and movement are found for it"), with the template's shape for the sound (or `shape`) and no
     movement. As round 1 (the climb's rule: a mouth is out only after its fit from its parent's result and its fit
     from the game's own starts both fail): every start (log push, rest gap) that sings is moved downhill in that
     stretch's own unknowns, each on its own, and the better kept; if none sings, space-filling (push, rest gap) points
     are tried, as step8_folds.search's sobol_folds (until 4 more after the first that sings), and the best moved
-    downhill. Returns its point (only this stretch scored), with every fit tried."""
+    downhill. warm: (block, settled folds) of the parent's own fit of this sound (a variation's parent), fitted too.
+    Returns its point (only this stretch scored), with every fit tried."""
     from scipy.stats import qmc
     b = cl.block(st)
     x0 = np.r_[np.zeros(8), cl.th.shapes[cl.model.data[st]["shape"]]["velum"]] if shape is None else np.asarray(shape)
@@ -285,7 +286,14 @@ def play_new(cl, z, st, starts, iters=24, log=None, shape=None, n_spread=16):
         zz[b[2]:b[2] + 9] = x0; zz[b[11]:b[-1] + 1] = 0.0
         return zz
 
-    tried, singing = [], []
+    tried, singing, parent = [], [], []
+    if warm is not None:                                 # the parent's own fit of this sound
+        zz = np.asarray(z, float).copy(); zz[b[0]:b[-1] + 1] = np.asarray(warm[0], float)
+        p = start_point(cl, zz, {st: warm[1]}, sts=[st])
+        tried.append(dict(push=float(zz[b[0]]), gap=float(zz[b[1]]), chi2=p.get("chi2"), kicks=p.get("kicks"),
+                          kind="parent"))
+        if p.get("ok"):
+            parent.append(p)
     for lp, gap in starts:
         p = start_point(cl, at(lp, gap), sts=[st])
         tried.append(dict(push=float(lp), gap=float(gap), chi2=p.get("chi2"), kicks=p.get("kicks"), kind="start"))
@@ -300,9 +308,10 @@ def play_new(cl, z, st, starts, iters=24, log=None, shape=None, n_spread=16):
             tried.append(dict(push=float(lp), gap=float(gap), chi2=p.get("chi2"), kicks=p.get("kicks"), kind="spread"))
             if p.get("ok") and (best is None or p["chi2"] < best["chi2"]):
                 best = p
-            if best is not None and len(tried) >= len(starts) + 4:
+            if best is not None and len(tried) >= len(parent) + len(starts) + 4 + (warm is not None and not parent):
                 break
         singing = [best] if best is not None else []
+    singing = parent + singing
     if not singing:
         return dict(ok=False, tried=tried)
     fits = []
@@ -389,25 +398,33 @@ def rung2(mode, src, iters=40, name="r2", log=print, iters_joint=60):
     each iː found for it from two starts (its ũ's push and rest gap; the ledger's), every other unknown held; then the
     whole mouth moved downhill on rungs 1 and 2 together (one anatomy: the anatomy, the folds' build and every sound's
     own unknowns); judged at 176.4 kHz, before and after. Resumable: each stage's result is kept as it is done."""
-    import pickle
     t0 = time.time()
-    raw = SCR / "step8_climb_raw"; raw.mkdir(exist_ok=True)
     cl = Climber(mode, RUNGS[1] + RUNGS[2])
     F_u = np.asarray(src["F"], float); x_u = np.asarray(src["x"], float)
     z = cl.pack(src["anat"], F_u[0], F_u[3], {"6": (F_u, x_u)})
     p_u = start_point(cl, z, {"6": src.get("states")}, sts=["6"])
     if not p_u.get("ok"):
         return dict(ok=False, why="the ũ silent", seconds=round(time.time() - t0))
+    starts = [(F_u[1], F_u[2]), (S.F_LEDGER[1], S.F_LEDGER[2])]
+    return rung2_core(mode, cl, p_u, name, starts, None, iters, iters_joint, log, t0)
+
+
+def rung2_core(mode, cl, p_u, name, starts, warm=None, iters=40, iters_joint=60, log=print, t0=None):
+    """Rung 2 from a point scoring the ũ (p_u): each iː found (from `starts`, and from warm[st], the parent's own fit
+    of it, when given), merged, judged, the joint refine, judged again."""
+    import pickle
+    t0 = time.time() if t0 is None else t0
+    raw = SCR / "step8_climb_raw"; raw.mkdir(exist_ok=True)
+    z = p_u["z"]
     log(f"{name}: the ũ at the search's rate {p_u['chi2']:.1f}")
     pts = [p_u]; new = {}
-    starts = [(F_u[1], F_u[2]), (S.F_LEDGER[1], S.F_LEDGER[2])]
     for st in RUNGS[2]:
         f = raw / f"{mode}_{name}_{st}.pkl"
         kept = f.exists()
         if kept:
             p = pickle.loads(f.read_bytes())
         else:
-            p = play_new(cl, z, st, starts, iters, log=None)
+            p = play_new(cl, z, st, starts, iters, log=None, warm=(warm or {}).get(st))
             f.write_bytes(pickle.dumps(p))
         new[st] = dict(ok=p.get("ok"), tried=p.get("tried"), fits=p.get("fits"), chi2_start=p.get("chi2_start"),
                        chi2=p.get("chi2"), hist=p.get("hist"))
@@ -437,7 +454,7 @@ def rung2(mode, src, iters=40, name="r2", log=print, iters_joint=60):
         cur = lm(cl, cur, list(range(cl.n)), iters=iters_joint, lam0=lam0, log=log, checkpoint=checkpoint)
     J = judge(cl, cur)
     log(f"{name}: after the joint refine: {json.dumps({k: (round(v['chi2'], 1) if v['chi2'] else None, round(v['bound'], 1) if v['bound'] else None) for k, v in J['rungs'].items()})}")
-    (raw / f"{mode}_{name}_final.pkl").write_bytes(pickle.dumps(cur))
+    fin.write_bytes(pickle.dumps(cur))
     return dict(ok=True, mode=mode, name=name, new=new, before=dict(judge=J0, mouth=d0),
                 after=dict(judge=J, mouth=describe(cl, cur)), hist=cur.get("hist"),
                 passes=bool(all(v["within"] for v in J["rungs"].values())), seconds=round(time.time() - t0))

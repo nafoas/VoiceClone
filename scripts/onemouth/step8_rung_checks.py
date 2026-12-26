@@ -106,7 +106,7 @@ def specs_from_climber(mode, name, cur, sts):
         J, r = snd.judge(F, x, start=cur["per"][st]["states"], give_flow=True)
         start = r[1] if r is not None else cur["per"][st]["states"]
         out[st] = write_spec(RAW / f"{mode}_{name}_spec_{st}.pkl", mode, st, cur["z"][:8], F, x, cl.moves, start)
-    S.POOL.close() if S.POOL is not None else None
+    S.close_pool()
     return out
 
 

@@ -2098,3 +2098,6 @@ his go.
 - **Its iː shapes** reach the widths' limit.
 - **Its ũ check flipped from pass to fail** (113.2 → 158.1) when another unsteadiness setting won the noisy choice.
 - **The climb is stopped for Da Boss:** mouth 35's variations, or round 1's next mouth (40).
+
+**12-26 17:10 UTC. Mouth 35's 32 variations started** (Da Boss: "Try its variations"; the ledger has how they are found).
+- Variation 0 (the sinus volume, +½) is playing.
