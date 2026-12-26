@@ -2052,3 +2052,25 @@ computations on mouth 18 with the old code and the new:
 **12-25 22:20 UTC. The ABX on mouth 35 (onemouth5.wav): "rough and tonally, but leaps and bounds better than all the
 previous iterations".** Da Boss's words are in the archive README, with the predictions scored. The climb waits for
 his go.
+
+**12-26 04:58 UTC. Mouth 35 climbs (Da Boss: "Climb with mouth 35").**
+- **Rung 2 (the four iː's):**
+  - It may now take 40 steps per new sound and 60 for the joint refine, so it ends where it stops going down.
+  - It is being tried on the fake's true mouth first.
+- **The checks now work on any sound of his clip** (`step8_rung_checks.py`).
+  - Each sound gets its own unsteadiness, fitted to his same stretch.
+  - His four iː's:
+
+    | iː | jitter | shimmer |
+    |---|---|---|
+    | 8 | 0.20 % | 0.19 dB |
+    | 11 | 0.24 % | 0.22 dB |
+    | 14 | 0.25 % | 0.21 dB |
+    | 17 | 0.22 % | 0.18 dB |
+
+- **A gated driver** (`step8_climb2_driver.py`) runs the rest one stage at a time:
+  1. the fake's rung 2 must pass;
+  2. the new checks must give the leader checks' numbers on mouth 35's ũ;
+  3. the fake's true mouth must pass its checks;
+  4. then mouth 35's rung 2 on his clip;
+  5. then its checks.
