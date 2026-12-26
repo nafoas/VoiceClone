@@ -2111,3 +2111,8 @@ his go.
     is, 926.8 followed).
   - **Variation 0's first try** (followed start, 166.7 at the search rate, checked 165.5 against 147.3, out) is set
     aside in out/; it is redone under the one rule.
+- **18:08: variations 0 and 1 out at rung 1** (checked 167.5 and 455.9 against 147.3).
+  - Variation 2 is the same mouth as 0, 3 as 1, and 7 as 5: each pair stops at the same end of the sinus's or the
+    nostrils' range.
+  - A variation that is the same mouth as an earlier one now takes that one's result.
+  - Variation 2 was played anyway before this was seen, and came out identical to the last digit.

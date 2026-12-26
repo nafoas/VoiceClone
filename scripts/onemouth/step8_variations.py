@@ -167,6 +167,13 @@ def play(mode, cid, i):
     say = lambda s: lg(f"{name}: {s}", LOG)  # noqa: E731
     cl, _, states = base(mode, cid)
     zv = np.asarray(V["z"], float)
+    allv = json.loads((OUT / f"step8_climb_{mode}_variations_{cid}.json").read_text())["variations"]
+    same = [j for j in range(i) if np.max(np.abs(np.asarray(allv[j]["z"], float) - zv)) < 1e-9]
+    if same and "rung1" not in rec:                      # the same mouth (both stopped at the same range end)
+        prev = json.loads((OUT / f"step8_climb_{mode}_v{cid}_{same[0]:02d}.json").read_text())
+        rec.update({k: prev[k] for k in ("rung1", "rung2") if k in prev}, same_as=same[0])
+        rec_f.write_text(json.dumps(rec, indent=1, default=float))
+        say(f"the same mouth as variation {same[0]} (both at the same range end): its result")
     uf = RAW / f"{mode}_{name}_u.pkl"
     if "rung1" not in rec:
         if uf.exists():
