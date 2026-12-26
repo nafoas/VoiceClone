@@ -39,7 +39,7 @@ def frames_of(p, t0, sr, seed, a, b):
     nz, x, sr0 = I.background(nl + len(p) + nt, sr, seed)
     y = np.r_[np.zeros(nl), p, np.zeros(nt)]
     ia, ib = nl + int((a - t0) * sr), nl + int((b - t0) * sr)
-    y *= I.his_level(x, sr0) / np.sqrt(np.mean(y[ia:ib] ** 2))
+    y *= I.his_level(x, sr0, (a, b)) / np.sqrt(np.mean(y[ia:ib] ** 2))    # his level in the same stretch (12-26)
     res = S1.pipeline(y + nz, sr, pause=(0.05, lead - 0.05), segs=[("ũ", lead, lead + len(p) / sr)])
     return [dict(t=f["t"] - lead + t0, amp=np.asarray(f["amp"]), K=int(f["K"])) for f in res["frames"]]
 

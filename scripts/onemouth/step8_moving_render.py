@@ -310,7 +310,8 @@ class MovingSurvivor:
         for sd in seeds:
             tb = None if turb is None or turb[0] == 0 else (turb[0], turb[1], sd)
             p, t0 = self.render(tb, asp_db, sd)
-            out.append(I.stats_vec(I.read_segment(p, t0, 48000, sd + 300, chain, tag=f"{id(self)}")))
+            out.append(I.stats_vec(I.read_segment(p, t0, 48000, sd + 300, chain, a=self.seg[0], b=self.seg[1],
+                                                  tag=f"{id(self)}")))
         return np.array(out)
 
 

@@ -490,7 +490,7 @@ def read_segment(p, t0, sr, seed, chain, a=U_SEG[0], b=U_SEG[1], tag="seg"):
     nz, x, sr0 = background(nl + len(p) + nt, sr, seed)
     y = np.r_[np.zeros(nl), p, np.zeros(nt)]
     ia, ib = nl + int((a - t0) * sr), nl + int((b - t0) * sr)
-    y *= his_level(x, sr0) / np.sqrt(np.mean(y[ia:ib] ** 2))
+    y *= his_level(x, sr0, (a, b)) / np.sqrt(np.mean(y[ia:ib] ** 2))    # his level in the same stretch (12-26)
     if chain:
         from scipy import signal
         import step7_confounds as CF

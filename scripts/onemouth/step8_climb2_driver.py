@@ -53,8 +53,9 @@ def main():
     log(f"2 same35: {json.dumps(r2.get('against_leader_checks'), default=float)}")
     if not r2.get("against_leader_checks", {}).get("same"):
         log("STOP: the rung checks do not reproduce the leader checks on mouth 35's ũ"); return
-    stage("3 fake checks", ["scripts/onemouth/step8_rung_checks.py", "fake", "r2_truth", "2"],
-          "step8_rung_checks_fake.log")
+    if not stage("3 fake checks", ["scripts/onemouth/step8_rung_checks.py", "fake", "r2_truth", "2"],
+                 "step8_rung_checks_fake.log"):
+        log("STOP: the fake's rung checks failed to run"); return
     r3 = json.loads((OUT / "step8_climb_fake_r2_truth_checks.json").read_text())
     log(f"3 fake checks: {json.dumps({k: (v['chi2_checked'], v['bound'], v['within']) for k, v in r3['rungs'].items()}, default=float)}; "
         f"chosen {json.dumps({st: v['chosen'] for st, v in r3['stretches'].items()})}")
@@ -63,8 +64,9 @@ def main():
     stage("4 mouth 35 rung 2", ["scripts/onemouth/step8_rungs.py", "climb2", "his", "35"], "step8_climb2_his_35.log")
     if not (SCR / "step8_climb_raw/his_r2_35_final.pkl").exists():
         log("STOP: mouth 35's rung 2 did not finish"); return
-    stage("5 mouth 35 checks", ["scripts/onemouth/step8_rung_checks.py", "his", "r2_35", "2"],
-          "step8_rung_checks_his_35.log")
+    if not stage("5 mouth 35 checks", ["scripts/onemouth/step8_rung_checks.py", "his", "r2_35", "2"],
+                 "step8_rung_checks_his_35.log"):
+        log("STOP: mouth 35's rung checks failed to run"); return
     r5 = json.loads((OUT / "step8_climb_his_r2_35_checks.json").read_text())
     log(f"5 mouth 35 checks: {json.dumps({k: (v['chi2_checked'], v['bound'], v['within']) for k, v in r5['rungs'].items()}, default=float)}; "
         f"passes {r5['passes']}")
