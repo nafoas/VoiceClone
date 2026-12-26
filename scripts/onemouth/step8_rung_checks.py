@@ -237,7 +237,7 @@ def fake_truth_specs():
     import step8_rungs as R
     z1 = np.load(G.FAKE)
     zt = np.load(R.FAKE2)["z_true"]
-    cl = R.Climber("fake", R.RUNGS[1] + R.RUNGS[2])
+    cl = R.Climber("fake", R.RUNGS[2])                   # round 2's fake was packed with the iː's alone
     out = {"6": write_spec(RAW / "fake_truth_spec_6.pkl", "fake", "6", z1["anat"], z1["F_true"],
                            np.r_[z1["x_true"], np.zeros(len(R.MOVES4))], R.MOVES4, None)}
     for st in R.RUNGS[2]:

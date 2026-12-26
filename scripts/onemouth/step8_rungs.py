@@ -404,7 +404,12 @@ def rung2(mode, src, iters=40, name="r2", log=print, iters_joint=60):
     def checkpoint(cc, lam, it):
         ck.write_bytes(pickle.dumps(dict(cur=cc, lam=lam)))
 
-    cur = lm(cl, cur, list(range(cl.n)), iters=iters_joint, lam0=lam0, log=log, checkpoint=checkpoint)
+    fin = raw / f"{mode}_{name}_final.pkl"
+    if fin.exists():                                     # the joint refine already ended (a later stage failed)
+        cur = pickle.loads(fin.read_bytes())
+        log(f"{name}: the joint refine kept ({cur['chi2']:.1f})")
+    else:
+        cur = lm(cl, cur, list(range(cl.n)), iters=iters_joint, lam0=lam0, log=log, checkpoint=checkpoint)
     J = judge(cl, cur)
     log(f"{name}: after the joint refine: {json.dumps({k: (round(v['chi2'], 1) if v['chi2'] else None, round(v['bound'], 1) if v['bound'] else None) for k, v in J['rungs'].items()})}")
     (raw / f"{mode}_{name}_final.pkl").write_bytes(pickle.dumps(cur))
@@ -425,12 +430,21 @@ def fake2_test(which="truth"):
         src = json.loads((OUT / f"step8_climb_fake_refine_{which}.json").read_text())
     out = rung2("fake", src, name=f"r2_{which}")
     zt = np.load(FAKE2)["z_true"]
-    cl = Climber("fake", RUNGS[1] + RUNGS[2])
+    cl = Climber("fake", RUNGS[2])                       # round 2's fake was packed with the iː's alone
     out["truth"] = dict(anat=zt[:8].tolist(), fold_size=float(np.exp(zt[8])), fold_damping=float(np.exp(zt[9])),
                         stretches={st: dict(push=float(np.exp(cl.parts(zt, st)[0][1])),
                                             shape=[round(float(v), 3) for v in cl.parts(zt, st)[1][:9]],
                                             moves=[round(float(v), 3) for v in cl.parts(zt, st)[1][9:]])
                                    for st in RUNGS[2]})
+    if out.get("ok"):                                    # 8.7: the four iː's one shape? (each against the truth's)
+        found = {st: np.asarray(out["after"]["mouth"]["stretches"][st]["shape"][:8]) for st in RUNGS[2]}
+        true = np.asarray(out["truth"]["stretches"][RUNGS[2][0]]["shape"][:8])
+        mean = np.mean([found[st] for st in RUNGS[2]], 0)
+        out["one_shape"] = dict(
+            rms_to_truth={st: float(np.sqrt(np.mean((found[st] - true) ** 2))) for st in RUNGS[2]},
+            rms_to_their_mean={st: float(np.sqrt(np.mean((found[st] - mean) ** 2))) for st in RUNGS[2]},
+            mean_rms_to_truth=float(np.sqrt(np.mean((mean - true) ** 2))),
+            note="log-widths of the 8 regions; the template's shape is 0, the truth's 0.15 rms off it")
     (OUT / f"step8_round2_fake_{which}.json").write_text(json.dumps(out, indent=1, default=float))
     print(json.dumps(dict(passes=out.get("passes"), seconds=out.get("seconds")), default=float), flush=True)
     S.POOL.close()
