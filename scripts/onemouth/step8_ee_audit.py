@@ -17,6 +17,16 @@ that reached the iː's fails them the same way.
                       analysis/onemouth/step8_ee_audit_tube_<st>.json. A diagnostic: the real folds' flow would change
                       with the tube; holding it asks only what the tube can make.
 
+  held <st> [start]   the search's own question for one mouth (start: m35 or a variation's name): its anatomy and
+                      folds held, the iː's shape and the climb's movements (lips, tongue, velum) found on the tube
+                      alone (its flow held) from several starts; then the real folds run at the best shape (the true
+                      misfit at 88.2 kHz), and the iː's own unknowns moved downhill from there as the climb does.
+                      Writes analysis/onemouth/step8_ee_audit_held_<st>_<start>.json.
+
+  branch <st>         the side-branch test: the best tube (D, the iː's middle) with one more resonance and
+                      anti-resonance pair (the mark a side branch leaves: a zero and a pole, each its frequency and
+                      width, free within 1.5-7 kHz), the same for all its frames. Writes ..._branch_<st>.json.
+
 If a free mouth makes the iː within its bound, the iː's failure is the mouth fitted on the ũ (another mouth could
 pass). If not even a free mouth can, the cause is not the mouth: the physics, the measurement or the method
 (brought to Da Boss before anything changes, RULE ZERO).
@@ -202,6 +212,49 @@ class TubeFit:
                     at_edges=[int(j) for j in range(n) if min(r.x[j] - lo[j], hi[j] - r.x[j]) < 1e-3])
 
 
+def pz_db(f, fz, bz, fp, bp):
+    """A zero and a pole (second-order sections, 0 dB at low frequency), in dB."""
+    def sec(f0, b):
+        return 10 * np.log10((1 - (f / f0) ** 2) ** 2 + (f * b / f0 ** 2) ** 2 + 1e-12)
+    return sec(fz, bz) - sec(fp, bp)
+
+
+def branch(st, n_starts=8):
+    import step8_rungs as R
+    from scipy.optimize import least_squares
+    from scipy.stats import qmc
+    from step7_game_lf import bound
+    t0 = time.time()
+    cl = R.Climber("his", R.RUNGS[1] + R.RUNGS[2])
+    c = pickle.loads((RAW / "his_r2_35_final.pkl").read_bytes())
+    F, x = cl.parts(c["z"], st)
+    d = json.loads((OUT / f"step8_ee_audit_tube_{st}.json").read_text())
+    T = TubeFit(cl, st, c["per"][st]["L"], c["z"][:8], x[:9], middle=True)
+    qD = np.asarray(d["runs"]["middle"]["D_all_curves"]["q"])
+    n, lo, hi = T.layout("D_all_curves")
+    plo, phi = np.r_[1500, 50, 1500, 50], np.r_[7000, 2000, 7000, 2000]
+    sc = np.r_[np.full(n, 0.1), 100, 50, 100, 50]
+    f = lambda q: T.resid("D_all_curves", q[:n]) + pz_db(T.fk, *q[n:]) / T.sw  # noqa: E731
+    lg = lambda s: print(time.strftime("%H:%M ") + f"iː {st}: " + s, flush=True)  # noqa: E731
+    fits = []
+    for i, u in enumerate(qmc.Sobol(2, scramble=True, seed=3).random(n_starts)):
+        fz, fp = 1500 + u * 5500
+        q0 = np.r_[qD, fz, 300, fp, 300]
+        r = least_squares(f, q0, bounds=(np.r_[lo, plo], np.r_[hi, phi]), diff_step=1e-3, x_scale=sc, max_nfev=150,
+                          method="trf")
+        rr = f(r.x)
+        fits.append(dict(start=[float(fz), float(fp)], chi2=float(rr @ rr), pz=r.x[n:].tolist(), q=r.x.tolist()))
+        lg(f"branch from zero {fz:.0f}, pole {fp:.0f}: {rr @ rr:.1f} (zero {r.x[n]:.0f} Hz w {r.x[n+1]:.0f}, pole "
+           f"{r.x[n+2]:.0f} Hz w {r.x[n+3]:.0f})")
+    b = min(fits, key=lambda q: q["chi2"])
+    rD = T.resid("D_all_curves", qD)
+    out = dict(st=st, n=len(T.y), bound=float(bound(len(T.y))), chi2_D=float(rD @ rD), chi2_branch=b["chi2"],
+               best=b, fits=[{k: q[k] for k in ("start", "chi2", "pz")} for q in fits], seconds=round(time.time() - t0))
+    (OUT / f"step8_ee_audit_branch_{st}.json").write_text(json.dumps(out, indent=1, default=float))
+    lg(f"middle: D {rD @ rD:.1f} -> with one branch {b['chi2']:.1f} (bound {bound(len(T.y)):.0f})")
+    return out
+
+
 def tube(st, n_starts=6):
     """The four nested tube fits, on all frames and on the middle, from several starts (see the module's note)."""
     import step8_rungs as R
@@ -255,8 +308,65 @@ def tube(st, n_starts=6):
     return out
 
 
+def held(st, start="m35", n_spread=6, iters=40):
+    import step8_rungs as R
+    from scipy.optimize import least_squares
+    from scipy.stats import qmc
+    t0 = time.time()
+    cl = R.Climber("his", R.RUNGS[1] + R.RUNGS[2])
+    src = "his_r2_35_final.pkl" if start == "m35" else f"his_{start}_final.pkl"
+    c = pickle.loads((RAW / src).read_bytes())
+    F, x = cl.parts(c["z"], st)
+    anat = c["z"][:8]
+    lg = lambda s: print(time.strftime("%H:%M ") + f"iː {st} ({start}): " + s, flush=True)  # noqa: E731
+    T = TubeFit(cl, st, c["per"][st]["L"], anat, x[:9])
+    _, lo, hi = T.layout("B_climb_moves"); lo, hi = lo[8:], hi[8:]
+    f = lambda q: T.resid("B_climb_moves", np.r_[anat, q])  # noqa: E731
+    tmpl = np.r_[np.zeros(8), cl.th.shapes[cl.model.data[st]["shape"]]["velum"]]
+    starts = [("climb", np.r_[x[:9], x[10:13]]), ("template_shape", np.r_[tmpl, 0, 0, 0])]
+    for i, u in enumerate(qmc.Sobol(12, scramble=True, seed=2).random(n_spread)):
+        starts.append((f"spread{i}", lo + u * (hi - lo)))
+    fits = []
+    for name, q0 in starts:
+        r = least_squares(f, np.clip(q0, lo + 1e-9, hi - 1e-9), bounds=(lo, hi), diff_step=1e-3, x_scale=0.1,
+                          max_nfev=300, method="trf")
+        rr = f(r.x); fits.append(dict(start=name, chi2=float(rr @ rr), q=r.x.tolist(), nfev=int(r.nfev)))
+        lg(f"tube alone from {name}: {rr @ rr:.1f} ({r.nfev})")
+    b = min(fits, key=lambda d: d["chi2"])
+    q = np.asarray(b["q"])
+    # the real folds at that shape: the iː's block with its shape and movements replaced (push, rest gap and the
+    # push's movement kept)
+    S.use_pool(4)
+    z = c["z"].copy(); bl = cl.block(st)
+    x_new = x.copy(); x_new[:9] = q[:9]; x_new[10:13] = q[9:12]
+    z[bl[2]:bl[2] + len(x_new)] = x_new
+    assert np.allclose(cl.parts(z, st)[1], x_new)
+    p = R.start_point(cl, z, {st: c["per"][st]["states"]}, sts=[st])
+    real0 = p.get("chi2")
+    lg(f"the real folds at the tube's best: {real0} (the climb's own: {c['per'][st]['chi2']:.1f})")
+    out = dict(st=st, start=start, climb_chi2=c["per"][st]["chi2"], tube_fits=[{k: d[k] for k in
+                                                                                 ("start", "chi2", "nfev")}
+                                                                                for d in fits],
+               tube_best=b["chi2"], real_at_tube_best=real0)
+    if p.get("ok"):
+        cur = R.lm(cl, p, cl.block(st), iters=iters)
+        out.update(real_after_refit=cur["chi2"], refit_hist=cur.get("hist"))
+        lg(f"refitted as the climb does: {cur['chi2']:.1f}")
+        cur.pop("states", None)
+        (RAW / f"his_ee_audit_held_{st}_{start}.pkl").write_bytes(pickle.dumps(dict(z=cur["z"], chi2=cur["chi2"])))
+    S.close_pool()
+    out["seconds"] = round(time.time() - t0)
+    (OUT / f"step8_ee_audit_held_{st}_{start}.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "tube":
+    if sys.argv[1] == "branch":
+        branch(sys.argv[2])
+    elif sys.argv[1] == "held":
+        for st in sys.argv[2].split(","):
+            held(st, sys.argv[3] if len(sys.argv) > 3 else "m35")
+    elif sys.argv[1] == "tube":
         tube(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 6)
     elif sys.argv[1] == "free":
         for st in sys.argv[2].split(","):

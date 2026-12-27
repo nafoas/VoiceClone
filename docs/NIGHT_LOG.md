@@ -2177,3 +2177,10 @@ his go.
 - **The curvature's rises** (2.5 to 34) were far below those found (0 to 425).
 - **The climb falls back to round 1's next mouth (40).** It is stopped for Da Boss (the match rule, the variations'
   edge).
+
+**12-27 20:31 UTC. The rung-2 audit is done: the cause of the ee's failure is not the mouth.**
+- Three changes would be needed (each Da Boss's to decide):
+  - the frames at voice onsets after stops and in the fades (the measurement);
+  - the straight-line movement (the method);
+  - the missing side branches (the physics).
+- The ledger has the numbers.

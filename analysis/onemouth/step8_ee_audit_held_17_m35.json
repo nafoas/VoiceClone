@@ -1,0 +1,50 @@
+{
+ "st": "17",
+ "start": "m35",
+ "climb_chi2": 3546.5990288318844,
+ "tube_fits": [
+  {
+   "start": "climb",
+   "chi2": 3026.0399268959277,
+   "nfev": 19
+  },
+  {
+   "start": "template_shape",
+   "chi2": 2854.499039658195,
+   "nfev": 41
+  },
+  {
+   "start": "spread0",
+   "chi2": 5229.610045398796,
+   "nfev": 37
+  },
+  {
+   "start": "spread1",
+   "chi2": 9222.117884010044,
+   "nfev": 281
+  },
+  {
+   "start": "spread2",
+   "chi2": 3853.6873632828265,
+   "nfev": 45
+  },
+  {
+   "start": "spread3",
+   "chi2": 9393.040706057061,
+   "nfev": 102
+  },
+  {
+   "start": "spread4",
+   "chi2": 6506.5613641381815,
+   "nfev": 115
+  },
+  {
+   "start": "spread5",
+   "chi2": 4594.230458499311,
+   "nfev": 51
+  }
+ ],
+ "tube_best": 2854.499039658195,
+ "real_at_tube_best": null,
+ "seconds": 1379
+}

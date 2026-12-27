@@ -741,3 +741,71 @@ checked.
   - These three are one family, so this is not yet the safeguard's "every mouth that reached the rung".
 - **Falling back (the climb's rule):** no other mouth has passed rung 1, so the climb goes back to round 1's ranking.
   The next mouth is 40.
+
+### The rung-2 audit: why every mouth fails the ee's (Da Boss 12-27, "Check the ee's first"; `step8_ee_audit.py`)
+
+The safeguard's five points, on mouth 35's rung-2 point (its variations 13 and 21 fail the same way).
+
+**1. Which values fail.**
+
+| ee | Values | Bound | Mouth 35 | Edge frames (within 20 ms of the stretch's ends) | Middle | Middle's bound |
+|---|---|---|---|---|---|---|
+| 8 | 338 | 416 | 2517 | 263 (2 frames) | 2254 | 377 |
+| 11 | 168 | 223 | 817 | 514 (6 of its 11 frames) | 304 | 122 |
+| 14 | 307 | 381 | 3398 | 1922 (6 frames) | 1476 | 271 |
+| 17 | 429 | 517 | 3547 | 1370 (6 frames) | 2176 | 428 |
+
+- **The edges:** the first frame after a "t" (the voice starting) and the last frames into the fade (the voice dying)
+  misfit at 16-55 per value. The ũ's and iː 8's joins with voiced sounds already leave out 20 ms; voice onsets after
+  stops and the fades do not.
+- **The middles:** still 4-9 per value.
+  - Most of it is his frame-to-frame change: 3-10× the bars, against mouth 35's near-steady sound.
+  - It is mostly smooth (frame to next frame correlated 0.2-0.5). A straight line in time removes little of it; a curve
+    removes much more.
+  - The rest is the average shape: 1-4 kHz, by 4-8 dB.
+
+**2. Every mouth that reached the rung fails it the same way:** mouth 35, variations 13 and 21 (one family; edges and
+middles alike).
+
+**3. The search:**
+- The climb's own joint refine stalls (every step rejected), and so does a free mouth per ee (25 unknowns): 2513 to
+  2374 on iː 8, 3401 to 3397 on iː 14.
+- From a new start, mouth 35's iː 14 was refitted at 2939 (the climb's: 3398), still far over. A lost-search element,
+  not the cause.
+
+**4. The measurement:**
+- The bars are right for his cycle-to-cycle changes: his own second differences come to 0.8-1.4 bars² per value.
+- Not in the bars, by design: his slower swells, over a few frames (25-90 ms).
+- The frames: see the edges above.
+
+**5. The physics, tested on the tube alone:**
+- **The test:** mouth 35's folds' flow at each harmonic is held, and the tube made as free as each test asks (its
+  anatomy too, per ee), least squares from several starts.
+- **A ceiling, not a mouth:** the real folds change with the tube. At the best tube shape found with mouth 35's
+  anatomy held, the real folds give 3061 on iː 8 and 7668 on iː 14, and on iː 17 they do not sing at all.
+
+| ee: the middle (bound) | Mouth 35 | Still | The climb's movements (straight lines) | Every region, straight lines | Every region, curves | Curves + one pole and zero |
+|---|---|---|---|---|---|---|
+| 8 (377) | 2249 | 832 | 623 | 571 | 441 | **329**: zero 2.77 kHz, pole 2.97 kHz |
+| 11 (122) | 279 | **107** | **91** | **76** | **63** | **49**: zero 2.75 kHz, pole 2.83 kHz |
+| 14 (271) | 1359 | 504 | 417 | 381 | 323 | 279: zero 3.38 kHz, pole 3.28 kHz |
+| 17 (428) | 2144 | 1802 | 1244 | 781 | 696 | 513: zero 3.87 kHz, pole 3.25 kHz |
+
+On all frames (edges included), the best (every region on curves) stays 1.3-2.5× over: 590 (416), 301 (223),
+952 (381), 1231 (517).
+
+- **The widths' 1-D limit does not bind:** opening the widths' range changes the best by 0-5 %.
+- **What the best tubes reach for:** without the pole and zero, every ee's tube asks for a nose about 25× wider. The
+  leftover sits at 2-4 kHz.
+- **One free pole and zero** (the mark of a side branch) brings two middles within their bounds and a third to its
+  bound.
+  - iː 8 and 11 put its zero at the same frequency (2.75-2.77 kHz) on their own.
+  - **The ledger's open item 5:** the tube's side branches (beside the larynx, under the tongue) are not in the engine.
+    At his size they act at 3.3-5 kHz (Step 3g).
+- **After everything,** iː 17's middle is still 1.2× over, mostly in slow frame-to-frame swells.
+
+**The audit's finding: the cause is not the mouth.** No tube in the current physics passes the ee's, even as free as
+these tests make it. The causes are three changes, each brought to Da Boss before anything changes (RULE ZERO):
+1. **Frames (the measurement):** voice onsets after stops and fades are left in.
+2. **The movement (the method):** a straight line in three directions; his ee's move along curves, in more regions.
+3. **The side branches (the physics):** not yet in the engine.
