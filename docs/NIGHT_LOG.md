@@ -2139,3 +2139,18 @@ his go.
   - A variation that fails stays out under either rule.
   - If it, or another variation that passes the same way, passes rung 2, Da Boss decides whether it counts before
     anything is built on it.
+
+**12-27 00:51 UTC. Variation 13 is out at rung 2: 9287.5 checked against 1391.5.**
+- **Its iː's** were found at 2166.1, 845.5, 2696.1 and 5768.4: 11726.0 before the joint refine.
+- **The joint refine** went down this time, to 10838.8 at 176.4 kHz.
+- **The checks:**
+
+| Stretch | Checked | Bound |
+|---|---|---|
+| iː 8 | 2180.4 | 416.0 |
+| iː 11 | 411.3 | 223.0 |
+| iː 14 | 2211.3 | 381.3 |
+| iː 17 | 4484.5 | 516.9 |
+
+- **Its ũ re-check passed again** (113.8 against 147.3), on the same unmatched rough unsteadiness (40.6 over 6).
+- **On to variation 14.**
