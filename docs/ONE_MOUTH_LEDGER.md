@@ -669,3 +669,75 @@ together (the joint refine), then the checks were run on all five sounds.
   2. if it passes, each iː found from mouth 35's own fit of it and from the ledger's start (space-filling if silent);
   3. the joint refine;
   4. the checks on every sound.
+
+### Mouth 35's variations: the result (12-27; `step8_climb_his_v35_NN.json`)
+
+**None of the 32 passes rung 2.** Two passed rung 1 (13 and 21), and both then failed rung 2 by about 6.7×. The other 30
+are out at rung 1. Each ũ was fitted from its parent's fit and from the game's own starts; the better fit was kept and
+checked.
+
+| Variation | Direction | Way | Foretold rise | ũ from the parent's fit | ũ from the game's starts | Checked | Unsteadiness misfit (line 16.4) | Rung 2 checked (1391.5) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 1 | +½ (×0.54) | 2.5 | 166.2 | 332.9 | 167.5 | 26.8 | — |
+| 1 | 1 | −½ (×0.84) | 6.1 | 360.5 | 2318.4 | 455.9 | 17.8 | — |
+| 2 (= 0) | 1 | +1 (×0.27) | 2.5 | 166.2 | 332.9 | 167.5 | 26.8 | — |
+| 3 (= 1) | 1 | −1 (×0.42) | 6.1 | 360.5 | 2318.4 | 455.9 | 17.8 | — |
+| 4 | 2 | +½ | 8.5 | 224.7 | 1241.6 | 221.0 | 30.0 | — |
+| 5 | 2 | −½ (×0.89) | 6.7 | 324.0 | 674.2 | 305.6 | 24.1 | — |
+| 6 | 2 | +1 (×0.64) | 13.8 | 233.6 | 2226.1 | 221.5 | 15.5 | — |
+| 7 (= 5) | 2 | −1 (×0.44) | 6.7 | 324.0 | 674.2 | 305.6 | 24.1 | — |
+| 8 | 3 | +½ | 8.5 | 183.4 | 1576.2 | 183.7 | 30.1 | — |
+| 9 | 3 | −½ | 8.5 | 241.4 | 1602.2 | 206.8 | 25.4 | — |
+| 10 | 3 | +1 | 34.1 | 207.3 | 268.7 | 175.7 | 50.1 | — |
+| 11 | 3 | −1 | 34.1 | silent | 528.8 | 533.2 | 6.7 | — |
+| 12 | 4 | +½ | 8.5 | 171.2 | 534.0 | 174.5 | 18.5 | — |
+| 13 | 4 | −½ | 8.5 | 193.3 | 1208.0 | **134.2** | 36.8 | 9287.5 |
+| 14 | 4 | +1 | 34.1 | 214.2 | 1540.9 | 207.6 | 20.0 | — |
+| 15 | 4 | −1 | 34.1 | 301.1 | 393.7 | 237.0 | 35.1 | — |
+| 16 | 5 | +½ | 8.5 | 423.9 | 443.7 | 298.3 | 21.2 | — |
+| 17 | 5 | −½ | 8.5 | 172.4 | 571.2 | 170.1 | 16.4 | — |
+| 18 | 5 | +1 | 34.1 | 229.0 | 2063.1 | 172.7 | 31.1 | — |
+| 19 | 5 | −1 | 34.1 | 589.9 | 487.8 | 451.2 | 12.4 | — |
+| 20 | 6 | +½ | 8.5 | 178.4 | 563.9 | 180.4 | 18.9 | — |
+| 21 | 6 | −½ | 8.5 | 164.5 | 712.8 | **110.7** | 32.6 | 9398.9 |
+| 22 | 6 | +1 | 34.1 | 231.0 | 246.2 | 208.8 | 27.8 | — |
+| 23 | 6 | −1 | 34.1 | 184.9 | 490.9 | 175.3 | 18.7 | — |
+| 24 | 7 | +½ | 8.5 | 164.4 | 318.9 | 178.3 | 24.8 | — |
+| 25 | 7 | −½ | 8.5 | 180.6 | 463.7 | 150.3 | 18.7 | — |
+| 26 | 7 | +1 | 34.1 | 172.9 | 427.1 | 213.0 | 19.0 | — |
+| 27 | 7 | −1 | 34.1 | 222.2 | 512.3 | 183.5 | 29.2 | — |
+| 28 | 8 | +½ | 8.5 | 166.7 | 495.6 | 168.9 | 38.4 | — |
+| 29 | 8 | −½ | 8.5 | 180.0 | 425.1 | 173.1 | 14.4 | — |
+| 30 | 8 | +1 | 34.1 | 170.4 | 442.8 | 184.6 | 22.1 | — |
+| 31 | 8 | −1 | 34.1 | 200.7 | 422.7 | 194.5 | 19.8 | — |
+
+(Mouth 35 itself: the ũ 164.5 steady; its counted check 113.2, its re-check 158.1; rung 2 checked 7670.4.)
+
+- **The curvature did not foretell the misfit.**
+  - The rises it foretold were 2.5 to 34.1. The rises found, from the parent's fit, were 0 to 425.
+  - The directions are long, because the ũ barely sees them at mouth 35. The sinus volume changes up to 39×, and
+    over those distances the misfit is far from the curvature's bowl.
+  - So most of the 32 were not mouths that pass rung 1, which is what the method asks of them. For the next
+    climber's variations, the edge could be found by walking each direction with the ũ refitted, until the misfit
+    has grown by the margin. **A method change, for Da Boss (RULE ZERO).**
+- **The game's own starts never did better than the parent's fit**, except where the parent's start was silent or
+  much worse (11, 19). Neither of those passed.
+- **Both rung-1 passes rested on an unmatched rough unsteadiness:**
+  - Variation 13: 36.8 over 6, 68 bars raised.
+  - Variation 21: 32.6, 80 bars raised.
+  - Every variation whose unsteadiness was matched (6, 11, 17, 19, 29) is out at rung 1.
+  - Variation 21's ũ, checked again at rung 2, failed (168.6). 13's passed again (113.8).
+  - Under Da Boss's 12-25 rule ("require a match"), neither would have passed.
+- **The three mouths of this family that reached rung 2 fail it the same way:**
+
+| Mouth | iː 8 (bound 416) | iː 11 (223) | iː 14 (381) | iː 17 (517) |
+|---|---|---|---|---|
+| 35 | 1777 | 231 | 2476 | 3186 |
+| Variation 13 | 2180 | 411 | 2211 | 4485 |
+| Variation 21 | 2250 | 537 | 3256 | 3357 |
+
+  - Their folds were fitted on the ũ, and they only sing at the iː's pitches pushed hard.
+  - The fake's true mouth passes rung 2.
+  - These three are one family, so this is not yet the safeguard's "every mouth that reached the rung".
+- **Falling back (the climb's rule):** no other mouth has passed rung 1, so the climb goes back to round 1's ranking.
+  The next mouth is 40.

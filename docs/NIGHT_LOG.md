@@ -2170,3 +2170,10 @@ his go.
 - **Its ũ, checked again here, fails:** 168.6 against 147.3, where it was 110.7 at rung 1. A gentler
   unsteadiness won the noisy choice this time, as with mouth 35.
 - **On to variation 22.**
+
+**12-27 11:12 UTC. Mouth 35's 32 variations are done: none passes rung 2.**
+- **Rung 1:** 30 out (the nearest 150.3 against 147.3). 13 and 21 passed, both on an unmatched rough unsteadiness.
+- **Rung 2:** 13 out at 9287.5 and 21 at 9398.9, against 1391.5.
+- **The curvature's rises** (2.5 to 34) were far below those found (0 to 425).
+- **The climb falls back to round 1's next mouth (40).** It is stopped for Da Boss (the match rule, the variations'
+  edge).
