@@ -1,0 +1,90 @@
+{
+ "note": "as onset (push rise 40 ms, fall 160 ms), the folds' stiffness also shaped (x k_on at the start, fading over 8 ms; rising to x k_off over the fall)",
+ "runs": [
+  {
+   "onset": {
+    "first_frame_re_steady_db": -17.330824096488605,
+    "ms_to_within_3db": 8.991062133352656,
+    "rise_db_per_cycle_first5": 4.030453888467072,
+    "f0_first_hz": 326.6162865884762,
+    "f0_steady_hz": 365.25301372391965,
+    "h1_h2_first_db": 18.276320057285023,
+    "h1_h2_steady_db": 21.29454436799053
+   },
+   "offset": {
+    "last_frame_re_steady_db": -22.01579116279778,
+    "fall_db_per_cycle_last10": -1.1457107892162104,
+    "f0_last_hz": 287.9704700404343,
+    "f0_before_hz": 347.8619502327765,
+    "h1_h2_last_db": 14.255178569700774,
+    "h1_h2_before_db": 21.4006701506596
+   },
+   "k_on": 1.0,
+   "k_off": 1.0
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -13.269401028944767,
+    "ms_to_within_3db": 8.835167552903034,
+    "rise_db_per_cycle_first5": 3.0004308161409394,
+    "f0_first_hz": 325.5201382908781,
+    "f0_steady_hz": 365.2216254815966,
+    "h1_h2_first_db": 22.92228589255216,
+    "h1_h2_steady_db": 21.30376197907607
+   },
+   "offset": {
+    "last_frame_re_steady_db": -23.461972206715316,
+    "fall_db_per_cycle_last10": -1.1263439844311427,
+    "f0_last_hz": 323.5911823734218,
+    "f0_before_hz": 354.01926166503677,
+    "h1_h2_last_db": 15.510702077763334,
+    "h1_h2_before_db": 21.87818374514903
+   },
+   "k_on": 1.25,
+   "k_off": 1.3
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -18.453990553349293,
+    "ms_to_within_3db": 8.973690153219804,
+    "rise_db_per_cycle_first5": 4.320164415820188,
+    "f0_first_hz": 328.66852712611296,
+    "f0_steady_hz": 365.27559044635575,
+    "h1_h2_first_db": 17.475314386197198,
+    "h1_h2_steady_db": 21.301839519063446
+   },
+   "offset": {
+    "last_frame_re_steady_db": -23.580566978645162,
+    "fall_db_per_cycle_last10": -0.9807610058660523,
+    "f0_last_hz": 353.3480073997159,
+    "f0_before_hz": 364.9613813957705,
+    "h1_h2_last_db": 16.129173783672933,
+    "h1_h2_before_db": 22.168839653582737
+   },
+   "k_on": 1.5,
+   "k_off": 1.6
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -22.936203457897996,
+    "ms_to_within_3db": 9.121631981771294,
+    "rise_db_per_cycle_first5": 5.44461064930928,
+    "f0_first_hz": 327.17980542482496,
+    "f0_steady_hz": 365.24602601002323,
+    "h1_h2_first_db": 17.53068302973998,
+    "h1_h2_steady_db": 21.352550119258694
+   },
+   "offset": {
+    "last_frame_re_steady_db": -24.242260151746606,
+    "fall_db_per_cycle_last10": -0.9213687637983118,
+    "f0_last_hz": 387.43686059394173,
+    "f0_before_hz": 370.7659082287812,
+    "h1_h2_last_db": 17.1107058029242,
+    "h1_h2_before_db": 22.237220015510132
+   },
+   "k_on": 1.8,
+   "k_off": 2.0
+  }
+ ],
+ "seconds": 74
+}

@@ -1,0 +1,72 @@
+{
+ "note": "as onset (push rise 40 ms, fall 160 ms), the folds' stiffness also shaped (x k_on at the start, fading over 8 ms; rising to x k_off over the fall)",
+ "runs": [
+  {
+   "onset": {
+    "first_frame_re_steady_db": -18.5421278422264,
+    "ms_to_within_3db": 8.73802400588497,
+    "rise_db_per_cycle_first5": 4.257760746014561,
+    "f0_first_hz": 339.8153630738551,
+    "f0_steady_hz": 367.76474891516807,
+    "h1_h2_first_db": 18.27611684175802,
+    "h1_h2_steady_db": 21.41149325661415
+   },
+   "offset": {
+    "last_frame_re_steady_db": -23.231823448037336,
+    "fall_db_per_cycle_last10": -0.9447510404054911,
+    "f0_last_hz": 356.99086461211346,
+    "f0_before_hz": 364.5165973369092,
+    "h1_h2_last_db": 15.789742497025664,
+    "h1_h2_before_db": 22.11109753291812
+   },
+   "k_on": 1.3,
+   "k_off": 1.6,
+   "tau_s": 0.025
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -17.41623832308469,
+    "ms_to_within_3db": 8.455368969676913,
+    "rise_db_per_cycle_first5": 3.8725936917490076,
+    "f0_first_hz": 355.27654598636,
+    "f0_steady_hz": 369.87797357545406,
+    "h1_h2_first_db": 18.93934238653,
+    "h1_h2_steady_db": 21.424485121551704
+   },
+   "offset": {
+    "last_frame_re_steady_db": -23.69609256952311,
+    "fall_db_per_cycle_last10": -0.9248208992919966,
+    "f0_last_hz": 370.309997370313,
+    "f0_before_hz": 368.7060867511932,
+    "h1_h2_last_db": 16.550722327409865,
+    "h1_h2_before_db": 22.24193059030495
+   },
+   "k_on": 1.6,
+   "k_off": 1.8,
+   "tau_s": 0.025
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -18.24859256447555,
+    "ms_to_within_3db": 8.200678816839169,
+    "rise_db_per_cycle_first5": 3.969834915926961,
+    "f0_first_hz": 367.55658538952775,
+    "f0_steady_hz": 372.3879290392681,
+    "h1_h2_first_db": 18.907523449329815,
+    "h1_h2_steady_db": 21.539749669277914
+   },
+   "offset": {
+    "last_frame_re_steady_db": -24.221920339819164,
+    "fall_db_per_cycle_last10": -0.9239267108551333,
+    "f0_last_hz": 386.70797178875745,
+    "f0_before_hz": 372.36650682171694,
+    "h1_h2_last_db": 16.572919174892313,
+    "h1_h2_before_db": 22.27940572567937
+   },
+   "k_on": 2.0,
+   "k_off": 2.0,
+   "tau_s": 0.025
+  }
+ ],
+ "seconds": 61
+}

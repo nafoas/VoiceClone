@@ -1,0 +1,140 @@
+{
+ "note": "mouth 35's i\u02d0 14, its middle frame, steady (64-point folds, 88.2 kHz, cold start, tuned to his pitch): the flow's H1-H2 as the push falls and the rest gap opens",
+ "F35": [
+  -0.04659332677162428,
+  1.575488952329499,
+  0.004610039359910337,
+  -1.7444170209120577
+ ],
+ "rows": [
+  {
+   "push_x": 1.0,
+   "gap_plus_cm": 0.0,
+   "gap_cm": 0.004610039359910337,
+   "sings": true,
+   "h1_h2_flow_db": 16.142375531488106,
+   "level_db": 39.10732512457038
+  },
+  {
+   "push_x": 1.0,
+   "gap_plus_cm": 0.01,
+   "gap_cm": 0.014610039359910336,
+   "sings": true,
+   "h1_h2_flow_db": 14.817764257085571,
+   "level_db": 39.44246094039161
+  },
+  {
+   "push_x": 1.0,
+   "gap_plus_cm": 0.02,
+   "gap_cm": 0.024610039359910338,
+   "sings": true,
+   "h1_h2_flow_db": 14.360571738898276,
+   "level_db": 39.135799256913735
+  },
+  {
+   "push_x": 1.0,
+   "gap_plus_cm": 0.04,
+   "gap_cm": 0.044610039359910335,
+   "sings": true,
+   "h1_h2_flow_db": 11.243805907083463,
+   "level_db": 37.85691376312188
+  },
+  {
+   "push_x": 0.7,
+   "gap_plus_cm": 0.0,
+   "gap_cm": 0.004610039359910337,
+   "sings": true,
+   "h1_h2_flow_db": 14.288651149734847,
+   "level_db": 33.74153432383907
+  },
+  {
+   "push_x": 0.7,
+   "gap_plus_cm": 0.01,
+   "gap_cm": 0.014610039359910336,
+   "sings": true,
+   "h1_h2_flow_db": 12.563405329689452,
+   "level_db": 34.11999536522688
+  },
+  {
+   "push_x": 0.7,
+   "gap_plus_cm": 0.02,
+   "gap_cm": 0.024610039359910338,
+   "sings": true,
+   "h1_h2_flow_db": 11.313181566066834,
+   "level_db": 34.07976321831885
+  },
+  {
+   "push_x": 0.7,
+   "gap_plus_cm": 0.04,
+   "gap_cm": 0.044610039359910335,
+   "sings": true,
+   "h1_h2_flow_db": 17.855614436638092,
+   "level_db": 20.93121689431272
+  },
+  {
+   "push_x": 0.5,
+   "gap_plus_cm": 0.0,
+   "gap_cm": 0.004610039359910337,
+   "sings": true,
+   "h1_h2_flow_db": 10.986515514924918,
+   "level_db": 29.03207416354388
+  },
+  {
+   "push_x": 0.5,
+   "gap_plus_cm": 0.01,
+   "gap_cm": 0.014610039359910336,
+   "sings": true,
+   "h1_h2_flow_db": 10.51644877486249,
+   "level_db": 29.819794477664626
+  },
+  {
+   "push_x": 0.5,
+   "gap_plus_cm": 0.02,
+   "gap_cm": 0.024610039359910338,
+   "sings": true,
+   "h1_h2_flow_db": 11.23265460831847,
+   "level_db": 26.297197834321253
+  },
+  {
+   "push_x": 0.5,
+   "gap_plus_cm": 0.04,
+   "gap_cm": 0.044610039359910335,
+   "sings": false,
+   "h1_h2_flow_db": null,
+   "level_db": null
+  },
+  {
+   "push_x": 0.35,
+   "gap_plus_cm": 0.0,
+   "gap_cm": 0.004610039359910337,
+   "sings": false,
+   "h1_h2_flow_db": null,
+   "level_db": null
+  },
+  {
+   "push_x": 0.35,
+   "gap_plus_cm": 0.01,
+   "gap_cm": 0.014610039359910336,
+   "sings": true,
+   "h1_h2_flow_db": 16.372838067862585,
+   "level_db": 13.068168347485003
+  },
+  {
+   "push_x": 0.35,
+   "gap_plus_cm": 0.02,
+   "gap_cm": 0.024610039359910338,
+   "sings": false,
+   "h1_h2_flow_db": null,
+   "level_db": null
+  },
+  {
+   "push_x": 0.35,
+   "gap_plus_cm": 0.04,
+   "gap_cm": 0.044610039359910335,
+   "sings": false,
+   "h1_h2_flow_db": null,
+   "level_db": null
+  }
+ ],
+ "seconds": 34
+}
