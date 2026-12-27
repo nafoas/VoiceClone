@@ -1,0 +1,114 @@
+{
+ "mode": "his",
+ "cid": 35,
+ "i": 20,
+ "variation": {
+  "i": 20,
+  "direction": 5,
+  "sign": 1,
+  "frac": 0.5,
+  "shortened_to": 1.0,
+  "u_own_clipped": [],
+  "predicted_rise": 8.525608957587401,
+  "shared_change": {
+   "scale": 0.0121,
+   "length": 0.0105,
+   "wall_m": -0.0957,
+   "wall_b": 0.0879,
+   "nose_A": -0.3762,
+   "nostril_A": 0.0042,
+   "sinus_V": -0.1017,
+   "mic_tilt": -0.3695,
+   "fold_size": -0.1061,
+   "fold_damping": -0.1282
+  }
+ },
+ "rung1": {
+  "ok": true,
+  "both_fits": true,
+  "fits": {
+   "parent": {
+    "chi2_start": 238.95636520905217,
+    "start_kind": "followed",
+    "starts": {
+     "followed": 238.95636520905217,
+     "parent": 561.8833528261232
+    },
+    "tried": null,
+    "steps": 10,
+    "chi2_search": 177.5192340371829,
+    "chi2_steady": 178.39542215063912,
+    "last_gain": 2.8246911906398375e-06
+   },
+   "game": {
+    "chi2_start": 4628.906874709452,
+    "start_kind": null,
+    "starts": null,
+    "tried": [
+     {
+      "push": 0.0,
+      "gap": 0.016,
+      "chi2": 4628.906874709452,
+      "kicks": {},
+      "kind": "start"
+     }
+    ],
+    "steps": 15,
+    "chi2_search": 389.3144889113098,
+    "chi2_steady": 563.9402672026439,
+    "last_gain": 0.0020135773621583657
+   }
+  },
+  "kept": "parent",
+  "kept_file": "/home/user/VoiceClone/out/onemouth/step8_climb_raw/his_v35_20_u.pkl",
+  "chi2_search": 177.5192340371829,
+  "chi2_steady": 178.39542215063912,
+  "chi2_checked": 180.44594462527112,
+  "bound": 147.26661530556788,
+  "unsteadiness": [
+   1.0,
+   2000.0,
+   null
+  ],
+  "unsteadiness_misfit": 18.873708398162226,
+  "passes": false,
+  "mouth": {
+   "anat": [
+    0.0591360756873687,
+    0.17390665966429464,
+    -0.4637373803127107,
+    -0.3904227362804902,
+    -0.6121862642682462,
+    0.5391304943966644,
+    -0.7628882000672911,
+    -0.4484053248055418
+   ],
+   "fold_size": 0.8584211009353895,
+   "fold_damping": 0.15371565924457337,
+   "stretches": {
+    "6": {
+     "push": 0.40687391655495153,
+     "rest_gap": 0.0009796536151937352,
+     "shape": [
+      -1.11,
+      0.869,
+      -2.076,
+      1.601,
+      -0.127,
+      0.858,
+      -2.024,
+      2.477,
+      0.092
+     ],
+     "moves": {
+      "push": 0.158,
+      "lips": -0.513,
+      "tongue": -1.556,
+      "velum": 0.02
+     },
+     "chi2_search": 177.5192340371829
+    }
+   }
+  }
+ }
+}

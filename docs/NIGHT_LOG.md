@@ -2154,3 +2154,12 @@ his go.
 
 - **Its ũ re-check passed again** (113.8 against 147.3), on the same unmatched rough unsteadiness (40.6 over 6).
 - **On to variation 14.**
+
+**12-27 03:44 UTC. Variations 14-20 out at rung 1; variation 21 passes rung 1.**
+- **Out:** checked 207.6, 237.0, 298.3, 170.1, 172.7, 451.2 and 180.4 against 147.3. (The worker restarted at 02:18;
+  the loop was resumed at variation 18's check.)
+- **Variation 21** (direction 6, −½: the fold size +0.11, the damping +0.13, the nose +0.38, the mic tilt +0.37):
+  164.5 steady, 110.7 checked.
+  - It rests on an unmatched rough unsteadiness (1.0, 0.5 kHz, −30 dB), 32.6 over 6, with 80 bars raised; with his
+    own bars, 310.9.
+  - It plays rung 2.
