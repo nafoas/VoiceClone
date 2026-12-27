@@ -2163,3 +2163,10 @@ his go.
   - It rests on an unmatched rough unsteadiness (1.0, 0.5 kHz, −30 dB), 32.6 over 6, with 80 bars raised; with his
     own bars, 310.9.
   - It plays rung 2.
+
+**12-27 07:42 UTC. Variation 21 is out at rung 2: 9398.9 checked against 1391.5.**
+- **Its iː's:** found at 2509.2, 903.0, 3723.4 and 4724.5; 11914.2 before the joint refine, 10002.4 after.
+- **Checked:** iː 8 2249.7, iː 11 536.7, iː 14 3256.0, iː 17 3356.5.
+- **Its ũ, checked again here, fails:** 168.6 against 147.3, where it was 110.7 at rung 1. A gentler
+  unsteadiness won the noisy choice this time, as with mouth 35.
+- **On to variation 22.**
