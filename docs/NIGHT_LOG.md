@@ -2184,3 +2184,14 @@ his go.
   - the straight-line movement (the method);
   - the missing side branches (the physics).
 - The ledger has the numbers.
+
+**12-27 23:42 UTC. The engine audit is done (`docs/ONE_MOUTH_ENGINE_AUDIT.md`): as built, the engine cannot make his whole clip.**
+- Missing from the engine:
+  - hiss and stops;
+  - the folds drawing apart as the voice stops;
+  - more than one fold shape;
+  - an extra resonance the ee's need (its cause is open).
+- Not asked of it by the game:
+  - voice starts and fades;
+  - curved movement.
+- The climb waits for Da Boss's decision.

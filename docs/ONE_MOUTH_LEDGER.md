@@ -809,3 +809,25 @@ these tests make it. The causes are three changes, each brought to Da Boss befor
 1. **Frames (the measurement):** voice onsets after stops and fades are left in.
 2. **The movement (the method):** a straight line in three directions; his ee's move along curves, in more regions.
 3. **The side branches (the physics):** not yet in the engine.
+
+### The engine audit: can the engine ever make his sounds? (Da Boss 12-27; `docs/ONE_MOUTH_ENGINE_AUDIT.md`)
+
+Every test on his own clip; a fake made by the engine cannot show what the engine cannot make.
+- **The game hears the engine's real sound** (its forecast and its render agree within 1 dB in the middles). But it
+  renders every sound already voicing: the frames after each t and into each fade could never match.
+- **The engine can start a voice as he does** (his swell, from a 40 ms push rise). **It cannot round off as he
+  stops:** the rest gap is fixed for a whole sound.
+- **The tube's ceiling at mouth 35's size** (curves, any smooth source):
+  - the ã, the ũ and the 2nd ee fit;
+  - the 1st and 3rd ee only with an extra free resonance pair;
+  - the ɐ˞ and the 4th ee not even then (1.4×, 1.06×).
+  - Real neck-and-cavity side pockets did not supply that pair.
+- **The folds cannot make the source the best tubes need** on 6 of 8 sounds. The game has one fold shape (the ledger
+  leaves the shape to the clip).
+- **The ɕ, p and t:** the game's engine has no hiss in the mouth and no closure or burst. In the calculator the
+  engine's noise rule makes the p, nearly the t's, and misses the ɕ by 3-5 dB in a few bands.
+- **Proposed** (Da Boss to decide), before any more climbing:
+  - in the engine: hiss and stops; the rest gap moving; the fold shape free; the ee's extra resonance once its cause
+    is found (1D against 3D with pockets);
+  - in the game: voice starts and fades; curved movement;
+  - then this audit again.

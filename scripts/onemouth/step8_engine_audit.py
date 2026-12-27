@@ -44,6 +44,11 @@ engine cannot make. For each property his clip has, three questions:
            its width, length and volume free): one beside the larynx (on the tube just above it, section 4) and one
            under the front of the tongue (section 34, or 31). Their sizes at the best fit, for plausibility at his
            size. Writes ..._branches_<st>.json.
+    python scripts/onemouth/step8_engine_audit.py branches2 <st>
+        C3b. As C3, on C2's fit at mouth 35's size (its size and length held), the pockets started where C2's free
+           pair put its anti-resonance (a pocket's own resonance makes the tube's anti-resonance): the front one
+           tuned to it with the back one out of the band, the back one tuned with the front one out, and both.
+           Writes ..._branches2_<st>.json.
     python scripts/onemouth/step8_engine_audit.py hiss
         E. The hiss and bursts (ɕ, p, t): the game's time-domain engine has neither a source at a narrowing in the
            mouth nor a closure and release, so these are tested in the calculator, which can put the engine's noise
@@ -395,6 +400,61 @@ def branches(st, n_starts=4):
         (OUT / f"step8_engine_audit_branches_{st}.json").write_text(json.dumps(out, indent=1, default=float))
     out["seconds"] = round(time.time() - t0)
     (OUT / f"step8_engine_audit_branches_{st}.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
+
+
+def _tuned(f_hz, scale, A=0.03, L=0.3):
+    """A pocket (template sizes: neck area, neck length, volume; log) whose resonance is f_hz at his size."""
+    A_, L_ = A * scale ** 2, L * scale
+    V_ = A_ / ((L_ + 0.85 * np.sqrt(A_ / np.pi)) * (2 * np.pi * f_hz / 35000.0) ** 2)
+    return np.clip(np.log([A, L, V_ / scale ** 3]), BR_LO + 1e-6, BR_HI - 1e-6)
+
+
+def branches2(st):
+    import step8_rungs as R
+    from step7_game_lf import bound
+    t0 = time.time()
+    c = pickle.loads((RAW / "his_r2_35_final.pkl").read_bytes())
+    d = json.loads((OUT / f"step8_engine_audit_sized_{st}_1.json").read_text())
+    qC = np.asarray(d["runs"]["curves_smooth_source"]["q"], float)
+    qP = np.asarray(d["runs"]["curves_smooth_source_one_pair"]["q"], float)
+    fz = float(qP[41])
+    cl = R.Climber("his", [st])
+    shape = cl.model.data[st]["shape"]
+    tmpl = np.r_[np.zeros(8), cl.th.shapes[shape]["velum"]]
+    L = np.asarray(c["per"][st]["L"], float) if st in c["per"] else \
+        -12.0 * np.log2(np.concatenate([f["k"] for f in cl.sound(qC[:8], st).frames]))
+    scale = float(np.exp(qC[0]))
+    out = dict(st=st, shape=shape, n=d["n"], bound=d["bound"], C2=d["runs"]["curves_smooth_source"]["best"],
+               C2_one_pair=d["runs"]["curves_smooth_source_one_pair"]["best"], pair_zero_hz=fz, runs={})
+    off = np.log([0.4, 0.05, 0.003])                    # a pocket whose resonance is far above the band
+    for hosts in ((4, 34), (4, 31), (4, 28)):
+        CB = CeilingBranch(cl, st, L, qC[:8], tmpl, hosts=hosts)
+        for j in (0, 1):
+            CB.T.alo = CB.T.alo.copy(); CB.T.ahi = CB.T.ahi.copy()
+            CB.T.alo[j] = qC[j] - 1e-4; CB.T.ahi[j] = qC[j] + 1e-4
+        fits = []
+        for lab, b0 in (("front tuned", np.r_[off, _tuned(fz, scale)]), ("back tuned", np.r_[_tuned(fz, scale), off]),
+                        ("both tuned", np.r_[_tuned(fz, scale), _tuned(fz * 1.2, scale)])):
+            f = CB.fit("D_all_curves", np.r_[qC, b0]); f["start"] = lab; fits.append(f)
+            lg(f"{st} ({shape}), pockets at {hosts}, {lab} ({fz:.0f} Hz): {f['chi2']:.1f} (bound {d['bound']:.0f}; "
+               f"without {out['C2']:.1f}, free pair {out['C2_one_pair']:.1f})")
+        b = min(fits, key=lambda f: f["chi2"])
+        br = np.exp(np.asarray(b["q"][-6:])).reshape(2, 3)
+        sizes = []
+        for h, (a, l_, v) in zip(hosts, br):
+            A_, L_, V_ = a * scale ** 2, l_ * scale, v * scale ** 3
+            sizes.append(dict(host=h, neck_cm2=A_, neck_cm=L_, volume_cm3=V_,
+                              helmholtz_hz=35000.0 / (2 * np.pi) * np.sqrt(A_ / ((L_ + 0.85 * np.sqrt(A_ / np.pi)) * V_))))
+        out["runs"][str(hosts)] = dict(best=b["chi2"], start=b["start"], q=b["q"], pockets=sizes,
+                                       fits=[{k: f[k] for k in ("start", "chi2", "nfev", "at_edges")} for f in fits],
+                                       by_band=CB.band_misfit("D_all_curves", b["q"]))
+        lg(f"{st}: best with pockets at {hosts}: {b['chi2']:.1f}; " + "; ".join(
+            f"section {z['host']}: neck {z['neck_cm2']:.3f} cm2 x {z['neck_cm']:.2f} cm, {z['volume_cm3']:.3f} cm3, "
+            f"~{z['helmholtz_hz']:.0f} Hz" for z in sizes))
+        (OUT / f"step8_engine_audit_branches2_{st}.json").write_text(json.dumps(out, indent=1, default=float))
+    out["seconds"] = round(time.time() - t0)
+    (OUT / f"step8_engine_audit_branches2_{st}.json").write_text(json.dumps(out, indent=1, default=float))
     return out
 
 
@@ -882,6 +942,8 @@ if __name__ == "__main__":
         onset()
     if sys.argv[1] == "sized":
         sized(sys.argv[2], float(sys.argv[3]))
+    if sys.argv[1] == "branches2":
+        branches2(sys.argv[2])
     if sys.argv[1] == "branches":
         branches(sys.argv[2])
     if sys.argv[1] == "gap":
