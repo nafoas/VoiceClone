@@ -1,0 +1,39 @@
+{
+ "warm": {
+  "kernels_identical": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "flow_identical": true,
+  "max_flow_diff": 0.0,
+  "flow_rms": 118.15743680888441,
+  "state_identical": true,
+  "sound_rel_rms_diff": 0.0
+ },
+ "cold": {
+  "kernels_identical": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "flow_identical": true,
+  "max_flow_diff": 0.0,
+  "flow_rms": 114.49515441606677,
+  "state_identical": true,
+  "sound_rel_rms_diff": 0.0
+ },
+ "seconds": 51
+}
