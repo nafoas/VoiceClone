@@ -32,7 +32,25 @@ MOVES = {
     "tongue": dict(n=1, step=[0.03], lo=[-1.5], hi=[1.5]),
     "velum": dict(n=1, step=[0.02], lo=[-1.0], hi=[1.0]),
     "all": dict(n=9, step=list(S.X_STEP), lo=[-2.0] * 8 + [-1.0], hi=[2.0] * 8 + [1.0]),
+    # B4 (docs/ONE_MOUTH_BUILD.md, Da Boss 12-28 "Build the missing parts"): curved paths. Each a bend added to the
+    # straight line, nothing at the sound's ends: "bends" an arch 4 s (1 - s) per width region and the velum (its
+    # size: the arch's height at mid-sound), "sbends" an S, s (1 - s) (2 s - 1) x 6 sqrt 3 (its height at its turns),
+    # "push_bend" an arch in the log push. Without them a path is the straight line, bit for bit.
+    "bends": dict(n=9, step=list(S.X_STEP), lo=[-2.0] * 8 + [-1.0], hi=[2.0] * 8 + [1.0]),
+    "sbends": dict(n=9, step=list(S.X_STEP), lo=[-2.0] * 8 + [-1.0], hi=[2.0] * 8 + [1.0]),
+    "push_bend": dict(n=1, step=[0.01], lo=[-0.7], hi=[0.7]),
 }
+S_NORM = 6.0 * np.sqrt(3.0)          # the S's turns at s = 1/2 -+ 1/(2 sqrt 3), height 1/(6 sqrt 3) before this
+
+
+def arch(s):
+    s = np.asarray(s, float)
+    return 4.0 * s * (1.0 - s)
+
+
+def s_bend(s):
+    s = np.asarray(s, float)
+    return S_NORM * s * (1.0 - s) * (2.0 * s - 1.0)
 TONGUE = np.r_[0, 1, 1, 1, -1, -1, -1, 0] / np.sqrt(6)       # unit length: one step moves the same as one region
 
 
@@ -74,10 +92,36 @@ class MovingSound(S.Sound):
             i += MOVES[name]["n"]
         return dc, dv, dp
 
-    def frame_shape(self, x, j):
+    def bends(self, x):
+        """The curves' sizes: (arch per width region and velum (9), S per width region and velum (9), push arch); all
+        zero without the curved moves."""
+        ba, bs, bp = np.zeros(9), np.zeros(9), 0.0
+        m = np.asarray(x[9:], float); i = 0
+        for name in self.moves:
+            if name == "bends":
+                ba = ba + m[i:i + 9]
+            elif name == "sbends":
+                bs = bs + m[i:i + 9]
+            elif name == "push_bend":
+                bp += m[i]
+            i += MOVES[name]["n"]
+        return ba, bs, bp
+
+    def curved(self):
+        return any(m in ("bends", "sbends", "push_bend") for m in self.moves)
+
+    def path(self, x, s):
+        """The shape (8 widths, velum) and the log push's change at progress s along the movement."""
         dc, dv, dp = self.delta(x)
-        s = self.s[j]
-        return np.r_[np.asarray(x[:8], float) + s * dc, max(float(x[8]) + s * dv, 0.0)], s * dp
+        if not self.curved():
+            return np.r_[np.asarray(x[:8], float) + s * dc, max(float(x[8]) + s * dv, 0.0)], s * dp
+        ba, bs, bp = self.bends(x)
+        a, b = float(arch(s)), float(s_bend(s))
+        w = np.asarray(x[:8], float) + s * dc + a * ba[:8] + b * bs[:8]
+        return np.r_[w, max(float(x[8]) + s * dv + a * ba[8] + b * bs[8], 0.0)], s * dp + a * bp
+
+    def frame_shape(self, x, j):
+        return self.path(x, self.s[j])
 
     def with_x(self, x):                       # the shape at the sound's start (as the still sound's)
         return super().with_x(np.asarray(x, float)[:9])
@@ -88,7 +132,8 @@ class MovingSound(S.Sound):
 
     def tube_db(self, x):
         out = []
-        moving = np.any(np.r_[self.delta(x)[:2][0], self.delta(x)[1]] != 0)
+        moving = np.any(np.r_[self.delta(x)[:2][0], self.delta(x)[1]] != 0) or (
+            self.curved() and np.any(np.r_[self.bends(x)[0], self.bends(x)[1]] != 0))
         cache = {}
         for j, fr in enumerate(self.frames):
             th, xj = self._th_frame(x, j)

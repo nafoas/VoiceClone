@@ -1,0 +1,36 @@
+{
+ "straight_frames_bit_identical": true,
+ "straight_tube_bit_identical": true,
+ "zero_curves_bit_identical": true,
+ "curve_at_mid_sound": {
+  "width_change": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "push_change": 0.2
+ },
+ "key_shapes_on_the_curve": true,
+ "narrowing": {
+  "blend_vs_exact_max_rel": 0.04466246469947336,
+  "exact_grid_max_rel_error": 5.029554119099138e-05,
+  "exact_min_cm2": 0.010604014791128366,
+  "exact_max_cm2": 0.03370571896194721
+ },
+ "sound_exact_vs_blended_db": {
+  "50-1000": -0.024,
+  "1000-2000": -0.009,
+  "2000-3000": -0.028,
+  "3000-4000": -0.037,
+  "4000-6000": 0.019,
+  "6000-9000": 0.077,
+  "9000-15000": -0.152
+ },
+ "seconds": 126
+}

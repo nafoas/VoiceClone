@@ -159,3 +159,53 @@ matches; mouth 35's anatomy; each window's template shape; Step 6.5's 12 third-o
 
 B3 is built: the hiss, the closure, the release, the narrowings' own physics, each checked against the calculator or
 against physics.
+
+**B2, the folds' shape free (12-28).** `build_engine.fold_shape(T, hc, th_inf, ratio)`: the game's folds with their
+shape's numbers free (the medial thickness, the cover's depth, the underside's slope, the body/cover stiffness ratio
+with the cover's own stiffness held); each shape's 3D mesh and modes built once (13-16 s) and kept in
+`out/onemouth/fold_shapes/`; each mode's sign fixed (the eigensolver's is arbitrary: its largest medial
+displacement positive), so a shape built again is the same. The game takes a shape through `STEP8_FOLD_SHAPE`
+(unset: its own folds, untouched).
+- **cover08's own numbers rebuild the game's folds** (`b2_rebuild`, `analysis/onemouth/build_b2_rebuild.json`): the
+  same 40 modes to round-off (frequencies 2e-15, shapes and forces ≤ 2e-13 relative), 17 of them with the other sign
+  (the same motion).
+- **The shape decides what the folds can make** (`b2_reach`, `analysis/onemouth/build_b2_reach.json`): the engine
+  audit's D test (at each sound's middle frame, the source C's ceiling needed, against the folds' flow on C's own tube
+  at the same 48 spread fold settings and mouth 35's own, one level free; chi2 in his error bars) once per shape. The
+  game's shape (cover08) gives the audit's own numbers back.
+
+| Fold shape | nː | ã | ɐ˞ | ũ | iː 8 | iː 11 | iː 14 | iː 17 | runs voiced |
+|---|---|---|---|---|---|---|---|---|---|
+| bound (one frame) | 14 | 39 | 40 | 31 | 45 | 33 | 42 | 40 | |
+| cover08 (the game's: cover 0.8 mm, body/cover 8, underside 40°, 1 mm thick) | 52 | 117 | 363 | 460 | 367 | 78 | 111 | 301 | 79/389 |
+| cover 0.5 mm | 58 | silent | silent | 712 | **263** | 362 | 516 | 599 | 18/389 |
+| cover 0.3 mm | 72 | silent | silent | silent | silent | silent | silent | 874 | 3/389 |
+| body/cover 20 | 63 | 69 | 877 | 651 | 520 | 110 | 230 | 459 | 55/389 |
+| body/cover 4 | 45 | 90 | 530 | 642 | 612 | 79 | **85** | 368 | 78/389 |
+| underside 60° | 61 | 58 | **223** | 523 | 667 | **64** | 169 | 402 | 81/389 |
+| underside 25° | 46 | silent | silent | 540 | 575 | 95 | 277 | 440 | 24/389 |
+| thick 1.5 mm | **37** | **50** | 263 | 582 | 457 | 80 | 109 | 362 | 68/389 |
+| thin 0.7 mm | 38 | 59 | 293 | 616 | 471 | 88 | 152 | **247** | 75/389 |
+
+  (Bold: each sound's best shape. "silent": none of the 49 settings voiced.)
+- **The shape moves each sound's best by up to 3×,** and how often the folds voice at all from 3 to 81 runs in 389.
+  A thinner cover voices far less often.
+- **No one shape is best for every sound,** and on these spread settings (unrefined, one level free) none is inside
+  any sound's bound. The audit's refined numbers for cover08 (D: nː 4.6 … iː 17 254.9) came from fitting the fold
+  settings with a tilt free as well; B7 does that with the shape's four numbers free too. Which shape is his is his
+  clip's to say, on one shape for every sound.
+
+**B4, curved movement (12-28).** The game's movement gets three more moves (`step8_move.MOVES`): `bends` (an arch,
+4s(1−s), per width region and the velum), `sbends` (an S per region and the velum, its turns at the same height) and
+`push_bend` (an arch in the log push), each added to the straight line, nothing at the sound's ends. The moving tube
+(`step8_moving_render.MovingTube`) and both renders follow the same path. In the new engine each narrowing's widths
+can be exact at every sample (`exact_areas`: the shape's own on a 257-point grid of the movement's progress) instead
+of blended between the 9 key shapes. Checks (`b4_check`, `analysis/onemouth/build_b4.json`, mouth 35's iː 14):
+- a straight path is the old one bit for bit (every frame's shape and push, the tube's key shapes), and so is a path
+  with every curve present at zero; the old engine's identity check passes after the change;
+- a curved path (the narrowing's regions closing by an arch of −1 in log width, the push arching +0.2) is exactly on
+  the curve at mid-sound, and so are the key shapes;
+- along that path the narrowing (sections 34-36, closing from 0.034 to 0.011 cm²) blended between the key shapes is
+  off by up to 4.5 % in area; exact, it is within 5e-5 of the shape built at that point; the sound moves by ≤ 0.15 dB
+  (9-15 kHz), less elsewhere.
+

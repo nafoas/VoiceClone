@@ -66,7 +66,12 @@ GRID = os.environ.get("STEP8_GRID", "64")   # Da Boss 12-22: 64 points along the
 
 def folds_base():
     if "M" not in _M0:
-        if GRID == "64":
+        shape = os.environ.get("STEP8_FOLD_SHAPE")       # B2 (build_engine.fold_shape): unset = the game's own folds
+        if shape:
+            import json as _json
+            import build_engine as E
+            _M0["M"] = E.fold_shape(**_json.loads(shape))
+        elif GRID == "64":
             import step8_irregular as R
             _M0["M"] = R.load_k64()
         else:

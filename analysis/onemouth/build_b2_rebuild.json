@@ -1,0 +1,34 @@
+{
+ "seconds_to_build": 13,
+ "mode_signs_flipped": 17,
+ "mode_correlation_min": 0.999999999999998,
+ "freqs": {
+  "identical": false,
+  "max_rel_diff": 2.1421056013997252e-15
+ },
+ "PhiX": {
+  "identical": false,
+  "max_rel_diff": 1.621565081552437e-13
+ },
+ "PhiZ": {
+  "identical": false,
+  "max_rel_diff": 1.5147146190571043e-13
+ },
+ "Fgrid": {
+  "identical": false,
+  "max_rel_diff": 1.777146553502657e-13
+ },
+ "ftop": {
+  "identical": false,
+  "max_rel_diff": 6.062250657253042e-14
+ },
+ "gx": {
+  "identical": true,
+  "max_rel_diff": 0.0
+ },
+ "gz": {
+  "identical": true,
+  "max_rel_diff": 0.0
+ },
+ "w_identical": true
+}

@@ -122,7 +122,18 @@ class MovingTube:
         self.s_keys = np.linspace(0.0, 1.0, nkey)
 
     def shape(self, s):
+        if getattr(self.snd, "curved", None) is not None and self.snd.curved():      # B4: the curved path
+            return self.snd.path(self.x, s)[0]
         return np.r_[self.x[:8] + s * self.dc, max(float(self.x[8]) + s * self.dv, 0.0)]
+
+    def log_push(self, s_t):
+        """The log push's change along the movement at progress s_t (an array): the straight line, or with B4's
+        push bend its arch too."""
+        s_t = np.asarray(s_t, float)
+        if getattr(self.snd, "curved", None) is not None and self.snd.curved():
+            import step8_move as MV
+            return s_t * self.dp + MV.arch(s_t) * self.snd.bends(self.x)[2]
+        return s_t * self.dp
 
     def th(self, s):
         import step8_folds as S
@@ -152,7 +163,7 @@ def run_moving(M, ps, tube, stiff, n, fs, zeta, dx0, s_t, state=None, turb=None,
     nm = len(w2); ns = M["PhiX"].shape[0]
     q = np.zeros(nm) if state is None else state[0].copy()
     qd = np.zeros(nm) if state is None else state[1].copy()
-    p_t = ps * np.exp(np.asarray(s_t, float) * tube.dp) * (1.0 if env is None else np.asarray(env[:n], float))
+    p_t = ps * np.exp(tube.log_push(s_t)) * (1.0 if env is None else np.asarray(env[:n], float))
     if state is None:
         inc = np.convolve(p_t, k0["tl"])[:n]
     else:                                   # warm: the lungs' wave already steady at the first pressure

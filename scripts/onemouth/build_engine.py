@@ -790,6 +790,80 @@ def _run_split(nsamp, dt, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx0, gz, w, kc, inc
 # ---------------------------------------------------------------------------------------------------------------
 # running it
 # ---------------------------------------------------------------------------------------------------------------
+def exact_areas(model, mtube, shape, cuts, ngrid=257):
+    """B4: each narrowing's section areas and the areas either side, exact along the movement: the shape's own
+    (mtube.th(s), the curved path if it has one) on a grid of ngrid progress values, then linear in progress between
+    them (at the game's 9 keys the blend is linear between shapes 1/8 of the movement apart). Returns a function of
+    the progress at each sample: per cut dict(A (span, n), A_in (n), A_out (n))."""
+    sg = np.linspace(0.0, 1.0, ngrid)
+    cuts = sorted(cuts, key=lambda c: c.at)
+    rows = []
+    for s in sg:
+        T = _base_tract(model, mtube.th(float(s)), shape, np.array([1e3]))
+        _, info = _cut_tube(T, cuts, None)
+        rows.append(info)
+
+    def at(s_t):
+        s_t = np.clip(np.asarray(s_t, float), 0.0, 1.0)
+        out = []
+        for c in range(len(cuts)):
+            A = np.array([r[c]["A"] for r in rows])          # (ngrid, span)
+            out.append(dict(A=np.stack([np.interp(s_t, sg, A[:, i]) for i in range(A.shape[1])]) if A.shape[1]
+                            else np.zeros((0, len(s_t))),
+                            A_in=np.interp(s_t, sg, [r[c]["A_in"] for r in rows]),
+                            A_out=np.interp(s_t, sg, [r[c]["A_out"] for r in rows])))
+        return out
+    return at
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# B2: the folds' shape free
+# ---------------------------------------------------------------------------------------------------------------
+FOLD_FREE = ("T", "hc", "th_inf", "ratio")     # medial thickness (cm), cover depth (cm), underside slope (deg), Eb/Ec
+
+
+def fold_shape(T=None, hc=None, th_inf=None, ratio=None, cache=None):
+    """The game's folds (r5 'cover08', 64 points along the flow: step8_irregular.load_k64) with their shape's numbers
+    free: the medial thickness T, the cover's depth hc, the underside's slope th_inf, the body/cover stiffness ratio
+    (Eb = ratio x Ec, the cover's Ec held). None = cover08's own. Each shape's mesh and modes are built once
+    (folds3d.build) and kept in out/onemouth/fold_shapes/. All None: the game's own folds, as loaded by the game."""
+    import hashlib
+    import json as _json
+    import step8_irregular as R
+    base = R.load_k64()
+    if T is None and hc is None and th_inf is None and ratio is None:
+        return base
+    g = dict(base["g"])
+    if T is not None:
+        g["T"] = float(T)
+    if hc is not None:
+        g["hc"] = float(hc)
+    if th_inf is not None:
+        g["th_inf"] = float(th_inf)
+    if ratio is not None:
+        g["Eb"] = float(ratio) * float(g["Ec"])
+    d = Path(cache) if cache else R.SCR / "fold_shapes"
+    d.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha1(_json.dumps(g, sort_keys=True).encode()).hexdigest()[:16]
+    fn = d / f"folds_{key}.npz"
+    if not fn.exists():
+        from prince_voice.onemouth import folds3d as F3
+        M = F3.build(g); gg = M.pop("g")
+        # each mode's sign fixed (the eigensolver's is arbitrary): its largest medial displacement positive
+        PX = np.asarray(M["PhiX"], float)
+        flat = PX.reshape(-1, PX.shape[2])
+        sg = np.sign(flat[np.argmax(np.abs(flat), axis=0), np.arange(PX.shape[2])])
+        M["PhiX"] = PX * sg[None, None, :]; M["PhiZ"] = np.asarray(M["PhiZ"], float) * sg[None, None, :]
+        M["Fgrid"] = np.asarray(M["Fgrid"], float) * sg[:, None, None]; M["ftop"] = np.asarray(M["ftop"], float) * sg
+        tmp = d / f"folds_{key}.tmp.npz"
+        np.savez(tmp, g=_json.dumps(gg), **M)
+        tmp.replace(fn)
+    z = np.load(fn)
+    M = {k: z[k] for k in z.files if k != "g"}
+    M["g"] = _json.loads(str(z["g"])); M["w"] = float(M["w"])
+    return M
+
+
 def noise_signal(n, fs, corner, seed, kind="lowpass"):
     """Unit-rms noise: white through the engine's 2nd-order low-pass (Q 1/sqrt 2) at `corner`, or ("band", f, Q) a
     2nd-order band-pass (a jet's broad peak)."""
@@ -808,7 +882,7 @@ def noise_signal(n, fs, corner, seed, kind="lowpass"):
 
 def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None, state=None, turb=None,
               orifice_area=None, asp_db=None, seed=1, kern_lung=None, ufix=None, kinetic=True, sub=2, nsub=1,
-              warp=9000.0, span_losses=True):
+              warp=9000.0, span_losses=True, areas_at=None):
     """The folds against the cut tube for n samples.
     M: the folds (scaled); ps_t: the lungs' pressure at each sample; tubes: SplitTube at the key shapes (NKEY of them,
     evenly along the movement's progress s_t; one: held); dxu, dxp: the rest gap's paths (arrays or numbers);
@@ -816,7 +890,9 @@ def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None,
     asp_db: the breath noise's strength (step8_irregular.aspiration's), None: none.
     kinetic: the narrowings' kinetic loss (off: a check against the uncut tube); sub: ladder steps per section;
     nsub: time steps a sample inside a narrowing; warp: the trapezoid pre-warped to be exact at this frequency (Hz);
-    span_losses: its walls and boundary-layer loss (off: a check).
+    span_losses: its walls and boundary-layer loss (off: a check);
+    areas_at: B4, each narrowing's widths exact along the movement (exact_areas: the shape's own at every sample's
+    progress), instead of blended between the key shapes (None: blended, as before).
     Returns dict(U, A, AW, UJ, PN, SIG, state)."""
     import step8_irregular as I
     import step8_moving_render as MR
@@ -867,9 +943,12 @@ def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None,
     sq_p = np.ascontiguousarray(sq_p, float); sq_c = np.ascontiguousarray(sq_c, float)
     Aor = np.zeros((max(ncut, 1), n)); Ain = np.ones((max(ncut, 1), n)); Aout = np.ones((max(ncut, 1), n))
     k1 = np.minimum(ka + 1, len(tubes) - 1)
+    ex = areas_at(np.asarray(s_t, float)[:n]) if areas_at is not None else None
     for c in range(ncut):
         own = np.array([[t.info[c]["A_in"], t.info[c]["A_out"]] for t in tubes])
         Ain[c] = (1 - wa) * own[ka, 0] + wa * own[k1, 0]; Aout[c] = (1 - wa) * own[ka, 1] + wa * own[k1, 1]
+        if ex is not None:
+            Ain[c] = ex[c]["A_in"]; Aout[c] = ex[c]["A_out"]
         if not nsec[c]:
             Aor[c] = 1.0
             continue
@@ -878,6 +957,8 @@ def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None,
             wall[c, :nsec[c]] = np.repeat(info[c]["wall"], sub, axis=0)
         As = np.array([t.info[c]["A"] for t in tubes])                     # (keys, span)
         sec = (1 - wa)[None, :] * As[ka].T + wa[None, :] * As[k1].T           # (span, n)
+        if ex is not None:
+            sec = ex[c]["A"]
         amin = sec.min(0)
         Aor[c] = amin if orifice_area is None else np.asarray(orifice_area[c], float)[:n]
         Asec[c, :nsec[c]] = np.repeat(Aor[c][None, :] + np.maximum(sec - amin[None, :], 0.0), sub, axis=0)
