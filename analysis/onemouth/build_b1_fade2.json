@@ -1,0 +1,240 @@
+{
+ "note": "mouth 35's i\u02d0 14 from rest (the audit's onset2b: push rise 40 ms, fall 160 ms; stiffness x2 at the start fading over 25 ms, rising to x2 over the fall), the rest gap opening linearly over the fall. His (Step 6.3, after the t's): last frame -24 to -27 dB, 1.3 dB/cycle, H1-H2 rising 2-9 dB",
+ "runs": [
+  {
+   "onset": {
+    "first_frame_re_steady_db": -18.2486638657827,
+    "ms_to_within_3db": 8.200664523127177,
+    "rise_db_per_cycle_first5": 3.9698563328868968,
+    "f0_first_hz": 367.53240306785176,
+    "f0_steady_hz": 372.3881560861289,
+    "h1_h2_first_db": 18.913405930282202,
+    "h1_h2_steady_db": 21.53989580301379
+   },
+   "offset": {
+    "last_frame_re_steady_db": -26.974620636341058,
+    "fall_db_per_cycle_last10": -1.6983291154115054,
+    "f0_last_hz": 321.57183847734586,
+    "f0_before_hz": 349.78837147488343,
+    "h1_h2_last_db": 21.427220917192955,
+    "h1_h2_before_db": 21.854001633447393
+   },
+   "gap": "whole fold",
+   "whole_fold_opens_cm": 0.06,
+   "back_end_opens_cm": 0.0,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.16,
+   "flow_dc_last_20ms": 18.573397629321846,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -18.248346421642736,
+    "ms_to_within_3db": 8.200428002620441,
+    "rise_db_per_cycle_first5": 3.969805261338377,
+    "f0_first_hz": 367.52112955079554,
+    "f0_steady_hz": 372.38869232920894,
+    "h1_h2_first_db": 18.91505741562341,
+    "h1_h2_steady_db": 21.539928956802022
+   },
+   "offset": {
+    "last_frame_re_steady_db": -24.81661155344591,
+    "fall_db_per_cycle_last10": -1.653111460144697,
+    "f0_last_hz": 312.56079212696125,
+    "f0_before_hz": 349.9581407786611,
+    "h1_h2_last_db": 20.046656437343444,
+    "h1_h2_before_db": 21.691230099095165
+   },
+   "gap": "whole fold",
+   "whole_fold_opens_cm": 0.08,
+   "back_end_opens_cm": 0.0,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.16,
+   "flow_dc_last_20ms": 19.105098168983652,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -18.247975550718582,
+    "ms_to_within_3db": 8.200504171708367,
+    "rise_db_per_cycle_first5": 3.969694169850838,
+    "f0_first_hz": 367.51779959843384,
+    "f0_steady_hz": 372.3874325880589,
+    "h1_h2_first_db": 18.911871954913593,
+    "h1_h2_steady_db": 21.53982509107621
+   },
+   "offset": {
+    "last_frame_re_steady_db": -25.75819307387718,
+    "fall_db_per_cycle_last10": -2.191256278410652,
+    "f0_last_hz": 300.55064233189864,
+    "f0_before_hz": 349.9860767428441,
+    "h1_h2_last_db": 20.73388395190335,
+    "h1_h2_before_db": 21.567789113020112
+   },
+   "gap": "whole fold",
+   "whole_fold_opens_cm": 0.12,
+   "back_end_opens_cm": 0.0,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.16,
+   "flow_dc_last_20ms": 19.510072872179975,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -27.68995567586449,
+    "ms_to_within_3db": 10.921218378578734,
+    "rise_db_per_cycle_first5": 6.625425640921974,
+    "f0_first_hz": 369.08642784816493,
+    "f0_steady_hz": 373.1370465267413,
+    "h1_h2_first_db": 17.8440297664067,
+    "h1_h2_steady_db": 21.565415741577652
+   },
+   "offset": {
+    "last_frame_re_steady_db": -20.39582175144691,
+    "fall_db_per_cycle_last10": -0.7510985596924344,
+    "f0_last_hz": 387.7258127323113,
+    "f0_before_hz": 382.69552679015845,
+    "h1_h2_last_db": 16.51468074571897,
+    "h1_h2_before_db": 20.11007268771081
+   },
+   "gap": "whole fold, fall 240 ms",
+   "whole_fold_opens_cm": 0.0,
+   "back_end_opens_cm": 0.0,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.24,
+   "flow_dc_last_20ms": 4.872623383653348,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -28.202125412785144,
+    "ms_to_within_3db": 10.950511655776873,
+    "rise_db_per_cycle_first5": 6.777582803364928,
+    "f0_first_hz": 370.3900015811646,
+    "f0_steady_hz": 373.1667641767099,
+    "h1_h2_first_db": 17.98792227724075,
+    "h1_h2_steady_db": 21.567602986864845
+   },
+   "offset": {
+    "last_frame_re_steady_db": -27.44495547472185,
+    "fall_db_per_cycle_last10": -2.0081294357903956,
+    "f0_last_hz": 332.8721320222749,
+    "f0_before_hz": 359.04710963716104,
+    "h1_h2_last_db": 21.364238169089397,
+    "h1_h2_before_db": 20.87831060175676
+   },
+   "gap": "whole fold, fall 240 ms",
+   "whole_fold_opens_cm": 0.04,
+   "back_end_opens_cm": 0.0,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.24,
+   "flow_dc_last_20ms": 12.07867215224338,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -28.19623982606619,
+    "ms_to_within_3db": 10.952756866289715,
+    "rise_db_per_cycle_first5": 6.777760369493378,
+    "f0_first_hz": 370.3444602543215,
+    "f0_steady_hz": 373.16667785059474,
+    "h1_h2_first_db": 18.00246340279424,
+    "h1_h2_steady_db": 21.567119651491943
+   },
+   "offset": {
+    "last_frame_re_steady_db": -26.941767148614908,
+    "fall_db_per_cycle_last10": -2.0315124384996333,
+    "f0_last_hz": 313.3346877578129,
+    "f0_before_hz": 350.0156443816655,
+    "h1_h2_last_db": 22.30964431730483,
+    "h1_h2_before_db": 20.284578162053087
+   },
+   "gap": "whole fold, fall 240 ms",
+   "whole_fold_opens_cm": 0.08,
+   "back_end_opens_cm": 0.0,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.24,
+   "flow_dc_last_20ms": 12.882822325425252,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -28.235760620238693,
+    "ms_to_within_3db": 10.952073992732014,
+    "rise_db_per_cycle_first5": 6.7892360463402435,
+    "f0_first_hz": 370.40792016886866,
+    "f0_steady_hz": 373.1689136513285,
+    "h1_h2_first_db": 18.002679572806507,
+    "h1_h2_steady_db": 21.56762425133341
+   },
+   "offset": {
+    "last_frame_re_steady_db": -23.26560695906607,
+    "fall_db_per_cycle_last10": -1.658011734720954,
+    "f0_last_hz": 312.48592483136053,
+    "f0_before_hz": 350.90409610541616,
+    "h1_h2_last_db": 19.930100157423787,
+    "h1_h2_before_db": 20.677850432308098
+   },
+   "gap": "back end, fall 240 ms",
+   "whole_fold_opens_cm": 0.0,
+   "back_end_opens_cm": 0.16,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.24,
+   "flow_dc_last_20ms": 12.87678837506124,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -28.2377748799454,
+    "ms_to_within_3db": 10.952121691704786,
+    "rise_db_per_cycle_first5": 6.789673870393993,
+    "f0_first_hz": 370.43987693537235,
+    "f0_steady_hz": 373.16976081706684,
+    "h1_h2_first_db": 18.000457326160458,
+    "h1_h2_steady_db": 21.567571235433412
+   },
+   "offset": {
+    "last_frame_re_steady_db": -27.078512362695715,
+    "fall_db_per_cycle_last10": -2.040563797829036,
+    "f0_last_hz": 314.5526509108398,
+    "f0_before_hz": 349.8966902547447,
+    "h1_h2_last_db": 22.50712933383086,
+    "h1_h2_before_db": 20.348969950173753
+   },
+   "gap": "both, fall 240 ms",
+   "whole_fold_opens_cm": 0.04,
+   "back_end_opens_cm": 0.08,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.24,
+   "flow_dc_last_20ms": 12.881766663660231,
+   "finite": true
+  },
+  {
+   "onset": {
+    "first_frame_re_steady_db": -28.185794716260055,
+    "ms_to_within_3db": 10.951056194683284,
+    "rise_db_per_cycle_first5": 6.773764466411619,
+    "f0_first_hz": 370.33342536519353,
+    "f0_steady_hz": 373.16908153095574,
+    "h1_h2_first_db": 18.052923173508844,
+    "h1_h2_steady_db": 21.56753011859827
+   },
+   "offset": {
+    "last_frame_re_steady_db": -27.495045322930252,
+    "fall_db_per_cycle_last10": -2.2965804826553655,
+    "f0_last_hz": 299.89585421043324,
+    "f0_before_hz": 356.6213338940014,
+    "h1_h2_last_db": 24.046883532526518,
+    "h1_h2_before_db": 21.097747625350095
+   },
+   "gap": "both, fall 240 ms",
+   "whole_fold_opens_cm": 0.06,
+   "back_end_opens_cm": 0.12,
+   "rest_gap_cm": 0.004610039359910337,
+   "fall_s": 0.24,
+   "flow_dc_last_20ms": 13.05222115512504,
+   "finite": true
+  }
+ ],
+ "seconds": 76
+}

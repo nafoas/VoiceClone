@@ -25,7 +25,29 @@ solved in time like the glottis.
 **B1 (12-28):** the paths are in the new engine (`scripts/onemouth/build_engine.py`, `run_split`: `dxu` the whole
 fold's rest gap, `dxp` its back end's, tapering to nothing at the front; `sfac` the stiffness; `ps_t` the push). Held
 still, the new engine is the old one bit for bit: kernels, flow, fold state and sound identical on mouth 35's iː 14,
-warm and from rest (`analysis/onemouth/build_b1_identity.json`). Still to do: the fade test.
+warm and from rest (`analysis/onemouth/build_b1_identity.json`).
+
+**B1's test, his fade (12-28):** as his voice dies after the t's, his tone rounds off (H1−H2 up 2-9 dB, Step 6.3);
+held still, the engine's sharpens (the audit). Mouth 35's iː 14 from rest as the audit's best start and fade (push
+rising over 40 ms; stiffness ×2 at the start, fading over 25 ms, and rising to ×2 over the fall), the rest gap
+opening linearly over the fall, read by Step 1's pipeline with his background and Step 6.3's rules
+(`build_checks.py b1_fade`, `analysis/onemouth/build_b1_fade.json`, `build_b1_fade2.json`):
+
+| The folds over the fade | H1−H2, before → last | Last frame | Fall | Pitch |
+|---|---|---|---|---|
+| **His** | **rises 2-9 dB** | −24 to −27 dB | 1.3 dB/cycle | holds or rises |
+| held still (fall 160 / 240 ms) | −5.7 / −3.6 dB | −24.2 / −20.4 dB | 0.9 / 0.75 | rises 4 % / 1 % |
+| whole fold +0.1 / +0.2 / +0.4 mm (160 ms) | −4.2 / −2.8 / 0.0 dB | −26.4 / −26.0 / −28.2 dB | 1.2-1.6 | holds, −4 % |
+| back end +0.2 / +0.4 / +0.8 mm (160 ms) | −4.7 / −2.6 / −2.1 dB | −25.0 to −26.7 dB | 1.1-1.4 | holds, −4 % |
+| whole fold +0.4 / +0.8 mm (240 ms) | +0.5 / +2.0 dB | −27.4 / −26.9 dB | 2.0 | −7 % / −11 % |
+| whole +0.4 and back end +0.8 mm (240 ms) | +2.2 dB | −27.1 dB | 2.0 | −10 % |
+| **whole +0.6 and back end +1.2 mm (240 ms)** | **+2.9 dB** | −27.5 dB | 2.3 | −16 % |
+
+- **The folds drawing apart as the voice dies round the tone off, as his do:** the further they part, the more it
+  rounds, and with a slower fade it rounds by 2-3 dB, inside his 2-9. Held still, they cannot.
+- What it costs: as they part, the voice dies faster (2.0-2.3 dB a cycle against his 1.3) and the pitch sinks
+  (the stiffness held at ×2). These are the start-and-fade's own controls (the push's fall, the parting's timing, the
+  stiffness), which the game is to set from his clip (B5); this test only asks whether the folds can do it.
 
 **B3, the split tube (12-28), checked against the uncut engine** with the glottis an ideal flow source (a buzz at his
 pitch), so the tube is a linear system and the only difference can be the split itself
@@ -61,5 +83,79 @@ What it took (each found by a check that failed, each fix checked):
   sub-steps inside a sample damped the high resonances (rejected).
 - Against its own discrete theory (a band-limited noise flow in), the narrowing's flow is right to 0.0-2 %.
 
-Still to do in B3: the noise's spectrum against the calculator; a closure fills the mouth to the lungs' push and stops
-the flow; a release makes a burst; the real folds against the split tube; then his p, t and ɕ.
+**B3, the rest (12-28).**
+
+*A two-port's kernels held passive together.* The hiss's narrowing in ɕ (sections 29-30, between two long pieces)
+blew up at 88 kHz: each kernel was held under 0.99 alone, but the back piece's two-port as a whole could still give
+out energy (its largest singular value 1.17 above 20 kHz). A two-port's four kernels are now fitted together and
+shrunk together wherever the two-port's largest singular value passes 0.99 (`fit_two_port`). Stable; the fit no
+worse (worst error below 15 kHz 2e-3 to 4e-3); every check above rerun after the change.
+
+*The hiss against the calculator* (`b3_noise`; his ɕ's template shape on mouth 35's anatomy, the source at its
+narrowing's exit, a steady 60 cm³/s in, 1 s): the sound's spectrum against the calculator's for the same source at
+the same place, times the source's own spectrum, at its measured strength. Kinetic loss off: within 0.3 dB in every
+band from 0.5 to 15 kHz (0.4 dB in half-kHz bands). On: up to 1.7 dB less at 3-4 kHz and 1.0 dB at 9-15 kHz; the
+calculator with the kinetic loss linearized about the steady flow (a resistance ρU(1/A²min − 1/A²in) = 45.5 at
+the narrowing's entry) agrees with it to 0.3 dB. So the hiss is the calculator's, and the kinetic loss damps it as a
+resistance at the narrowing should.
+
+*A closure and its release* (`b3_closure`; the m/p shape on mouth 35's anatomy, the lips (sections 34-36) shutting
+over 10 ms at 140 ms, held shut 150 ms, opening over 10 ms; the real folds, voicing and held apart):
+
+| | Velum shut (a p) | Velum as the m's template (an m) |
+|---|---|---|
+| flow through the lips while shut | 0 | 0 |
+| flow at the folds, last 20 ms of the closure | 2.3 cm³/s (from 108) | 101 cm³/s (out through the nose) |
+| pressure behind the lips at the closure's end | 99 % of the push, 90 % within 10-14 ms | 24-30 % of the push |
+| that pressure over the flow | | 40.2-40.6 (the calculator's nose resistance: 41.9) |
+| at the closure | a brief overshoot to 118-149 % of the push (the moving air stopped) | 49-73 % |
+| after the release | the flow surges to 2.2× (1.9× apart) within 12-18 ms, then settles | 1.5× |
+| sound while shut | 17 dB below the open sound (the walls, and the voice until the mouth fills) | 5-8 dB below (the nose) |
+
+The mouth fills to the lungs' push and the voice stops, a burst of flow follows the release, and the m's air goes
+on through the nose at the nose's own resistance (3-4 % below the calculator's: the kernels' accuracy near DC).
+
+*The real folds against the split tube* (`b3_open`; mouth 35's iː 14, warm, moving as in the game). Against the
+uncut tube the open cut was off by up to 1.1 dB, though with the glottis an ideal source it had been within 0.01 dB.
+**The cause was the old engine itself:** its glottis's reflection kernel (the window and causal cut) misses the
+exact one by 1.6-1.7 % across the band; fitted by least squares it misses by 0.07-0.17 %. Given the same fit
+(`SplitTube(..., ls=True)`, an option; off, bit for bit the old), the uncut tube moves exactly as the open cut does
+(the isolating A/B), and against it:
+
+| Cut (real folds) | Worst band vs the uncut tube with the same fit |
+|---|---|
+| open cut at 35; at 20 and 35 | 0.17 / 0.20 dB |
+| narrowing at 35 / 35-36 / 34-36, no kinetic loss | 0.34 / 0.38 / 0.37 dB |
+| the lips (39), no kinetic loss | 1.08 dB |
+| **the old engine's fit against least squares (no cut)** | **1.31 dB (2-3 kHz), 0.88 dB (9-15 kHz)** |
+| narrowing at 35 / 35-36 / 34-36, **kinetic loss on** | **1.3 / 2.8 / 2.9 dB** (−2.9 dB at 2-3 kHz, +2.2 at 6-9 kHz) |
+| the lips (39), kinetic loss on | 5.1 dB (−3.7 dB below 1 kHz, −5.1 at 4-6 kHz) |
+
+Two findings for what comes next (B7):
+- **Every mouth the climb scored was scored with the old engine's 1.6 % kernel error**, worth up to 1.3 dB in some
+  bands of an ee. The least-squares fit is built; B7 should use it.
+- **The kinetic loss matters for the vowels too.** Through an ee's narrowing (mouth 35's is ~0.03 cm²) the air
+  loses its jet's push, and the real folds feel it: up to 2.9 dB in the ee's bands. The old engine had no such
+  loss anywhere. In B7 every sound has its narrowest place as a narrowing.
+- The first and last 5 ms of a record carry the sound's FFT wrap (as the old engine's do; renders keep silence at
+  both ends). Inside a record, onsets and stops are exact through an open cut (0.1 % of the steady sound).
+
+*His hiss windows against the engine's source* (`b3_his_hiss`; the calculator, which the split tube's hiss now
+matches; mouth 35's anatomy; each window's template shape; Step 6.5's 12 third-octave bands, bound 27):
+
+| Window | The engine's low-pass rule (audit: place, corner, level) | A jet's broad peak (place, peak, width, level) |
+|---|---|---|
+| ɕ | 415.5 | 175.5 (peak 7.0 kHz) |
+| ɕ first / middle / last third | 308.2 / 222.9 / 289.3 | 142.5 / 116.0 / 144.4 |
+| p | 191.2 | 144.8 |
+| t (1st / 2nd) | 177.5 / 213.6 | 186.7 / 311.0 |
+
+- A jet's broad peak (a jet striking the teeth, Stevens; Shadle) fits his ɕ better than the engine's low-pass rule
+  (415 → 176), but **no source passes on the template shapes**: the fits push the peak's sharpness to its bound,
+  asking for a resonance the template shapes lack. The shapes are the clip's to decide (the climb), and with the
+  shape free the test is too weak to judge (as many unknowns as bands). So the hiss's source and shape are B7's to
+  judge, on one anatomy, with every sound's shape free. Both sources are in the engine (`noise_signal`: the rule's
+  low-pass, or `kind=("band", f0, Q)`).
+
+B3 is built: the hiss, the closure, the release, the narrowings' own physics, each checked against the calculator or
+against physics.

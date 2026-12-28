@@ -1,0 +1,129 @@
+{
+ "velum shut, folds voiced": {
+  "push": 19332.416792100274,
+  "glottal_flow": {
+   "open_before": 107.64155217810591,
+   "shut_first_20ms": 43.778107460993674,
+   "shut_last_20ms": 2.253123430564518,
+   "after": 107.21933070900093
+  },
+  "lips_flow": {
+   "open_before": 105.82103525721234,
+   "shut": 0.0,
+   "peak_after_release": 240.9404591712791,
+   "peak_at_ms": 18.356009070294782,
+   "after": 109.69673023134781
+  },
+  "pressure_behind_lips": {
+   "open_before": 261.43883421999396,
+   "shut_end": 19108.99857677359,
+   "shut_end_share_of_push": 0.9884433375439133,
+   "time_to_90pct_ms": 14.217687074829932,
+   "spike_at_closure": 22779.477821058153
+  },
+  "sound_rms": {
+   "open_before": 266071.2720998176,
+   "shut": 37297.23092826436,
+   "release_20ms": 300970.6511077087,
+   "after": 273761.7205797803
+  },
+  "finite": true,
+  "pressure_over_flow_200_300ms": 3092.1207644993233
+ },
+ "velum shut, folds apart": {
+  "push": 19332.416792100274,
+  "glottal_flow": {
+   "open_before": 155.16948722152148,
+   "shut_first_20ms": 44.827848724774896,
+   "shut_last_20ms": 2.133451085216893,
+   "after": 155.5071658865424
+  },
+  "lips_flow": {
+   "open_before": 155.2883478062632,
+   "shut": 0.0,
+   "peak_after_release": 293.6147644751549,
+   "peak_at_ms": 11.780045351473923,
+   "after": 157.976724600589
+  },
+  "pressure_behind_lips": {
+   "open_before": 235.46785707625926,
+   "shut_end": 19117.698039321105,
+   "shut_end_share_of_push": 0.9888933310776277,
+   "time_to_90pct_ms": 10.249433106575964,
+   "spike_at_closure": 28752.24480524025
+  },
+  "sound_rms": {
+   "open_before": 283792.63288154715,
+   "shut": 37384.575098122834,
+   "release_20ms": 290550.87138321734,
+   "after": 448747.4337945703
+  },
+  "finite": true,
+  "pressure_over_flow_200_300ms": 3279.959173038759
+ },
+ "velum template, folds voiced": {
+  "push": 19332.416792100274,
+  "glottal_flow": {
+   "open_before": 102.79471052312482,
+   "shut_first_20ms": 103.86911916500358,
+   "shut_last_20ms": 101.30165049450713,
+   "after": 102.40441790076518
+  },
+  "lips_flow": {
+   "open_before": 98.88805372492268,
+   "shut": 0.0,
+   "peak_after_release": 153.32922733251803,
+   "peak_at_ms": 16.717687074829932,
+   "after": 99.83403534443475
+  },
+  "pressure_behind_lips": {
+   "open_before": 149.4730714572512,
+   "shut_end": 4605.981233250677,
+   "shut_end_share_of_push": 0.23825170348762606,
+   "time_to_90pct_ms": null,
+   "spike_at_closure": 9560.803240291014
+  },
+  "sound_rms": {
+   "open_before": 227663.241149687,
+   "shut": 126267.01556618974,
+   "release_20ms": 349544.8035419948,
+   "after": 289347.6625678366
+  },
+  "finite": true,
+  "pressure_over_flow_200_300ms": 40.5763092909722,
+  "calculator_nose_resistance": 41.86955091008179
+ },
+ "velum template, folds apart": {
+  "push": 19332.416792100274,
+  "glottal_flow": {
+   "open_before": 156.07399709963065,
+   "shut_first_20ms": 151.08818567417674,
+   "shut_last_20ms": 143.72486379921872,
+   "after": 155.42546806111218
+  },
+  "lips_flow": {
+   "open_before": 151.21182884698598,
+   "shut": 0.0,
+   "peak_after_release": 222.57716532995224,
+   "peak_at_ms": 16.638321995464853,
+   "after": 152.05808494788718
+  },
+  "pressure_behind_lips": {
+   "open_before": 194.5695722728989,
+   "shut_end": 5795.832717397049,
+   "shut_end_share_of_push": 0.29979866354657614,
+   "time_to_90pct_ms": null,
+   "spike_at_closure": 14158.157270189928
+  },
+  "sound_rms": {
+   "open_before": 271018.4940496235,
+   "shut": 106454.32708765159,
+   "release_20ms": 350112.2851004234,
+   "after": 358707.8443517971
+  },
+  "finite": true,
+  "pressure_over_flow_200_300ms": 40.23891736517651,
+  "calculator_nose_resistance": 41.86955091008179
+ },
+ "seconds": 77
+}

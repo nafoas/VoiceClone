@@ -199,6 +199,46 @@ def tail_spectrum(lam, c, M, fs, ng):
     return np.sum(c[None, :] * z[:, None] ** M / (1.0 - lam[None, :] * z[:, None]), axis=1)
 
 
+def _ls_solve(Wt, tgt, M, start):
+    """The direct part (M samples, zero before `start`) minimizing sum_f Wt |its spectrum - tgt|^2 over
+    rfftfreq(4 M): Toeplitz normal equations (Levinson)."""
+    from scipy.linalg import solve_toeplitz
+    ng = 4 * M
+    m = M - start
+    col = ng * np.fft.irfft(Wt, ng)[:m]
+    col[0] += 1e-9 * ng
+    rhs = ng * np.fft.irfft(Wt * tgt, ng)[start:M]
+    return np.r_[np.zeros(start), solve_toeplitz(col, rhs)]
+
+
+def fit_two_port(Sx, Et, z0, fs, M, band=20000.0, w_out=1e-2, cap=0.99, iters=80):
+    """A two-port's four kernels (AA, AB, BA, BB: Sx[:, out, in], Et their tails' spectra) fitted together, the
+    two-port held passive above `band`: wherever the power-normalized matrix's largest singular value passes cap, all
+    four are shrunk together toward cap (reweighted). AB and BA with no instantaneous term. Returns the four direct
+    parts and the worst error below 15 kHz."""
+    ng = 4 * M
+    f = np.fft.rfftfreq(ng, 1.0 / fs)
+    inb = f < band
+    W = np.where(inb, 1.0, w_out)
+    idx = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    tg = [Sx[:, i, j] - Et[k] for k, (i, j) in enumerate(idx)]
+    extra = np.zeros(len(f))
+    D = np.sqrt(np.asarray(z0, float))
+    for _ in range(iters):
+        ds = [_ls_solve(W + extra, tg[k], M, 0 if i == j else 1) for k, (i, j) in enumerate(idx)]
+        X = np.stack([np.fft.rfft(d, ng) + Et[k] for k, d in enumerate(ds)], 1).reshape(len(f), 2, 2)
+        Sn = X * (1.0 / D)[None, :, None] * D[None, None, :]
+        sig = np.linalg.svd(Sn, compute_uv=False)[:, 0]
+        over = (sig > cap) & ~inb
+        if not over.any():
+            break
+        extra = np.where(over, extra + 1.0, extra)
+        sc = np.where(over, cap / sig, 1.0)
+        tg = [np.where(over, X[:, i, j] * sc - Et[k], tg[k]) for k, (i, j) in enumerate(idx)]
+    err = max(float(np.abs(X[:, i, j] - Sx[:, i, j])[f < 15000.0].max()) for i, j in idx)
+    return [np.ascontiguousarray(d) for d in ds], err
+
+
 def ls_kernel(Sx, Et, fs, M, band=20000.0, w_out=1e-2, cap=None, start=0, iters=60):
     """The direct part (M samples, zero before `start`) of a causal kernel whose spectrum, with its tail's Et, best
     matches the exact response Sx on rfftfreq(4 M) (weight 1 below `band`, w_out above, up to fs / 2). With cap, the
@@ -237,15 +277,20 @@ class SplitTube:
     out at A from A, out at A from B, out at B from A, out at B from B), the references z0, the breath source's
     kernels (2, L) and every end's sound at the microphone on the grid fg."""
 
-    def __init__(self, model, th, shape, cuts, fs, asp=True, fg=None):
+    def __init__(self, model, th, shape, cuts, fs, asp=True, fg=None, ls=None):
+        """ls: the kernels fitted by least squares to the exact responses (with exponential tails); default for a
+        cut tube. Off (the uncut default): the old window and causal cut, bit for bit."""
         import step8_folds as S
         from prince_voice.onemouth import hybrid as Hh
         self.cuts = sorted(cuts, key=lambda c: c.at)
+        self.ls = bool(self.cuts) if ls is None else bool(ls)
+        if self.cuts and not self.ls:
+            raise ValueError("a cut tube's kernels are fitted by least squares")
         s = float(np.exp(th.shared["scale"]))
         # the uncut tube: the old window (bit for bit); a cut tube: a window 8 x as long (its pieces' slow modes, the
         # walls' compliance charging through the cut's reference) and its kernels' tails as exponentials past M
         self.M = int(round(2048 * fs / 176400.0))
-        n = int(2 ** round(np.log2(fs * (1 << (15 if not cuts else 18)) / 176400.0)))
+        n = int(2 ** round(np.log2(fs * (1 << (15 if not self.ls else 18)) / 176400.0)))
         fall = np.fft.rfftfreq(n, 1.0 / fs)
         win = Hh._window(fall, S.CUT[0], S.CUT[1]); use = win > 0
         asp_x = 1.5 * s if asp else None
@@ -255,25 +300,28 @@ class SplitTube:
         def full(x):
             y = np.zeros(len(fall), complex); y[use] = x * win[use]; return y
         kers, tails, self.z0, self.fit_resid, self.fit_err = [], [], [], 0.0, 0.0
-        if self.cuts:                              # the exact responses up to fs / 2, on the fit's grid
+        if self.ls:                                # the exact responses up to fs / 2, on the fit's grid
             ngf = 4 * self.M
             fgf = np.fft.rfftfreq(ngf, 1.0 / fs)
             Pf = pieces(model, th, shape, np.maximum(fgf, 1e-3), self.cuts, asp_x)
         for p_, (Z, H, z0) in enumerate(zip(P["Z"], P["H"], P["z0"])):
             S_, _, inv = scattering(Z, H, z0)
             idx = [(0, 0)] + ([(0, 1), (1, 0), (1, 1)] if S_.shape[1] == 2 else [])
-            if not self.cuts:
+            if not self.ls:
                 kers.append([Hh._causal(full(S_[:, i, j]), n) for i, j in idx]); tails.append(None)
             else:
                 Sf_, _, _ = scattering(Pf["Z"][p_], Pf["H"][p_], Pf["z0"][p_])
-                ks, ts = [], []
+                ts, Ets = [], []
                 for i, j in idx:
                     lam, c, res = tail_modes(full(S_[:, i, j]), n, self.M)
-                    Et = tail_spectrum(lam, c, self.M, fs, ngf)
-                    d_, err = ls_kernel(Sf_[:, i, j], Et, fs, self.M, cap=0.99 if i == j else None,
-                                        start=0 if i == j else 1)
-                    ks.append(d_); ts.append((lam, c))
-                    self.fit_resid = max(self.fit_resid, res); self.fit_err = max(self.fit_err, err)
+                    ts.append((lam, c)); Ets.append(tail_spectrum(lam, c, self.M, fs, ngf))
+                    self.fit_resid = max(self.fit_resid, res)
+                if len(idx) == 1:
+                    d_, err = ls_kernel(Sf_[:, 0, 0], Ets[0], fs, self.M, cap=0.99)
+                    ks = [d_]
+                else:
+                    ks, err = fit_two_port(Sf_, Ets, z0, fs, self.M)
+                self.fit_err = max(self.fit_err, err)
                 kers.append(ks); tails.append(ts)
             self.z0.append(z0)
         Lk = max(len(x) for k in kers for x in k)
@@ -293,7 +341,7 @@ class SplitTube:
             Q = np.einsum("fij,fj->fi", inv, P["asp"]["ps"])
             # b = S a + Q s, Q = (Zn + I)^-1 ps (ps the open-end pressures per unit source)
             self.QL = np.zeros((2, 8), complex); self.QC = np.zeros((2, 8), complex)
-            if not self.cuts:
+            if not self.ls:
                 qs = [Hh._causal(full(Q[:, i]), n) for i in range(Q.shape[1])]
             else:
                 _, _, invf = scattering(Pf["Z"][0], Pf["H"][0], Pf["z0"][0])
@@ -554,11 +602,12 @@ def _orifice(S, Asec, lsec, Ain, Aout, ZBp, ZAp, B0, BS, B0p, BSp, pn, dt, a_clo
 @njit(cache=True)
 def _run_split(nsamp, dt, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx0, gz, w, kc, inc_lung, rd, Zs, flow, q, qd,
                out_U, turbf, noise, out_A, sfac, dxu, dxp, taper, KER, ZE, Z0A, Z0B, ka, wa,
-               nsec, lsec, Asec, Aor, Ain, Aout, ngain, ndrv, enoise, nlo, nhi, AW, UJ, UJ2, UWL, PN,
+               nsec, lsec, Asec, Aor, Ain, Aout, ngain, ndrv, enoise, nlo, nhi, AW, UJ, UJ2, UWL, PBF, PN,
                asp_gain, easp, QK, SIG, scale2, tc_rise, a_lp, ufix, TL, TC, QL, QC, M, a_close, kin_on,
                nsub, warp, wall, bl, sq_p, sq_c):
     """step8_moving_render._run_tv with the folds' paths (B1) and the tube cut at narrowings (B3). AW (npieces, 2, n):
-    the waves sent into each piece at its two ends; UJ, PN (ncut, n): each orifice's flow and its noise source."""
+    the waves sent into each piece at its two ends; UJ, UJ2 (ncut, n): each narrowing's flow in and out; PBF
+    (ncut, 2, n): the pressures either side; UWL its walls' flow; PN its noise source."""
     nm = w2.shape[0]
     ns, K_, _ = PhiX.shape
     npc = KER.shape[1]; ncut = npc - 1
@@ -711,6 +760,7 @@ def _run_split(nsamp, dt, w2, zeta, PhiX, PhiZ, Fgrid, ftop, gx0, gz, w, kc, inc
                 B0h[c] = B0; BSh[c] = BS
                 U0 = Uw[0]; US = Uw[S_]
             UJ[c, n] = U0; UJ2[c, n] = US
+            PBF[c, 0, n] = 2.0 * hbp - ZBp * U0; PBF[c, 1, n] = 2.0 * hfp + ZAp * US
             ulp[c] = (1.0 - a_lp) * US + a_lp * ulp[c]
             AW[c, 1, n] = (hb - ZB * U0) / (1.0 - rb0)
             AW[c + 1, 0, n] = (hf + ZA * US) / (1.0 - rf0)
@@ -798,7 +848,7 @@ def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None,
         KER[i, :, :, :t.KER.shape[2]] = t.KER
     ZE = np.array([t.Ze for t in tubes])
     TL = np.ascontiguousarray(np.stack([t.TL for t in tubes])); TC = np.ascontiguousarray(np.stack([t.TC for t in tubes]))
-    Mt = tubes[0].M if tubes[0].cuts else 0
+    Mt = tubes[0].M if tubes[0].ls else 0
     if Mt:
         for i, t in enumerate(tubes):          # the tails start where each tube's direct part ends
             assert t.KER.shape[2] == Mt
@@ -842,7 +892,7 @@ def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None,
             enoise[c] = noise_signal(n, fs, corner, seed + 101 + c, kind)
             nlo[c] = 0.15 * scale2; nhi[c] = [0.5 * scale2, 1.0 * scale2]
     AW = np.zeros((npc, 2, n)); UJ = np.zeros((max(ncut, 1), n)); UJ2 = np.zeros((max(ncut, 1), n))
-    UWL = np.zeros((max(ncut, 1), n))
+    UWL = np.zeros((max(ncut, 1), n)); PBF = np.zeros((max(ncut, 1), 2, n))
     PN = np.zeros((max(ncut, 1), n))
     SIG = np.zeros(n)
     if asp_db is not None:
@@ -867,11 +917,11 @@ def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None,
                M["gz"], M["w"], M["g"]["kc"], np.ascontiguousarray(inc), kl["rd"], kl["Zs"], fa, q, qd, U, tf_,
                noise, A, np.ones(n) if sfac is None else np.ascontiguousarray(sfac[:n], float), dxu, dxp, taper,
                KER, ZE, Z0A, Z0B, np.ascontiguousarray(ka), np.ascontiguousarray(wa), nsec, lsec, Asec, Aor, Ain,
-               Aout, ngain, ndrv, enoise, nlo, nhi, AW, UJ, UJ2, UWL, PN, ag, easp, QK, SIG, scale2, tc, a_lp,
+               Aout, ngain, ndrv, enoise, nlo, nhi, AW, UJ, UJ2, UWL, PBF, PN, ag, easp, QK, SIG, scale2, tc, a_lp,
                np.zeros(1) if ufix is None else np.ascontiguousarray(ufix[:n], float), TL, TC, QL, QC, int(Mt),
                float(A_CLOSE * scale2), bool(kinetic), int(nsub), float(warp or 0.0), wall, bl,
                sq_p, sq_c)
-    return dict(U=U, A=A, AW=AW, UJ=UJ, UJ2=UJ2, UWL=UWL, PN=PN, SIG=SIG, Aor=Aor, state=(q, qd), fs=fs, ka=ka,
+    return dict(U=U, A=A, AW=AW, UJ=UJ, UJ2=UJ2, UWL=UWL, PB=PBF[:, 0], PF=PBF[:, 1], PN=PN, SIG=SIG, Aor=Aor, state=(q, qd), fs=fs, ka=ka,
                 wa=wa)
 
 
