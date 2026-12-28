@@ -209,3 +209,86 @@ of blended between the 9 key shapes. Checks (`b4_check`, `analysis/onemouth/buil
   off by up to 4.5 % in area; exact, it is within 5e-5 of the shape built at that point; the sound moves by ≤ 0.15 dB
   (9-15 kHz), less elsewhere.
 
+**B5, the game makes starts and fades (12-28).** `build_game.judge(sv, ctl)`: a stretch is rendered from silence
+(the new engine, cold folds, nothing settled beforehand) through its voice's start, the stretch and its fade, its
+controls the mouth's (`build_game.CTL0`: when the push starts against his voiced run's start, its rise; when it
+falls and how fast; the stiffness at the start and over the fall; the folds parting over the fall, the whole fold
+and its back end). The render is read as his clip was (Step 1's pipeline, his background added, two seeds), his
+frames scored against the render's own frames (one level fitted; the middles, and the edges within 20 ms of the
+stretch's ends), and Step 6.3's start and stop measures taken from the render's own voiced run.
+Checks (`b5_check`, `analysis/onemouth/build_b5.json`, mouth 35's rung-2 point, a 24-point grid of the start and
+fade controls, the stiffness held):
+
+| ee | Bound | Old forecast (middle, edges) | Old render, already voicing | From silence, best (middle, edges) |
+|---|---|---|---|---|
+| iː 11 | 223 | 820 (308, 513) | 848 (324, 525) | 805 (278, 527) |
+| iː 14 | 381 | 3423 (1541, 1882) | 3319 (1518, 1801) | 3109 (1515, 1594) |
+| iː 17 | 517 | 3719 (2263, 1455) | 3703 (2222, 1481) | 3735 (2325, 1410) |
+
+- **The middles agree with the old forecast** (within 3-10 %), as they must: B5 changes only the ends.
+- **The voice now starts when his does,** within 3-10 ms of his voiced run's start (the push must start 35-45 ms
+  before it: the folds take that long to start). The first trial, its push starting 4 ms before, voiced 31 ms late
+  and scored 9329: a single fitted level spreads a late start over every frame.
+- **The edges move a little** (iː 14 −15 %, iː 17 −3 %, iː 11 +3 %). Mouth 35's sounds are far outside their bounds in
+  the middles too, so the ends are not yet what decides.
+- **The clip asks the fade for what these controls did not do.** His pitch rises or holds into the fade (iː 14: 350 →
+  368 Hz) and his H1−H2 rises (18.6 → 21.1, 11.8 → 21.4 dB); with the stiffness held, the render's pitch falls 20-25 %
+  and its H1−H2 falls. B1's fade test found the parting folds raise H1−H2 (+2.9 dB over 240 ms); here the grid held
+  the stiffness and parted the folds by at most 0.04 cm over 30-60 ms. The game sets these controls from his clip.
+
+**B6, the ee's extra resonance: its cause (12-28).** The audit's C2 found the ee's need an extra resonance the tube
+does not make (iː 8: a narrow zero at 2.80 kHz and pole at 3.12 kHz; iː 14: a broad pole at 4.75 kHz, a zero at
+7.1 kHz). Each candidate tested on its own:
+- **The room: ruled out as the 1st ee's pair.** *Without a mouth* (`b6_room`, `analysis/onemouth/build_b6_room.json`):
+  each of his cycles' harmonics against its two neighbours, binned by frequency, in every third cycle (no two
+  overlapping). There is a narrow trough near 2.78-2.83 kHz in sounds whose tubes differ (ã and ũ −8.0 ± 1.8 dB,
+  ɐ˞ and ɹ −10.0 ± 3.6, the later ee's −4.3 ± 1.5; a few harmonics each), and none clear in his hiss. *On the mouth*
+  (`b6_pair`, `build_b6_pair.json`): the 1st ee's pair fixed in every other sound's C2 fit (the tube and source
+  refitted), against the same moved 10 % down and up. A room's notch would help every sound at its own frequency.
+  It does not: the pair makes iː 14 worse by 89, the ɐ˞ by 54 and iː 11 by 11; its notch alone helps no sound by more
+  than 5 and makes iː 14 worse by 103; the moved controls do as well or better. Most of the 1st ee's own gain (−205)
+  is the pole at 3.12 kHz; the notch alone gives −41.
+- **Closed tubes (`b6_closed`, `build_b6_closed.json`): one helps two ee's, but not on one anatomy.** One dead-end
+  tube (area and length free) beside the larynx (section 4) or under the tongue (section 34), in each sound's C2 fit:
+
+| Sound | Without | Beside the larynx | Under the tongue | Free pair |
+|---|---|---|---|---|
+| iː 8 | 563.9 | 549.4 | 542.1 | 355.1 |
+| iː 11 | 67.6 | **37.7** | 64.2 | 35.6 |
+| iː 14 | 289.3 | 271.9 | 248.5 | 175.5 |
+| iː 17 | 676.8 | 555.2 | 638.5 | 454.8 |
+| ɐ˞ | 196.0 | 182.3 | 171.4 | 174.6 |
+| ũ | 143.3 | 137.2 | 143.2 | 125.3 |
+| ã | 108.1 | 107.9 | 105.2 | 74.2 |
+
+  Beside the larynx it does what the free pair did on iː 11 (with 2 unknowns, not 4) and takes 18 % off iː 17, but
+  hardly helps iː 8 or iː 14 (the two that needed the pair most), and each sound wants a different tube (its quarter
+  wave anywhere from 2.8 to 6.1 kHz): not one anatomy.
+- **The tube in 3D (`build_3d.py`, `build_b6_3d.json`): the game's tube is not right at the widths the climb found.**
+  Our 3D solver (Step 3g's equations; an unstructured gmsh mesh of true cylinders, real step faces, solved directly at
+  every frequency) was first checked on textbook tubes: a uniform tube gives the 1D answer; a wide tube into a narrow
+  one gives the 1D answer with the narrow tube lengthened by the textbook end correction (5300 against 5268 Hz).
+  (A modal solve, as Step 3g used, was 1-2.5 % high here: its modes cannot open at the lips. Not used.) Then mouth
+  35's own ee tubes, the same widths in 3D (its pharynx is 7.2-7.8 cm², about 31 mm across if round):
+
+| Tube | 3D form | Resonances, 1D (Hz) | Resonances, 3D (Hz) |
+|---|---|---|---|
+| iː 14, mouth 35 | straight, round | 3150, 3650, 4200, 6550, 7500 | 2950, 3550, 4050, 6350, 7150 |
+| | the same, mesh 3.4× finer | | 2900, 3500, 4000, 6300, 7100 |
+| | straight, 2:1 wide | | 2950, 3500, 4000, 6300, 7050 |
+| | flat floor (steps on top), round | | 2850, 3500, 3950, 6150, 6700; an extra dip at 7250 |
+| iː 8, mouth 35 | straight, round | 3100, 4000, 4200, 6400, 7550 | 2900, 3850, 4050, 6150, 7050 |
+| | flat floor, round | | 2800, 3800, 3950, 5950, 6400; an extra dip at 7300 |
+| iː 14, the C2 fit (19 cm²) | flat floor, 2:1 wide | 3100, 3850, 4100, 6450, 7750 | 2700, 3300, 3750, 5750, 6200, 6450, 7200 |
+
+  - **Every resonance above 2.5 kHz is 4-8 % lower in 3D** (6-15 % with the steps on one side), 6-14 dB rms over the
+    band. The cause is the near field at the steps: his sections are 3 mm long and 10-15 mm in radius, and their widths
+    jump 2-3× between neighbours. The plane-wave tube (the calculator's, so the engine's) has no near field. Step 3g
+    found 1D right at the template's widths (at most 0.46 cm²); the climb took his ee's 15× wider.
+  - **The textbook end corrections overshoot** (2800 against 3D's 2950 Hz: they are for one step between long tubes,
+    and his are 3 mm apart), so there is no cheap fix.
+  - **With the steps on one side, cross modes add pairs at 6-8 kHz.** None comes near the 1st ee's 2.80/3.12 kHz pair.
+  - So **the ee's extra resonance is not explained**, and the game's tube places the ee's upper resonances 4-8 % too
+    high at the widths its climb chose. Every fit on those tubes paid for that error somewhere: in its shape, its
+    source, or a free pair.
+

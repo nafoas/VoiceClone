@@ -890,6 +890,102 @@ def b6_pair(workers=4):
     return out
 
 
+def H_closed(model, th, shape, stretches, closed):
+    """model.H_shape's tube ('exact' form, as the ceiling fits use it) with closed side tubes [(host section, area cm2,
+    length cm)] in real sizes, each joined at the end of its host section: a dead-end tube (the piriform fossae beside
+    the larynx, a space under the tongue), its zero where it is a quarter wave long."""
+    from prince_voice.onemouth import calc as K
+    from prince_voice.onemouth import identify as I
+    fs = np.unique(np.concatenate([model.freqs[s_] for s_ in stretches]))
+    fr, fn = model.T[shape]
+    Bd = I.build_tract(model.SC, fr, fn, fs, th, shape, model.grain, model.form)
+    g = th.shared
+    ends = np.cumsum(np.asarray(fr["lengths"], float)) * float(np.exp(g["scale"])) * float(np.exp(g.get("length", 0.0)))
+    for host, a, l in closed:
+        Bd.tube.kids.append((float(ends[int(host)]), K.Pipe(np.array([float(a)]), np.array([float(l)]), wall=None,
+                                                            loss=Bd.tube.loss, lining=Bd.tube.lining, end="closed",
+                                                            name=f"closed{int(host)}")))
+    T = Bd.build()
+    return fs, 20 * np.log10(np.abs(T.voiced()["H_tube"]) + 1e-30)
+
+
+CL_LO = np.log([0.003, 0.1]); CL_HI = np.log([0.5, 4.0])
+
+
+def _closed_ceiling(st, hosts):
+    import step8_engine_audit as A
+    C0, q0, d = _c2(st)
+
+    class CeilingClosed(A.Ceiling):
+        def layout(self, v):
+            n, lo, hi = super().layout(v)
+            return n + 2 * len(hosts), np.r_[lo, np.tile(CL_LO, len(hosts))], np.r_[hi, np.tile(CL_HI, len(hosts))]
+
+        def resid(self, v, q):
+            import step8_folds as S
+            from prince_voice.onemouth import identify as I
+            T = self.T
+            n0 = T.layout(v)[0]
+            b = np.exp(np.asarray(q[n0 + self.NSRC:], float)).reshape(len(hosts), 2)
+            closed = [(h, *bb) for h, bb in zip(hosts, b)]
+            snd = T.cl.sound(q[:8], T.st)
+            cache, tube = {}, []
+            for (xj, lev), f in zip(T.shapes(v, q[:n0]), T.frames):
+                key = tuple(np.round(xj, 12))
+                if key not in cache:
+                    cache[key] = H_closed(T.cl.model, S.Sound.with_x(snd, xj), T.shape, [T.st], closed)
+                fs, Hdb = cache[key]
+                tube.append(np.interp(f["k"] * f["f0"], fs, Hdb) + lev)
+            c = q[n0:n0 + self.NSRC]
+            src = c[0] * self.u + c[1] * self.u ** 2 + c[2] * self.u ** 3 + c[3] * self.sv * self.u
+            p = T.L + np.concatenate(tube) + I.mic_db(T.fk, snd.th.shared["mic_tilt"]) + src
+            w = 1 / T.sw ** 2
+            g = float(np.sum(w * (T.y - p)) / np.sum(w))
+            return (p + g - T.y) / T.sw
+
+        fit = A.CeilingBranch.fit
+    C = CeilingClosed.__new__(CeilingClosed)
+    C.__dict__.update(C0.__dict__)
+    return C, q0, d
+
+
+def _b6_closed_job(task):
+    st, hosts, starts = task
+    C, q0, d = _closed_ceiling(st, hosts)
+    fits = []
+    for st0 in starts:
+        f = C.fit("D_all_curves", np.r_[q0, np.log(np.asarray(st0, float)).ravel()], max_nfev=60)
+        n0 = len(q0)
+        f["closed"] = np.exp(np.asarray(f["q"][n0:])).reshape(len(hosts), 2).tolist()
+        f["start"] = st0
+        f.pop("q")
+        fits.append(f)
+    return dict(st=st, hosts=list(hosts), fits=fits, stored=d["runs"]["curves_smooth_source"]["best"],
+                stored_pair=d["runs"]["curves_smooth_source_one_pair"]["best"], n=len(C.T.y))
+
+
+def b6_closed(workers=4):
+    """B6, closed tubes: one dead-end tube (area and length free) beside the larynx (joined at section 4's end, as the
+    audit's C3 joined its pocket) or under the tongue (section 34), in each sound's C2 fit (mouth 35's size; the
+    tube's curves and a smooth source refitted), started a quarter wave from 2.8, 4.5 and 6.5 kHz. Against the C2 fit
+    without it and with the free pair."""
+    import multiprocessing as mp
+    t0 = time.time()
+    c_ = 35000.0
+    starts = [[[0.05, c_ / (4 * f)]] for f in (2800.0, 4500.0, 6500.0)]
+    tasks = [(st, (h,), starts) for h in (4, 34) for st in B6_STS]
+    with mp.get_context("spawn").Pool(workers) as pool:
+        res = pool.map(_b6_closed_job, tasks, chunksize=1)
+    out = dict(note=b6_closed.__doc__, runs=res, seconds=round(time.time() - t0))
+    (OUT / "build_b6_closed.json").write_text(json.dumps(out, indent=1, default=float))
+    for r in res:
+        b = min(r["fits"], key=lambda f: f["chi2"])
+        a, l = b["closed"][0]
+        lg(f"b6 closed, {r['st']} at section {r['hosts'][0]}: {b['chi2']:.1f} (without {r['stored']:.1f}, free pair "
+           f"{r['stored_pair']:.1f}; {r['n']} values) with {a:.3f} cm2 x {l:.2f} cm (quarter wave {c_ / (4 * l):.0f} Hz)")
+    return out
+
+
 def b1_identity(dur=0.06):
     import build_engine as E
     import step8_moving_render as MR
