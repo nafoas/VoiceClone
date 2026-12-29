@@ -400,6 +400,6 @@ wide). With one pair: every ee passes but iː 17 (~420, at its bound); the ɐ˞ 
   first the new tube is asked to make that fit's own sound (its levels as the target), then it is fitted to his clip
   from there, then one free pair as before. This only adds starts, so a ceiling can only come out more accurate.
   The plain fits reproduce their scores exactly (iː 11 67.6, iː 8 563.9).
-  *Sealed before it runs (12-29, 07:40 UTC):* carried, the wide tube (stepped and smooth alike) reaches each sound's
+  *Sealed before it runs (12-29, 07:28 UTC):* carried, the wide tube (stepped and smooth alike) reaches each sound's
   plain-tube curves score within 15 %, or better (iː 14 ≤ ~330, iː 8 ≤ ~650, iː 17 ≤ ~780), and beats the stepped
   wide tube's own C2 on every ee. Then the wide tube's worse ee scores were the search, not the tube.
