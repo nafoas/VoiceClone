@@ -415,6 +415,30 @@ the larynx or in the nose). **The test** (`build_b7.py shared_pair`): one dip-an
 each tube held at its wide C2 fit, each sound's smooth source and level refitted (linear). It is compared with each
 sound's own pair on the same held tubes. *Sealed before it runs (12-29, 16:10 UTC):* the shared pair lands at
 2.7-2.9 kHz and recovers at least half of what the sounds' own pairs recover, summed over the 7.
+- **Result (12-29, 16:11 UTC; `analysis/onemouth/build_b7_shared_pair_wide12.json`). The seal fails.** On the held
+  tubes, each sound's own pair: the ã at 2736 / 2549 Hz, iː 11 at 2726 / 2689, iː 8 at 2833 / 2994, the ɐ˞ at
+  2922 / 2975, the ũ at 3717 / 3668, iː 14 at 7018 / 2840 (a broad peak), iː 17 at 5540 / 5405. Four of the seven
+  dips are at 2.73-2.92 kHz. But **one shared pair** lands at 5.56 / 5.31 kHz, pulled by iː 14 and iː 17, and
+  recovers 36 % of the own pairs' gain (2472.1 → 2310.4, against 2027.2).
+- **Held at 2.5-3.3 kHz,** the shared pair lands at 2920 / 2980 Hz. It helps iː 8 (798.2 → 681.4) and the ɐ˞
+  (220.2 → 193.9), makes the ã worse (115.2 → 126.5), and leaves the rest within 8. Fitted on the four sounds whose own dip is near
+  2.8 kHz, it makes the ã and iː 11 worse.
+- **So the dip is not one fixed feature in every sound.** The microphone, the codec and any part of him that does
+  not move are unlikely. It belongs mainly to iː 8 (and the ɐ˞).
+
+**B7 so far (12-29, 16:20 UTC).**
+- **The tube is right now.** The wide tube agrees with the 3D solver within 0.15-1 dB, on his stepped tube and on a
+  smooth one; the old tube was 5-7 dB off.
+- **With it, three of his four ee's still cannot be made** at mouth 35's size, and are further off than before:
+  iː 14 474, iː 8 799, iː 17 716 (bounds 271, 377, 428). The ũ, the ã and iː 11 pass; the ɐ˞ still fails.
+- **It is mostly the tube, not the search.** Carried over from the old fits: iː 14 423 on the steps, 566 smooth;
+  iː 17 645 smooth.
+- **Nothing tried so far makes the ee's extra dip and peak:** real side pockets (iː 8: 728 at best so far), closed
+  side tubes (iː 8: 809, first fit), one dip shared by every sound (not shared). A free pair still does it for iː 14
+  (236) and nearly for iː 8 (381 / 377).
+- **Not yet tried:** his size free on the wide tube (the one-anatomy test); a finer grain for the ee's widths (the
+  game has 8 regions per sound, chosen on fakes in Step 7.3; Step 7.3's own rule is that the grain is chosen by
+  held-back cycles, and that has not been run on his clip).
 
 **Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**
 - Step 4 chose a smooth tube of 160 slices (0.6 mm) for his mouth, because the engine's 40 steps were up to 4.6 error

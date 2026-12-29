@@ -1,0 +1,108 @@
+{
+ "suffix": "_wide12",
+ "sounds": {
+  "6": {
+   "n": 104,
+   "bound": 147.26661530556788,
+   "held": 84.7,
+   "own_pair": 73.5,
+   "own_pair_at": [
+    3717,
+    69,
+    3668,
+    40
+   ],
+   "shared_pair": 87.7
+  },
+  "1": {
+   "n": 166,
+   "bound": 220.6626014748658,
+   "held": 115.2,
+   "own_pair": 94.5,
+   "own_pair_at": [
+    2736,
+    287,
+    2549,
+    380
+   ],
+   "shared_pair": 124.1
+  },
+  "11": {
+   "n": 83,
+   "bound": 121.65229618017537,
+   "held": 64.0,
+   "own_pair": 47.8,
+   "own_pair_at": [
+    2726,
+    40,
+    2689,
+    113
+   ],
+   "shared_pair": 68.1
+  },
+  "14": {
+   "n": 210,
+   "bound": 271.4817045957576,
+   "held": 473.8,
+   "own_pair": 373.1,
+   "own_pair_at": [
+    7018,
+    506,
+    2840,
+    2500
+   ],
+   "shared_pair": 402.3
+  },
+  "8": {
+   "n": 303,
+   "bound": 376.85120175054703,
+   "held": 798.2,
+   "own_pair": 623.4,
+   "own_pair_at": [
+    2833,
+    40,
+    2994,
+    164
+   ],
+   "shared_pair": 746.9
+  },
+  "17": {
+   "n": 349,
+   "bound": 428.25906888173745,
+   "held": 715.9,
+   "own_pair": 627.6,
+   "own_pair_at": [
+    5540,
+    40,
+    5405,
+    259
+   ],
+   "shared_pair": 661.0
+  },
+  "3": {
+   "n": 83,
+   "bound": 121.65229618017537,
+   "held": 220.2,
+   "own_pair": 187.3,
+   "own_pair_at": [
+    2922,
+    40,
+    2975,
+    40
+   ],
+   "shared_pair": 220.2
+  }
+ },
+ "note": "Each sound's tube held at its C2 curves fit (`suffix`), its smooth source (4 numbers) and level refitted (linear),\n    and one resonance pair (zero and pole, each a frequency and a width) the same for every sound; against each sound's\n    own pair on the same held tubes. The tube is whatever the environment sets (it must match the C2 fits').",
+ "total_held": 2472.1,
+ "total_own_pairs": 2027.2,
+ "total_shared_pair": 2310.4,
+ "shared_pair_at": [
+  5561,
+  563,
+  5314,
+  758
+ ],
+ "share_of_own_gain": 0.363,
+ "seconds": 16
+}
