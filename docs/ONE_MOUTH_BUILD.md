@@ -426,7 +426,7 @@ sound's own pair on the same held tubes. *Sealed before it runs (12-29, 16:10 UT
 - **So the dip is not one fixed feature in every sound.** The microphone, the codec and any part of him that does
   not move are unlikely. It belongs mainly to iː 8 (and the ɐ˞).
 
-**B7 so far (12-29, 16:20 UTC).**
+**B7 so far (12-29, 16:12 UTC).**
 - **The tube is right now.** The wide tube agrees with the 3D solver within 0.15-1 dB, on his stepped tube and on a
   smooth one; the old tube was 5-7 dB off.
 - **With it, three of his four ee's still cannot be made** at mouth 35's size, and are further off than before:
