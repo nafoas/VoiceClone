@@ -322,15 +322,16 @@ calculator). An option like the others: off, the engine is the old one bit for b
 
   Mouth 35's ee tubes against the 3D solve (B6's, straight and round; the 3D runs' grid is 50 Hz):
 
-| Tube | 1D, plain (Hz) | Wide tube, 8 modes | 16 modes | 3D | 3D, mesh 3.4× finer |
-|---|---|---|---|---|---|
-| iː 14, mouth 35 | 3150, 3650, 4200, 6550, 7500 | 2900, 3550, 4050, 6250, 7050 | 2900, 3500, 4000, 6250, 7050 | 2950, 3550, 4050, 6350, 7150 | 2900, 3500, 4000, 6300, 7100 |
-| iː 8, mouth 35 | 3100, 4000, 4200, 6400, 7550 | 2850, 3850, 4000, 6050, 6900 | 2850, 3850, 4000, 6050, 6900 | 2900, 3850, 4050, 6150, 7050 | |
-| iː 14, the C2 fit (19 cm²) | 3100, 3850, 4100, 6450, 7750 | 2750, 3400, 3850, 6100, 6800 | 2750, 3400, 3800, 6050, 6800 | 2800, 3450, 3850, 6150, 6950 | |
+| Tube | 1D, plain (Hz) | Wide tube, 8 modes | 16 modes | 3D | 3D, mesh 3.4× finer | 3D, finest (146k nodes) |
+|---|---|---|---|---|---|---|
+| iː 14, mouth 35 | 3150, 3650, 4200, 6550, 7500 | 2900, 3550, 4050, 6250, 7050 | **2900, 3500, 4000, 6250, 7050** | 2950, 3550, 4050, 6350, 7150 | 2900, 3500, 4000, 6300, 7100 | **2900, 3500, 4000, 6250, 7050** |
+| iː 8, mouth 35 | 3100, 4000, 4200, 6400, 7550 | 2850, 3850, 4000, 6050, 6900 | 2850, 3850, 4000, 6050, 6900 | 2900, 3850, 4050, 6150, 7050 | | |
+| iː 14, the C2 fit (19 cm²) | 3100, 3850, 4100, 6450, 7750 | 2750, 3400, 3850, 6100, 6800 | 2750, 3400, 3800, 6050, 6800 | 2800, 3450, 3850, 6150, 6950 | | |
 
-  - **The wide tube lands on the 3D answer** (within 0-50 Hz below 4.5 kHz, 50-150 Hz at 6-7 kHz; the 3D's own error
-    is of that size: refining its mesh 3.4× moved it 50 Hz, toward the wide tube). The plain tube was 150-450 Hz off.
-    Against the finer mesh, the spectrum's rms error falls from 6.7 to 1.4 dB.
+  - **The wide tube lands on the 3D answer, and the 3D converges onto it:** as its mesh is refined (39k → 50k → 146k
+    nodes) the 3D's resonances move down 50-100 Hz, onto the wide tube's at 16 modes exactly (to the 3D runs' 50 Hz
+    grid). The plain tube is 150-450 Hz off. Against the finest mesh, the spectrum's rms error over 0-8 kHz is 7.0 dB
+    for the plain tube, 0.9 dB for the wide one at 8 modes, 1.0 dB at 16.
   - **In his real tube** (the nose, pockets, losses and walls in; the climb's middle shape of each stretch):
 
 | ee | Resonances above 1.5 kHz, plain tube (Hz) | Wide tube, 12 modes | 12 → 16 modes |

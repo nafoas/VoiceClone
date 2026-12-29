@@ -309,7 +309,8 @@ def check_mm(nmaxes=(1, 2, 4, 8, 16, 24)):
     """The wide tube against the 3D solve (build_b6_3d.json's centred, round runs and the textbook tubes)."""
     d = json.loads((OUT / "build_b6_3d.json").read_text())["tubes"]
     out = {}
-    for key, var in (("14_m35", "centred, round"), ("14_m35", "centred, round, finer mesh"), ("8_m35", "centred, round"),
+    for key, var in (("14_m35", "centred, round"), ("14_m35", "centred, round, finer mesh"),
+                     ("14_m35", "centred, round, finest mesh"), ("8_m35", "centred, round"),
                      ("14_c2", "centred, round")):
         t = d[key]; v = t["variants"][var]
         f = np.array(v["freqs"]); h3 = np.array(v["h3_db"]); h1 = np.array(v["h1_db"])
