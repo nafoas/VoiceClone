@@ -395,7 +395,7 @@ iː 17: 5.3-6.3 kHz), so they are less sure.
 
 **C3 on the wide tube** (`step8_engine_audit.py branches2 8 _wide12`, the wide tube on): the audit's two real
 neck-and-cavity pockets (sections 4 and 34, 31 or 28), started tuned to the pair's dip, on iː 8's wide C2 fit.
-*Sealed before it runs (12-29, 11:22 UTC):* no better than on the plain tube. iː 8 stays above ~700 (from 798.6;
+*Sealed before it runs (12-29, 11:17 UTC):* no better than on the plain tube. iː 8 stays above ~700 (from 798.6;
 the free pair reached 381), its pockets pushed out of the band or grown to a size no rabbit has.
 
 **Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**
