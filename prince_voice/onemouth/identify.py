@@ -193,6 +193,15 @@ def wide_modes():
     return max(1, int(os.environ.get("STEP8_WIDE_MODES", "1")))
 
 
+def engine_grain():
+    """The main tube's grain wherever the game and its engine build it: the environment's STEP8_GRAIN (so pool workers
+    inherit it). Default "none", the engine's 40 steps, as the game has played since Step 7.2 (bit for bit); 4 is the
+    ledger's smooth mouth (Step 4: 160 slices)."""
+    import os
+    v = os.environ.get("STEP8_GRAIN", "none").strip().lower()
+    return None if v in ("", "none") else int(v)
+
+
 def mic_db(f, tilt):
     return tilt * np.log2(np.maximum(np.asarray(f, float), 1.0) / 1000.0)
 

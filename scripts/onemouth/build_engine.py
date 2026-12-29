@@ -67,7 +67,7 @@ class Cut:
 def _base_tract(model, th, shape, f):
     from prince_voice.onemouth import identify as I
     fr_, fn_ = model.T[shape]
-    return I.build_tract(model.SC, fr_, fn_, f, th, shape, None, "exact", sub="tree")
+    return I.build_tract(model.SC, fr_, fn_, f, th, shape, I.engine_grain(), "exact", sub="tree")
 
 
 def _cut_tube(T, cuts, asp_x):

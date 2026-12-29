@@ -113,7 +113,7 @@ def kernels(model, th, shape, fs):
     import step7_fast_full as FFP
     from prince_voice.onemouth import identify as I
     fr_, fn_ = model.T[shape]
-    T = I.build_tract(model.SC, fr_, fn_, np.array([100.0]), th, shape, None, "exact", sub="tree")
+    T = I.build_tract(model.SC, fr_, fn_, np.array([100.0]), th, shape, I.engine_grain(), "exact", sub="tree")
     k = FFP.kernels_at(T, fs, CUT)
     if NUDGE:                    # how much a last-bit difference alone moves a search (step8_speed_fake.py)
         k = dict(k)
@@ -878,7 +878,8 @@ def _setup():
     if "model" in _W:
         return _W["model"], _W["th"]
     import step7_identify as S7
-    model, th = S7.setup(grain=None, edge_s=0.02)
+    from prince_voice.onemouth import identify as I
+    model, th = S7.setup(grain=I.engine_grain(), edge_s=0.02)
     _W["model"], _W["th"] = model, th
     return model, th
 
