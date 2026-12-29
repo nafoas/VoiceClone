@@ -281,6 +281,52 @@ def solve1d(L, A, S, lip_area, freqs_hz):
     return h / h[0]
 
 
+def mm_vvtf(L, A, lip_area, freqs_hz, nmax):
+    """The wide tube (prince_voice.onemouth.multimodal) on the 3D check's own terms: round sections on one axis,
+    lossless air, walls a real 500 rho c (spread along each section), the same lips; the flow out of the lips over
+    its value at the lowest frequency. nmax 1: the plane wave alone."""
+    from prince_voice.onemouth import multimodal as MM
+    L = np.asarray(L, float); A = np.asarray(A, float)
+    R = np.sqrt(A / np.pi)
+    f = np.asarray(freqs_hz, float)
+    w = 2 * np.pi * f / 1000.0                     # rad/ms; c in mm/ms; rho c = 1
+    k = w / C_M
+    z = 1j * k[None, :] / A[:, None]
+    y = 1j * k[None, :] * A[:, None] + (2 * np.pi * R / ZWALL)[:, None]
+    g0, Z0 = np.sqrt(z * y), np.sqrt(z / y)
+    ch = MM.Chain(R, L, g0, Z0, w, 1.0 / C_M, C_M, MM.modes_for(R, nmax))
+    Rl = np.sqrt(lip_area / (2 * np.pi))
+    ka = k * Rl
+    zl = (ka ** 2 + 1j * ka) / (1 + ka ** 2) / lip_area
+    ch.sweep(1.0 / zl)
+    U0 = np.zeros((len(f), ch.n[0]), complex); U0[:, 0] = 1.0
+    Pn, Un, Pf, Uf = ch.push(U0)
+    h = Uf[:, -1]
+    return h / h[0]
+
+
+def check_mm(nmaxes=(1, 2, 4, 8, 16, 24)):
+    """The wide tube against the 3D solve (build_b6_3d.json's centred, round runs and the textbook tubes)."""
+    d = json.loads((OUT / "build_b6_3d.json").read_text())["tubes"]
+    out = {}
+    for key, var in (("14_m35", "centred, round"), ("14_m35", "centred, round, finer mesh"), ("8_m35", "centred, round"),
+                     ("14_c2", "centred, round")):
+        t = d[key]; v = t["variants"][var]
+        f = np.array(v["freqs"]); h3 = np.array(v["h3_db"]); h1 = np.array(v["h1_db"])
+        rows = {}
+        for nm in nmaxes:
+            hm = 20 * np.log10(np.abs(mm_vvtf(t["L_mm"], t["A_mm2"], v["info"]["lip_area_mm2"], f, nm)))
+            e = hm - h3
+            rows[nm] = dict(rms_db=round(float(np.sqrt(np.mean(e ** 2))), 2), peaks=peaks(f, 10 ** (hm / 20)),
+                            dips=dips(f, 10 ** (hm / 20)))
+        e1 = h1 - h3
+        lg(f"check_mm {key} vs 3D ({var}): 3D peaks {peaks(f, 10 ** (h3 / 20))}, step3g's 1D rms "
+           f"{np.sqrt(np.mean(e1 ** 2)):.2f} dB; the wide tube: " + "; ".join(
+               f"{nm} modes rms {r['rms_db']} dB, peaks {r['peaks']}" for nm, r in rows.items()))
+        out[f"{key}, {var}"] = dict(peaks_3d=peaks(f, 10 ** (h3 / 20)), rms_1d=float(np.sqrt(np.mean(e1 ** 2))), mm=rows)
+    return out
+
+
 def wall_area(L, A, aspect):
     a = np.sqrt(np.asarray(A) * aspect / np.pi); b = np.sqrt(np.asarray(A) / (np.pi * aspect))
     per = np.pi * (3 * (a + b) - np.sqrt((3 * a + b) * (a + 3 * b)))               # Ramanujan
@@ -311,6 +357,16 @@ def peaks(f, h, n=8):
     m = 20 * np.log10(np.abs(h) + 1e-30)
     j = [i for i in range(1, len(m) - 1) if m[i] > m[i - 1] and m[i] > m[i + 1]]
     return [round(float(f[i])) for i in j[:n]]
+
+
+def peaks_fine(f, db, fmin=1000.0):
+    """Each resonance's frequency to better than the grid: a parabola through the top three points (dB)."""
+    f = np.asarray(f, float); m = np.asarray(db, float); out = []
+    for i in range(1, len(m) - 1):
+        if m[i] > m[i - 1] and m[i] > m[i + 1] and f[i] >= fmin:
+            den = m[i - 1] - 2 * m[i] + m[i + 1]
+            out.append(round(float(f[i] + 0.5 * (m[i - 1] - m[i + 1]) / den * (f[1] - f[0])), 0))
+    return out
 
 
 def dips(f, h, n=8):
@@ -353,7 +409,8 @@ def his_tube(st, which="m35"):
 
 VARIANTS_G = {"centred, round": dict(aspect=1.0), "centred, 2:1 wide": dict(aspect=2.0),
               "flat floor, round": dict(aspect=1.0, floor=True), "flat floor, 2:1 wide": dict(aspect=2.0, floor=True),
-              "centred, round, finer mesh": dict(aspect=1.0, hfac=0.15, hmax=1.2)}
+              "centred, round, finer mesh": dict(aspect=1.0, hfac=0.15, hmax=1.2),
+              "centred, round, finest mesh": dict(aspect=1.0, hfac=0.1, hmax=0.8)}
 
 
 def ee_one(st, which, variant, nf=159):

@@ -61,9 +61,20 @@ class Net:
         self.exits: dict[str, int] = {}
         self.tags: dict[str, int] = {}
         self.sources: dict[str, int] = {}   # name -> the zero-impedance series edge the source sits in
+        # the wide tube (Pipe.modes > 1): a node may carry nm > 1 axisymmetric modes (its pressures and flows are
+        # vectors, mode 0 the plane wave); an edge may be a modal line or a step (e_M); a series edge between two
+        # modal nodes passes their higher modes straight through when e_thru (a source inside the tube). Every
+        # other edge joins mode 0 alone, its higher modes meeting a wall there. Off (no modal node): the plain
+        # solver below, bit for bit.
+        self.nm: list[int] = []
+        self.e_M: list = []
+        self.e_thru: list[bool] = []
+        self.modal = False
 
-    def node(self, Y=0.0, Yw=0.0, tag=None):
-        self.adj.append([]); self.Y.append(Y); self.Yw.append(Yw)
+    def node(self, Y=0.0, Yw=0.0, tag=None, nm=1):
+        self.adj.append([]); self.Y.append(Y); self.Yw.append(Yw); self.nm.append(int(nm))
+        if nm > 1:
+            self.modal = True
         if tag is not None:
             self.tags[tag] = len(self.Y) - 1
         return len(self.Y) - 1
@@ -71,15 +82,16 @@ class Net:
     def add_shunt(self, n, Y, Yw=0.0):
         self.Y[n] = self.Y[n] + Y; self.Yw[n] = self.Yw[n] + Yw
 
-    def edge(self, n1, n2, A, B, Cm, D=None, W=None):
+    def edge(self, n1, n2, A, B, Cm, D=None, W=None, M=None, thru=False):
         e = len(self.e_n)
         self.e_n.append((n1, n2)); self.e_K.append((A, B, Cm, A if D is None else D)); self.e_W.append(W)
+        self.e_M.append(M); self.e_thru.append(bool(thru))
         self.adj[n1].append((e, n2)); self.adj[n2].append((e, n1))
         return e
 
-    def series(self, n1, n2, Z):
+    def series(self, n1, n2, Z, thru=False):
         one = np.ones(self.F, complex)
-        return self.edge(n1, n2, one, Z * one, np.zeros(self.F, complex))
+        return self.edge(n1, n2, one, Z * one, np.zeros(self.F, complex), thru=thru)
 
     # ---- solving ----------------------------------------------------------------------------------------------
     def _order(self, root, skip_edge):
@@ -98,7 +110,10 @@ class Net:
         return (A, B, Cm, D) if self.e_n[e][0] == near else (D, B, Cm, A)
 
     def admittance(self, root, skip_edge=-1):
-        """Admittance looking into the part of the tree on root's side (without skip_edge), and the pass's state."""
+        """Admittance looking into the part of the tree on root's side (without skip_edge), and the pass's state.
+        (A modal root: its plane mode's, the higher modes meeting a wall where skip_edge was.)"""
+        if self.modal:
+            return self._admittance_modal(root, skip_edge)
         order = self._order(root, skip_edge)
         Yn = {n: (np.zeros(self.F, complex) + self.Y[n]) for n, _, _ in order}
         Yin = {}
@@ -112,7 +127,10 @@ class Net:
         return Yn[root], (order, Yn, Yin)
 
     def propagate(self, state, U0):
-        """Push a flow U0 into the root of a solved part: node pressures, exit flows, the walls' flow."""
+        """Push a flow U0 into the root of a solved part: node pressures, exit flows, the walls' flow. (A modal root:
+        U0 the plane mode's flow, or the flows of all its modes (F, nm); every node's P its plane mode's pressure.)"""
+        if self.modal:
+            return self._propagate_modal(state, U0)
         order, Yn, Yin = state
         root = order[0][0]
         P = {root: U0 / Yn[root]}
@@ -139,8 +157,143 @@ class Net:
         Y1, s1 = self.admittance(n1, edge)
         Y2, s2 = self.admittance(n2, edge)
         Zs = self.e_K[edge][1]
+        if self.modal and self.e_thru[edge] and self.nm[n1] > 1:
+            # inside the wide tube: the higher modes pass the source; P2 - P1 = e0 (Ps - Zs U_0), P1 = -Z1 U, P2 = Z2 U
+            Z = np.linalg.inv(s1[1][n1]) + np.linalg.inv(s2[1][n2])
+            Z[:, 0, 0] = Z[:, 0, 0] + Zs
+            e0 = np.zeros((self.F, self.nm[n1]), complex); e0[:, 0] = Ps
+            Uv = np.linalg.solve(Z, e0[:, :, None])[:, :, 0]
+            return Uv[:, 0], self.propagate(s1, -Uv), self.propagate(s2, Uv)
         U = Ps / (Zs + 1.0 / Y1 + 1.0 / Y2)
         return U, self.propagate(s1, -U), self.propagate(s2, U)
+
+    # ---- the wide tube's solver (any node with nm > 1) ---------------------------------------------------------
+    def _admittance_modal(self, root, skip_edge):
+        order = self._order(root, skip_edge)
+        nm = self.nm
+        Yn = {}
+        for n, _, _ in order:
+            if nm[n] > 1:
+                Y = np.zeros((self.F, nm[n], nm[n]), complex); Y[:, 0, 0] = Y[:, 0, 0] + self.Y[n]
+            else:
+                Y = np.zeros(self.F, complex) + self.Y[n]
+            Yn[n] = Y
+        Yin, Rs = {}, {}
+        for n, e, p in reversed(order):
+            if e < 0:
+                continue
+            yl, M = Yn[n], self.e_M[e]
+            if M is None:
+                A, B, Cm, D = self._K(e, p)
+                if self.e_thru[e] and nm[n] > 1:                       # a series source: its Z on mode 0 alone
+                    if np.all(B == 0):
+                        y = yl
+                    else:
+                        Zl = np.linalg.inv(yl); Zl[:, 0, 0] = Zl[:, 0, 0] + B; y = np.linalg.inv(Zl)
+                else:
+                    y0 = yl if nm[n] == 1 else _plane(yl)
+                    y = (Cm + D * y0) / (A + B * y0)
+            elif M[0] == "line":                                     # n and p carry the same modes
+                _, gL, Yc = M
+                E = np.exp(-gL)
+                Rf = np.linalg.solve(yl + _dg(Yc), _dg(Yc) - yl)
+                Rn = E[:, :, None] * Rf * E[:, None, :]
+                I = np.eye(nm[n])[None]
+                y = np.swapaxes(np.linalg.solve(np.swapaxes(I + Rn, 1, 2), np.swapaxes(Yc[:, :, None] * (I - Rn), 1, 2)), 1, 2)
+                Rs[e] = (Rf, Rn, E)
+            else:                                                    # a step: P_small = F^T P_big, U_big = F U_small
+                _, Fm, big = M
+                ylm = yl[:, None, None] if nm[n] == 1 else yl
+                if self.e_n[e][big] == p:                            # from the big side, into the small one
+                    y = Fm[None] @ ylm @ Fm.T[None]
+                else:
+                    y = np.linalg.inv(Fm.T[None] @ np.linalg.inv(ylm) @ Fm[None])
+                if nm[p] == 1:
+                    y = y[:, 0, 0]
+            Yin[e] = y
+            if nm[p] > 1 and np.ndim(y) == 1:
+                Yp = Yn[p].copy(); Yp[:, 0, 0] = Yp[:, 0, 0] + y; Yn[p] = Yp
+            else:
+                Yn[p] = Yn[p] + y
+        Yr = Yn[root] if nm[root] == 1 else _plane(Yn[root])
+        return Yr, (order, Yn, Yin, Rs)
+
+    def _propagate_modal(self, state, U0):
+        order, Yn, Yin, Rs = state
+        nm = self.nm
+        root = order[0][0]
+
+        def p0(v):
+            return v if v.ndim == 1 else v[:, 0]
+        if nm[root] > 1:
+            Uv = U0 if np.ndim(U0) == 2 else np.zeros((self.F, nm[root]), complex) + np.c_[U0, np.zeros((self.F, nm[root] - 1))]
+            Pv = {root: np.linalg.solve(Yn[root], Uv[:, :, None])[:, :, 0]}
+        else:
+            Pv = {root: U0 / Yn[root]}
+        wall = np.zeros(self.F, complex) + self.Yw[root] * p0(Pv[root])
+        for n, e, p in order[1:]:
+            Pp, M = Pv[p], self.e_M[e]
+            W = self.e_W[e]
+            if M is None:
+                A, B, Cm, D = self._K(e, p)
+                if self.e_thru[e] and nm[n] > 1:
+                    if np.all(B == 0):
+                        Pc = Pp
+                    else:
+                        G = np.zeros((self.F, nm[n], nm[n]), complex); G[:, 0, :] = B[:, None] * Yn[n][:, 0, :]
+                        Pc = np.linalg.solve(np.eye(nm[n])[None] + G, Pp[:, :, None])[:, :, 0]
+                    Un0 = (Yn[n] @ Pc[:, :, None])[:, 0, 0]
+                    Ue0 = (Yin[e] @ Pp[:, :, None])[:, 0, 0]
+                else:
+                    y0 = Yn[n] if nm[n] == 1 else _plane(Yn[n])
+                    P0 = p0(Pp) / (A + B * y0)
+                    if nm[n] == 1:
+                        Pc = P0
+                    else:
+                        u = np.zeros((self.F, nm[n]), complex); u[:, 0] = y0 * P0
+                        Pc = np.linalg.solve(Yn[n], u[:, :, None])[:, :, 0]
+                    Un0 = y0 * P0
+                    Ue0 = Yin[e] * p0(Pp)
+            elif M[0] == "line":
+                Rf, Rn, E = Rs[e]
+                a = np.linalg.solve(np.eye(nm[n])[None] + Rn, Pp[:, :, None])[:, :, 0] * E
+                Pc = a + (Rf @ a[:, :, None])[:, :, 0]
+                Un0 = (Yn[n] @ Pc[:, :, None])[:, 0, 0]
+                Ue0 = (Yin[e] @ Pp[:, :, None])[:, 0, 0]
+            else:
+                _, Fm, big = M
+                if self.e_n[e][big] == p:
+                    Pc = (Fm.T[None] @ (Pp if Pp.ndim == 2 else Pp[:, None])[:, :, None])[:, :, 0]
+                else:
+                    Ue = (Yin[e] @ Pp[:, :, None])[:, :, 0] if Pp.ndim == 2 else (Yin[e] * Pp)[:, None]
+                    ylm = Yn[n][:, None, None] if nm[n] == 1 else Yn[n]
+                    Pc = np.linalg.solve(ylm, (Fm[None] @ Ue[:, :, None]))[:, :, 0]
+                if nm[n] == 1:
+                    Pc = Pc[:, 0]
+                Un0 = Ue0 = None
+            Pv[n] = Pc
+            if W is not None:    # the walls' flow inside the edge (its plane mode), from its n2 end (n1 -> n2)
+                if self.e_n[e][0] == p:
+                    wall = wall + W[0] * p0(Pc) + W[1] * Un0
+                else:
+                    wall = wall + W[0] * p0(Pp) - W[1] * Ue0
+            yw = self.Yw[n]
+            if not np.isscalar(yw) or yw != 0.0:
+                wall = wall + yw * p0(Pc)
+        P = {n: p0(v) for n, v in Pv.items()}
+        flows = {k: self.Y[x] * P[x] for k, x in self.exits.items() if x in P}
+        return P, flows, wall
+
+
+def _plane(Ym):
+    """A modal node's plane-mode admittance when its higher modes carry no flow there: 1 / (Y^-1)_00."""
+    return 1.0 / np.linalg.inv(Ym)[:, 0, 0]
+
+
+def _dg(v):
+    out = np.zeros(v.shape + (v.shape[-1],), complex)
+    i = np.arange(v.shape[-1]); out[..., i, i] = v
+    return out
 
 
 FAST_PRODUCT = False     # the game sets this (scripts/onemouth/step8_engine.py): _run_product compiled, straight through
@@ -372,6 +525,9 @@ class Pipe:
     radiating_walls: bool = False    # its walls' motion is heard (the engine: pharynx and mouth)
     name: str = ""
     kids: list = field(default_factory=list)   # (x cm from the joining end, Pipe or Side)
+    modes: int = 1                   # the wide tube (multimodal.py): its widest slice carries this many round
+                                     # (axisymmetric) modes, the others in proportion to their radius; 1: the plane
+                                     # wave alone (the old tube, bit for bit). Exact mode only.
 
 
 @dataclass
@@ -497,7 +653,9 @@ class Builder:
         A, L, Rh, kz, ky, yw = self._slices(p)
         S = len(A)
         kids = sorted(p.kids, key=lambda t: t[0])
-        if self.mode == "exact":
+        if self.mode == "exact" and getattr(p, "modes", 1) > 1:
+            self._pipe_modal(p, n0, A, L, Rh, kz, ky, yw, kids)
+        elif self.mode == "exact":
             self._pipe_exact(p, n0, A, L, Rh, kz, ky, yw, kids)
         else:
             self._pipe_engine(p, n0, A, L, Rh, kz, ky, yw, kids, parent_K)
@@ -539,6 +697,87 @@ class Builder:
             nn = self.net.node()
             self.net.edge(cur, nn, a_, b_, c_, d_, W)
             cur, k0 = self._attach(after.get(kb, []), nn, 0.0), kb + 1
+        self._end(p, cur, A[-1], 0.0, 0.0)
+
+    def _pipe_modal(self, p, n0, A, L, Rh, kz, ky, yw, kids, sliver=1e-5):
+        """The wide tube: each slice a round section on one axis with its own modes (multimodal.py), each piece of
+        it (between joins) one modal line, each change of width a step. The plane mode carries the slice's losses
+        and walls exactly as _pipe_exact; the higher modes are the air's alone (evanescent in his band). The ends
+        (where the pipe joins, and its far end) and every join of a branch meet the higher modes with a wall; a
+        source inside passes them. A sliver (a cut tube's lumped-out span, shorter than `sliver` cm) is plane
+        wave alone and joins its neighbours without a step (the cut's own orifice is the junction's)."""
+        from . import multimodal as MMod
+        w = self.w
+        x_edges = np.r_[0.0, np.cumsum(L)]
+        pieces, after, ki = [], {}, 0
+        start = []
+        while ki < len(kids) and kids[ki][0] <= 0.0:
+            start.append(kids[ki][1]); ki += 1
+        R = np.sqrt(A / np.pi)
+        pre = {}                       # a source exactly where a slice steps into a narrower one: on the narrow face
+        for s in range(len(A)):
+            pos, x1 = x_edges[s], x_edges[s + 1]
+            while ki < len(kids) and kids[ki][0] < x1:
+                xk = max(kids[ki][0], pos)
+                if xk > pos + 1e-12:
+                    pieces.append((s, xk - pos)); pos = xk
+                if (isinstance(kids[ki][1], Source) and s > 0 and abs(kids[ki][0] - x_edges[s]) <= 1e-12
+                        and len(pieces) and pieces[-1][0] == s - 1 and R[s] < R[s - 1] and L[s] >= sliver
+                        and L[s - 1] >= sliver):
+                    pre.setdefault(len(pieces), []).append(kids[ki][1]); ki += 1
+                    continue
+                after.setdefault(len(pieces) - 1, []).append(kids[ki][1]); ki += 1
+            pieces.append((s, x1 - pos))
+        while ki < len(kids):
+            after.setdefault(len(pieces) - 1, []).append(kids[ki][1]); ki += 1
+        z = 1j * w[None, :] * (RHO / A)[:, None] + (2 * Rh / L)[:, None] + kz[:, None] * self.sjw[None, :]
+        y = 1j * w[None, :] * (A / (RHO * C * C))[:, None] + yw + ky[:, None] * self.sjw[None, :]
+        g = np.sqrt(z * y); Z0 = np.sqrt(z / y)
+        wf = (yw / y) if p.radiating_walls else None
+        sl = L < sliver
+        nmode = np.ones(len(A), int)
+        if (~sl).any():
+            nmode[~sl] = MMod.modes_for(R[~sl], int(p.modes))
+        gh = {}
+        for s in np.unique([q[0] for q in pieces]):
+            if nmode[s] > 1:
+                a = MMod.alphas(nmode[s])[1:] / R[s]
+                gam = np.sqrt((a[None, :] ** 2 - (w[:, None] / C) ** 2).astype(complex))
+                gh[s] = (gam, gam * A[s] / (1j * w[:, None] * RHO))
+        cur = self._attach(start, n0, 0.0)
+        prev = None
+        for k, (s, lp) in enumerate(pieces):
+            if prev is None:                                  # into the first slice: a wall for its higher modes
+                nn = self.net.node(nm=nmode[s]); self.net.series(cur, nn, np.zeros(len(w), complex)); cur = nn
+            elif prev != s:
+                if sl[s] or sl[prev] or nmode[s] == 1 and nmode[prev] == 1 or R[s] == R[prev] and nmode[s] == nmode[prev]:
+                    if nmode[s] == nmode[prev] and nmode[s] > 1:   # the same width (a split slice): straight on
+                        nn = cur
+                    else:
+                        nn = self.net.node(nm=nmode[s]); self.net.series(cur, nn, np.zeros(len(w), complex))
+                else:
+                    big = 0 if R[prev] >= R[s] else 1
+                    nb, ns_ = (nmode[prev], nmode[s]) if big == 0 else (nmode[s], nmode[prev])
+                    Rb, Rs_ = (R[prev], R[s]) if big == 0 else (R[s], R[prev])
+                    nn = self.net.node(nm=nmode[s])
+                    one = np.ones(len(w), complex)
+                    self.net.edge(cur, nn, one, 0 * one, 0 * one, one, M=("proj", MMod.proj(Rb, Rs_, nb, ns_), big))
+                cur = nn
+            if k in pre:
+                cur = self._attach(pre[k], cur, 0.0)
+            x = g[s] * lp
+            ch, sh = np.cosh(x), np.sinh(x)
+            Bp, Cp = Z0[s] * sh, sh / Z0[s]
+            W = None if wf is None else (wf[s] * Cp, wf[s] * (ch - 1.0))
+            nn = self.net.node(nm=nmode[s])
+            if nmode[s] > 1:
+                gam, Ych = gh[s]
+                gL = np.c_[x, gam * lp]; Yc = np.c_[1.0 / Z0[s], Ych]
+                self.net.edge(cur, nn, ch, Bp, Cp, ch, W, M=("line", gL, Yc))
+            else:
+                self.net.edge(cur, nn, ch, Bp, Cp, ch, W)
+            cur = self._attach(after.get(k, []), nn, 0.0)
+            prev = s
         self._end(p, cur, A[-1], 0.0, 0.0)
 
     def _pipe_engine(self, p, n0, A, L, Rh, kz, ky, yw, kids, parent_K):
@@ -614,8 +853,9 @@ class Builder:
                 self._child(ch, n, parent_K)
         for ch in chs:
             if isinstance(ch, Source):
-                m = self.net.node()
-                self.net.sources[ch.name] = self.net.series(n, m, np.zeros(len(self.w), complex))
+                nm = self.net.nm[n]                # inside the wide tube: its modes pass the source
+                m = self.net.node(nm=nm)
+                self.net.sources[ch.name] = self.net.series(n, m, np.zeros(len(self.w), complex), thru=nm > 1)
                 n = m
         return n
 

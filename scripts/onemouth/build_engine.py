@@ -117,6 +117,7 @@ def pieces(model, th, shape, f, cuts, asp_x=None, shunt=False):
     cut_e = [net.sources[f"J{i}"] for i in range(len(cuts))]
     for i, e in enumerate(cut_e):                # each cut shut while the pieces are solved; the span's air either side
         net.e_K[e] = (one, OPEN * one, 0 * one, one)
+        net.e_thru[e] = False                    # (the wide tube: a cut passes no higher mode; its pieces apart)
         if shunt:                                # (old layout: the span's air springiness at the pieces' ends)
             Cc = float(np.sum(info[i]["A"] * info[i]["Ls"])) / (RHO * C * C) if info[i]["span"] else 0.0
             n1, n2 = net.e_n[e]

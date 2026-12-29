@@ -12,7 +12,8 @@ before anything uses it. No climbing until the audit has been run again on the f
 | B4 | **Curved movement** | every region of the tube on its own curve in time (not straight lines); the narrowings' widths exact at every sample | a straight curve = the old path |
 | B5 | **The game makes starts and fades** | a stretch is judged by its sound rendered in time, from silence through the voice's start, the stretch, and its fade, read by Step 1's pipeline as his clip was; the push, stiffness and gap paths are the mouth's controls | the middles agree with the old forecast; mouth 35's iː 14 edges before and after |
 | B6 | **The ee's extra resonance: its cause** | candidates tested one at a time: a notch from the room (it would sit at one frequency in every sound); the tube in 3D against 1D with side branches (Step 3g's open gap); side branches as closed tubes beside the larynx (piriform fossae) and under the tongue | each candidate kept or ruled out on his clip; any anatomy it needs goes to Da Boss |
-| B7 | **The audit again** | every test of the engine audit on the new engine: the real folds, every sound on one anatomy | |
+| W | **The wide tube** (added 12-29 after B6) | each section's round cross modes, matched at every change of width: the tube right at any width | off = bit-identical; textbook steps; mouth 35's ee's against the 3D solve |
+| B7 | **The audit again** | every test of the engine audit on the new engine: the real folds, every sound on one anatomy, the wide tube on | |
 
 How the split tube works (B3): the method the engine already uses (Sondhi & Schroeter's hybrid: the folds in time,
 the tube solved exactly by the calculator and met through its reflection kernels) extended as Sondhi and Schroeter
@@ -292,3 +293,58 @@ does not make (iː 8: a narrow zero at 2.80 kHz and pole at 3.12 kHz; iː 14: a 
     high at the widths its climb chose. Every fit on those tubes paid for that error somewhere: in its shape, its
     source, or a free pair.
 
+
+**The wide tube (Da Boss 12-29: "Build the wide tube").** B6's 3D solve found the game's tube places the ee's upper
+resonances 4-8 % too high at the widths the climb chose: the plane-wave tube has no near field at its steps. The wide
+tube puts the near field into the calculator, so the engine follows (its kernels and its sound come from the
+calculator). An option like the others: off, the engine is the old one bit for bit.
+
+- **What it is** (`prince_voice/onemouth/multimodal.py`; `calc.py`, `Pipe.modes`, the solver's modal nodes, lines and
+  steps): each section of the main tube carries, besides the plane wave, its round cross modes (the air moving across
+  the tube; below their cutoffs, 10 kHz and up at his widths, they die away within a few mm of each step). At each
+  change of width the pressure is matched over the narrower face and the flow through it, the rest of the wider face a
+  wall (mode matching: Pagneux, Amir & Kergomard 1996), solved with reflection matrices so that the dying modes stay
+  exact. The widest section carries N modes, the others in proportion to their radius. The plane wave keeps every loss
+  and wall exactly as before; the nose and the pockets join on the plane wave; the folds' end and the lips meet the
+  cross modes with a wall (both narrow there); the breath noise's source inside the tube lets them pass; a cut (the
+  split tube) stops them, its pieces apart (a cut where a wide section steps into a narrow one sits on the narrow face).
+- **The switch:** `STEP8_WIDE_MODES` (default 1, the plane tube); `identify.build_tract` gives the main tube that many
+  modes. Checks: `scripts/onemouth/build_wide.py` (w0-w5), `analysis/onemouth/build_wide.json`.
+
+| Check | Result |
+|---|---|
+| **Off**: the previous commit (checked out apart) against the new code, one script: 4 sounds; the calculator, the hybrid kernels, the split tube uncut and cut twice | **bit-identical** (with Python's hash seed fixed: free, the breath noise's sound differs by 6e-14 between any two runs of the old code too, an old wobble in the order its outlets are summed) |
+| Off, through the game: mouth 35's ee's rendered and judged at B5's best | 3109.0, 805.1, 3734.9: B5's exactly |
+| A uniform tube with a nose, a pocket and a source: the wide tube against the plain one | 3e-14 (no step, so no cross mode is stirred) |
+| A stepped tube: the calculator's wide tube against the stand-alone one (`multimodal.Chain`) | 3-7e-12 |
+| A source inside the wide tube: the tube's own response | unchanged (≤ 2e-14) |
+| One step between long tubes against the textbook end correction | 15 → 2 mm: 5123 / 5264 Hz, the textbook's 5123 / 5264 (8 modes and up); 10 → 5 mm: 1536 against 1535 Hz |
+
+  Mouth 35's ee tubes against the 3D solve (B6's, straight and round; the 3D runs' grid is 50 Hz):
+
+| Tube | 1D, plain (Hz) | Wide tube, 8 modes | 16 modes | 3D | 3D, mesh 3.4× finer |
+|---|---|---|---|---|---|
+| iː 14, mouth 35 | 3150, 3650, 4200, 6550, 7500 | 2900, 3550, 4050, 6250, 7050 | 2900, 3500, 4000, 6250, 7050 | 2950, 3550, 4050, 6350, 7150 | 2900, 3500, 4000, 6300, 7100 |
+| iː 8, mouth 35 | 3100, 4000, 4200, 6400, 7550 | 2850, 3850, 4000, 6050, 6900 | 2850, 3850, 4000, 6050, 6900 | 2900, 3850, 4050, 6150, 7050 | |
+| iː 14, the C2 fit (19 cm²) | 3100, 3850, 4100, 6450, 7750 | 2750, 3400, 3850, 6100, 6800 | 2750, 3400, 3800, 6050, 6800 | 2800, 3450, 3850, 6150, 6950 | |
+
+  - **The wide tube lands on the 3D answer** (within 0-50 Hz below 4.5 kHz, 50-150 Hz at 6-7 kHz; the 3D's own error
+    is of that size: refining its mesh 3.4× moved it 50 Hz, toward the wide tube). The plain tube was 150-450 Hz off.
+    Against the finer mesh, the spectrum's rms error falls from 6.7 to 1.4 dB.
+  - **In his real tube** (the nose, pockets, losses and walls in; the climb's middle shape of each stretch):
+
+| ee | Resonances above 1.5 kHz, plain tube (Hz) | Wide tube, 12 modes | 12 → 16 modes |
+|---|---|---|---|
+| iː 14 | 1938, 3248, 4207, 5055 | 1902, 2989, 4004, 5036 | ≤ 0.2 % |
+| iː 8 | 2001, 3210, 4185, 5106 | 1955, 2911, 3945, 5110 | ≤ 0.4 % |
+| iː 11 | 1671, 3258, 3616, 3896 | 1643, 3140, 3653 (the 3896 gone) | ≤ 0.1 % |
+| iː 17 | 1824, 3254, 4126, 4870 | 1792, 3166, 3976, 4415 (new), 4820 | ≤ 0.1 % |
+
+  - **Mouth 35's shapes do worse on it** (its shapes not re-solved, rendered and judged at B5's best start and fade):
+    iː 14 3109 → 4657, iː 11 805 → 1283, iː 17 3735 → 4652. Expected: those shapes were solved on the plain tube, which
+    put the resonances where his clip has them through the wrong physics. Re-solving them is B7's.
+  - **Cost:** the calculator 0.04 → 0.3 s per 1000 frequencies at 12 modes; a stretch's render 7-14 → 25-44 s.
+  - **What it leaves out:** steps off the axis (his tube bends and its floor is flat: B6's flat-floor 3D found 6-15 %
+    lower resonances still, and cross-mode dips at 6-8 kHz); losses on the cross modes (they die away inside his band,
+    so there is little to lose). The ee's extra 2.80 / 3.12 kHz pair is still not explained by the tube.
+  - **For B7: 12 modes** (16 moves his resonances at most 0.4 % more).

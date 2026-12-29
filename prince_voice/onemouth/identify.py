@@ -181,7 +181,16 @@ def build_tract(SC, fr, fn, f, th: Theta, shape, grain=4, form="exact", sub=None
             if hasattr(k, "A"):
                 scale_walls(k)
     scale_walls(T.tube)
+    if form != "engine":         # the wide tube (calc.Pipe.modes; Da Boss 12-29): off unless STEP8_WIDE_MODES > 1
+        T.tube.modes = wide_modes()
     return T
+
+
+def wide_modes():
+    """How many round modes the main tube's widest slice carries (the wide tube, multimodal.py): the environment's
+    STEP8_WIDE_MODES (so pool workers inherit it), default 1, the plane wave alone (the old tube, bit for bit)."""
+    import os
+    return max(1, int(os.environ.get("STEP8_WIDE_MODES", "1")))
 
 
 def mic_db(f, tilt):
