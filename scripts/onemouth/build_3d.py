@@ -170,6 +170,94 @@ def tube_mesh_gmsh(L, A, aspect=1.0, floor=False, hfac=0.25, hmax=2.0, grade=0.3
     return P[used], re[tets], {k: re[v] for k, v in faces.items()}, dict(nodes=len(used), tets=len(tets))
 
 
+def tube_mesh_loft(X, A, hfac=0.25, hmax=2.0, grade=0.3):
+    """A smooth-walled 3D tube (gmsh, OpenCASCADE): round, on one axis, its wall a cone between each pair of
+    neighbouring circles (X mm, areas A mm2: dense, so the wall has no flat steps). The rest as tube_mesh_gmsh."""
+    import gmsh
+    X = np.asarray(X, float); A = np.asarray(A, float); r = np.sqrt(A / np.pi)
+    gmsh.initialize()
+    gmsh.option.setNumber("General.Terminal", 0)
+    gmsh.model.add("loft")
+    occ = gmsh.model.occ
+    loops = []
+    for x, ri in zip(X, r):
+        c = occ.addCircle(x, 0.0, 0.0, ri, zAxis=[1, 0, 0])
+        loops.append(occ.addCurveLoop([c]))
+    occ.addThruSections(loops, makeSolid=True, makeRuled=True)
+    occ.synchronize()
+
+    def size(dim, tag, x, y, z, lc):
+        rl = float(np.interp(min(max(float(x), X[0]), X[-1]), X, r))
+        v = min(hmax, hfac * rl)
+        return v if np.isfinite(v) and v > 0.02 else 0.02
+    gmsh.model.mesh.setSizeCallback(size)
+    gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
+    gmsh.option.setNumber("Mesh.MeshSizeFromPoints", 0)
+    gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 0)
+    gmsh.option.setNumber("Mesh.Algorithm3D", 10)
+    gmsh.model.mesh.generate(3)
+    tags, coords, _ = gmsh.model.mesh.getNodes()
+    P = coords.reshape(-1, 3)
+    idx = np.zeros(int(tags.max()) + 1, int); idx[tags.astype(int)] = np.arange(len(tags))
+    et, en = gmsh.model.mesh.getElementsByType(4)
+    tets = idx[en.astype(int)].reshape(-1, 4)
+    faces = dict(wall=[], glottis=[], lips=[])
+    for dim, tg in gmsh.model.getEntities(2):
+        com = occ.getCenterOfMass(dim, tg)
+        _, fn = gmsh.model.mesh.getElementsByType(2, tg)
+        tri = idx[fn.astype(int)].reshape(-1, 3)
+        key = "glottis" if abs(com[0] - X[0]) < 1e-6 else "lips" if abs(com[0] - X[-1]) < 1e-6 else "wall"
+        faces[key].append(tri)
+    gmsh.finalize()
+    faces = {k: np.concatenate(v) for k, v in faces.items()}
+    used = np.unique(tets)
+    re = -np.ones(len(P), int); re[used] = np.arange(len(used))
+    return P[used], re[tets], {k: re[v] for k, v in faces.items()}, dict(nodes=len(used), tets=len(tets))
+
+
+def smooth_profile(L, A, grain):
+    """The calculator's smooth tube (step4_calc.from_engine, grain g): PCHIP through the sections' middles, flat
+    beyond the first and last, cut into 40 g equal slices. Returns the slices (L, A) and the loft's circles (X, A)
+    at their edges."""
+    from scipy.interpolate import PchipInterpolator
+    L = np.asarray(L, float); A = np.asarray(A, float)
+    ends = np.cumsum(L); mids = ends - 0.5 * L; tot = ends[-1]
+    pc = PchipInterpolator(mids, A)
+    N = len(L) * grain
+    Ls = np.full(N, tot / N); xc = np.cumsum(Ls) - 0.5 * Ls
+    As = pc(np.clip(xc, mids[0], mids[-1]))
+    Xe = np.linspace(0.0, tot, N + 1)
+    Ae = pc(np.clip(Xe, mids[0], mids[-1]))
+    return Ls, As, Xe, Ae
+
+
+def loft_one(st="14", which="m35", grain=8, hfac=0.25, hmax=2.0, nf=159):
+    """B6/W: his ee tube with smooth walls in 3D (a loft through the calculator's smooth profile) against the wide
+    tube and the plain tube on the same profile cut into 40 x grain slices."""
+    t0 = time.time()
+    hfac, hmax = float(hfac), float(hmax)
+    d = json.loads((OUT / "build_b6_3d.json").read_text())
+    t = d["tubes"][f"{st}_{which}"]
+    Ls, As, Xe, Ae = smooth_profile(t["L_mm"], t["A_mm2"], int(grain))
+    freqs = np.linspace(50, 8000, int(nf))
+    P, tets, faces, info = tube_mesh_loft(Xe, Ae, hfac=hfac, hmax=hmax)
+    h3, i3 = solve3d(P, tets, faces, freqs, direct=True)
+    info.update(i3)
+    lip = info["lip_area_mm2"]
+    h3db = 20 * np.log10(np.abs(h3) + 1e-30)
+    row = dict(nodes=info["nodes"], seconds=round(time.time() - t0), freqs=freqs.tolist(), h3_db=h3db.tolist(),
+               peaks_3d=peaks(freqs, np.abs(h3)))
+    for nm in (1, 4, 8, 12, 16):
+        hm = 20 * np.log10(np.abs(mm_vvtf(Ls, As, lip, freqs, nm)))
+        row[f"wide_{nm}"] = dict(peaks=peaks(freqs, 10 ** (hm / 20)), rms_db=round(float(np.sqrt(np.mean((hm - h3db) ** 2))), 2))
+    key = f"{st}_{which}, smooth walls (loft), grain {grain}, hfac {hfac}"
+    d.setdefault("lofts", {})[key] = row
+    (OUT / "build_b6_3d.json").write_text(json.dumps(d, indent=1))
+    lg(f"loft {key}: {info['nodes']} nodes, {row['seconds']} s; 3D peaks {row['peaks_3d']}; " +
+       "; ".join(f"{nm} modes {row[f'wide_{nm}']}" for nm in (1, 4, 8, 12, 16)))
+    return row
+
+
 def compare_gmsh(L, A, freqs, nmodes=200, direct=True, **kw):
     P, tets, faces, info = tube_mesh_gmsh(L, A, **kw)
     h3, i3 = solve3d(P, tets, faces, freqs, nmodes=nmodes, direct=direct)
