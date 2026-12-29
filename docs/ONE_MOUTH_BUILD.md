@@ -388,6 +388,16 @@ free at mouth 35's size and length, curves in every region, a smooth source; the
   part of it is. But the wide stepped tube cannot remake the plain fit's own sound (it misses it by 149), so most of
   it is the tube.
 
+**Where the free pair sits.** The 1st ee (iː 8) puts its pair in the same place on both tubes: a narrow dip at
+2.80-2.83 kHz (70-140 Hz wide) and a peak at 3.09-3.12 kHz. That is a side branch's mark (the dip at the branch's
+own resonance, the peak just above). The other sounds' pairs move about between the tubes (iː 14: 4.7-7.1 kHz;
+iː 17: 5.3-6.3 kHz), so they are less sure.
+
+**C3 on the wide tube** (`step8_engine_audit.py branches2 8 _wide12`, the wide tube on): the audit's two real
+neck-and-cavity pockets (sections 4 and 34, 31 or 28), started tuned to the pair's dip, on iː 8's wide C2 fit.
+*Sealed before it runs (12-29, 11:22 UTC):* no better than on the plain tube. iː 8 stays above ~700 (from 798.6;
+the free pair reached 381), its pockets pushed out of the band or grown to a size no rabbit has.
+
 **Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**
 - Step 4 chose a smooth tube of 160 slices (0.6 mm) for his mouth, because the engine's 40 steps were up to 4.6 error
   bars off a smooth tube (`ONE_MOUTH_DETAIL.md`, "Engine grain"). Since Step 7.2 the game, the ceiling tests and the
