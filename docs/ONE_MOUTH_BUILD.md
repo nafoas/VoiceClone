@@ -362,6 +362,32 @@ longer pays for the plain tube's 4-8 % error); **iː 8 564 / 377 → ~450, still
 ~550, still fails** (their extra 2.80 / 3.12 kHz pair is not the tube's, B6); ɐ˞ 196 / 122 → ~190, fails (it is not
 wide). With one pair: every ee passes but iː 17 (~420, at its bound); the ɐ˞ still fails.
 
+**B7's C2 with the wide tube: the results (12-29, all 7 sounds; the game's 40 steps, 12 modes).** Each sound's tube
+free at mouth 35's size and length, curves in every region, a smooth source; then one free resonance pair.
+
+| Sound | Plain tube | Wide tube | Sealed | Plain, one pair | Wide, one pair | Bound | Verdict |
+|---|---|---|---|---|---|---|---|
+| ũ | 143.3 | **84.7** | ~130, passes | 125.3 | 78.0 | 147 | passes, better than sealed |
+| ã | 108.1 | 115.2 | ~100, passes | 74.2 | 80.9 | 221 | passes, as sealed |
+| iː 11 | 67.6 | 64.0 | passes | 35.6 | 45.4 | 122 | passes, as sealed |
+| iː 14 | 289.3 | **473.8** | ~240, passes | 175.5 | 236.3 | 271 | **fails: the seal was wrong** |
+| iː 8 | 563.9 | **798.6** | ~450, fails | 355.1 | 381.1 | 377 | fails, far worse than sealed |
+| iː 17 | 676.8 | 715.9 | ~550, fails | 454.8 | 573.1 | 428 | fails, worse than sealed |
+| ɐ˞ | 196.0 | 220.2 | ~190, fails | 174.6 | 187.0 | 122 | fails, as sealed |
+
+- **The wide tube helps the ũ, leaves the ã and the 2nd ee alone, and makes the other ee's worse.** The seal
+  expected the ee's to improve, since the plain tube's resonances were 4-8 % too high there. They got worse.
+- With one pair, the seal said every ee passes but iː 17. iː 14 and 11 pass; iː 8 is at its bound (381 / 377); iː 17
+  fails (573 / 428).
+- Each run took 0.4-6.7 hours (iː 8 the longest), against 4-43 minutes on the plain tube.
+- **What it means.** The plain tube's ee fits were partly paid for by its missing physics: at those widths, a tube
+  with no near field at its steps rings 4-8 % high, and the fits used that. With the physics right (checked against
+  3D, B6 and the wide tube's checks), the same class of tubes cannot make iː 14, 8 or 17 at mouth 35's size. The
+  ee's extra resonance is still unexplained.
+- **Carried starts** (below) test whether this is the search. On iː 14 the carried start reached 423.2, not 474, so
+  part of it is. But the wide stepped tube cannot remake the plain fit's own sound (it misses it by 149), so most of
+  it is the tube.
+
 **Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**
 - Step 4 chose a smooth tube of 160 slices (0.6 mm) for his mouth, because the engine's 40 steps were up to 4.6 error
   bars off a smooth tube (`ONE_MOUTH_DETAIL.md`, "Engine grain"). Since Step 7.2 the game, the ceiling tests and the
@@ -403,3 +429,6 @@ wide). With one pair: every ee passes but iː 17 (~420, at its bound); the ɐ˞ 
   *Sealed before it runs (12-29, 07:28 UTC):* carried, the wide tube (stepped and smooth alike) reaches each sound's
   plain-tube curves score within 15 %, or better (iː 14 ≤ ~330, iː 8 ≤ ~650, iː 17 ≤ ~780), and beats the stepped
   wide tube's own C2 on every ee. Then the wide tube's worse ee scores were the search, not the tube.
+  - **iː 14, the 40 steps (12-29):** the plain fit's sound remade to 149.1; at that start 469.6 against his clip;
+    fitted, **423.2** (C2 473.8; the plain tube's 289.3; bound 271); one pair 272.8 (C2's 236.3). **The seal fails
+    here:** carried does beat C2, but stays far from the plain tube's score.
