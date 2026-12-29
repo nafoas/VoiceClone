@@ -406,6 +406,16 @@ ring (0.01-0.05 cm²: a dip of only 0.5-4 dB), and a 0.2 cm² one rings where th
 the larynx). *Sealed before it runs (12-29, 13:49 UTC):* no better than the pockets by more than about 100. iː 8
 stays above ~600 at every host (the free pair: 381).
 
+**Is the dip shared by every sound?** iː 8's dip-and-peak (2.8 / 3.1 kHz) shows faintly in the others' leftover
+misfit too. On the wide tube's C2 fits, the model sits above his clip at 2.6-2.8 kHz (iː 8 +2.4 error bars,
+iː 17 +1.5, ɐ˞ +1.6, iː 11 +1.6, ã +1.1, a few harmonics each) and below it at 3.0-3.1 kHz (iː 8 −2.4, ɐ˞ −2.5).
+A feature at a fixed frequency in every sound would be the recording chain (the microphone or the codec; the room's
+ripple is too fine for a dip 70-140 Hz wide) or a part of him that does not move between sounds (something beside
+the larynx or in the nose). **The test** (`build_b7.py shared_pair`): one dip-and-peak, the same for all 7 sounds,
+each tube held at its wide C2 fit, each sound's smooth source and level refitted (linear). It is compared with each
+sound's own pair on the same held tubes. *Sealed before it runs (12-29, 16:15 UTC):* the shared pair lands at
+2.7-2.9 kHz and recovers at least half of what the sounds' own pairs recover, summed over the 7.
+
 **Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**
 - Step 4 chose a smooth tube of 160 slices (0.6 mm) for his mouth, because the engine's 40 steps were up to 4.6 error
   bars off a smooth tube (`ONE_MOUTH_DETAIL.md`, "Engine grain"). Since Step 7.2 the game, the ceiling tests and the
