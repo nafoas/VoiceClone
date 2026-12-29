@@ -361,3 +361,34 @@ new engine's narrowings, and every sound on one anatomy.
 longer pays for the plain tube's 4-8 % error); **iː 8 564 / 377 → ~450, still fails** and **iː 17 677 / 428 →
 ~550, still fails** (their extra 2.80 / 3.12 kHz pair is not the tube's, B6); ɐ˞ 196 / 122 → ~190, fails (it is not
 wide). With one pair: every ee passes but iː 17 (~420, at its bound); the ɐ˞ still fails.
+
+**Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**
+- Step 4 chose a smooth tube of 160 slices (0.6 mm) for his mouth, because the engine's 40 steps were up to 4.6 error
+  bars off a smooth tube (`ONE_MOUTH_DETAIL.md`, "Engine grain"). Since Step 7.2 the game, the ceiling tests and the
+  engine's own tube have all been built at the 40 steps (`grain=None`).
+- The plain-wave tube hid most of the difference. With the wide tube on, the steps' near field is real physics, so a
+  staircase now sounds like a staircase: mouth 35's iː 14 has neighbours 2-13× apart in area, at 13 of its 39 joins.
+- Mouth 35's iː 14, its resonances above 1.5 kHz (Hz):
+
+| Tube | Plain tube | Wide tube, 12 modes |
+|---|---|---|
+| 40 steps (the game's) | 1938, 3248, 4207, 5055 | 1902, 2989, 4004, 5036 |
+| smooth, 80 slices | 1936, 3304, 4461, 5098 | 1906, 3101, 4321, 5083 |
+| smooth, 160 slices (the ledger's) | 1936, 3303, 4443, 5094 | 1911, 3124, 4321, 5082 |
+| smooth, 320 slices | 1937, 3303, 4442, 5098 | 1913, 3143, 4354, 5087 |
+
+- So the staircase moves his third resonance by 240-320 Hz. On the smooth tube the wide tube still matters (its
+  second resonance 180 Hz lower).
+- **The wide tube on a smooth wall, against 3D** (`build_3d.py loft_one`: the 160 x 2 slices' profile as a smooth
+  cone-walled solid, centred and round, 19,027 nodes):
+  - 3D: 3019, 3622, 4377, 6440, 7245 Hz.
+  - The plain tube: 3170, 3673, 4428, 6641, 7597 Hz; 5.1 dB rms off.
+  - The wide tube, 8 modes: 3019, 3622, 4377, 6491, 7245 Hz; 0.35 dB rms. 12 modes: 0.69 dB rms.
+  - (The finest mesh is running.)
+- **A switch** (`STEP8_GRAIN`, default none = the 40 steps, the game as before bit for bit; 4 = the ledger's 160
+  slices) sets the grain everywhere the game and its engine build the tube. The split tube's cuts are still written
+  for the 40 steps, and it refuses any other grain.
+- **The ceiling test on the smooth tube** (C2 again, the same 7 sounds, 160 slices, 12 modes) runs after the stepped
+  one. *Sealed before it runs (12-29, 05:55 UTC):* each sound within 20 % of its stepped wide-tube score, with the
+  same passes and fails. Smooth walls give the fit less to work with than sharp steps, so if anything a little worse.
+  This is a test only: making the smooth tube the game's is Da Boss's call.
