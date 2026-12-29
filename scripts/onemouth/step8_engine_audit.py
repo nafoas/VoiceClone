@@ -410,12 +410,14 @@ def _tuned(f_hz, scale, A=0.03, L=0.3):
     return np.clip(np.log([A, L, V_ / scale ** 3]), BR_LO + 1e-6, BR_HI - 1e-6)
 
 
-def branches2(st):
+def branches2(st, suffix=""):
+    """suffix: which C2 fit to start from (and the file it writes), e.g. "_wide12" for B7's wide-tube C2; the tube
+    itself is whatever the environment sets (STEP8_WIDE_MODES, STEP8_GRAIN)."""
     import step8_rungs as R
     from step7_game_lf import bound
     t0 = time.time()
     c = pickle.loads((RAW / "his_r2_35_final.pkl").read_bytes())
-    d = json.loads((OUT / f"step8_engine_audit_sized_{st}_1.json").read_text())
+    d = json.loads((OUT / f"step8_engine_audit_sized_{st}_1{suffix}.json").read_text())
     qC = np.asarray(d["runs"]["curves_smooth_source"]["q"], float)
     qP = np.asarray(d["runs"]["curves_smooth_source_one_pair"]["q"], float)
     fz = float(qP[41])
@@ -452,9 +454,9 @@ def branches2(st):
         lg(f"{st}: best with pockets at {hosts}: {b['chi2']:.1f}; " + "; ".join(
             f"section {z['host']}: neck {z['neck_cm2']:.3f} cm2 x {z['neck_cm']:.2f} cm, {z['volume_cm3']:.3f} cm3, "
             f"~{z['helmholtz_hz']:.0f} Hz" for z in sizes))
-        (OUT / f"step8_engine_audit_branches2_{st}.json").write_text(json.dumps(out, indent=1, default=float))
+        (OUT / f"step8_engine_audit_branches2_{st}{suffix}.json").write_text(json.dumps(out, indent=1, default=float))
     out["seconds"] = round(time.time() - t0)
-    (OUT / f"step8_engine_audit_branches2_{st}.json").write_text(json.dumps(out, indent=1, default=float))
+    (OUT / f"step8_engine_audit_branches2_{st}{suffix}.json").write_text(json.dumps(out, indent=1, default=float))
     return out
 
 
@@ -943,7 +945,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "sized":
         sized(sys.argv[2], float(sys.argv[3]))
     if sys.argv[1] == "branches2":
-        branches2(sys.argv[2])
+        branches2(sys.argv[2], *sys.argv[3:4])
     if sys.argv[1] == "branches":
         branches(sys.argv[2])
     if sys.argv[1] == "gap":
