@@ -430,6 +430,9 @@ the free pair reached 381), its pockets pushed out of the band or grown to a siz
   one. *Sealed before it runs (12-29, 05:55 UTC):* each sound within 20 % of its stepped wide-tube score, with the
   same passes and fails. Smooth walls give the fit less to work with than sharp steps, so if anything a little worse.
   This is a test only: making the smooth tube the game's is Da Boss's call.
+  - **So far (12-29, 12:00 UTC), C2 on the smooth tube** (still / curves / one pair; the steps' wide-tube scores in
+    brackets): iː 11 104.2 / 68.7 / 36.9 (100.3 / 64.0 / 45.4); ũ 200.6 / 93.7 / 87.2 (204.4 / 84.7 / 78.0).
+    Both within the seal's 20 %, the same passes.
 - **A carried start** (`build_b7.py carry`). The ceiling's fits are local, and their starts (mouth 35, the template,
   two spreads) were tuned on the plain tube; on the wide tube the same shapes put the ee's resonances 5-8 % lower,
   so a fit may stop in a worse place than the class can reach. So each sound's best plain-tube fit is carried over:
@@ -442,3 +445,5 @@ the free pair reached 381), its pockets pushed out of the band or grown to a siz
   - **iː 14, the 40 steps (12-29):** the plain fit's sound remade to 149.1; at that start 469.6 against his clip;
     fitted, **423.2** (C2 473.8; the plain tube's 289.3; bound 271); one pair 272.8 (C2's 236.3). **The seal fails
     here:** carried does beat C2, but stays far from the plain tube's score.
+  - **iː 14, the smooth tube (12-29):** the plain fit's sound remade only to 202.7; at that start 615.1; fitted,
+    **566.4**. The smooth tube is worse than the steps for iː 14 (423.2), and further still from the plain tube.
