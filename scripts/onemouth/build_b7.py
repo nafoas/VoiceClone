@@ -38,11 +38,12 @@ def _c2_job(task):
     return st, {k: round(v["best"], 1) for k, v in out["runs"].items()}, out["bound"], round(time.time() - t)
 
 
-def c2(modes="12", workers=4):
+def c2(modes="12", workers=4, sts=None):
     modes = int(modes)
+    todo = C2_STS if not sts else tuple(sts.split(","))
     ctx = mp.get_context("spawn")
     with ctx.Pool(int(workers)) as pool:
-        for st, best, bound, sec in pool.imap_unordered(_c2_job, [(st, modes) for st in C2_STS]):
+        for st, best, bound, sec in pool.imap_unordered(_c2_job, [(st, modes) for st in todo]):
             lg(f"b7 c2 {st} ({modes} modes): {best}, bound {bound:.0f}, {sec} s")
 
 
