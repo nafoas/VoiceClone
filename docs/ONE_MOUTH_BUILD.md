@@ -413,7 +413,7 @@ A feature at a fixed frequency in every sound would be the recording chain (the 
 ripple is too fine for a dip 70-140 Hz wide) or a part of him that does not move between sounds (something beside
 the larynx or in the nose). **The test** (`build_b7.py shared_pair`): one dip-and-peak, the same for all 7 sounds,
 each tube held at its wide C2 fit, each sound's smooth source and level refitted (linear). It is compared with each
-sound's own pair on the same held tubes. *Sealed before it runs (12-29, 16:15 UTC):* the shared pair lands at
+sound's own pair on the same held tubes. *Sealed before it runs (12-29, 16:10 UTC):* the shared pair lands at
 2.7-2.9 kHz and recovers at least half of what the sounds' own pairs recover, summed over the 7.
 
 **Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**

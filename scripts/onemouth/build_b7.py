@@ -270,6 +270,72 @@ def sidetubes(st="8", suffix="_wide12", hosts="4,20,34"):
     return out
 
 
+# ---- one dip-and-peak shared by every sound ---------------------------------------------------------------------
+def shared_pair(suffix="_wide12", sts="6,1,11,14,8,17,3"):
+    """Each sound's tube held at its C2 curves fit (`suffix`), its smooth source (4 numbers) and level refitted (linear),
+    and one resonance pair (zero and pole, each a frequency and a width) the same for every sound; against each sound's
+    own pair on the same held tubes. The tube is whatever the environment sets (it must match the C2 fits')."""
+    import json
+    from scipy.optimize import least_squares
+    from scipy.stats import qmc
+    import step8_engine_audit as A
+    import step8_ee_audit as EA
+    t0 = time.time()
+    sts = sts.split(",")
+    S_ = {}
+    for st in sts:
+        d = json.loads((A.OUT / f"step8_engine_audit_sized_{st}_1{suffix}.json").read_text())
+        q = np.asarray(d["runs"]["curves_smooth_source"]["q"], float)
+        C = _sized_ceiling(st)
+        r = C.resid("D_all_curves", q)
+        base = r * C.T.sw + C.T.y                     # the fit's levels, its source and level included
+        c = q[37:41]
+        src = c[0] * C.u + c[1] * C.u ** 2 + c[2] * C.u ** 3 + c[3] * C.sv * C.u
+        S_[st] = dict(p0=base - src, y=C.T.y, sw=C.T.sw, fk=C.T.fk,
+                      M=np.c_[C.u, C.u ** 2, C.u ** 3, C.sv * C.u, np.ones(len(C.u))], chi2=float(r @ r),
+                      bound=float(d["bound"]), n=int(d["n"]))
+        lg(f"b7 shared pair: {st} held at {S_[st]['chi2']:.1f}")
+
+    def one(st, pz):
+        z = S_[st]
+        t = z["p0"] + (EA.pz_db(z["fk"], *pz) if pz is not None else 0.0)
+        Mw = z["M"] / z["sw"][:, None]
+        b, *_ = np.linalg.lstsq(Mw, (z["y"] - t) / z["sw"], rcond=None)
+        return (t + z["M"] @ b - z["y"]) / z["sw"]
+    lo = np.array([1500.0, 40.0, 1500.0, 40.0]); hi = np.array([7500.0, 2500.0, 7500.0, 2500.0])
+    sc = np.array([100.0, 50.0, 100.0, 50.0])
+
+    def best_pair(stl, starts):
+        fits = []
+        for p0 in starts:
+            r = least_squares(lambda v: np.concatenate([one(st, v * sc) for st in stl]), np.clip(p0, lo, hi) / sc,
+                              bounds=(lo / sc, hi / sc), diff_step=1e-3, max_nfev=400, method="trf")
+            fits.append((float(r.fun @ r.fun), (r.x * sc).tolist()))
+        return min(fits)
+    starts = [np.r_[fz, 120.0, fz * 1.1, 250.0] for fz in (2600.0, 2800.0, 3000.0)]
+    starts += [lo + u * (hi - lo) for u in qmc.Sobol(4, scramble=True, seed=5).random(8)]
+    out = dict(suffix=suffix, sounds={}, note=shared_pair.__doc__)
+    tot0 = tot_own = 0.0
+    for st in sts:
+        r0 = one(st, None)
+        c_own, p_own = best_pair([st], starts)
+        out["sounds"][st] = dict(n=S_[st]["n"], bound=S_[st]["bound"], held=round(float(r0 @ r0), 1),
+                                 own_pair=round(c_own, 1), own_pair_at=[round(v) for v in p_own])
+        tot0 += float(r0 @ r0); tot_own += c_own
+        lg(f"b7 shared pair: {st} its source refitted {r0 @ r0:.1f}; its own pair {c_own:.1f} at {np.round(p_own)}")
+    c_sh, p_sh = best_pair(sts, starts)
+    for st in sts:
+        r = one(st, p_sh); out["sounds"][st]["shared_pair"] = round(float(r @ r), 1)
+    out.update(total_held=round(tot0, 1), total_own_pairs=round(tot_own, 1), total_shared_pair=round(c_sh, 1),
+               shared_pair_at=[round(v) for v in p_sh],
+               share_of_own_gain=round((tot0 - c_sh) / max(tot0 - tot_own, 1e-9), 3), seconds=round(time.time() - t0))
+    lg(f"b7 shared pair: total {tot0:.1f} held; own pairs {tot_own:.1f}; one shared pair {c_sh:.1f} at "
+       f"{np.round(p_sh)} ({out['share_of_own_gain']:.0%} of the own pairs' gain); " +
+       ", ".join(f"{st} {v['held']} -> {v['shared_pair']} (own {v['own_pair']})" for st, v in out["sounds"].items()))
+    (A.OUT / f"build_b7_shared_pair{suffix}.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
+
+
 # ---- every sound on one anatomy --------------------------------------------------------------------------------
 JOINT_STS = ("0", "1", "2", "3", "5", "6", "7", "8", "11", "14", "17")   # every voiced sound with middle frames
 _JC = {}
