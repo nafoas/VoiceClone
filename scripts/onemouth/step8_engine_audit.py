@@ -240,7 +240,7 @@ class Ceiling:
                                (9000, 16000)) if np.any((fk >= lo) & (fk < hi))}
 
 
-def sized(st, factor, n_spread=2, n_pz=4):
+def sized(st, factor, n_spread=2, n_pz=4, suffix=""):
     import step8_rungs as R
     from scipy.stats import qmc
     from step7_game_lf import bound
@@ -258,7 +258,7 @@ def sized(st, factor, n_spread=2, n_pz=4):
     else:
         x35 = None
         L = -12.0 * np.log2(np.concatenate([f["k"] for f in cl.sound(anat0, st).frames]))
-    tag = f"{st}_{factor:g}"
+    tag = f"{st}_{factor:g}{suffix}"
     lgs = lambda s_: lg(f"{st} ({shape}) at x{factor:g} mouth 35's size: " + s_)  # noqa: E731
     out = dict(st=st, shape=shape, factor=factor, scale=float(anat0[0]), length=float(anat0[1]), runs={})
 

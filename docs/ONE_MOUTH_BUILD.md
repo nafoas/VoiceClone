@@ -348,3 +348,15 @@ calculator). An option like the others: off, the engine is the old one bit for b
     lower resonances still, and cross-mode dips at 6-8 kHz); losses on the cross modes (they die away inside his band,
     so there is little to lose). The ee's extra 2.80 / 3.12 kHz pair is still not explained by the tube.
   - **For B7: 12 modes** (16 moves his resonances at most 0.4 % more).
+
+**B7, the audit again (started 12-29).** First, the audit's C2 like for like (each voiced sound's tube free at mouth
+35's size and length, curves in every region, a smooth source; then one free resonance pair), with the wide tube on
+at 12 modes (`build_b7.py c2`; `analysis/onemouth/step8_engine_audit_sized_{st}_1_wide12.json`). Then the real
+folds (D) with the fold shape free, the side pockets (C3) if the ee's still need the pair, the hiss (E) through the
+new engine's narrowings, and every sound on one anatomy.
+
+*Sealed before the run (12-29, 02:20 UTC), C2 without a pair (the plain tube's / bound → predicted):* ã 108 / 221 →
+~100, passes; ũ 143 / 147 → ~130, passes; iː 11 68 / 122 → passes; **iː 14 289 / 271 → ~240, passes** (its fit no
+longer pays for the plain tube's 4-8 % error); **iː 8 564 / 377 → ~450, still fails** and **iː 17 677 / 428 →
+~550, still fails** (their extra 2.80 / 3.12 kHz pair is not the tube's, B6); ɐ˞ 196 / 122 → ~190, fails (it is not
+wide). With one pair: every ee passes but iː 17 (~420, at its bound); the ɐ˞ still fails.
