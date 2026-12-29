@@ -7,6 +7,10 @@
                                                       and length included) one set for all; each sound's tube on its
                                                       curves and its smooth source its own (C's freedoms otherwise);
                                                       analysis/onemouth/build_b7_joint.json
+    python scripts/onemouth/build_b7.py d7 [modes]    the folds (D) on the one-anatomy tubes: one fold shape (its four
+                                                      numbers) and one fold size for every sound, each sound's push, gap
+                                                      and damping its own; each sound's middle frame against the source
+                                                      its joint fit needed (a level and a tilt free, as the audit's D2)
 """
 import os
 import sys
@@ -189,6 +193,154 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag=""):
     lg(f"b7 joint: chi2 {out['chi2']:.1f} / {out['n']} (bound {out['bound_total']:.0f}); per sound {per}; size "
        f"x{out['size_vs_m35']:.2f} mouth 35's")
     return out
+
+
+# ---- D7: the folds on the one-anatomy tubes ------------------------------------------------------------------------
+COVER08 = dict(T=0.1, hc=0.08, th_inf=40.0, ratio=8.0)      # the game's folds (r5 cover08)
+_KC, _SHAPE_NOW = {}, [None]
+
+
+def need_from_joint(st, q_st):
+    """The source one sound's joint fit needed at its middle frame (as step8_engine_audit.reach takes it from C)."""
+    C = _ceiling(st); T = C.T
+    q_st = np.asarray(q_st, float)
+    j = int(np.argmin(np.abs(T.s - 0.5)))
+    off = np.cumsum([0] + T.nk); sel = slice(off[j], off[j + 1])
+    cs = q_st[37:41]; u = C.u[sel]; sv = C.sv[sel]
+    corr = cs[0] * u + cs[1] * u ** 2 + cs[2] * u ** 3 + cs[3] * sv * u
+    sh = T.shapes("D_all_curves", q_st[:37])[j][0]
+    return dict(frame=int(T.keep[j]), t=float(T.frames[j]["t"]), f0=float(T.frames[j]["f0"]),
+                k=[int(x) for x in T.frames[j]["k"]], need=(T.L[sel] + corr).tolist(), sig=T.sw[sel].tolist(),
+                anat=q_st[:8].tolist(), x9=list(map(float, sh)))
+
+
+def _set_shape(shape):
+    import json
+    import step8_folds as S
+    key = json.dumps(shape, sort_keys=True)
+    if _SHAPE_NOW[0] != key:
+        if shape == COVER08:
+            os.environ.pop("STEP8_FOLD_SHAPE", None)
+        else:
+            os.environ["STEP8_FOLD_SHAPE"] = json.dumps(shape)
+        S._M0.clear(); S._SCALED.clear(); _SHAPE_NOW[0] = key
+
+
+def _flow(st, nd, F):
+    """The folds' harmonic levels at the frame (step8_engine_audit._reach_job), the tube's kernels kept per worker."""
+    import step8_folds as S
+    import step8_rungs as R
+    key = (st, tuple(np.round(nd["anat"], 12)), tuple(np.round(nd["x9"], 12)))
+    if key not in _KC:
+        cl = R.Climber("his", [st])
+        snd = cl.sound(np.asarray(nd["anat"], float), st)
+        th = S.Sound.with_x(snd, np.asarray(nd["x9"], float))
+        _KC.clear()
+        _KC[key] = (cl, snd, S.kernels(cl.model, th, snd.shape, 88200.0))
+    cl, snd, kern = _KC[key]
+    fr = snd.frames[nd["frame"]]
+    M = S.scaled_folds(float(np.exp(F[0])))
+    stiff = S.stiff_start(cl.model, st)[nd["frame"]] * float(np.exp(F[0])) ** 2
+    r = S.frame_flow(M, kern, S.PS0 * float(np.exp(F[1])), stiff, float(np.exp(F[3])), float(F[2]), None,
+                     float(fr["f0"]), int(fr["k"].max()), 88200.0)
+    return None if r is None else r["La"][np.asarray(nd["k"]) - 1]
+
+
+def _d7_job(task):
+    """One sound's push, gap and damping fitted (the fold shape and size given), a level and a tilt free."""
+    from scipy.optimize import least_squares
+    import step8_refine_move as RM
+    st, nd, shape, F0, start, modes, nfev = task
+    os.environ["STEP8_WIDE_MODES"] = str(modes)
+    _set_shape(shape)
+    lo, hi = RM.fold_range_climb()
+    lo, hi = lo[1:], hi[1:]
+    sc = np.array([1.0, 100.0, 1.0])
+    y = np.asarray(nd["need"]); sg = np.asarray(nd["sig"]); w = 1 / sg ** 2
+    u = np.log2(np.asarray(nd["k"]) * nd["f0"] / 1000.0)
+    Am = np.c_[np.ones(len(y)), u]
+    silent = [0]
+
+    def resid(v):
+        La = _flow(st, nd, np.r_[F0, v / sc])
+        if La is None:
+            silent[0] += 1
+            return np.full(len(y), 30.0)
+        d = y - La
+        c, *_ = np.linalg.lstsq(Am * np.sqrt(w)[:, None], d * np.sqrt(w), rcond=None)
+        return (La + Am @ c - y) / sg
+    q0 = np.clip(np.asarray(start, float), lo + 1e-6, hi - 1e-6) * sc
+    z0 = resid(q0)
+    if silent[0]:                 # the start does not voice: the first of a few spread settings that does
+        from scipy.stats import qmc
+        best = None
+        for uu in qmc.Sobol(3, scramble=True, seed=7).random(8):
+            qq = (lo + uu * (hi - lo)) * sc
+            zz = resid(qq)
+            if not np.all(zz == 30.0) and (best is None or zz @ zz < best[0]):
+                best = (float(zz @ zz), qq)
+        if best is not None:
+            q0 = best[1]
+    r = least_squares(resid, q0, bounds=(lo * sc, hi * sc), diff_step=0.03, max_nfev=int(nfev), method="trf")
+    z = resid(r.x)
+    return st, float(z @ z), (r.x / sc).tolist(), silent[0]
+
+
+def d7(modes="12", workers=4, maxfev=40, nfev=12, tag=""):
+    """The folds' shape and size (shared) by Nelder-Mead from the game's own (cover08, mouth 35's fold size), each
+    sound's push, gap and damping fitted inside; the score is the sum over sounds of each one's chi2 (its bound's
+    units are his error bars)."""
+    import json
+    import pickle
+    from scipy.optimize import minimize
+    import build_engine as E
+    import step8_engine_audit as A
+    import step8_rungs as R
+    from step7_game_lf import bound
+    modes = int(modes); t0 = time.time()
+    os.environ["STEP8_WIDE_MODES"] = str(modes)
+    J = json.loads((A.OUT / f"build_b7_joint{tag}.json").read_text())
+    Q = np.asarray(J["q"], float); sts = list(J["per"])
+    nb = (len(Q) - 8) // len(sts)
+    nds = {st: need_from_joint(st, np.r_[Q[:8], Q[8 + i * nb: 8 + (i + 1) * nb]]) for i, st in enumerate(sts)}
+    c = pickle.loads((A.RAW / "his_r2_35_final.pkl").read_bytes())
+    cl35 = R.Climber("his", R.RUNGS[1] + R.RUNGS[2])
+    F35 = {st: np.asarray(cl35.parts(c["z"], st)[0], float) for st in c["per"]}
+    F0_35 = float(np.mean([F[0] for F in F35.values()]))
+    refined = json.loads((A.OUT / "step8_engine_audit_reach_refined.json").read_text())["stretches"]
+    warm = {st: (list(F35[st][1:]) if st in F35 else list(refined[st]["best"]["F"][1:]) if st in refined
+                 else [0.0, 0.02, -2.0]) for st in sts}
+    lo5 = np.array([np.log(0.05), np.log(0.02), 15.0, np.log(2.0), -1.38]); hi5 = np.array([np.log(0.2), np.log(0.15), 70.0, np.log(30.0), 1.38])
+    hist = []
+    out_p = A.OUT / f"build_b7_d7{tag}.json"
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(int(workers)) as pool:
+        def score(v):
+            v = np.clip(v, lo5, hi5)
+            shape = dict(T=round(float(np.exp(v[0])), 5), hc=round(float(np.exp(v[1])), 5), th_inf=round(float(v[2]), 3),
+                         ratio=round(float(np.exp(v[3])), 4))
+            if shape != COVER08:
+                E.fold_shape(**shape)                     # built once, here, before the workers use it
+            res = pool.map(_d7_job, [(st, nds[st], shape, float(v[4]), warm[st], modes, nfev) for st in sts], chunksize=1)
+            tot = 0.0; per = {}
+            for st, chi2, F, sil in res:
+                per[st] = dict(chi2=round(chi2, 1), F=[float(v[4])] + F, silent=sil)
+                tot += chi2
+                warm[st] = F
+            hist.append(dict(shape=shape, fold_size=float(np.exp(v[4])), total=tot, per=per))
+            lg(f"b7 d7: {shape}, fold size x{np.exp(v[4]):.3f}: total {tot:.1f}; " +
+               ", ".join(f"{st} {p['chi2']}" for st, p in per.items()))
+            best = min(hist, key=lambda h: h["total"])
+            out_p.write_text(json.dumps(dict(modes=modes, sounds={st: dict(n=len(nds[st]["need"]),
+                                                                           bound=float(bound(len(nds[st]["need"]))))
+                                                                  for st in sts}, need=nds, best=best, history=hist,
+                                             seconds=round(time.time() - t0)), indent=1))
+            return tot
+        v0 = np.array([np.log(0.1), np.log(0.08), 40.0, np.log(8.0), F0_35])
+        simplex = [v0] + [v0 + d for d in np.diag([0.3, 0.3, 12.0, 0.6, 0.25])]
+        minimize(score, v0, method="Nelder-Mead", options=dict(maxfev=int(maxfev), initial_simplex=np.array(simplex),
+                                                               xatol=1e-3, fatol=1.0, adaptive=True))
+    return json.loads(out_p.read_text())["best"]
 
 
 if __name__ == "__main__":
