@@ -394,3 +394,12 @@ wide). With one pair: every ee passes but iː 17 (~420, at its bound); the ɐ˞ 
   one. *Sealed before it runs (12-29, 05:55 UTC):* each sound within 20 % of its stepped wide-tube score, with the
   same passes and fails. Smooth walls give the fit less to work with than sharp steps, so if anything a little worse.
   This is a test only: making the smooth tube the game's is Da Boss's call.
+- **A carried start** (`build_b7.py carry`). The ceiling's fits are local, and their starts (mouth 35, the template,
+  two spreads) were tuned on the plain tube; on the wide tube the same shapes put the ee's resonances 5-8 % lower,
+  so a fit may stop in a worse place than the class can reach. So each sound's best plain-tube fit is carried over:
+  first the new tube is asked to make that fit's own sound (its levels as the target), then it is fitted to his clip
+  from there, then one free pair as before. This only adds starts, so a ceiling can only come out more accurate.
+  The plain fits reproduce their scores exactly (iː 11 67.6, iː 8 563.9).
+  *Sealed before it runs (12-29, 07:40 UTC):* carried, the wide tube (stepped and smooth alike) reaches each sound's
+  plain-tube curves score within 15 %, or better (iː 14 ≤ ~330, iː 8 ≤ ~650, iː 17 ≤ ~780), and beats the stepped
+  wide tube's own C2 on every ee. Then the wide tube's worse ee scores were the search, not the tube.

@@ -54,6 +54,89 @@ def c2(modes="12", workers=4, sts=None):
                f"{sec} s")
 
 
+# ---- C2 again from a carried start -------------------------------------------------------------------------------
+def _sized_ceiling(st, npz=0):
+    """The ceiling class exactly as step8_engine_audit.sized builds it at x1 (mouth 35's size and length held)."""
+    import pickle
+    import step8_engine_audit as A
+    import step8_rungs as R
+    c = pickle.loads((A.RAW / "his_r2_35_final.pkl").read_bytes())
+    cl = R.Climber("his", [st])
+    anat0 = np.asarray(c["z"][:8], float).copy()
+    shape = cl.model.data[st]["shape"]
+    tmpl = np.r_[np.zeros(8), cl.th.shapes[shape]["velum"]]
+    if st in c["per"]:
+        L = np.asarray(c["per"][st]["L"], float)
+    else:
+        L = -12.0 * np.log2(np.concatenate([f["k"] for f in cl.sound(anat0, st).frames]))
+    C = A.Ceiling(cl, st, L, anat0, tmpl, npz=npz)
+    for j in (0, 1):
+        C.T.alo = C.T.alo.copy(); C.T.ahi = C.T.ahi.copy()
+        C.T.alo[j] = anat0[j] - 1e-4; C.T.ahi[j] = anat0[j] + 1e-4
+    return C
+
+
+def _carry_job(task):
+    """The plain tube's best curves fit carried onto this tube: first the tube asked to make that fit's sound (its
+    levels as the target), then fitted to his clip from there; then one free pair, as sized()."""
+    import json
+    from scipy.stats import qmc
+    import step8_engine_audit as A
+    from prince_voice.onemouth import identify as I
+    from step7_game_lf import bound
+    st, modes, target, q0 = task
+    os.environ["STEP8_WIDE_MODES"] = str(modes)
+    t = time.time()
+    g = I.engine_grain()
+    tag = f"{st}_1_wide{modes}" + ("" if g is None else f"_g{g}") + "_carried"
+    C = _sized_ceiling(st)
+    y = C.T.y.copy()
+    C.T.y = np.asarray(target, float)
+    m = C.fit("D_all_curves", np.asarray(q0, float))
+    C.T.y = y
+    r0 = C.resid("D_all_curves", np.asarray(m["q"]))
+    out = dict(st=st, modes=modes, grain=g, n=len(y), bound=float(bound(len(y))), runs={},
+               carried=dict(match_to_plain_fit=round(m["chi2"], 1), chi2_at_carried=round(float(r0 @ r0), 1)))
+    d = C.fit("D_all_curves", np.asarray(m["q"]))
+    out["runs"]["curves_smooth_source"] = dict(best=d["chi2"], q=d["q"], nfev=d["nfev"], at_edges=d["at_edges"],
+                                               by_band=C.band_misfit("D_all_curves", d["q"]))
+    (A.OUT / f"step8_engine_audit_sized_{tag}.json").write_text(json.dumps(out, indent=1, default=float))
+    lg(f"b7 carried {st}: the plain fit matched to {m['chi2']:.1f}; at it {float(r0 @ r0):.1f}; curves {d['chi2']:.1f}"
+       f" / bound {bound(len(y)):.0f}")
+    C1 = _sized_ceiling(st, npz=1)
+    fits = []
+    for uu in qmc.Sobol(2, scramble=True, seed=3).random(4):
+        fz, fp = 1500 + uu * 6000
+        fits.append(C1.fit("D_all_curves", np.r_[d["q"], fz, 300.0, fp, 300.0]))
+    b = min(fits, key=lambda f: f["chi2"])
+    out["runs"]["curves_smooth_source_one_pair"] = dict(best=b["chi2"], q=b["q"], fits=[f["chi2"] for f in fits])
+    out["seconds"] = round(time.time() - t)
+    (A.OUT / f"step8_engine_audit_sized_{tag}.json").write_text(json.dumps(out, indent=1, default=float))
+    return st, {k: round(v["best"], 1) for k, v in out["runs"].items()}, out["bound"], out["seconds"]
+
+
+def carry(modes="12", grain="none", workers=4, sts=None):
+    """C2's curves fit again on the wide tube (grain: none = the 40 steps, 4 = the smooth tube), started from the plain
+    tube's own best fit carried over. Run it from a plain environment: the targets are made here on the plain tube,
+    then the workers get the new tube."""
+    import json
+    import step8_engine_audit as A
+    assert os.environ.get("STEP8_GRAIN", "none") == "none" and os.environ.get("STEP8_WIDE_MODES", "1") == "1"
+    todo = C2_STS if not sts else tuple(sts.split(","))
+    tasks = []
+    for st in todo:
+        q = np.asarray(json.loads((A.OUT / f"step8_engine_audit_sized_{st}_1.json").read_text())
+                       ["runs"]["curves_smooth_source"]["q"], float)
+        C = _sized_ceiling(st)
+        target = C.resid("D_all_curves", q) * C.T.sw + C.T.y
+        tasks.append((st, int(modes), target.tolist(), q.tolist()))
+    os.environ["STEP8_GRAIN"] = str(grain)
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(int(workers)) as pool:
+        for st, best, bound, sec in pool.imap_unordered(_carry_job, tasks):
+            lg(f"b7 carried {st} ({modes} modes, grain {grain}): {best}, bound {bound:.0f}, {sec} s")
+
+
 # ---- every sound on one anatomy --------------------------------------------------------------------------------
 JOINT_STS = ("0", "1", "2", "3", "5", "6", "7", "8", "11", "14", "17")   # every voiced sound with middle frames
 _JC = {}
