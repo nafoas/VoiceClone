@@ -137,6 +137,138 @@ def carry(modes="12", grain="none", workers=4, sts=None):
             lg(f"b7 carried {st} ({modes} modes, grain {grain}): {best}, bound {bound:.0f}, {sec} s")
 
 
+# ---- C3b: closed side tubes (the audit's open candidate) --------------------------------------------------------
+ST_LO = np.log([0.003, 0.3]); ST_HI = np.log([0.6, 6.0])    # a side tube's area (cm2) and length (cm), template sizes
+
+
+def H_sidetubes(model, th, shape, stretches, tubes):
+    """model.H_shape with closed side tubes [(host template section, log area, log length)] in the template's sizes
+    (scaled with his size as build_tract scales the pockets), each joined at the end of its host section on the
+    plane wave, its walls the main tube's there, its losses the main tube's law."""
+    from prince_voice.onemouth import identify as I, calc as K
+    fs = np.unique(np.concatenate([model.freqs[s_] for s_ in stretches]))
+    fr, fn = model.T[shape]
+    T = I.build_tract(model.SC, fr, fn, fs, th, shape, model.grain, model.form)
+    sc = float(np.exp(th.shared["scale"]))
+    ends = np.cumsum(np.asarray(fr["lengths"], float) * sc * float(np.exp(th.shared.get("length", 0.0))))
+    nsl = len(np.asarray(T.tube.A))
+    per = nsl // len(ends)
+    for j, (h, la, ll) in enumerate(tubes):
+        a, l = float(np.exp(la)) * sc * sc, float(np.exp(ll)) * sc
+        n = max(2, int(np.ceil(l / 0.3)))
+        wall = None
+        if T.tube.wall is not None:
+            i = min(nsl - 1, (int(h) + 1) * per - 1)
+            wall = tuple(float(np.broadcast_to(np.asarray(v, float), (nsl,))[i]) for v in T.tube.wall)
+        T.tube.kids.append((float(ends[int(h)]), K.Pipe(np.full(n, a), np.full(n, l / n), wall=wall,
+                                                        loss=T.tube.loss, end="closed", name=f"sidetube{j}")))
+    B = T.build()
+    return fs, 20 * np.log10(np.abs(B.voiced()["H_tube"]) + 1e-30)
+
+
+def _ceiling_sidetubes_cls():
+    import step8_engine_audit as A
+
+    class CeilingSideTubes(A.Ceiling):
+        """The ceiling class with closed side tubes (log area, log length each) at fixed host sections."""
+
+        def __init__(self, cl, st, L, anat0, x0, hosts=(4,)):
+            super().__init__(cl, st, L, anat0, x0, npz=0)
+            self.hosts = tuple(hosts)
+
+        def layout(self, v):
+            n, lo, hi = super().layout(v)
+            k = len(self.hosts)
+            return n + 2 * k, np.r_[lo, np.tile(ST_LO, k)], np.r_[hi, np.tile(ST_HI, k)]
+
+        def resid(self, v, q):
+            import step8_folds as S
+            from prince_voice.onemouth import identify as I
+            T = self.T
+            n0 = T.layout(v)[0]
+            b = np.asarray(q[n0 + self.NSRC:], float).reshape(len(self.hosts), 2)
+            tubes = [(h, *bb) for h, bb in zip(self.hosts, b)]
+            snd = T.cl.sound(q[:8], T.st)
+            cache, tube = {}, []
+            for (xj, lev), f in zip(T.shapes(v, q[:n0]), T.frames):
+                key = tuple(np.round(xj, 12))
+                if key not in cache:
+                    cache[key] = H_sidetubes(T.cl.model, S.Sound.with_x(snd, xj), T.shape, [T.st], tubes)
+                fs, Hdb = cache[key]
+                tube.append(np.interp(f["k"] * f["f0"], fs, Hdb) + lev)
+            c = q[n0:n0 + self.NSRC]
+            src = c[0] * self.u + c[1] * self.u ** 2 + c[2] * self.u ** 3 + c[3] * self.sv * self.u
+            p = T.L + np.concatenate(tube) + I.mic_db(T.fk, snd.th.shared["mic_tilt"]) + src
+            w = 1 / T.sw ** 2
+            g = float(np.sum(w * (T.y - p)) / np.sum(w))
+            return (p + g - T.y) / T.sw
+
+        def fit(self, v, q0, max_nfev=150):
+            from scipy.optimize import least_squares
+            n, lo, hi = self.layout(v)
+            q0 = np.clip(q0, lo + 1e-9, hi - 1e-9)
+            r = least_squares(lambda q: self.resid(v, q), q0, bounds=(lo, hi), diff_step=1e-3, x_scale=0.1,
+                              max_nfev=max_nfev, method="trf")
+            rr = self.resid(v, r.x)
+            return dict(chi2=float(rr @ rr), q=r.x.tolist(), nfev=int(r.nfev), p=n,
+                        at_edges=[int(j) for j in range(n) if min(r.x[j] - lo[j], hi[j] - r.x[j]) < 1e-3])
+    return CeilingSideTubes
+
+
+def _tuned_tube(f_hz, scale, a=0.05):
+    """A closed side tube (template sizes, log) whose quarter-wave resonance is f_hz at his size (its open end's
+    correction 0.6 x its radius)."""
+    A_ = a * scale ** 2
+    l_ = 35000.0 / (4 * f_hz) - 0.6 * np.sqrt(A_ / np.pi)
+    return np.clip(np.log([a, max(l_, 0.31 * scale) / scale]), ST_LO + 1e-6, ST_HI - 1e-6)
+
+
+def sidetubes(st="8", suffix="_wide12"):
+    """C3b: one closed side tube (above the larynx, mid-mouth, or under the front of the tongue), started tuned to
+    the free pair's dip (and at 1.2x it, and at two widths), on C2's fit (`suffix`: which C2). The tube itself is
+    whatever the environment sets (STEP8_WIDE_MODES, STEP8_GRAIN)."""
+    import json
+    import step8_engine_audit as A
+    from step7_game_lf import bound
+    t0 = time.time()
+    d = json.loads((A.OUT / f"step8_engine_audit_sized_{st}_1{suffix}.json").read_text())
+    qC = np.asarray(d["runs"]["curves_smooth_source"]["q"], float)
+    qP = np.asarray(d["runs"]["curves_smooth_source_one_pair"]["q"], float)
+    fz = float(qP[41]); scale = float(np.exp(qC[0]))
+    C0 = _sized_ceiling(st)
+    Cls = _ceiling_sidetubes_cls()
+    out = dict(st=st, suffix=suffix, n=d["n"], bound=d["bound"], C2=d["runs"]["curves_smooth_source"]["best"],
+               C2_one_pair=d["runs"]["curves_smooth_source_one_pair"]["best"], pair_zero_hz=fz, runs={})
+    tag = f"{st}{suffix}"
+    for hosts in ((4,), (20,), (34,)):
+        CB = Cls(C0.T.cl, st, C0.T.L, C0.T.anat0, C0.T.x0, hosts=hosts)
+        CB.T.alo, CB.T.ahi = C0.T.alo, C0.T.ahi                     # mouth 35's size and length held, as C2
+        fits = []
+        # the starts' lengths by the rigid quarter-wave rule: a thin tube's soft walls stiffen its air and damp its
+        # ring (0.01-0.05 cm2: a dip of 0.5-4 dB, moved up ~18 %); a 0.2 cm2 tube rings where the rule says
+        for lab, f0, a in (("tuned, wide", fz, 0.2), ("tuned", fz, 0.05), ("tuned x1.2, wide", 1.2 * fz, 0.2),
+                           ("tuned, widest", fz, 0.5)):
+            q0 = _tuned_tube(f0, scale, a)
+            f = CB.fit("D_all_curves", np.r_[qC, q0]); f["start"] = lab; f["start_q"] = q0.tolist(); fits.append(f)
+            lg(f"b7 c3b {st}, a side tube at section {hosts[0]}, {lab} ({f0:.0f} Hz): {f['chi2']:.1f} (bound "
+               f"{d['bound']:.0f}; without {out['C2']:.1f}, free pair {out['C2_one_pair']:.1f})")
+        b = min(fits, key=lambda f: f["chi2"])
+        la, ll = b["q"][-2:]
+        A_, L_ = float(np.exp(la)) * scale ** 2, float(np.exp(ll)) * scale
+        out["runs"][str(hosts)] = dict(best=b["chi2"], start=b["start"], q=b["q"],
+                                       tube=dict(host=hosts[0], area_cm2=A_, length_cm=L_,
+                                                 quarter_wave_hz=35000.0 / (4 * (L_ + 0.6 * np.sqrt(A_ / np.pi)))),
+                                       fits=[{k: f[k] for k in ("start", "start_q", "chi2", "nfev", "at_edges")}
+                                             for f in fits],
+                                       by_band=CB.band_misfit("D_all_curves", b["q"]))
+        lg(f"b7 c3b {st}: best with a side tube at {hosts[0]}: {b['chi2']:.1f}; {A_:.3f} cm2 x {L_:.2f} cm, "
+           f"~{out['runs'][str(hosts)]['tube']['quarter_wave_hz']:.0f} Hz")
+        (A.OUT / f"build_b7_sidetubes_{tag}.json").write_text(json.dumps(out, indent=1, default=float))
+    out["seconds"] = round(time.time() - t0)
+    (A.OUT / f"build_b7_sidetubes_{tag}.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
+
+
 # ---- every sound on one anatomy --------------------------------------------------------------------------------
 JOINT_STS = ("0", "1", "2", "3", "5", "6", "7", "8", "11", "14", "17")   # every voiced sound with middle frames
 _JC = {}
