@@ -384,7 +384,9 @@ wide). With one pair: every ee passes but iː 17 (~420, at its bound); the ɐ˞ 
   - 3D: 3019, 3622, 4377, 6440, 7245 Hz.
   - The plain tube: 3170, 3673, 4428, 6641, 7597 Hz; 5.1 dB rms off.
   - The wide tube, 8 modes: 3019, 3622, 4377, 6491, 7245 Hz; 0.35 dB rms. 12 modes: 0.69 dB rms.
-  - (The finest mesh is running.)
+  - The finest mesh (140,265 nodes, 4279 s): 3D 3019, 3622, 4327, 6440, 7245 Hz. The plain tube is 5.5 dB rms off; the
+    wide tube at 4 modes 2.1, at 8 modes 0.8, **at 12 modes 0.15 dB rms, every resonance the same** (on the 50 Hz
+    grid), 16 modes 0.27. So 12 modes is right on a smooth wall too.
 - **A switch** (`STEP8_GRAIN`, default none = the 40 steps, the game as before bit for bit; 4 = the ledger's 160
   slices) sets the grain everywhere the game and its engine build the tube. The split tube's cuts are still written
   for the 40 steps, and it refuses any other grain.
