@@ -398,6 +398,14 @@ neck-and-cavity pockets (sections 4 and 34, 31 or 28), started tuned to the pair
 *Sealed before it runs (12-29, 11:17 UTC):* no better than on the plain tube. iː 8 stays above ~700 (from 798.6;
 the free pair reached 381), its pockets pushed out of the band or grown to a size no rabbit has.
 
+**C3b, closed side tubes** (`build_b7.py sidetubes 8`, the wide tube on): the audit's open candidate. One closed
+tube (a dead-end side passage: its area and length free) above the larynx (section 4), mid-mouth (20) or under the
+front of the tongue (34), on iː 8's wide C2 fit, started at the dip by the quarter-wave rule. Checked first: with no
+side tube the sound is the old one exactly. A thin side tube does little here: the main tube's soft walls damp its
+ring (0.01-0.05 cm²: a dip of only 0.5-4 dB), and a 0.2 cm² one rings where the rule says (-24 dB at 2.83 kHz above
+the larynx). *Sealed before it runs (12-29, 13:49 UTC):* no better than the pockets by more than about 100. iː 8
+stays above ~600 at every host (the free pair: 381).
+
 **Found during B7 (12-29): the game plays a staircase, where the ledger chose a smooth mouth.**
 - Step 4 chose a smooth tube of 160 slices (0.6 mm) for his mouth, because the engine's 40 steps were up to 4.6 error
   bars off a smooth tube (`ONE_MOUTH_DETAIL.md`, "Engine grain"). Since Step 7.2 the game, the ceiling tests and the
