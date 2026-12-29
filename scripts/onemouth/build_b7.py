@@ -223,7 +223,7 @@ def _tuned_tube(f_hz, scale, a=0.05):
     return np.clip(np.log([a, max(l_, 0.31 * scale) / scale]), ST_LO + 1e-6, ST_HI - 1e-6)
 
 
-def sidetubes(st="8", suffix="_wide12"):
+def sidetubes(st="8", suffix="_wide12", hosts="4,20,34"):
     """C3b: one closed side tube (above the larynx, mid-mouth, or under the front of the tongue), started tuned to
     the free pair's dip (and at 1.2x it, and at two widths), on C2's fit (`suffix`: which C2). The tube itself is
     whatever the environment sets (STEP8_WIDE_MODES, STEP8_GRAIN)."""
@@ -239,8 +239,9 @@ def sidetubes(st="8", suffix="_wide12"):
     Cls = _ceiling_sidetubes_cls()
     out = dict(st=st, suffix=suffix, n=d["n"], bound=d["bound"], C2=d["runs"]["curves_smooth_source"]["best"],
                C2_one_pair=d["runs"]["curves_smooth_source_one_pair"]["best"], pair_zero_hz=fz, runs={})
-    tag = f"{st}{suffix}"
-    for hosts in ((4,), (20,), (34,)):
+    hl = [int(h) for h in str(hosts).split(",")]
+    tag = f"{st}{suffix}" + ("" if hl == [4, 20, 34] else "_h" + "_".join(map(str, hl)))
+    for hosts in [(h,) for h in hl]:
         CB = Cls(C0.T.cl, st, C0.T.L, C0.T.anat0, C0.T.x0, hosts=hosts)
         CB.T.alo, CB.T.ahi = C0.T.alo, C0.T.ahi                     # mouth 35's size and length held, as C2
         fits = []
