@@ -37,8 +37,10 @@ def _c2_job(task):
     st, modes = task
     os.environ["STEP8_WIDE_MODES"] = str(modes)
     import step8_engine_audit as A
+    from prince_voice.onemouth import identify as I
     t = time.time()
-    out = A.sized(st, 1.0, suffix=f"_wide{modes}")
+    g = I.engine_grain()                                   # the smooth tube (STEP8_GRAIN) gets its own files
+    out = A.sized(st, 1.0, suffix=f"_wide{modes}" + ("" if g is None else f"_g{g}"))
     return st, {k: round(v["best"], 1) for k, v in out["runs"].items()}, out["bound"], round(time.time() - t)
 
 
@@ -48,7 +50,8 @@ def c2(modes="12", workers=4, sts=None):
     ctx = mp.get_context("spawn")
     with ctx.Pool(int(workers)) as pool:
         for st, best, bound, sec in pool.imap_unordered(_c2_job, [(st, modes) for st in todo]):
-            lg(f"b7 c2 {st} ({modes} modes): {best}, bound {bound:.0f}, {sec} s")
+            lg(f"b7 c2 {st} ({modes} modes, grain {os.environ.get('STEP8_GRAIN', 'none')}): {best}, bound {bound:.0f}, "
+               f"{sec} s")
 
 
 # ---- every sound on one anatomy --------------------------------------------------------------------------------
