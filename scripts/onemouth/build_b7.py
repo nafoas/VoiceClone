@@ -566,7 +566,10 @@ _KC, _SHAPE_NOW = {}, [None]
 
 
 def need_from_joint(st, q_st):
-    """The source one sound's joint fit needed at its middle frame (as step8_engine_audit.reach takes it from C)."""
+    """The source one sound's joint fit needed at its middle frame (as step8_engine_audit.reach takes it from C).
+    q_st past its 41 numbers: K finer width bumps (build_grain), then the frame's shape is given as its 40 widths
+    (c40, the template's sections; area_basis(40, 40) is the identity) and the velum."""
+    from prince_voice.onemouth import identify as I
     C = _ceiling(st); T = C.T
     q_st = np.asarray(q_st, float)
     j = int(np.argmin(np.abs(T.s - 0.5)))
@@ -574,9 +577,13 @@ def need_from_joint(st, q_st):
     cs = q_st[37:41]; u = C.u[sel]; sv = C.sv[sel]
     corr = cs[0] * u + cs[1] * u ** 2 + cs[2] * u ** 3 + cs[3] * sv * u
     sh = T.shapes("D_all_curves", q_st[:37])[j][0]
-    return dict(frame=int(T.keep[j]), t=float(T.frames[j]["t"]), f0=float(T.frames[j]["f0"]),
-                k=[int(x) for x in T.frames[j]["k"]], need=(T.L[sel] + corr).tolist(), sig=T.sw[sel].tolist(),
-                anat=q_st[:8].tolist(), x9=list(map(float, sh)))
+    nd = dict(frame=int(T.keep[j]), t=float(T.frames[j]["t"]), f0=float(T.frames[j]["f0"]),
+              k=[int(x) for x in T.frames[j]["k"]], need=(T.L[sel] + corr).tolist(), sig=T.sw[sel].tolist(),
+              anat=q_st[:8].tolist(), x9=list(map(float, sh)))
+    K = len(q_st) - 41
+    if K:
+        nd["c40"] = (I.area_basis(40, 8) @ np.asarray(sh[:8]) + I.area_basis(40, K) @ q_st[41:]).tolist()
+    return nd
 
 
 def _set_shape(shape):
@@ -595,11 +602,16 @@ def _flow(st, nd, F):
     """The folds' harmonic levels at the frame (step8_engine_audit._reach_job), the tube's kernels kept per worker."""
     import step8_folds as S
     import step8_rungs as R
-    key = (st, tuple(np.round(nd["anat"], 12)), tuple(np.round(nd["x9"], 12)))
+    key = (st, tuple(np.round(nd["anat"], 12)), tuple(np.round(nd["x9"], 12)),
+           tuple(np.round(nd.get("c40", []), 12)))
     if key not in _KC:
         cl = R.Climber("his", [st])
         snd = cl.sound(np.asarray(nd["anat"], float), st)
-        th = S.Sound.with_x(snd, np.asarray(nd["x9"], float))
+        if "c40" in nd:                       # finer widths: the 40 sections' own (the template's)
+            th = snd.th.copy(); th.shapes = dict(th.shapes)
+            th.shapes[snd.shape] = dict(c=np.asarray(nd["c40"], float), velum=max(float(nd["x9"][8]), 0.0))
+        else:
+            th = S.Sound.with_x(snd, np.asarray(nd["x9"], float))
         _KC.clear()
         _KC[key] = (cl, snd, S.kernels(cl.model, th, snd.shape, 88200.0))
     cl, snd, kern = _KC[key]
@@ -669,11 +681,11 @@ def d7(modes="12", workers=4, maxfev=40, nfev=12, tag=""):
     J = json.loads((A.OUT / f"build_b7_joint{gtag}{tag}.json").read_text())
     if J.get("grain") != I.engine_grain() or int(J.get("modes", 0)) != modes:
         raise ValueError("the joint fit was made on another tube")
-    if any(J.get("bumps", {}).values()):
-        raise NotImplementedError("D7 takes each sound's 8 regions; a joint with finer bumps needs its 40 widths")
+
     Q = np.asarray(J["q"], float); sts = list(J["per"])
     nb = (len(Q) - 8) // len(sts)
-    nds = {st: need_from_joint(st, np.r_[Q[:8], Q[8 + i * nb: 8 + (i + 1) * nb]]) for i, st in enumerate(sts)}
+    off = J.get("blocks") or [8 + i * nb for i in range(len(sts) + 1)]       # each sound's block (bumps: longer)
+    nds = {st: need_from_joint(st, np.r_[Q[:8], Q[off[i]:off[i + 1]]]) for i, st in enumerate(sts)}
     c = pickle.loads((A.RAW / "his_r2_35_final.pkl").read_bytes())
     cl35 = R.Climber("his", R.RUNGS[1] + R.RUNGS[2])
     F35 = {st: np.asarray(cl35.parts(c["z"], st)[0], float) for st in c["per"]}
