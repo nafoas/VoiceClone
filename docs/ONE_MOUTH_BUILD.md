@@ -611,3 +611,28 @@ Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only
   numbers of their own) pass.
 - His size ends within ×0.8-1.5 of mouth 35's.
 
+**Every voiced sound on one anatomy: the result (12-30, 06:07 UTC; 86 steps, settled).**
+
+| Sound | Values | One anatomy | Bound | Alone (best so far, mouth 35's size) | Sealed | Verdict |
+|---|---|---|---|---|---|---|
+| nː | 50 | 57.6 | 80.0 | (never fitted) | passes | passes |
+| ã | 166 | 243.7 | 220.7 | 97.2 | passes | **fails: the seal was wrong** |
+| n | 45 | 126.1 | 73.5 | (never fitted) | passes | **fails: the seal was wrong** |
+| ɐ˞ | 83 | 266.1 | 121.7 | 228.9 | fails | fails |
+| m | 32 | 46.4 | 56.0 | (never fitted) | passes | passes |
+| ũ | 104 | 129.2 | 147.3 | 93.7 | passes | passes |
+| n | 16 | 53.3 | 33.0 | (never fitted) | passes | **fails: the seal was wrong** |
+| iː 8 | 303 | 527.8 | 376.9 | 488.7 | fails | fails |
+| iː 11 | 83 | 117.0 | 121.7 | 50.6 | passes | passes |
+| iː 14 | 210 | 423.9 | 271.5 | 352.4 | fails | fails |
+| iː 17 | 349 | 668.6 | 428.3 | 511.8 | fails | fails |
+| **All** | 1441 | **2659.6** | 1602.1 | | fails | fails |
+
+- One anatomy fails his clip, as sealed: 7 of 11 voiced sounds fail.
+- Sharing one set of walls, nose, sinus and mic tilt costs the ã 147 and the ee's 36-157 each over their own fits.
+- **His size stayed at ×0.99 of mouth 35's** (length +12 %), within the sealed ×0.8-1.5. But that is where it
+  started: every sound's shape was fitted at mouth 35's size, and a local search from there does not travel far.
+  The single-sound fits on the old tube found much better fits at ×1.1-3 (iː 8 444 at ×2.9, against 564; the ũ 73
+  at ×2.9, against 143). **So this does not yet show that one anatomy fails at every size.** Next: the same test at
+  a row of fixed sizes, each sound's shape refitted at each one (a size profile, as Step 7.4 ran on fakes).
+
