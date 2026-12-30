@@ -109,6 +109,9 @@ def free(st, start="m35", iters=80):
 VARIANTS = ("A_still", "B_climb_moves", "C_all_lines", "D_all_curves")
 
 
+PER_FRAME = True    # a moving shape: each frame's tube solved at its own harmonics (TubeFit._frame_db; the same numbers)
+
+
 class TubeFit:
     """The iː's misfit with the source (mouth 35's flow at each harmonic) held and the tube free."""
 
@@ -163,17 +166,44 @@ class TubeFit:
             out.append((xj, lev))
         return out
 
-    def resid(self, v, q):
+    def _frame_db(self, th, f):
+        """One frame's tube (dB) at its own harmonics: the numbers Model.H_shape gives there on the stretch's union of
+        frequencies (each frequency solved on its own; the head's series sized for the union's top, as there), in a
+        fraction of the time when each frame has its own shape."""
+        from prince_voice.onemouth import calc as K
         from prince_voice.onemouth import identify as I
-        snd = self.cl.sound(q[:8], self.st)
-        cache = {}
-        tube = []
-        for (xj, lev), f, nk in zip(self.shapes(v, q), self.frames, self.nk):
+        m = self.cl.model
+        fr, fn = m.T[self.shape]
+        top = 2 * np.pi * float(np.max(m.freqs[self.st]))
+        K.HEAD_W_TOP[0] = top
+        try:
+            Tr = I.build_tract(m.SC, fr, fn, f["k"] * f["f0"], th, self.shape, m.grain, m.form).build()
+            H = Tr.voiced()["H_tube"]
+        finally:
+            K.HEAD_W_TOP[0] = None
+        return 20 * np.log10(np.abs(H) + 1e-30)
+
+    def tube_db(self, v, q, snd):
+        """Every frame's tube (dB) at its harmonics, its level offset added, concatenated. A still shape: one solve
+        on the stretch's union of frequencies (Model.H_shape, cached); a moving one (PER_FRAME): each frame at its own
+        harmonics (the same numbers)."""
+        own = PER_FRAME and self.cl.model.form != "engine" and v != "A_still"
+        cache, tube = {}, []
+        for (xj, lev), f in zip(self.shapes(v, q), self.frames):
+            if own:
+                tube.append(self._frame_db(S.Sound.with_x(snd, xj), f) + lev)
+                continue
             key = tuple(np.round(xj, 12))
             if key not in cache:
                 cache[key] = self.cl.model.H_shape(S.Sound.with_x(snd, xj), self.shape, [self.st])
             fs, Hdb = cache[key]
             tube.append(np.interp(f["k"] * f["f0"], fs, Hdb) + lev)
+        return tube
+
+    def resid(self, v, q):
+        from prince_voice.onemouth import identify as I
+        snd = self.cl.sound(q[:8], self.st)
+        tube = self.tube_db(v, q, snd)
         mic = I.mic_db(self.fk, snd.th.shared["mic_tilt"])
         p = self.L + np.concatenate(tube) + mic
         w = 1 / self.sw ** 2

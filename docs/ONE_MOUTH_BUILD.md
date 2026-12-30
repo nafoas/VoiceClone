@@ -542,6 +542,14 @@ Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only
   the same again. Each frame's tube is solved at its own harmonics only: the same numbers (0 dB difference) at a
   tenth of the time.
 
+**A speed-up for every moving-shape fit (12-30).**
+- In B7's fits each frame has its own shape. The tube was solved at every frequency the whole sound needs, then
+  read at the frame's few harmonics. Now each frame is solved at its own harmonics alone
+  (`step8_ee_audit.TubeFit.tube_db`, `PER_FRAME`), with the head's series sized as for the whole sound.
+- Checked on every voiced sound with a fit, on all three tubes (the old plain tube, the 40 steps' wide tube, the
+  smooth wide tube): the same misfits to the last digit (largest difference 0.0).
+- 2-10× faster (iː 17 on the smooth tube: 9.5 s → 1.1 s per evaluation). The still shape keeps its one solve.
+
 *Sealed before it runs (12-30, 02:08 UTC):*
 - The held-back cycles keep finer widths than the game's 8 regions (12 or 16 bumps).
 - At that grain, on all middle frames on the smooth wide tube: iː 11 still passes; iː 14 passes (below 271);

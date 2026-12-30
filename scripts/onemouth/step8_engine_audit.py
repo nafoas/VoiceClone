@@ -204,13 +204,7 @@ class Ceiling:
         T = self.T
         n0 = T.layout(v)[0]
         snd = T.cl.sound(q[:8], T.st)
-        cache, tube = {}, []
-        for (xj, lev), f in zip(T.shapes(v, q[:n0]), T.frames):
-            key = tuple(np.round(xj, 12))
-            if key not in cache:
-                cache[key] = T.cl.model.H_shape(S.Sound.with_x(snd, xj), T.shape, [T.st])
-            fs, Hdb = cache[key]
-            tube.append(np.interp(f["k"] * f["f0"], fs, Hdb) + lev)
+        tube = T.tube_db(v, q[:n0], snd)
         c = q[n0:n0 + self.NSRC]
         src = c[0] * self.u + c[1] * self.u ** 2 + c[2] * self.u ** 3 + c[3] * self.sv * self.u
         for j in range(self.npz):
