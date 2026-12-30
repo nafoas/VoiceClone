@@ -580,3 +580,20 @@ Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only
   fitting halves best; for iː 14 the carried fit; for iː 11 the smooth C2.
 - Next: each ee refitted with 16 bumps on all its middle frames, against its bound (running).
 
+**Next in B7: every voiced sound on one anatomy, his size free** (`build_b7.py joint`;
+`analysis/onemouth/build_b7_joint_g4_ee16.json`). This is the test the C2 rounds left open.
+- The tube: the smooth wide tube. The four ee's carry the 16 bumps the held-back cycles kept; the other sounds
+  carry the game's 8 regions.
+- The anatomy is one set for all 11 voiced sounds (nː, ã, n, ɐ˞, m, ũ, n, and the four iː), and all of it is free:
+  size, length, walls, nose, sinus, mic tilt. Each sound keeps its own shape path and smooth source.
+- Each sound starts from whichever of its fits is best on this tube. The n's and the m have never been fitted and
+  start from the template, still. The shared eight start from mouth 35's or the mean or median of the fits' own,
+  whichever the sounds fit best.
+- Up to 150 steps.
+
+*Sealed before it runs (12-30, 04:14 UTC):*
+- One anatomy fails his clip overall (above 1602 over 1441 values).
+- The ã, the ũ and iː 11 pass; the ɐ˞, iː 8, iː 14 and iː 17 fail. The n's and the m (16-50 values each, 33
+  numbers of their own) pass.
+- His size ends within ×0.8-1.5 of mouth 35's.
+
