@@ -652,3 +652,38 @@ up to ×1.15, 1.32, 1.52, 1.75, 2.01, 2.31, 2.66 and 3.06, and down to ×0.87, 0
 - The misfit is lowest above mouth 35's size, between ×1.15 and ×2.5.
 - At its best size one anatomy still fails his clip (above 1602), and iː 8, iː 14 and iː 17 still fail.
 
+**His size, profiled: the result (12-30, 14:58 UTC).** One anatomy at each size (×0.66 to
+×3.06 of mouth 35's), every other number refitted; "settled" means the search stopped by itself
+within its 60 steps (an unsettled size is an upper bound).
+
+| Sound | Bound | ×0.66 | ×0.76 | ×0.87 | ×0.99 | ×1.15 | ×1.32 | ×1.52 | ×1.75 | ×2.01 | ×2.31 | ×2.66 | ×3.06 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| nː | 80 | 44 | 45 | 110 | 58 | 79 | 54 | 77 | 75 | 96 | 165 | 144 | 134 |
+| ã | 221 | 265 | 248 | 312 | 244 | 286 | 237 | 277 | 338 | 348 | 383 | 433 | 664 |
+| n | 74 | 115 | 120 | 150 | 126 | 102 | 78 | 71 | 114 | 134 | 282 | 237 | 203 |
+| ɐ˞ | 122 | 282 | 283 | 343 | 266 | 296 | 236 | 242 | 211 | 313 | 470 | 639 | 1102 |
+| m | 56 | 23 | 32 | 53 | 46 | 35 | 13 | 25 | 35 | 19 | 13 | 36 | 138 |
+| ũ | 147 | 179 | 156 | 159 | 129 | 130 | 146 | 155 | 178 | 197 | 211 | 183 | 881 |
+| n | 33 | 129 | 49 | 64 | 53 | 44 | 22 | 38 | 48 | 24 | 19 | 2 | 77 |
+| iː 8 | 377 | 1237 | 793 | 917 | 528 | 495 | 574 | 639 | 553 | 411 | 577 | 1081 | 1422 |
+| iː 11 | 122 | 142 | 109 | 185 | 117 | 140 | 88 | 211 | 135 | 94 | 86 | 80 | 208 |
+| iː 14 | 272 | 703 | 813 | 979 | 424 | 736 | 729 | 814 | 758 | 729 | 698 | 803 | 792 |
+| iː 17 | 428 | 709 | 632 | 927 | 669 | 936 | 1062 | 1218 | 796 | 616 | 823 | 790 | 1127 |
+| **All** | 1602 | **3827** | **3280** | **4200** | **2660** | **3279** | **3238** | **3769** | **3242** | **2981** | **3728** | **4428** | **6749** |
+| Settled | | no | yes | no | yes | no | yes | no | yes | yes | yes | no | yes |
+
+- **No size fits his clip on one anatomy.** Every size fails (2660 at best, against 1602).
+- **Nothing in the walk beats mouth 35's size** (×0.99: 2660). The next best are ×2.01 (2981) and ×0.76 (3280).
+  The seal said the lowest would be between ×1.15 and ×2.5: **wrong.**
+- At every size the fit keeps the mouth tube itself nearly the same length in cm (×0.87-0.99 of the free fit's).
+  His formants pin that. What the size moves is everything that grows with him: the nose's length, the side
+  pockets, the head.
+- The sounds pull different ways. The n's and the m fit better in a bigger head (the m 46 → 13 at ×1.32; the 2nd n
+  passes from ×1.32 up). iː 8 is best at ×2.01 (411). iː 14 is best at ×0.99 (424) and 700-980 everywhere else.
+  The ɐ˞ is best at ×1.75 (211).
+- **A limit of this walk.** iː 14's 424 at ×0.99 comes from its own searches (the grain test). One ×1.15 step lost it
+  (736), and no other size had searches of its own. So the profile says that one anatomy, followed out from mouth
+  35's, does no better elsewhere. It does not say that no other size could; that would need each sound's own search
+  at each size.
+- At its best size one anatomy fails his clip, and iː 8, 14 and 17 fail, as sealed.
+
