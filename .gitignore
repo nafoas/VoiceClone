@@ -5,3 +5,4 @@ out/
 analysis/physics/ee_decomp_r[hm].npz
 engine/build/
 analysis/physics/ee_decomp_ctx*.npz
+analysis/onemouth/*.lock
