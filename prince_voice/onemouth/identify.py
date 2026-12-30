@@ -203,6 +203,16 @@ def engine_grain():
     return None if v in ("", "none") else int(v)
 
 
+def game_tube_defaults():
+    """The Step 8 game's tube (Da Boss 12-30, "Smooth and finer ee's"): the ledger's smooth mouth (160 slices, Step 4)
+    with the wide tube (12 round modes, 12-29), unless the environment already names one. Called as each Step 8 module
+    loads (so a parent and its pool workers agree); Step 7's proof scripts do not, and keep their own world.
+    STEP8_GRAIN=none and STEP8_WIDE_MODES=1: the old 40-step plain tube, bit for bit."""
+    import os
+    os.environ.setdefault("STEP8_GRAIN", "4")
+    os.environ.setdefault("STEP8_WIDE_MODES", "12")
+
+
 def plain_tube():
     """True when the tube is the old one (40 steps, plane wave): files named without a tube tag hold that tube's fits."""
     return engine_grain() is None and wide_modes() == 1

@@ -43,6 +43,8 @@ from numba import njit  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
+from prince_voice.onemouth.identify import game_tube_defaults  # noqa: E402
+game_tube_defaults()       # the game's tube: smooth and wide (Da Boss 12-30); STEP8_GRAIN / STEP8_WIDE_MODES override
 from prince_voice.onemouth.folds import solve_glottis, strip_pressures  # noqa: E402
 from prince_voice.onemouth.hybrid import _conv_at  # noqa: E402
 

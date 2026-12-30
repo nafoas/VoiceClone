@@ -25,6 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
+from prince_voice.onemouth.identify import game_tube_defaults  # noqa: E402
+game_tube_defaults()       # the game's tube: smooth and wide (Da Boss 12-30); STEP8_GRAIN / STEP8_WIDE_MODES override
 
 C2_STS = ("17", "8", "14", "6", "11", "1", "3")     # the longest first
 
@@ -424,36 +426,83 @@ class Joint:
         return J
 
 
+JOINT_FROM = (("smooth C2", "_wide12_g4"), ("smooth carried", "_wide12_g4_carried"), ("40 steps' wide C2", "_wide12"),
+              ("old tube's C2", ""))
+
+
+def _joint_candidates(st):
+    """Every fit there is of one sound at mouth 35's anatomy (curves, a smooth source): (label, its 41 numbers)."""
+    import json
+    import step8_engine_audit as A
+    out = []
+    for lab, suf in JOINT_FROM:
+        p = A.OUT / f"step8_engine_audit_sized_{st}_1{suf}.json"
+        if p.exists():
+            run = json.loads(p.read_text())["runs"].get("curves_smooth_source")
+            if run is not None:
+                out.append((lab, np.asarray(run["q"], float)[:41]))
+    g = A.OUT / "build_grain_ee.json"
+    if g.exists():
+        d = json.loads(g.read_text()).get("final", {}).get(st)
+        if d is not None and d.get("K") == 0:
+            out.append(("the ee grain test's final fit", np.asarray(d["q"], float)[:41]))
+    return out
+
+
+def _joint_score(task):
+    st, q = task
+    r = _ceiling(st).resid("D_all_curves", np.asarray(q, float))
+    return float(r @ r)
+
+
 def joint(modes="12", workers=4, max_nfev=60, sts=None, tag=""):
     """Every voiced sound on one anatomy (B7). Starts: mouth 35's eight shared numbers; each sound's tube and source
-    from its C2 fit with the wide tube where there is one (its own block), else the template's still shape."""
+    from whichever of its fits at mouth 35's anatomy fits it best on this tube (its own block), else the template's
+    still shape. The tube is the environment's (the game's: the smooth wide tube); its file is named for it."""
     import json
     import pickle
     from scipy.optimize import least_squares
     import step8_engine_audit as A
     from step7_game_lf import bound
+    from prince_voice.onemouth import identify as I
     modes = int(modes); t0 = time.time()
     os.environ["STEP8_WIDE_MODES"] = str(modes)
+    g = I.engine_grain()
     c = pickle.loads((A.RAW / "his_r2_35_final.pkl").read_bytes())
-    out_p = A.OUT / f"build_b7_joint{tag}.json"
+    out_p = A.OUT / f"build_b7_joint{'' if g is None else f'_g{g}'}{tag}.json"
     ctx = mp.get_context("spawn")
     with ctx.Pool(int(workers), initializer=_joint_init, initargs=(modes,)) as pool:
         JF = Joint(JOINT_STS if not sts else sts.split(","), pool)
         Q0 = [np.asarray(c["z"][:8], float)]
-        starts = {}
+        starts, own8 = {}, []
         for st in JF.sts:
-            p = A.OUT / f"step8_engine_audit_sized_{st}_1_wide{modes}.json"
+            cands = _joint_candidates(st)
             blk = None
-            if p.exists():
-                run = json.loads(p.read_text())["runs"].get("curves_smooth_source")
-                if run is not None:
-                    blk = np.asarray(run["q"], float)[8:8 + JF.nb]; starts[st] = "its C2 fit"
+            if cands:
+                sc_ = pool.map(_joint_score, [(st, q) for _, q in cands], chunksize=1)
+                i = int(np.argmin(sc_))
+                blk = cands[i][1][8:8 + JF.nb]; own8.append(cands[i][1][:8])
+                starts[st] = f"{cands[i][0]} ({sc_[i]:.1f}; " + ", ".join(f"{l} {v:.1f}" for (l, _), v in
+                                                                          zip(cands, sc_)) + ")"
             if blk is None:
                 C = _ceiling(st)
                 n, lo, hi = C.layout("D_all_curves")
                 blk = np.r_[C.T.x0, np.zeros(20), np.zeros(4)]; starts[st] = "the template, still"
+            lg(f"b7 joint: {st} starts from {starts[st]}")
             Q0.append(blk)
         Q0 = np.clip(np.concatenate(Q0), JF.lo + 1e-9, JF.hi - 1e-9)
+        # the shared start: mouth 35's eight, or the mean or median of the sounds' own fits' (size and length are
+        # mouth 35's in all of them); the one the sounds fit best, before the search
+        if own8:
+            sh = {"mouth 35's": Q0[:8].copy(), "the fits' mean": np.mean(own8, 0), "the fits' median": np.median(own8, 0)}
+            tot = {}
+            for lab, v in sh.items():
+                Qv = Q0.copy(); Qv[:8] = np.clip(v, JF.lo[:8] + 1e-9, JF.hi[:8] - 1e-9)
+                rv = JF.resid(Qv); tot[lab] = float(rv @ rv)
+            best = min(tot, key=tot.get)
+            Q0[:8] = np.clip(sh[best], JF.lo[:8] + 1e-9, JF.hi[:8] - 1e-9)
+            starts["shared"] = f"{best} (" + ", ".join(f"{k} {v:.1f}" for k, v in tot.items()) + ")"
+            lg(f"b7 joint: the shared start: {starts['shared']}")
         r0 = JF.resid(Q0)
         lg(f"b7 joint ({modes} modes): start chi2 {r0 @ r0:.1f} over {len(r0)} values; starts {starts}")
         sc = np.full(len(Q0), 0.1)
@@ -471,7 +520,7 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag=""):
     for st, m in zip(JF.sts, JF.rows):
         rr = r[k:k + m]; k += m
         per[st] = dict(chi2=round(float(rr @ rr), 1), n=m, bound=round(float(bound(m)), 1))
-    out = dict(modes=modes, chi2=float(r @ r), n=len(r), bound_total=float(bound(len(r))), per=per,
+    out = dict(modes=modes, grain=g, chi2=float(r @ r), n=len(r), bound_total=float(bound(len(r))), per=per,
                shared=dict(zip(["scale", "length", "wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V", "mic_tilt"],
                                map(float, res.x[:8]))),
                size_vs_m35=float(np.exp(res.x[0] - c["z"][0])), q=res.x.tolist(), nfev=int(res.nfev),
@@ -584,9 +633,13 @@ def d7(modes="12", workers=4, maxfev=40, nfev=12, tag=""):
     import step8_engine_audit as A
     import step8_rungs as R
     from step7_game_lf import bound
+    from prince_voice.onemouth import identify as I
     modes = int(modes); t0 = time.time()
     os.environ["STEP8_WIDE_MODES"] = str(modes)
-    J = json.loads((A.OUT / f"build_b7_joint{tag}.json").read_text())
+    gtag = "" if I.engine_grain() is None else f"_g{I.engine_grain()}"
+    J = json.loads((A.OUT / f"build_b7_joint{gtag}{tag}.json").read_text())
+    if J.get("grain") != I.engine_grain() or int(J.get("modes", 0)) != modes:
+        raise ValueError("the joint fit was made on another tube")
     Q = np.asarray(J["q"], float); sts = list(J["per"])
     nb = (len(Q) - 8) // len(sts)
     nds = {st: need_from_joint(st, np.r_[Q[:8], Q[8 + i * nb: 8 + (i + 1) * nb]]) for i, st in enumerate(sts)}
@@ -599,7 +652,7 @@ def d7(modes="12", workers=4, maxfev=40, nfev=12, tag=""):
                  else [0.0, 0.02, -2.0]) for st in sts}
     lo5 = np.array([np.log(0.05), np.log(0.02), 15.0, np.log(2.0), -1.38]); hi5 = np.array([np.log(0.2), np.log(0.15), 70.0, np.log(30.0), 1.38])
     hist = []
-    out_p = A.OUT / f"build_b7_d7{tag}.json"
+    out_p = A.OUT / f"build_b7_d7{gtag}{tag}.json"
     ctx = mp.get_context("spawn")
     with ctx.Pool(int(workers)) as pool:
         def score(v):
