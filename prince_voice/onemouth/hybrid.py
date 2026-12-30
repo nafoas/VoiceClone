@@ -46,6 +46,32 @@ def _causal(R, n, keep=1e-7, nmax=1 << 15):
     return np.ascontiguousarray(r[: max(2, min(m, nmax))])
 
 
+VOICED_CHUNK = 512    # the wide tube: frequencies solved at a time (it keeps every slice's mode matrices)
+
+
+def voiced_on(tract, f):
+    """tract's voiced solve (calc.Tract.voiced) at frequencies f. The wide tube (Pipe.modes > 1) in blocks of
+    VOICED_CHUNK frequencies, each frequency on its own and the head's series sized for the whole grid: the same
+    numbers as one solve, in a fraction of the memory. The plain tube: one solve, as always."""
+    def one(fb):
+        return K.Tract(tract.tube, fb, sub=tract.sub, Zg=None, mode=tract.mode, losses=tract.losses,
+                       head=tract.head).build().voiced()
+    if getattr(tract.tube, "modes", 1) == 1 or len(f) <= VOICED_CHUNK:
+        return one(f)
+    K.HEAD_W_TOP[0] = 2 * np.pi * float(np.max(f))
+    try:
+        parts = [one(f[i:i + VOICED_CHUNK]) for i in range(0, len(f), VOICED_CHUNK)]
+    finally:
+        K.HEAD_W_TOP[0] = None
+    out = {}
+    for k, v in parts[0].items():
+        if isinstance(v, np.ndarray) and v.ndim >= 1 and v.shape[0] == min(len(f), VOICED_CHUNK):
+            out[k] = np.concatenate([q[k] for q in parts])
+        else:
+            out[k] = v
+    return out
+
+
 def kernels(tract: "K.Tract", n=1 << 16, fs=FS):
     """From a Tract (not yet built; its f is replaced by the FFT grid): r_up, r_down, the lungs' direct transfer
     kernel, Ze, Zs, and H_tube on the grid."""
@@ -53,8 +79,7 @@ def kernels(tract: "K.Tract", n=1 << 16, fs=FS):
     win = _window(fall)
     use = win > 0                               # the calculator is asked only where the window lets anything through
     f = fall[use]
-    t = K.Tract(tract.tube, f, sub=tract.sub, Zg=None, mode=tract.mode, losses=tract.losses, head=tract.head).build()
-    r = t.voiced()
+    r = voiced_on(tract, f)
 
     def full(x):
         y = np.zeros(len(fall), complex); y[use] = x * win[use]; return y
