@@ -918,12 +918,19 @@ def _hiss7_job(task):
                                                              [np.log10(7000.0), 0.0], [np.log10(4000.0), 0.5],
                                                              [np.log10(7000.0), 0.5]]
     held = []
-    for pos in (0.5, 0.7, 0.85, 0.95):
+    # places: the engine's breath noise (1.5 cm x size above the folds: a stop's aspiration), then along the tube
+    asp = 1.5 * float(np.exp(H.th.shared["scale"])) / H.total
+    places = (asp, 0.3, 0.5, 0.7, 0.85, 0.95)
+    for pos in places:
         for sp in src0:
             q0 = np.r_[pos, H.x0, sp, [np.log(60.0)] if kinetic else []]
-            held.append(H.fit(q0, False, nfev=60))
+            held.append(dict(H.fit(q0, False, nfev=60), start_place=float(pos)))
     held.sort(key=lambda r: r["chi2"])
-    free = [H.fit(h["q"], True, nfev=150) for h in held[:3]]
+    per_place = []                       # the best at each place, so the shape-free stage starts from 4 places
+    for h in held:
+        if h["start_place"] not in [g["start_place"] for g in per_place]:
+            per_place.append(h)
+    free = [dict(H.fit(h["q"], True, nfev=150), start_place=h["start_place"]) for h in per_place[:4]]
     best = min(free, key=lambda r: r["chi2"])
     n = len(H.y)
     return dict(win=win, grain=grain, kind=kind, kinetic=kinetic, n=n, bound=float(bound(n)), shape=H.shape,

@@ -746,4 +746,12 @@ within its 60 steps (an unsettled size is an upper bound).
   shapes in one window.
 - The fine bands with the low-pass rule: the ɕ and its thirds fail; the p and the t's pass.
 - For the ɕ, the source sits just behind the teeth (template sections 29-34), and the fitted flow is 20-300 cm³/s.
+- *Restarted (12-30, 17:58 UTC; the seal above unchanged).* The first run's starts put the source only in the
+  mouth (places 0.5-0.95). A t's window is its whole segment (40 ms up to the voice), so most of its noise is
+  probably aspiration, the engine's breath noise 1.5 cm × size above the folds. Its shape-free stage also began
+  from the best 3 template fits, which can all sit at one place.
+  - Now: a start at the breath noise's place and one at 0.3 as well, and the shape-free stage begins from the best
+    fit at each of the 4 best places.
+  - The first run's fine-band jet fits (kept in `out/onemouth/build_b7_hiss_g4_ee16_first_starts.json`): the ɕ's
+    thirds 30.6, 20.0, 17.7 (bound 40); the whole ɕ 106.9 (64); the p 73.4 (36); the t's 435.8 and 423.8 (49, 52).
 
