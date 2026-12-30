@@ -480,11 +480,13 @@ def _joint_score(task):
     return float(r @ r)
 
 
-def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps=""):
+def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps="", size="", start=""):
     """Every voiced sound on one anatomy (B7). Starts: mouth 35's eight shared numbers; each sound's tube and source
     from whichever of its fits at mouth 35's anatomy fits it best on this tube (its own block), else the template's
     still shape. The tube is the environment's (the game's: the smooth wide tube); its file is named for it.
-    bumps: "8:16,11:16,..." the sounds given K finer width bumps (build_grain), held through each sound."""
+    bumps: "8:16,11:16,..." the sounds given K finer width bumps (build_grain), held through each sound.
+    size: his size held at this factor of mouth 35's (as the C2 rounds hold it); start: another joint fit's tag on
+    this tube to start from (its numbers, the size then set), for a size profile walked a step at a time."""
     import json
     import pickle
     from scipy.optimize import least_squares
@@ -504,7 +506,7 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps=""):
         starts, own8 = {}, []
         for i_st, st in enumerate(JF.sts):
             K = JF.K[i_st]
-            cands = _joint_candidates(st, K)
+            cands = _joint_candidates(st, K) if not start else []
             blk = None
             if cands:
                 sc_ = pool.map(_joint_score, [(st, q, K) for _, q in cands], chunksize=1)
@@ -516,9 +518,39 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps=""):
                 C = _ceiling(st)
                 n, lo, hi = C.layout("D_all_curves")
                 blk = np.r_[C.T.x0, np.zeros(20), np.zeros(4), np.zeros(K)]; starts[st] = "the template, still"
-            lg(f"b7 joint: {st} starts from {starts[st]}")
+            if not start:
+                lg(f"b7 joint: {st} starts from {starts[st]}")
             Q0.append(blk)
         Q0 = np.clip(np.concatenate(Q0), JF.lo + 1e-9, JF.hi - 1e-9)
+
+        def resize(V, d, velum=True):
+            """The same tube in cm at a size e^d bigger: the length, every width, the nose's areas and the sinus's
+            volume set back by d (log), 2d and 3d; the velum's opening by e^-2d. (The head, the nose's length and
+            the side spaces still grow with him: the fit decides the rest.)"""
+            V = V.copy(); V[1] -= d; V[4] -= 2 * d; V[6] -= 3 * d
+            for i in range(len(JF.sts)):
+                V[JF.off[i]:JF.off[i] + 8] -= 2 * d
+                if velum:
+                    V[JF.off[i] + 8] *= np.exp(-2 * d)
+            return V
+        if size:                                   # his size held; every range kept the same in cm
+            D = np.log(float(size))
+            s0 = float(c["z"][0]) + D
+            JF.lo, JF.hi = resize(JF.lo, D, False), resize(JF.hi, D, False)
+            JF.lo[0], JF.hi[0] = s0 - 1e-4, s0 + 1e-4
+        if start:                                  # another joint fit on this tube: its numbers, resized
+            Js = json.loads((A.OUT / f"build_b7_joint{'' if g is None else f'_g{g}'}{start}.json").read_text())
+            if list(Js["per"]) != JF.sts or Js.get("blocks") != JF.off.tolist() or Js.get("grain") != g:
+                raise ValueError("the start was fitted with other sounds, blocks or tube")
+            Q0 = np.asarray(Js["q"], float).copy()
+            if size:
+                Q0 = resize(Q0, s0 - float(Q0[0]))
+                Q0[0] = s0
+            Q0 = np.clip(Q0, JF.lo + 1e-9, JF.hi - 1e-9)
+            starts = {"all": f"the joint fit {start} (size x{np.exp(Js['q'][0] - c['z'][0]):.3f}), size set"}
+            own8 = []
+        elif size:
+            Q0[0] = s0
         # the shared start: mouth 35's eight, or the mean or median of the sounds' own fits' (size and length are
         # mouth 35's in all of them); the one the sounds fit best, before the search
         if own8:
@@ -526,9 +558,13 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps=""):
             tot = {}
             for lab, v in sh.items():
                 Qv = Q0.copy(); Qv[:8] = np.clip(v, JF.lo[:8] + 1e-9, JF.hi[:8] - 1e-9)
+            if size:
+                Qv[0] = s0
                 rv = JF.resid(Qv); tot[lab] = float(rv @ rv)
             best = min(tot, key=tot.get)
             Q0[:8] = np.clip(sh[best], JF.lo[:8] + 1e-9, JF.hi[:8] - 1e-9)
+            if size:
+                Q0[0] = s0
             starts["shared"] = f"{best} (" + ", ".join(f"{k} {v:.1f}" for k, v in tot.items()) + ")"
             lg(f"b7 joint: the shared start: {starts['shared']}")
         r0 = JF.resid(Q0)
@@ -548,7 +584,8 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps=""):
     for st, m in zip(JF.sts, JF.rows):
         rr = r[k:k + m]; k += m
         per[st] = dict(chi2=round(float(rr @ rr), 1), n=m, bound=round(float(bound(m)), 1))
-    out = dict(modes=modes, grain=g, bumps=dict(zip(JF.sts, JF.K)), blocks=JF.off.tolist(), chi2=float(r @ r),
+    out = dict(modes=modes, grain=g, bumps=dict(zip(JF.sts, JF.K)), blocks=JF.off.tolist(), size_held=size or None,
+               start=start or None, chi2=float(r @ r),
                n=len(r), bound_total=float(bound(len(r))), per=per,
                shared=dict(zip(["scale", "length", "wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V", "mic_tilt"],
                                map(float, res.x[:8]))),
@@ -558,6 +595,18 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps=""):
     lg(f"b7 joint: chi2 {out['chi2']:.1f} / {out['n']} (bound {out['bound_total']:.0f}); per sound {per}; size "
        f"x{out['size_vs_m35']:.2f} mouth 35's")
     return out
+
+
+def joint_profile(base="_ee16", up="1.15,1.32,1.52,1.75,2.01,2.31,2.66,3.06", down="0.87,0.76,0.66",
+                  bumps="8:16,11:16,14:16,17:16", max_nfev=60, workers=4, modes="12"):
+    """The one-anatomy test at a row of fixed sizes (his size, a factor of mouth 35's), walked a step at a time from
+    the free fit `base`: each size starts from the fit at the size before it, every other number refitted."""
+    for row in (up, down):
+        prev = base
+        for f in [x for x in row.split(",") if x]:
+            tag = f"{base}_x{float(f):g}"
+            joint(modes, workers, max_nfev, "", tag, bumps, f, prev)
+            prev = tag
 
 
 # ---- D7: the folds on the one-anatomy tubes ------------------------------------------------------------------------

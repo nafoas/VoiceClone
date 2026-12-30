@@ -636,3 +636,19 @@ Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only
   at ×2.9, against 143). **So this does not yet show that one anatomy fails at every size.** Next: the same test at
   a row of fixed sizes, each sound's shape refitted at each one (a size profile, as Step 7.4 ran on fakes).
 
+**His size, profiled** (`build_b7.py joint_profile`; `build_b7_joint_g4_ee16_x{size}.json`). The one-anatomy test
+at fixed sizes, every other number refitted at each one, walked out from the free fit (×0.99) in steps of ×1.15:
+up to ×1.15, 1.32, 1.52, 1.75, 2.01, 2.31, 2.66 and 3.06, and down to ×0.87, 0.76 and 0.66 of mouth 35's.
+- Each size starts from the fit at the size before, made the same tube in cm: the length set back by the step, every
+  width and the nose's areas by twice it, the sinus's volume by three times it (log), the velum's opening scaled.
+  Every range moves with the size, so the allowed areas and lengths in cm are the same at every size.
+- What cannot be set back is real physics. The nose's length, the side pockets and the head grow with him; they have
+  no number of their own. A 1.3 % step from the free fit costs 246 before refitting (the step back to its own size
+  gives 2660.8, clipped only where three widths sat just inside the old range). So the nose and the pockets pin his
+  size sharply, and a ×1.25 step (15759 before refitting) is too far for a local search to follow. Hence ×1.15.
+- Up to 60 steps at each size.
+
+*Sealed before it runs (12-30, 06:23 UTC):*
+- The misfit is lowest above mouth 35's size, between ×1.15 and ×2.5.
+- At its best size one anatomy still fails his clip (above 1602), and iː 8, iː 14 and iː 17 still fail.
+
