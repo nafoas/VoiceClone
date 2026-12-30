@@ -240,10 +240,18 @@ class Ceiling:
                                (9000, 16000)) if np.any((fk >= lo) & (fk < hi))}
 
 
+
+def _old_name_ok(suffix=""):
+    """Files without a tube tag hold the old tube's fits; refuse to overwrite them with another tube's."""
+    from prince_voice.onemouth import identify as I
+    if not suffix and not I.plain_tube():
+        raise ValueError("this tube is not the old one (STEP8_GRAIN / STEP8_WIDE_MODES): name it in the suffix")
+
 def sized(st, factor, n_spread=2, n_pz=4, suffix=""):
     import step8_rungs as R
     from scipy.stats import qmc
     from step7_game_lf import bound
+    _old_name_ok(suffix)
     t0 = time.time()
     c = pickle.loads((RAW / "his_r2_35_final.pkl").read_bytes())
     cl = R.Climber("his", [st])
@@ -361,6 +369,7 @@ def branches(st, n_starts=4):
     import step8_rungs as R
     from scipy.stats import qmc
     from step7_game_lf import bound
+    _old_name_ok()
     t0 = time.time()
     c = pickle.loads((RAW / "his_r2_35_final.pkl").read_bytes())
     d = json.loads((OUT / f"step8_engine_audit_ceiling_{st}.json").read_text())
@@ -415,6 +424,7 @@ def branches2(st, suffix=""):
     itself is whatever the environment sets (STEP8_WIDE_MODES, STEP8_GRAIN)."""
     import step8_rungs as R
     from step7_game_lf import bound
+    _old_name_ok(suffix)
     t0 = time.time()
     c = pickle.loads((RAW / "his_r2_35_final.pkl").read_bytes())
     d = json.loads((OUT / f"step8_engine_audit_sized_{st}_1{suffix}.json").read_text())
@@ -467,6 +477,7 @@ def ceiling(st, n_spread=4, n_pz=6):
     import step8_rungs as R
     from scipy.stats import qmc
     from step7_game_lf import bound
+    _old_name_ok()
     t0 = time.time()
     c = pickle.loads((RAW / "his_r2_35_final.pkl").read_bytes())
     cl = R.Climber("his", [st])

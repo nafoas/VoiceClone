@@ -493,3 +493,44 @@ sound's own pair on the same held tubes. *Sealed before it runs (12-29, 16:10 UT
     **566.4**. The smooth tube is worse than the steps for iː 14 (423.2), and further still from the plain tube.
   - **iː 17, the smooth tube:** the plain fit's sound remade to 23.7 (nearly exactly); fitted, **644.9**: better
     than the plain tube (676.8) and the steps (715.9), but over its bound (428).
+
+## Da Boss 12-30: "Smooth and finer ee's"
+
+Asked (12-29): "Should I switch the game to the smooth tube and test finer widths for the ee's?" Answered: "Smooth and
+finer ee's".
+
+**The switch (done 12-30).**
+- The Step 8 game now plays the ledger's smooth mouth (160 slices, Step 4) with the wide tube (12 round modes). The
+  defaults are set where every Step 8 script and its pool workers load them (`step8_folds`: `STEP8_GRAIN=4`,
+  `STEP8_WIDE_MODES=12`). Step 7's proof scripts do not load it and keep their own world.
+- `STEP8_GRAIN=none STEP8_WIDE_MODES=1` gives the old tube bit for bit (checked: iː 11's old C2 fit 67.57650812056741
+  both ways; iː 8's to 5 parts in a billion, the tube cache sharing entries for shapes within 1e-12, as before).
+- Files named without a tube tag hold the old tube's fits; the audit's writers now refuse to overwrite them with
+  another tube's (`step8_engine_audit._old_name_ok`).
+- **Not yet done:** the split tube's consonant cuts are placed by template section, and the smooth tube's 160 equal
+  slices do not line up with the sections. It refuses the smooth tube loudly, so nothing breaks silently. The cuts
+  must be remapped before any consonant is rendered on the new tube.
+
+**Finer widths for the ee's** (`scripts/onemouth/build_grain.py`; `analysis/onemouth/build_grain_ee.json`).
+Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only ever run on fakes; the game took
+8 width regions from it.
+- Each ee's middle frames (iː 8, 11, 14, 17) are split into two halves that share no cycle (alternate frames).
+- The class is B7's C2 (8 regions with straight and curved paths, a smooth source, mouth 35's size and length
+  held), plus K finer width bumps along the tube (K = 0, 12, 16, 24), held through the sound. Each grain holds the
+  coarser one exactly, so a finer fit starts where the 8-region fit ended. (Regions of different counts do not
+  nest: projecting an 8-region fit onto 12 regions moves its widths by up to 0.37 in log.)
+- Fitted on one half, every number as fitted (the level too), it predicts the other half.
+- The 8-region fit starts from every C2 fit there is for the sound; the one that fits the fitting half best is kept.
+  The held-back half never chooses.
+- **The grain kept**, summed over the four ee's: walk up from no bumps, taking a finer grain only when it beats the
+  one kept so far by more than 80 on the held-back half (Step 7.3's margin). Then each ee is refitted at that grain
+  on all its middle frames, against its bound.
+- Checked first: with no bumps the class gives B7's Ceiling numbers (to 1e-13; iː 17 to 8e-10); with bumps at zero,
+  the same again. Each frame's tube is solved at its own harmonics only: the same numbers (0 dB difference) at a
+  tenth of the time.
+
+*Sealed before it runs (12-30, 02:08 UTC):*
+- The held-back cycles keep finer widths than the game's 8 regions (12 or 16 bumps).
+- At that grain, on all middle frames on the smooth wide tube: iː 11 still passes; iː 14 passes (below 271);
+  iː 8 and iː 17 improve but still fail (above 377 and 428). iː 8's narrow dip at 2.8 kHz is not a width's work.
+

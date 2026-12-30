@@ -117,11 +117,13 @@ def _carry_job(task):
 
 def carry(modes="12", grain="none", workers=4, sts=None):
     """C2's curves fit again on the wide tube (grain: none = the 40 steps, 4 = the smooth tube), started from the plain
-    tube's own best fit carried over. Run it from a plain environment: the targets are made here on the plain tube,
-    then the workers get the new tube."""
+    tube's own best fit carried over. The targets are made here on the plain tube (set explicitly), then the workers
+    get the new tube."""
     import json
+    os.environ["STEP8_GRAIN"] = "none"; os.environ["STEP8_WIDE_MODES"] = "1"   # the targets: the old tube's fits
     import step8_engine_audit as A
-    assert os.environ.get("STEP8_GRAIN", "none") == "none" and os.environ.get("STEP8_WIDE_MODES", "1") == "1"
+    from prince_voice.onemouth import identify as I
+    assert I.plain_tube()
     todo = C2_STS if not sts else tuple(sts.split(","))
     tasks = []
     for st in todo:
@@ -130,7 +132,7 @@ def carry(modes="12", grain="none", workers=4, sts=None):
         C = _sized_ceiling(st)
         target = C.resid("D_all_curves", q) * C.T.sw + C.T.y
         tasks.append((st, int(modes), target.tolist(), q.tolist()))
-    os.environ["STEP8_GRAIN"] = str(grain)
+    os.environ["STEP8_GRAIN"] = str(grain); os.environ["STEP8_WIDE_MODES"] = str(modes)
     ctx = mp.get_context("spawn")
     with ctx.Pool(int(workers)) as pool:
         for st, best, bound, sec in pool.imap_unordered(_carry_job, tasks):

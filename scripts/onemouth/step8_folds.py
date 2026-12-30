@@ -32,6 +32,12 @@ from pathlib import Path
 
 for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(k, "1")
+# The game's tube (Da Boss 12-30, "Smooth and finer ee's"): the ledger's smooth mouth (160 slices, Step 4) with the
+# wide tube (12 round modes, 12-29), for every Step 8 script and its pool workers. STEP8_GRAIN=none and
+# STEP8_WIDE_MODES=1 give the old 40-step plain tube, bit for bit. (Step 7's proof scripts do not load this module
+# and keep their own world.)
+os.environ.setdefault("STEP8_GRAIN", "4")
+os.environ.setdefault("STEP8_WIDE_MODES", "12")
 import numpy as np  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
