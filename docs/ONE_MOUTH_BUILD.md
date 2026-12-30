@@ -507,9 +507,22 @@ finer ee's".
   both ways; iː 8's to 5 parts in a billion, the tube cache sharing entries for shapes within 1e-12, as before).
 - Files named without a tube tag hold the old tube's fits; the audit's writers now refuse to overwrite them with
   another tube's (`step8_engine_audit._old_name_ok`).
-- **Not yet done:** the split tube's consonant cuts are placed by template section, and the smooth tube's 160 equal
-  slices do not line up with the sections. It refuses the smooth tube loudly, so nothing breaks silently. The cuts
-  must be remapped before any consonant is rendered on the new tube.
+- **The consonant cuts on the smooth tube (done 12-30).** Cuts are placed by the template's 40 sections, and the
+  smooth tube's 160 equal slices do not line up with them (the sections are 0.19-0.31 cm long).
+  - The slices are now split exactly where a cut's sections begin and end (`build_engine._split_at`; a slice cut in
+    two keeps its width, walls and losses). So the span is the same stretch of tube, and its slices carry the finer
+    widths. `pieces()` also read the area behind a cut by section number; it now uses the cut's own record.
+  - Checked: splitting slices at 7 places changes the tube's sound by under 1e-13 dB; two open cuts change nothing
+    (1e-13 dB). Every cut's span is exactly its sections' length (e.g. 34-36: 0.725329 cm, 11 slices). On the
+    40-step tube the pieces, their records and the walls' sound are unchanged bit for bit (6 cut layouts).
+  - Memory: the wide tube keeps every slice's mode matrices at every frequency (about 2.4 MB per frequency on the
+    smooth tube). A cut tube's kernels need 2^18 points, and the first try was killed at 12.8 GB. `pieces()` now
+    solves the wide tube 512 frequencies at a time.
+  - The head's radiation series is sized by the grid's top frequency, so blocks first differed from one solve by up
+    to 4e-5 (above 36 kHz). Each block is now sized for the whole grid (`calc.HEAD_W_TOP`), and blocks give exactly
+    one solve's numbers. The old tube still makes one solve, bit for bit.
+  - A cut split tube (34-36) on the smooth wide tube builds in 401 s at 4.7 GB peak (kernel fit error 0.0012), so at
+    most three can be built at once in this machine's 16 GB.
 
 **Finer widths for the ee's** (`scripts/onemouth/build_grain.py`; `analysis/onemouth/build_grain_ee.json`).
 Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only ever run on fakes; the game took

@@ -67,48 +67,126 @@ class Cut:
 def _base_tract(model, th, shape, f):
     from prince_voice.onemouth import identify as I
     fr_, fn_ = model.T[shape]
-    return I.build_tract(model.SC, fr_, fn_, f, th, shape, I.engine_grain(), "exact", sub="tree")
+    T = I.build_tract(model.SC, fr_, fn_, f, th, shape, I.engine_grain(), "exact", sub="tree")
+    T.sec_L = np.asarray(fr_["lengths"], float)        # the template's sections, where cuts are placed
+    return T
+
+
+def _split_at(tube, xs):
+    """tube's slices split (in place) at the places xs (cm from the joining end), so a slice edge falls on each: a
+    slice cut in two keeps its width, walls and losses (its two parts make the same sound as the whole). Returns the
+    slice index at each x (the first slice from there)."""
+    L = np.asarray(tube.L, float); N = len(L)
+    X = np.r_[0.0, np.cumsum(L)]
+    cuts = sorted({float(x) for x in xs})
+    per = {}                                                       # slice -> the places inside it
+    for x in cuts:
+        k = int(np.clip(np.searchsorted(X, x, side="right") - 1, 0, N - 1))
+        d = min(abs(x - X[k]), abs(X[k + 1] - x))
+        if d > 1e-9 * max(1.0, X[-1]):
+            per.setdefault(k, []).append(x)
+    if per:
+        rep = np.ones(N, int); newL = []
+        for k in range(N):
+            pts = [X[k]] + per.get(k, []) + [X[k + 1]]
+            rep[k] = len(pts) - 1
+            newL += list(np.diff(pts))
+        idx = np.repeat(np.arange(N), rep)
+        tube.A = np.asarray(tube.A, float)[idx]
+        tube.L = np.asarray(newL, float)
+        if tube.wall is not None:
+            tube.wall = tuple(np.broadcast_to(np.asarray(v, float), (N,))[idx] if np.ndim(v) else v for v in tube.wall)
+        if getattr(tube, "rloss", None) is not None and np.ndim(tube.rloss):
+            tube.rloss = np.asarray(tube.rloss)[idx]
+    X = np.r_[0.0, np.cumsum(tube.L)]
+    return {x: int(np.argmin(np.abs(X - x))) for x in cuts}
 
 
 def _cut_tube(T, cuts, asp_x):
-    """A copy of T's tube with each cut's span lumped out (its sections left as slivers 1e-7 cm long) and a
+    """A copy of T's tube with each cut's span lumped out (its slices left as slivers 1e-7 cm long) and a
     zero-length series edge (a calculator Source) at each cut, and the breath noise's source at asp_x. A span that
     reaches the lips gives its slivers the cut's open width (the opening the sound leaves by). Returns the tube and,
-    per cut, the orifice's length, the span's areas and lengths, the areas before and after."""
+    per cut, the orifice's length, the span's areas and lengths, the areas before and after.
+    Cuts are placed by the template's 40 sections. On the 40-step tube a section is a slice; on a finer tube (the
+    smooth tube, STEP8_GRAIN; Da Boss 12-30) the slices are split where the cut's sections begin and end (T.sec_L,
+    the template's section lengths, set by _base_tract), so the span is the same stretch of tube, and its slices
+    carry the finer widths."""
     from prince_voice.onemouth import calc as K
     tube = copy.deepcopy(T.tube)
     if not cuts and asp_x is None:
         return tube, []
+    N0 = len(tube.A)
+    if N0 == 40:
+        lim = [(c.at, c.at + c.span) for c in cuts]
+    else:
+        sec = getattr(T, "sec_L", None)
+        if sec is None or len(sec) != 40:
+            raise ValueError("cuts on a finer tube need the template's 40 section lengths (T.sec_L)")
+        Xs = np.r_[0.0, np.cumsum(sec)]
+        Xs = Xs * (float(np.sum(tube.L)) / Xs[-1])                   # the sections as built (scale, length)
+        Xs[-1] = float(np.sum(tube.L))
+        kids0 = list(tube.kids)
+        where = _split_at(tube, [Xs[c.at] for c in cuts] + [Xs[c.at + c.span] for c in cuts])
+        tube.kids = kids0                                            # places along the tube: unchanged by a split
+        lim = [(where[float(Xs[c.at])], where[float(Xs[c.at + c.span])]) for c in cuts]
     A = np.asarray(tube.A, float).copy(); L0 = np.asarray(tube.L, float).copy(); L = L0.copy()
-    if len(A) != 40:
-        raise ValueError("cuts need the 40 template sections (grain None)")
+    N = len(A)
     info = []
-    for c in cuts:
-        a, b = c.at, c.at + c.span
+    for ci, c in enumerate(cuts):
+        a, b = lim[ci]
         wall = None
         if tube.wall is not None:
-            wall = np.stack([np.broadcast_to(np.asarray(v, float), (40,))[a:b] for v in tube.wall], 1)
+            wall = np.stack([np.broadcast_to(np.asarray(v, float), (N,))[a:b] for v in tube.wall], 1)
         info.append(dict(l=float(L0[a:b].sum()), A=A[a:b].copy(), Ls=L0[a:b].copy(), A_in=float(A[a - 1]), wall=wall,
-                         A_out=float(A[b]) if b < 40 else float(getattr(c, "open_area", None) or A[a - 1]),
-                         at=a, span=c.span))
+                         A_out=float(A[b]) if b < N else float(getattr(c, "open_area", None) or A[a - 1]),
+                         at=a, span=b - a))
         L[a:b] = 1e-7
-        if b == 40 and c.span:
+        if b == N and c.span:
             A[a:b] = info[-1]["A_out"]
     X0 = np.r_[0.0, np.cumsum(L0)]; X1 = np.r_[0.0, np.cumsum(L)]
     moved = (lambda x: x) if not cuts else (lambda x: float(np.interp(x, X0, X1)))
     tube.kids = [(moved(x), k) for x, k in tube.kids]
     tube.L = L; tube.A = A
     for i, c in enumerate(cuts):
-        tube.kids.append((float(X1[c.at]) + (0.5e-7 if c.span else 0.0), K.Source(name=f"J{i}")))
+        tube.kids.append((float(X1[lim[i][0]]) + (0.5e-7 if c.span else 0.0), K.Source(name=f"J{i}")))
     if asp_x is not None:
         tube.kids.append((moved(asp_x), K.Source(name="asp")))
     return tube, info
 
 
+PIECES_CHUNK = 512         # the wide tube: frequencies solved at a time (about 2.4 MB each on the smooth tube)
+
+
 def pieces(model, th, shape, f, cuts, asp_x=None, shunt=False):
     """The tube cut at `cuts` (sorted by place), solved at f: per piece its impedance matrix and what each end sends
     to the microphone per unit flow in (the other end shut); the breath source's open-end pressures and sound.
-    Returns dict(Z=[(F,2,2) or (F,1,1)], H=[(F,2) or (F,1)], z0=[(2,) or (1,)], info, asp)."""
+    Returns dict(Z=[(F,2,2) or (F,1,1)], H=[(F,2) or (F,1)], z0=[(2,) or (1,)], info, asp, T).
+    The wide tube (STEP8_WIDE_MODES > 1) keeps every slice's mode matrices at every frequency, so long grids are
+    solved PIECES_CHUNK frequencies at a time (each frequency on its own, the head's series sized for the whole grid:
+    the same numbers); T is then the first block's tract, for its frequency-free parts only, and Hwall (the walls'
+    sound per unit outward flow) is joined from the blocks. The plain tube: one solve, as before."""
+    from prince_voice.onemouth import identify as I
+    f = np.asarray(f, float)
+    if I.wide_modes() == 1 or len(f) <= PIECES_CHUNK:
+        return _pieces_once(model, th, shape, f, cuts, asp_x, shunt)
+    from prince_voice.onemouth import calc as K
+    K.HEAD_W_TOP[0] = 2 * np.pi * float(np.max(f))           # each block's head series sized as for the whole grid
+    try:
+        parts = [_pieces_once(model, th, shape, f[i:i + PIECES_CHUNK], cuts, asp_x, shunt)
+                 for i in range(0, len(f), PIECES_CHUNK)]
+    finally:
+        K.HEAD_W_TOP[0] = None
+    out = dict(Z=[np.concatenate([q["Z"][k] for q in parts]) for k in range(len(parts[0]["Z"]))],
+               H=[np.concatenate([q["H"][k] for q in parts]) for k in range(len(parts[0]["H"]))],
+               z0=parts[0]["z0"], info=parts[0]["info"], T=parts[0]["T"],
+               Hwall=None if parts[0]["Hwall"] is None else np.concatenate([q["Hwall"] for q in parts]))
+    if asp_x is not None:
+        out["asp"] = dict(ps=np.concatenate([q["asp"]["ps"] for q in parts]),
+                          H=np.concatenate([q["asp"]["H"] for q in parts]))
+    return out
+
+
+def _pieces_once(model, th, shape, f, cuts, asp_x=None, shunt=False):
     from prince_voice.onemouth import calc as K
     T0 = _base_tract(model, th, shape, f)
     tube, info = _cut_tube(T0, cuts, asp_x)
@@ -127,9 +205,10 @@ def pieces(model, th, shape, f, cuts, asp_x=None, shunt=False):
     ports = [(ga, T.glottis, float(max(A40[0], 1e-4)))]
     for i, c in enumerate(sorted(cuts, key=lambda c: c.at)):
         n1, n2 = net.e_n[cut_e[i]]
-        ports.append((n1, cut_e[i], float(max(A40[c.at - 1], 1e-4))))           # the piece behind: its far end
+        ports.append((n1, cut_e[i], float(max(info[i]["A_in"], 1e-4))))        # the piece behind: its far end
         ports.append((n2, cut_e[i], float(max(info[i]["A_out"], 1e-4))))           # the piece in front: its start
-    out = dict(Z=[], H=[], z0=[], info=info, T=T)
+    out = dict(Z=[], H=[], z0=[], info=info, T=T,
+               Hwall=T._heard({}, np.ones(len(w), complex)) if T.tube.radiating_walls else None)
     npc = len(cuts) + 1
     for k in range(npc):
         pa = ports[0] if k == 0 else ports[2 * k]
@@ -362,8 +441,7 @@ class SplitTube:
         self.fg = np.linspace(20.0, 24000.0, 3000) if fg is None else fg
         Pg = pieces(model, th, shape, self.fg, self.cuts, asp_x)
         self.H = [h for h in Pg["H"]]                  # the sound per unit flow into each end (the others shut)
-        Tg = Pg["T"]                                    # the walls' sound per unit outward flow (the mouth's walls heard)
-        self.Hwall = Tg._heard({}, np.ones(len(self.fg), complex)) if Tg.tube.radiating_walls else None
+        self.Hwall = Pg["Hwall"]                        # the walls' sound per unit outward flow (the mouth's walls heard)
         self.Hs = Pg["asp"]["H"] if asp else np.zeros(len(self.fg), complex)
         self.g = []
         for Z, H, z0 in zip(Pg["Z"], Pg["H"], Pg["z0"]):
@@ -933,7 +1011,7 @@ def run_split(M, ps_t, tubes, s_t, stiff, n, fs, zeta, dxu, dxp=None, sfac=None,
     Z0A = np.array([z[0] for z in z0]); Z0B = np.array([z[1] if len(z) > 1 else 0.0 for z in z0])
     cuts = tubes[0].cuts; info = tubes[0].info
     s_sz = None
-    nsec = np.array([c.span * sub for c in cuts] + [0], np.int64)[:max(ncut, 1)]
+    nsec = np.array([len(info[c]["Ls"]) * sub for c in range(len(cuts))] + [0], np.int64)[:max(ncut, 1)]
     Smax = max(1, int(nsec.max()))
     lsec = np.zeros((max(ncut, 1), Smax)); Asec = np.ones((max(ncut, 1), Smax, n))
     wall = np.zeros((max(ncut, 1), Smax, 3))

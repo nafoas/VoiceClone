@@ -451,12 +451,23 @@ def _cap_terms(area, a, nlim=20000):
 _HEADC = {}
 
 
+HEAD_W_TOP = [None]   # a grid solved in blocks (build_engine.pieces): the whole grid's top frequency (rad/s), so
+                      # each block's head series has as many exact terms as one solve of the whole grid would (the
+                      # same numbers); None: the grid's own top (as always)
+
+
+def _head_x_top(x, a):
+    """The top of ka the head's series is sized for: this grid's, or the whole grid's when solved in blocks."""
+    t = float(np.max(x))
+    return t if HEAD_W_TOP[0] is None else max(t, HEAD_W_TOP[0] / C * a)
+
+
 def _head_cached(fn):
     """The head's results depend only on (area, radius, angle, frequencies): kept, so a fit that moves only the
     widths inside the tube does not recompute them (the same numbers, read-only)."""
     def g(area, a, w, *args, **kw):
         w = np.asarray(w, float)
-        key = (fn.__name__, float(area), float(a), args, tuple(sorted(kw.items())), w.tobytes())
+        key = (fn.__name__, float(area), float(a), args, tuple(sorted(kw.items())), w.tobytes(), HEAD_W_TOP[0])
         r = _HEADC.get(key)
         if r is None:
             if len(_HEADC) > 512:
@@ -477,7 +488,7 @@ def sphere_cap_load(area, a, w, exact_all=False):
     once per cap (exact_all: every term exactly, for the check)."""
     x0, nmax, In, T1, T2 = _cap_terms(area, a)
     k = w / C; x = k * a
-    n0 = nmax if exact_all else int(min(nmax, np.max(x) + 50))
+    n0 = nmax if exact_all else int(min(nmax, _head_x_top(x, a) + 50))
     _, dr = _h2_logs(n0, x)
     zn = -1j * RHO * C / dr
     n = np.arange(n0 + 1)[:, None]
@@ -493,7 +504,7 @@ def sphere_far(area, a, w, theta_deg, nmax=None):
     same flow (-> 1 at low frequency; the e^{-jkr}/r of the path removed)."""
     x0, nm, In, _, _ = _cap_terms(area, a)
     k = w / C; x = k * a
-    nmax = int(min(nm, np.max(x) + 60)) if nmax is None else nmax
+    nmax = int(min(nm, _head_x_top(x, a) + 60)) if nmax is None else nmax
     logh, dr = _h2_logs(nmax, x)
     n = np.arange(nmax + 1)
     P = _legendre_all(nmax + 1, np.cos(np.radians(theta_deg)))[: nmax + 1]
