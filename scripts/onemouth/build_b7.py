@@ -368,18 +368,34 @@ def _joint_init(modes):
     os.environ["STEP8_WIDE_MODES"] = str(modes)
 
 
+_GF = {}
+
+
+def _sound_resid(st, K):
+    """One sound's misfit as a function of its numbers: the audit's Ceiling (8 regions with paths, a smooth source;
+    41 numbers), or with K finer width bumps (build_grain.GrainFit on all its middle frames; 41 + K numbers)."""
+    if not K:
+        C = _ceiling(st)
+        return lambda q: C.resid("D_all_curves", q)
+    if (st, K) not in _GF:
+        import build_grain as BG
+        _GF[(st, K)] = BG.GrainFit(st, K)
+    G = _GF[(st, K)]
+    return lambda q: G.resid(q, "all")
+
+
 def _joint_resid(task):
-    st, q = task
-    return _ceiling(st).resid("D_all_curves", np.asarray(q, float))
+    st, q, K = task
+    return _sound_resid(st, K)(np.asarray(q, float))
 
 
 def _joint_jac(task):
-    """One sound's rows of the Jacobian over its own 41 unknowns (the 8 shared first), forward differences as the
+    """One sound's rows of the Jacobian over its own unknowns (the 8 shared first), forward differences as the
     audit's fits (diff_step 1e-3, relative)."""
-    st, q, lo, hi = task
-    C = _ceiling(st)
+    st, q, lo, hi, K = task
+    f = _sound_resid(st, K)
     q = np.asarray(q, float)
-    r0 = C.resid("D_all_curves", q)
+    r0 = f(q)
     J = np.zeros((len(r0), len(q)))
     for j in range(len(q)):
         h = 1e-3 * max(1.0, abs(q[j]))
@@ -387,41 +403,45 @@ def _joint_jac(task):
         if qj[j] + h > hi[j]:
             h = -h
         qj[j] += h
-        J[:, j] = (C.resid("D_all_curves", qj) - r0) / h
+        J[:, j] = (f(qj) - r0) / h
     return J
 
 
 class Joint:
-    """The stacked misfit of every sound, the 8 shared numbers one set; each sound's 33 its own."""
+    """The stacked misfit of every sound, the 8 shared numbers one set; each sound's own block (33 numbers, or 33 + K
+    with K finer width bumps, `bumps` {sound: K})."""
 
-    def __init__(self, sts, pool):
+    def __init__(self, sts, pool, bumps=None):
         self.sts, self.pool = list(sts), pool
+        self.K = [int((bumps or {}).get(st, 0)) for st in self.sts]
         C0 = _ceiling(self.sts[0])
-        n, lo, hi = C0.layout("D_all_curves")
-        self.nb = n - 8
-        self.lo = np.r_[lo[:8], np.tile(lo[8:], len(self.sts))]
-        self.hi = np.r_[hi[:8], np.tile(hi[8:], len(self.sts))]
+        n, lo, hi = C0.layout("D_all_curves")                  # 41: the anatomy, the tube's 29, the source's 4
+        self.nbs = [n - 8 + k for k in self.K]
+        self.off = np.r_[8, 8 + np.cumsum(self.nbs)]
+        self.lo = np.concatenate([lo[:8]] + [np.r_[lo[8:], np.full(k, -3.0)] for k in self.K])
+        self.hi = np.concatenate([hi[:8]] + [np.r_[hi[8:], np.full(k, 3.0)] for k in self.K])
         self.rows = None
 
     def part(self, Q, i):
-        return np.r_[Q[:8], Q[8 + i * self.nb: 8 + (i + 1) * self.nb]]
+        return np.r_[Q[:8], Q[self.off[i]:self.off[i + 1]]]
 
     def resid(self, Q):
-        rs = self.pool.map(_joint_resid, [(st, self.part(Q, i)) for i, st in enumerate(self.sts)], chunksize=1)
+        rs = self.pool.map(_joint_resid, [(st, self.part(Q, i), self.K[i]) for i, st in enumerate(self.sts)],
+                           chunksize=1)
         self.rows = [len(r) for r in rs]
         return np.concatenate(rs)
 
     def jac(self, Q):
         lo_i = [self.part(self.lo, i) for i in range(len(self.sts))]
         hi_i = [self.part(self.hi, i) for i in range(len(self.sts))]
-        Js = self.pool.map(_joint_jac, [(st, self.part(Q, i), lo_i[i], hi_i[i]) for i, st in enumerate(self.sts)],
-                           chunksize=1)
+        Js = self.pool.map(_joint_jac, [(st, self.part(Q, i), lo_i[i], hi_i[i], self.K[i])
+                                        for i, st in enumerate(self.sts)], chunksize=1)
         J = np.zeros((sum(j.shape[0] for j in Js), len(Q)))
         r = 0
         for i, Ji in enumerate(Js):
             m = Ji.shape[0]
             J[r:r + m, :8] = Ji[:, :8]
-            J[r:r + m, 8 + i * self.nb: 8 + (i + 1) * self.nb] = Ji[:, 8:]
+            J[r:r + m, self.off[i]:self.off[i + 1]] = Ji[:, 8:]
             r += m
         return J
 
@@ -430,8 +450,9 @@ JOINT_FROM = (("smooth C2", "_wide12_g4"), ("smooth carried", "_wide12_g4_carrie
               ("old tube's C2", ""))
 
 
-def _joint_candidates(st):
-    """Every fit there is of one sound at mouth 35's anatomy (curves, a smooth source): (label, its 41 numbers)."""
+def _joint_candidates(st, K=0):
+    """Every fit there is of one sound at mouth 35's anatomy (curves, a smooth source): (label, its 41 + K numbers;
+    a fit without bumps gets its K bumps at zero, which is the same fit)."""
     import json
     import step8_engine_audit as A
     out = []
@@ -440,25 +461,30 @@ def _joint_candidates(st):
         if p.exists():
             run = json.loads(p.read_text())["runs"].get("curves_smooth_source")
             if run is not None:
-                out.append((lab, np.asarray(run["q"], float)[:41]))
+                out.append((lab, np.r_[np.asarray(run["q"], float)[:41], np.zeros(K)]))
     g = A.OUT / "build_grain_ee.json"
     if g.exists():
-        d = json.loads(g.read_text()).get("final", {}).get(st)
-        if d is not None and d.get("K") == 0:
-            out.append(("the ee grain test's final fit", np.asarray(d["q"], float)[:41]))
+        d = json.loads(g.read_text())
+        f = d.get("final", {}).get(st)
+        if f is not None and int(f.get("K", -1)) == K:
+            out.append((f"the ee grain test's final fit ({K} bumps, all frames)", np.asarray(f["q"], float)))
+        r = d.get("sounds", {}).get(st, {}).get("grains", {}).get(str(K))
+        if r is not None:
+            out.append((f"the ee grain test's fitting-half fit ({K} bumps)", np.asarray(r["q"], float)))
     return out
 
 
 def _joint_score(task):
-    st, q = task
-    r = _ceiling(st).resid("D_all_curves", np.asarray(q, float))
+    st, q, K = task
+    r = _sound_resid(st, K)(np.asarray(q, float))
     return float(r @ r)
 
 
-def joint(modes="12", workers=4, max_nfev=60, sts=None, tag=""):
+def joint(modes="12", workers=4, max_nfev=60, sts=None, tag="", bumps=""):
     """Every voiced sound on one anatomy (B7). Starts: mouth 35's eight shared numbers; each sound's tube and source
     from whichever of its fits at mouth 35's anatomy fits it best on this tube (its own block), else the template's
-    still shape. The tube is the environment's (the game's: the smooth wide tube); its file is named for it."""
+    still shape. The tube is the environment's (the game's: the smooth wide tube); its file is named for it.
+    bumps: "8:16,11:16,..." the sounds given K finer width bumps (build_grain), held through each sound."""
     import json
     import pickle
     from scipy.optimize import least_squares
@@ -472,22 +498,24 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag=""):
     out_p = A.OUT / f"build_b7_joint{'' if g is None else f'_g{g}'}{tag}.json"
     ctx = mp.get_context("spawn")
     with ctx.Pool(int(workers), initializer=_joint_init, initargs=(modes,)) as pool:
-        JF = Joint(JOINT_STS if not sts else sts.split(","), pool)
+        bmp = {k: int(v) for k, v in (x.split(":") for x in bumps.split(",") if x)} if bumps else {}
+        JF = Joint(JOINT_STS if not sts else sts.split(","), pool, bmp)
         Q0 = [np.asarray(c["z"][:8], float)]
         starts, own8 = {}, []
-        for st in JF.sts:
-            cands = _joint_candidates(st)
+        for i_st, st in enumerate(JF.sts):
+            K = JF.K[i_st]
+            cands = _joint_candidates(st, K)
             blk = None
             if cands:
-                sc_ = pool.map(_joint_score, [(st, q) for _, q in cands], chunksize=1)
+                sc_ = pool.map(_joint_score, [(st, q, K) for _, q in cands], chunksize=1)
                 i = int(np.argmin(sc_))
-                blk = cands[i][1][8:8 + JF.nb]; own8.append(cands[i][1][:8])
+                blk = cands[i][1][8:]; own8.append(cands[i][1][:8])
                 starts[st] = f"{cands[i][0]} ({sc_[i]:.1f}; " + ", ".join(f"{l} {v:.1f}" for (l, _), v in
                                                                           zip(cands, sc_)) + ")"
             if blk is None:
                 C = _ceiling(st)
                 n, lo, hi = C.layout("D_all_curves")
-                blk = np.r_[C.T.x0, np.zeros(20), np.zeros(4)]; starts[st] = "the template, still"
+                blk = np.r_[C.T.x0, np.zeros(20), np.zeros(4), np.zeros(K)]; starts[st] = "the template, still"
             lg(f"b7 joint: {st} starts from {starts[st]}")
             Q0.append(blk)
         Q0 = np.clip(np.concatenate(Q0), JF.lo + 1e-9, JF.hi - 1e-9)
@@ -520,7 +548,8 @@ def joint(modes="12", workers=4, max_nfev=60, sts=None, tag=""):
     for st, m in zip(JF.sts, JF.rows):
         rr = r[k:k + m]; k += m
         per[st] = dict(chi2=round(float(rr @ rr), 1), n=m, bound=round(float(bound(m)), 1))
-    out = dict(modes=modes, grain=g, chi2=float(r @ r), n=len(r), bound_total=float(bound(len(r))), per=per,
+    out = dict(modes=modes, grain=g, bumps=dict(zip(JF.sts, JF.K)), blocks=JF.off.tolist(), chi2=float(r @ r),
+               n=len(r), bound_total=float(bound(len(r))), per=per,
                shared=dict(zip(["scale", "length", "wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V", "mic_tilt"],
                                map(float, res.x[:8]))),
                size_vs_m35=float(np.exp(res.x[0] - c["z"][0])), q=res.x.tolist(), nfev=int(res.nfev),
@@ -640,6 +669,8 @@ def d7(modes="12", workers=4, maxfev=40, nfev=12, tag=""):
     J = json.loads((A.OUT / f"build_b7_joint{gtag}{tag}.json").read_text())
     if J.get("grain") != I.engine_grain() or int(J.get("modes", 0)) != modes:
         raise ValueError("the joint fit was made on another tube")
+    if any(J.get("bumps", {}).values()):
+        raise NotImplementedError("D7 takes each sound's 8 regions; a joint with finer bumps needs its 40 widths")
     Q = np.asarray(J["q"], float); sts = list(J["per"])
     nb = (len(Q) - 8) // len(sts)
     nds = {st: need_from_joint(st, np.r_[Q[:8], Q[8 + i * nb: 8 + (i + 1) * nb]]) for i, st in enumerate(sts)}
