@@ -704,4 +704,9 @@ within its 60 steps (an unsettled size is an upper bound).
   the game's own shape, 2-3 (the engine audit: 2 of 8).
 - The ũ, the ɐ˞, iː 8 and iː 17 still fail.
 - The best shape is not cover08.
+- *Restarted (12-30, 15:42 UTC; the seal above unchanged).* The first run scored the nː, the n and the ɐ˞
+  silent at every shape. Their starting settings were the engine audit's, fitted on folds a quarter the size, or a
+  default. Neither voices at the game's fold size, and the fallback tried only 8 spread settings. Now a silent
+  sound first tries the other sounds' settings, then 32 spread ones. The nː at the first shape: silent → 0.5 (its
+  bound 14).
 

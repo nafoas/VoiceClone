@@ -679,7 +679,8 @@ def _d7_job(task):
     """One sound's push, gap and damping fitted (the fold shape and size given), a level and a tilt free."""
     from scipy.optimize import least_squares
     import step8_refine_move as RM
-    st, nd, shape, F0, start, modes, nfev = task
+    st, nd, shape, F0, start, modes, nfev = task[:7]
+    others = task[7] if len(task) > 7 else []       # the other sounds' settings, tried when this one is silent
     os.environ["STEP8_WIDE_MODES"] = str(modes)
     _set_shape(shape)
     lo, hi = RM.fold_range_climb()
@@ -700,14 +701,17 @@ def _d7_job(task):
         return (La + Am @ c - y) / sg
     q0 = np.clip(np.asarray(start, float), lo + 1e-6, hi - 1e-6) * sc
     z0 = resid(q0)
-    if silent[0]:                 # the start does not voice: the first of a few spread settings that does
-        from scipy.stats import qmc
+    if silent[0]:                 # the start does not voice: the best voicing one of the other sounds' settings,
+        from scipy.stats import qmc   # then of 32 spread over the ranges (12-30: 8 alone left sounds silent by luck)
         best = None
-        for uu in qmc.Sobol(3, scramble=True, seed=7).random(8):
-            qq = (lo + uu * (hi - lo)) * sc
+        tries = [np.clip(np.asarray(o, float), lo + 1e-6, hi - 1e-6) * sc for o in others]
+        tries += [(lo + uu * (hi - lo)) * sc for uu in qmc.Sobol(3, scramble=True, seed=7).random(32)]
+        for k, qq in enumerate(tries):
             zz = resid(qq)
             if not np.all(zz == 30.0) and (best is None or zz @ zz < best[0]):
                 best = (float(zz @ zz), qq)
+            if best is not None and k >= len(others) - 1 and k >= 7:
+                break                 # voiced: past the others' settings and 8 spread ones, keep the best so far
         if best is not None:
             q0 = best[1]
     r = least_squares(resid, q0, bounds=(lo * sc, hi * sc), diff_step=0.03, max_nfev=int(nfev), method="trf")
@@ -756,7 +760,8 @@ def d7(modes="12", workers=4, maxfev=40, nfev=12, tag=""):
                          ratio=round(float(np.exp(v[3])), 4))
             if shape != COVER08:
                 E.fold_shape(**shape)                     # built once, here, before the workers use it
-            res = pool.map(_d7_job, [(st, nds[st], shape, float(v[4]), warm[st], modes, nfev) for st in sts], chunksize=1)
+            res = pool.map(_d7_job, [(st, nds[st], shape, float(v[4]), warm[st], modes, nfev,
+                                      [warm[o] for o in sts if o != st]) for st in sts], chunksize=1)
             tot = 0.0; per = {}
             for st, chi2, F, sil in res:
                 per[st] = dict(chi2=round(chi2, 1), F=[float(v[4])] + F, silent=sil)
