@@ -661,12 +661,15 @@ def _flow(st, nd, F):
             th.shapes[snd.shape] = dict(c=np.asarray(nd["c40"], float), velum=max(float(nd["x9"][8]), 0.0))
         else:
             th = S.Sound.with_x(snd, np.asarray(nd["x9"], float))
-        _KC.clear()
-        _KC[key] = (cl, snd, S.kernels(cl.model, th, snd.shape, 88200.0))
-    cl, snd, kern = _KC[key]
-    fr = snd.frames[nd["frame"]]
+        if len(_KC) >= 16:
+            _KC.clear()
+        # kept per sound (the tubes are the joint's, fixed): the frame, its stiffness, the tube's kernels
+        _KC[key] = (snd.frames[nd["frame"]], float(S.stiff_start(cl.model, st)[nd["frame"]]),
+                    S.kernels(cl.model, th, snd.shape, 88200.0))
+        del cl, snd
+    fr, stiff0, kern = _KC[key]
     M = S.scaled_folds(float(np.exp(F[0])))
-    stiff = S.stiff_start(cl.model, st)[nd["frame"]] * float(np.exp(F[0])) ** 2
+    stiff = stiff0 * float(np.exp(F[0])) ** 2
     r = S.frame_flow(M, kern, S.PS0 * float(np.exp(F[1])), stiff, float(np.exp(F[3])), float(F[2]), None,
                      float(fr["f0"]), int(fr["k"].max()), 88200.0)
     return None if r is None else r["La"][np.asarray(nd["k"]) - 1]

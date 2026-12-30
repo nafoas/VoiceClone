@@ -687,3 +687,21 @@ within its 60 steps (an unsettled size is an upper bound).
   at each size.
 - At its best size one anatomy fails his clip, and iː 8, 14 and 17 fail, as sealed.
 
+**Next in B7: the real folds on the one-anatomy tubes (D7)** (`build_b7.py d7`; `build_b7_d7_g4_ee16.json`).
+- The question: can the folds make the source each sound's tube needs at its middle frame, as the engine audit
+  (D) asked, now with the fold shape free (B2)?
+- The tubes and the needed sources are the one-anatomy fit's (×0.99, the best of the profile). The ee's tubes carry
+  their 16 bumps (D7 checked to build the same tube as the fit, to 1e-13 dB).
+- One fold shape and fold size for every sound: medial thickness, cover depth, the underside's slope and the
+  body/cover stiffness ratio, found by Nelder-Mead from the game's own (r5 cover08), up to 80 shapes. At each shape,
+  every sound's push, gap and damping are fitted, with a level and a mic tilt free.
+- Each sound is scored on its middle frame against that frame's bound (14-45 by sound).
+- Built for it: the folds' kernels on the wide tube are solved in frequency blocks (exactly the same numbers; 5.8 GB
+  → 2.2 GB a sound, so four run at once); each worker keeps every sound's kernels.
+
+*Sealed before it runs (12-30, 15:08 UTC):*
+- With the shape free, the folds make the source for 4-6 of the 11 voiced sounds within their frame's bound. With
+  the game's own shape, 2-3 (the engine audit: 2 of 8).
+- The ũ, the ɐ˞, iː 8 and iː 17 still fail.
+- The best shape is not cover08.
+
