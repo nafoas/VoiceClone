@@ -578,7 +578,21 @@ Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only
   values with 55 unknowns): the widths are not what these sounds lack.
 - The 8-region starts: for iː 8 and iː 17 the old tube's C2 fit, refitted on the smooth wide tube, fitted their
   fitting halves best; for iː 14 the carried fit; for iː 11 the smooth C2.
-- Next: each ee refitted with 16 bumps on all its middle frames, against its bound (running).
+- **Each ee refitted with 16 bumps on all its middle frames** (from its fitting-half fit; 12-30, 04:34 UTC):
+
+| Sound | Old tube's C2 | 40 steps' wide C2 | Smooth, 8 regions (earlier) | **Smooth, 16 bumps** | Bound | Sealed | Verdict |
+|---|---|---|---|---|---|---|---|
+| iː 8 | 563.9 | 798.6 | (lost in the restart) | **488.7** | 377 | improves, fails | as sealed |
+| iː 11 | 67.6 | 64.0 | 68.7 | **50.6** | 122 | passes | as sealed |
+| iː 14 | 289.3 | 473.8 | 566.4 (carried) | **352.4** | 271 | passes | **fails: the seal was wrong** |
+| iː 17 | 676.8 | 715.9 | 644.9 (carried) | **511.8** | 428 | improves, fails | as sealed |
+
+  - Three of his four ee's still cannot be made one at a time, even with finer widths, on the right tube.
+  - These are the best fits of the ee's on the smooth wide tube so far. But the gain over the earlier fits mixes two
+    things: the finer widths and a better start (the old tube's fit refitted on the new tube). The held-back test is
+    the like-for-like comparison of the widths, and it gave them 36, 15 and 41 on iː 8, 14 and 17.
+  - Where the misfit sits: iː 8, still around its 2.8-3.1 kHz dip and peak (2.5-3.5 kHz: 183 of 489; as sealed, the
+    widths do not make it); iː 14 and iː 17, above 4 kHz (4-9 kHz: 249 of 352 and 254 of 512).
 
 **Next in B7: every voiced sound on one anatomy, his size free** (`build_b7.py joint`;
 `analysis/onemouth/build_b7_joint_g4_ee16.json`). This is the test the C2 rounds left open.
