@@ -555,3 +555,28 @@ Step 7.3's rule, that the clip's own held-back cycles choose the grain, was only
 - At that grain, on all middle frames on the smooth wide tube: iː 11 still passes; iː 14 passes (below 271);
   iː 8 and iː 17 improve but still fail (above 377 and 428). iː 8's narrow dip at 2.8 kHz is not a width's work.
 
+**Finer widths for the ee's: the held-back cycles' choice (12-30, 04:11 UTC).** On the smooth wide tube.
+
+| Sound | Frames (fit / held) | Values (fit / held) | 8 regions | + 12 bumps | + 16 bumps | + 24 bumps |
+|---|---|---|---|---|---|---|
+| iː 8 | 7 / 7 | 147 / 156 | 282.8 / 367.0 | 246.8 / 338.7 | 238.7 / 331.2 | 245.4 / 335.4 |
+| iː 11 | 3 / 2 | 51 / 32 | 17.2 / 60.9 | 10.1 / 66.2 | 9.8 / 66.6 | 10.5 / 63.7 |
+| iː 14 | 5 / 5 | 107 / 103 | 273.2 / 304.6 | 243.0 / 290.3 | 243.5 / 289.8 | 248.3 / 286.7 |
+| iː 17 | 9 / 9 | 175 / 174 | 286.3 / 325.3 | 270.6 / 300.1 | 248.2 / 284.3 | 244.7 / 282.4 |
+| **Sum** | | 480 / 465 | 859.5 / **1057.8** | 770.5 / **995.3** | 740.2 / **971.9** | 748.9 / **968.2** |
+
+(Each cell: fitting half / held back. Unknowns: 39, 51, 55, 63.)
+
+- **Kept: 8 regions + 16 bumps.** 12 bumps beat 8 regions by 62.5 on the held-back halves (short of 80); 16 beat it
+  by 85.9; 24 beats 16 by only 3.7. As sealed ("12 or 16 bumps").
+- **It is a narrow call.** 16 clears the margin by 6. The fits are not fully settled: 24 bumps fit the fitting half
+  worse than 16 on three of the four ee's, though they hold 16 exactly. The margin, 80, was set for about 1041
+  held-back values (the whole clip); for these 465 the chance spread is about two thirds as large, and by that
+  measure 12 bumps would also pass. The ranking (8 < 12 < 16 ≈ 24) is clear; where exactly to stop is not.
+- **The finer widths help three ee's a little** (iː 8 by 36, iː 14 by 15, iː 17 by 41 on the held-back halves) and
+  not the smallest one (iː 11, 2 held-back frames). The fitting halves stay far above their values (iː 14: 243 on 107
+  values with 55 unknowns): the widths are not what these sounds lack.
+- The 8-region starts: for iː 8 and iː 17 the old tube's C2 fit, refitted on the smooth wide tube, fitted their
+  fitting halves best; for iː 14 the carried fit; for iː 11 the smooth C2.
+- Next: each ee refitted with 16 bumps on all its middle frames, against its bound (running).
+
