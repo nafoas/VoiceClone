@@ -783,5 +783,183 @@ def d7(modes="12", workers=4, maxfev=40, nfev=12, tag=""):
     return json.loads(out_p.read_text())["best"]
 
 
+# ---------------------------------------------------------------- E: his hiss on the one anatomy
+HISS7 = {"ɕ": "9_ɕ", "ɕ first third": "9_ɕ", "ɕ middle third": "9_ɕ", "ɕ last third": "9_ɕ", "p": "5_m",
+         "t1": "2_n", "t2": "2_n"}
+
+
+class Hiss7:
+    """One hiss window on a given anatomy (the joint fit's shared numbers): its tube's shape free (8 widths and the
+    velum, as every sound's), the source's place, its spectrum (the engine's low-pass rule, its corner free; or a
+    jet's broad peak, peak and width free; both are in the engine, noise_signal), the narrowing's kinetic loss (the
+    new engine's: a resistance rho U (1/Amin^2 - 1/Ain^2) at the entry of the narrowest place behind the source, the
+    flow U free; build_checks.b3_noise checked the engine's hiss against exactly this, to 0.3 dB), and the level.
+    grain "step6": Step 6.5's third-octave bands and bars (the audit's and B3's, like for like); "fine": the fine
+    bands (step6_hiss_fine.json), the bars widened by the recording chain's share (step6_hiss_fine_chain.json)."""
+
+    def __init__(self, anat, win, grain="fine", kind="jet", kinetic=True, ppb=None):
+        import json
+        import step8_rungs as R
+        import step8_engine_audit as A
+        from step7_game_lf import SH
+        self.win, self.grain, self.kind, self.kinetic = win, grain, kind, kinetic
+        self.shape = HISS7[win]
+        cl = R.Climber("his", ["6"])
+        self.model = cl.model
+        self.th = cl.th.copy()
+        for k, v in zip(SH, anat):
+            self.th.shared[k] = float(v)
+        if grain == "fine":
+            d = json.loads((A.OUT / "step6_hiss_fine.json").read_text())["windows"][win]["rows"]
+            wid = json.loads((A.OUT / "step6_hiss_fine_chain.json").read_text())["widened"][win]
+            keep = [j for j, r in enumerate(d) if r["level_db"] is not None]
+            self.y = np.array([d[j]["level_db"] for j in keep]); self.sig = np.array([wid[j] for j in keep])
+            self.bands = [tuple(d[j]["band"]) for j in keep]
+            ppb = ppb or 8
+        else:
+            dd = json.loads((A.OUT / "step6_shape.json").read_text())["hiss"]
+            rows = dd[win]
+            keep = [j for j, r in enumerate(rows) if j > 0 and r["level_db"] is not None]
+            self.y = np.array([rows[j]["level_db"] for j in keep]); self.sig = np.array([rows[j]["errbar_db"] for j in keep])
+            self.bands = [tuple(dd["bands_Hz"][j]) for j in keep]
+            ppb = ppb or 24
+        self.ppb = ppb
+        self.f = np.concatenate([np.geomspace(a, b, ppb, endpoint=False) for a, b in self.bands])
+        self.x0 = np.r_[np.zeros(8), float(self.model.T[self.shape][0]["velum"])]
+        g = self.th.shared
+        fr, _ = self.model.T[self.shape]
+        self.total = float(np.sum(fr["lengths"])) * float(np.exp(g["scale"])) * float(np.exp(g.get("length", 0.0)))
+        self.lo, self.hi = self.bounds()
+
+    def bounds(self):
+        import step8_folds as S
+        src_lo = [2.5] if self.kind == "lowpass" else [np.log10(800.0), np.log10(0.3)]
+        src_hi = [4.6] if self.kind == "lowpass" else [np.log10(15000.0), np.log10(10.0)]
+        lo = np.r_[0.02, S.X_LO, src_lo, [np.log(5.0)] if self.kinetic else []]
+        hi = np.r_[0.999, S.X_HI, src_hi, [np.log(500.0)] if self.kinetic else []]
+        return lo, hi
+
+    def levels(self, q):
+        import copy
+        import build_engine as E
+        import build_checks as BC
+        from prince_voice.onemouth import identify as I, calc as K
+        pos, x9 = float(q[0]), np.asarray(q[1:10], float)
+        thx = self.th.copy(); thx.shapes = dict(self.th.shapes)
+        thx.shapes[self.shape] = dict(c=x9[:8], velum=max(float(x9[8]), 0.0))
+        T0 = E._base_tract(self.model, thx, self.shape, self.f)
+        tube = copy.deepcopy(T0.tube)
+        xs = float(pos) * float(np.sum(tube.L))
+        tube.kids.append((xs, K.Source(name="fric")))
+        R = 0.0
+        if self.kinetic:
+            # the narrowing as the engine cuts it (build_engine.Cut(at, 1), its hiss at the cut's exit): the template
+            # section just behind the source; Amin its narrowest slice, A_in the slice just before it
+            A_ = np.asarray(tube.A, float); X = np.r_[0.0, np.cumsum(tube.L)]
+            SE = np.r_[0.0, np.cumsum(T0.sec_L)] * (X[-1] / float(np.sum(T0.sec_L)))
+            mid = 0.5 * (X[:-1] + X[1:])
+            sec = int(np.clip(np.searchsorted(SE, xs - 1e-9, side="right") - 1, 1, len(T0.sec_L) - 1))
+            inside = np.nonzero((mid >= SE[sec]) & (mid < SE[sec + 1]))[0]
+            first = int(inside[0])
+            Amin, Ain = float(A_[inside].min()), float(A_[max(first - 1, 0)])
+            U = float(np.exp(q[-1]))
+            R = K.RHO * U * max(1.0 / Amin ** 2 - 1.0 / Ain ** 2, 0.0)
+            self.narrowing = dict(section=sec, slices=[int(inside[0]), int(inside[-1])], A_min=Amin, A_in=Ain)
+            if R > 0:
+                tube.kids.append((float(X[first]), K.Source(name="kinetic")))
+        tube.kids.sort(key=lambda k: k[0])
+        T = K.Tract(tube, self.f, sub=T0.sub, Zg=None, mode=T0.mode, losses=T0.losses, head=T0.head).build()
+        if R > 0:
+            e = T.net.sources["kinetic"]
+            a, b, c, d = T.net.e_K[e]
+            T.net.e_K[e] = (a, b + R, c, d)
+        corner = 10 ** q[10] if self.kind == "lowpass" else None
+        H = T.noise("fric", corner=corner)["H"]
+        P = np.abs(H) ** 2 * 10 ** (I.mic_db(self.f, self.th.shared["mic_tilt"]) / 10)
+        if self.kind == "jet":
+            P = P * BC.jet_spectrum(self.f, 10 ** q[10], 10 ** q[11]) ** 2
+        return 10 * np.log10(P.reshape(len(self.bands), self.ppb).mean(1) + 1e-300), R
+
+    def resid(self, q):
+        p, _ = self.levels(q)
+        w = 1 / self.sig ** 2
+        g = float(np.sum(w * (self.y - p)) / np.sum(w))
+        return (p + g - self.y) / self.sig
+
+    def fit(self, q0, free_shape, nfev=200):
+        from scipy.optimize import least_squares
+        q0 = np.clip(np.asarray(q0, float), self.lo + 1e-9, self.hi - 1e-9)
+        fixed = q0.copy()
+        idx = np.arange(len(q0)) if free_shape else np.r_[0, np.arange(10, len(q0))]
+
+        def r_(v):
+            q = fixed.copy(); q[idx] = v
+            return self.resid(q)
+        r = least_squares(r_, q0[idx], bounds=(self.lo[idx], self.hi[idx]), diff_step=1e-3, x_scale=0.1,
+                          max_nfev=nfev, method="trf")
+        q = fixed.copy(); q[idx] = r.x
+        z = self.resid(q)
+        R = float(self.levels(q)[1])
+        return dict(chi2=float(z @ z), q=q.tolist(), resid=np.round(z, 2).tolist(), nfev=int(r.nfev),
+                    place_cm_from_folds=float(q[0] * self.total), resistance=R,
+                    narrowing=dict(getattr(self, "narrowing", {})), unknowns=int(len(idx) + 1))
+
+
+def _hiss7_job(task):
+    """One window, grain and source kind: the template shape (place, source, flow) from a few starts, then the shape
+    free from the best three."""
+    anat, win, grain, kind, kinetic, modes, grain_env = task
+    os.environ["STEP8_WIDE_MODES"] = str(modes)
+    os.environ["STEP8_GRAIN"] = grain_env
+    from step7_game_lf import bound
+    H = Hiss7(anat, win, grain, kind, kinetic)
+    t0 = time.time()
+    src0 = [[3.3], [3.8], [4.3]] if kind == "lowpass" else [[np.log10(2500.0), 0.0], [np.log10(4000.0), 0.0],
+                                                             [np.log10(7000.0), 0.0], [np.log10(4000.0), 0.5],
+                                                             [np.log10(7000.0), 0.5]]
+    held = []
+    for pos in (0.5, 0.7, 0.85, 0.95):
+        for sp in src0:
+            q0 = np.r_[pos, H.x0, sp, [np.log(60.0)] if kinetic else []]
+            held.append(H.fit(q0, False, nfev=60))
+    held.sort(key=lambda r: r["chi2"])
+    free = [H.fit(h["q"], True, nfev=150) for h in held[:3]]
+    best = min(free, key=lambda r: r["chi2"])
+    n = len(H.y)
+    return dict(win=win, grain=grain, kind=kind, kinetic=kinetic, n=n, bound=float(bound(n)), shape=H.shape,
+                template_shape=held[0], shape_free=best, shape_free_all=[r["chi2"] for r in free],
+                his=H.y.tolist(), bars=H.sig.tolist(), bands=[list(b) for b in H.bands], seconds=round(time.time() - t0))
+
+
+def hiss7(modes="12", workers=4, tag="_ee16", grains="fine,step6", kinds="jet,lowpass", kinetic="1", wins=None):
+    """B7's E: his hiss windows on the one anatomy (the joint fit's shared numbers), each window's shape free."""
+    import json
+    import multiprocessing as mp
+    import step8_engine_audit as A
+    from prince_voice.onemouth import identify as I
+    modes = int(modes); t0 = time.time()
+    gtag = "" if I.engine_grain() is None else f"_g{I.engine_grain()}"
+    J = json.loads((A.OUT / f"build_b7_joint{gtag}{tag}.json").read_text())
+    if J.get("grain") != I.engine_grain() or int(J.get("modes", 0)) != modes:
+        raise ValueError("the joint fit was made on another tube")
+    anat = list(map(float, J["q"][:8]))
+    wins = list(HISS7) if wins is None else wins.split(",")
+    tasks = [(anat, w, g, k, kinetic == "1", modes, os.environ.get("STEP8_GRAIN", "none"))
+             for g in grains.split(",") for k in kinds.split(",") for w in wins]
+    out_p = A.OUT / f"build_b7_hiss{gtag}{tag}.json"
+    out = dict(note=Hiss7.__doc__, anatomy=anat, size_vs_m35=J.get("size_vs_m35"), grain=I.engine_grain(),
+               modes=modes, runs=[])
+    with mp.get_context("spawn").Pool(int(workers)) as pool:
+        for r in pool.imap_unordered(_hiss7_job, tasks):
+            out["runs"].append(r)
+            lg(f"b7 hiss: {r['win']} ({r['grain']}, {r['kind']}): template shape {r['template_shape']['chi2']:.1f}, "
+               f"shape free {r['shape_free']['chi2']:.1f} / {r['n']} bands (bound {r['bound']:.0f}; "
+               f"{r['shape_free']['unknowns']} unknowns); source {r['shape_free']['place_cm_from_folds']:.2f} cm, "
+               f"resistance {r['shape_free']['resistance']:.0f}; {r['seconds']} s")
+            out["seconds"] = round(time.time() - t0)
+            out_p.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=float))
+    return out
+
+
 if __name__ == "__main__":
     globals()[sys.argv[1]](*sys.argv[2:])

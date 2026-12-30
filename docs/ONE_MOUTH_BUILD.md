@@ -710,3 +710,40 @@ within its 60 steps (an unsettled size is an upper bound).
   sound first tries the other sounds' settings, then 32 spread ones. The nː at the first shape: silent → 0.5 (its
   bound 14).
 
+**Next in B7: his hiss on the one anatomy (E)** (`build_b7.py hiss7`; `build_b7_hiss_g4_ee16.json`).
+- *First, his hiss measured finer* (`step6_hiss_fine.py`; `step6_hiss_fine.json`). With each window's shape free,
+  Step 6.5's 12 third-octave bands are about as many values as the fit has unknowns, so a fit to them can hardly
+  fail. The method is to measure the clip at the finest grain it supports.
+  - The estimate: multitaper over each window's own samples (7 tapers, NW 4), in 1/12-octave bands from 0.8 to
+    15.5 kHz, merged where the record is too short to resolve them (each band two resolution cells or wider); the
+    pause's background subtracted; error bars jackknifed over the tapers, never below the band's time-bandwidth
+    limit.
+  - Bands kept: the ɕ 38, each third of it 21, the p 18, the t's 27 and 29 (Step 6.5: 12 each).
+  - Checked: summed onto Step 6.5's bands it gives Step 6.5's levels back (one offset free): the ɕ chi2 3.9 on 11,
+    the t's 2.3 and 3.8, the thirds and the p 7-16.
+- *The recording chain's share at those bands* (`step6_hiss_fine_chain.json`, as Step 8a's for the harmonics).
+  - The engine-made fake, with noise bursts in his hiss windows (his fine spectrum, envelope and level), through a
+    room 15 dB below and AAC 64k and 96k (two channels), 8 seeds. The share is the bias and spread of the chain's
+    reading against the clean one, each window's level offset removed.
+  - His encoder cut at 15.5 kHz, between those two (64k cuts at 12.46 kHz). Above 0.95 × 12.46 kHz only the 96k is
+    his chain.
+  - Shares: the p and the t's 0.4-2.3 dB; the ɕ median 2-3 dB. The ɕ's 0.8-1.4 kHz bands get 5-13 dB: the
+    preceding iː's reverb and the codec's leakage, into its weakest bands.
+- *The fits.*
+  - Each window on the one anatomy (the joint fit's, ×0.99), its shape free (8 widths and the velum).
+  - Free with it: the source's place, its spectrum (the engine's low-pass rule, or a jet's broad peak), the level,
+    and the new engine's kinetic loss. The loss is a resistance ρU(1/A²min − 1/A²in) at the narrowing just behind
+    the source (the template section ending there, as the engine cuts it), the flow free.
+  - Both grains: Step 6.5's bands (like for like) and the fine bands with the widened bars.
+  - Checked: set up as B3 (mouth 35, template shape, no kinetic loss, the old tube), it gives B3's numbers back
+    exactly (the ɕ 175.48, the p 144.84, the t's 186.72 and 310.98).
+
+*Sealed before it runs (12-30, 16:16 UTC). Bounds: Step 6.5's bands 27; the fine bands: the ɕ 64, each third
+40, the p 36, the t's 49 and 52.*
+- Step 6.5's bands (more unknowns than values): with the jet every window passes. With the low-pass rule the ɕ and
+  its thirds still fail, as in the audit; the p and the t's pass.
+- The fine bands with the jet: the p, the t's and the ɕ's thirds pass. The whole ɕ fails, narrowly: it is three
+  shapes in one window.
+- The fine bands with the low-pass rule: the ɕ and its thirds fail; the p and the t's pass.
+- For the ɕ, the source sits just behind the teeth (template sections 29-34), and the fitted flow is 20-300 cm³/s.
+
