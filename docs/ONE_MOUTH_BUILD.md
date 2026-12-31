@@ -795,3 +795,39 @@ middle frame; chi2 in his error bars, one level and a tilt free; bold: over the 
   a smooth curve, not with the folds), or the folds lack something his have. The way to tell them apart is to fit
   the tubes with the folds in the loop, every sound on one anatomy.
 
+**His hiss on the one anatomy (E): the result (12-31, 03:56 UTC; 28 fits, 10 h).** Each window's shape free on the
+joint fit's anatomy; chi2 in his error bars (Step 6.5's own; the fine bands' widened by the chain's share); bold:
+over the bound. Unknowns: 14 with the jet, 13 with the low-pass rule.
+
+| Window | Step 6.5's bands: bound | jet | low-pass | Fine bands: values | bound | jet | low-pass |
+|---|---|---|---|---|---|---|---|
+| ɕ, whole | 27 | 22.4 | **43.8** | 38 | 64 | **81.1** | **79.0** |
+| ɕ, first third | 27 | **27.6** | **44.9** | 21 | 40 | 30.6 | 14.2 |
+| ɕ, middle third | 27 | 2.1 | **32.5** | 21 | 40 | 20.0 | 35.9 |
+| ɕ, last third | 27 | **74.6** | **32.2** | 21 | 40 | 17.7 | 23.7 |
+| p | 27 | 5.4 | 14.0 | 18 | 36 | **73.0** | 33.4 |
+| t (1st) | 27 | 20.4 | 26.3 | 27 | 49 | **118.6** | **142.5** |
+| t (2nd) | 27 | **50.7** | **33.1** | 29 | 52 | **219.2** | **106.0** |
+
+- **On the fine bands, the engine's hiss can make each third of his ɕ, with either source, and his p's burst with the
+  low-pass rule** (33.4 against 36).
+- **The whole ɕ fails** (79-81 against 64) though its thirds pass. One window holds a moving tube (the thirds' spectra
+  differ by several dB), and no single shape makes their average. The thirds are the fair test.
+- **Both t's fail badly on the fine bands, with either source** (106-219 against 49-52). Each t window is its whole
+  40 ms segment: the closure, the burst and the aspiration. One steady source in one shape cannot make them all.
+  They need the time grain the ɕ got (the burst and the aspiration apart, each its own source), before they say
+  anything about the engine.
+- **Step 6.5's bands are not the weaker test after all.** Their bars carry no chain share (~1 dB against the fine
+  bands' 1-3), so the last third and the second t fail there, and the first third by 0.9.
+- **The source's place is not pinned.** The same window puts it near the folds on one grain and near the teeth on
+  the other (the ɕ: 2.9 cm against 8.5 of 11.3). Most fits put the source where the tube does not narrow behind it,
+  so the kinetic loss is mostly zero and the flow undetermined (often at its bound).
+- *Against the seal:*
+  - Step 6.5's bands: "with the jet every window passes" was **wrong** (3 of 7 fail). "The low-pass fails the ɕ and
+    its thirds" was right; "the p and the t's pass" was right for the p and the first t, wrong for the second.
+  - The fine bands, jet: the thirds pass and the whole fails (right), but the p and the t's fail (**wrong**).
+  - The fine bands, low-pass: "the thirds fail" (**wrong**: they pass); "the p passes" (right); "the t's pass"
+    (**wrong**).
+  - "The ɕ's source sits behind the teeth, the flow 20-300 cm³/s": right for the fine fits, **wrong** for Step 6.5's
+    (near the folds); the flow mostly sits at a bound.
+
