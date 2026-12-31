@@ -899,3 +899,21 @@ Render against forecast, chi2 in his bars (one level fitted); in brackets, the o
    fits the tubes with the folds in the loop. It is slow (each sound's folds run in time), but it is the test.
 3. **The t's in time:** the closure, the burst and the aspiration as their own windows, each with its own source.
 
+**A lead for the ee's dip and peak: his windpipe (12-31; for Da Boss to decide, not run).**
+- Every tube fit so far (the audit's C and C2, B7's C2, the joint fit and its size profile) drives the tube with an
+  ideal flow source (`identify.build_tract`, sub=None). With that, nothing below his folds can be heard. In his real
+  voice the folds are open 83-100 % of each cycle (Step 3c), so his windpipe is joined to his mouth through them. A
+  windpipe's resonances then cut narrow dips into the voice, each with a peak just beside it. That is the mark the
+  ee's free pair made, and the pair sits in the ee's (front vowels), where it is known to be strongest in people.
+- **It fits B6's finding:** a narrow trough near 2.80 kHz in voiced sounds whose tubes differ, and none clear in his
+  hiss. A room would put it in his hiss too. A windpipe acts only on the voice, so it cannot reach a hiss made in
+  the mouth. B6 tested the pair as a room's (the same zero and pole fixed in every sound). A windpipe's pair moves
+  and deepens with each sound's tube and glottis, so that test could not see it.
+- **The engine's windpipe is fixed at 6.0 cm × 0.33 cm²** (`TRACHEA`), not scaled with his size and not free. Seen
+  from the folds it resonates at 1.10, 2.43, 3.74, 4.97 kHz (`calc.airway_tree`). His clip's second differences
+  (B6's) have troughs in both pools near 1.0, 2.3-2.4, 2.7-2.8 and 3.8-4.1 kHz. That is suggestive only: the formants
+  make troughs in that statistic too.
+- **The test (isolating):** each ee alone at mouth 35's size, its fit exactly as B7's C2 but with the windpipe and
+  the open glottis in (its mean opening and flow per sound; the windpipe's length and width free and shared). Against
+  the same fits without. If the ee's pass with it, the one-anatomy fit follows with the windpipe in.
+
