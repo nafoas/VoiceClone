@@ -209,3 +209,35 @@ uniform over v2. The plan's rough cast is ~20,000 coarse sounds per stretch; rou
 
 So the rough cast needs the plan's volume of coarse sounds (~20,000) before the gel cuts deeply; until then each
 round takes only the honest cuts (the classifier's 98 % one and the gel's conformal one).
+
+## Seal: the gel g1 on round 1 and the shell, box v2 (2026-12-31 23:22 UTC, before it is trained)
+
+g1: the 22 numbers other than the fold shape; fed the 33 measures and 8 principal components of the raw reading;
+small flow (32 wide, 3 layers); trained on round 1 and the shell (uniform over box v2).
+1. g1 beats the ranges by 0.8-3 nats on held-out batches.
+2. Fakes inside their own 90 % region: 55-80 %.
+3. The conformal cut (99 % of held-out true mouths kept) keeps 40-75 % of box v2.
+4. The classifier wave on both rounds keeps 60-85 % of box v2.
+5. Of the 1 % of sounds nearest him, the share from the shell is 50-75 % (the shell is 61 % of v2's volume).
+
+## g1 and the classifier wave c2: results
+
+Against the seal: g1 beats the ranges by 0.86 nats (sealed 0.8-3: **held**, at the bottom); fakes inside their 90 %
+region 63 % (**held**); the conformal cut keeps 53.9 % of box v2 (**held**; the held-out true mouths sit at a median
+depth of 0.82, so the honest cut keeps everything down to the least likely of 40,000 samples for him); c2 keeps
+74.8 % (**held**; AUC on unseen batches 0.84, up from 0.80); of the 1 % of sounds nearest him, 66 % are from the
+shell (**held**; the shell's sounds are a little nearer: its 1 % quantile 3.26 bars against v1's 3.43, and its two
+best, 2.2 and 2.25, are the nearest yet). The shell's sounds break more often (22 %, against 14 % in v1).
+**A warning:** in g1's own reading space his clip is an outlier (only 0.3 % of box sounds lie farther out; his
+nearest box sound is farther than the 95th percentile of box sounds' nearest): the box rarely makes sounds like his
+(clear harmonics at his pitch, little breath), so g1 extrapolates at his clip. The rounds are what move the box's
+sounds toward him.
+
+## Seal: round 2 (2026-12-31 23:29 UTC, before it is made)
+
+Round 2: 500 tubes × 12 settings, uniform over g1's conformal region and c2's (46 % of box v2), each sound heard
+three times through his chain (training only uses the extra two).
+1. Broken share 12-22 %.
+2. Sounds nearer him than round 1 and the shell's 1 % quantile (3.36 bars): 1.5-4 % of round 2's (twice the rate
+   or more of a uniform draw over v2 if the cut points toward him; about 1 % if it does not).
+3. His clip is still an outlier for the gel trained on all three rounds (under 2 % of box sounds farther out).

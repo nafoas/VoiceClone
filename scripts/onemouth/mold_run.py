@@ -25,7 +25,8 @@ SCR = B.SCR
 
 
 def _task(args):
-    tag, level, i, tvec, thetas, seeds = args
+    tag, level, i, tvec, thetas, seeds = args[:6]
+    chains = int(args[6]) if len(args) > 6 else 1      # 12-31: extra hearings through his chain (fresh room, noise)
     fn = SCR / tag / f"b{i:05d}.npz"
     if fn.exists():
         return str(fn)
@@ -52,8 +53,15 @@ def _task(args):
     else:
         heard = G.chain([p if o else None for p, o in zip(sounds, ok)], t_a, seed=int(seeds[0]) + 99991)
         X = np.array([G.read(y) for y in heard], np.float32)
+    extra = {}
+    if chains > 1 and any(ok):
+        xk = []
+        for k in range(1, chains):
+            hk = G.chain([p if o else None for p, o in zip(sounds, ok)], t_a, seed=int(seeds[0]) + 99991 + 7919 * k)
+            xk.append(np.array([G.read(y) for y in hk], np.float32))
+        extra["xk"] = np.stack(xk, 1)                    # (G, chains - 1, F)
     np.savez(fn, theta=np.asarray(thetas, float), x=X, swing=np.asarray(swing, float), ok=np.asarray(ok, bool),
-             seconds=np.array([t1 - t0, t2 - t1, time.time() - t2]), seeds=np.asarray(seeds))
+             seconds=np.array([t1 - t0, t2 - t1, time.time() - t2]), seeds=np.asarray(seeds), **extra)
     return str(fn)
 
 
@@ -87,7 +95,7 @@ def draws(n_tubes, G, seed=1, lo=None, hi=None, accept=None, fold_q=None):
     return tubes
 
 
-def sims(tag, level, n_tubes, G, workers=4, seed=1, draws_file=None):
+def sims(tag, level, n_tubes, G, workers=4, seed=1, draws_file=None, chains=1):
     """Make the round's box sounds (draws from draws_file, an .npy of (n_tubes, G, 26), or the prior)."""
     import multiprocessing as mp
     (SCR / tag).mkdir(parents=True, exist_ok=True)
@@ -97,8 +105,8 @@ def sims(tag, level, n_tubes, G, workers=4, seed=1, draws_file=None):
     else:
         groups = draws(n_tubes, G, seed=int(seed))
     np.save(SCR / tag / "draws.npy", np.array(groups))
-    tasks = [(tag, int(level), i, g[0, B.I_TUBE], g, [int(seed) * 1000003 + i * 97 + j for j in range(len(g))])
-             for i, g in enumerate(groups)]
+    tasks = [(tag, int(level), i, g[0, B.I_TUBE], g, [int(seed) * 1000003 + i * 97 + j for j in range(len(g))],
+              int(chains)) for i, g in enumerate(groups)]
     todo = [t for t in tasks if not (SCR / tag / f"b{t[2]:05d}.npz").exists()]
     t0 = time.time()
     print(f"{tag}: {len(todo)} of {len(tasks)} batches to make, level {level}", flush=True)

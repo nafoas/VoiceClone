@@ -60,8 +60,14 @@ def dataset(tags):
             if z["x"].shape[1] == 1:
                 continue
             ok = z["ok"] & np.all(np.isfinite(z["x"]), 1)
+            sp = 2 if uu < FAKE else (1 if uu < FAKE + VAL else 0)
             T.append(z["theta"][ok]); X.append(z["x"][ok])
-            P.append(np.full(int(ok.sum()), 2 if uu < FAKE else (1 if uu < FAKE + VAL else 0)))
+            P.append(np.full(int(ok.sum()), sp))
+            if sp == 0 and "xk" in z.files:          # the extra hearings (training only; checks use the first)
+                for k in range(z["xk"].shape[1]):
+                    xk = z["xk"][:, k]
+                    okk = ok & np.all(np.isfinite(xk), 1)
+                    T.append(z["theta"][okk]); X.append(xk[okk]); P.append(np.zeros(int(okk.sum()), int))
     return np.concatenate(T), np.concatenate(X).astype(np.float64), np.concatenate(P)
 
 

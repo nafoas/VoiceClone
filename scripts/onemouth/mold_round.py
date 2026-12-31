@@ -95,7 +95,7 @@ def prepare(gel, tag, n_tubes, G, n_folds=32, eps=1e-4, seed=2):
     D = np.array(groups)
     fn = B.SCR / f"{tag}_draws.npy"
     np.save(fn, D)
-    info = dict(gel=gel, tag=tag, eps=float(eps), threshold=thr, n_tubes=n_tubes, G=G, tried=int(tried),
+    info = dict(gel=gel, cwave=cwave, tag=tag, eps=float(eps), threshold=thr, n_tubes=n_tubes, G=G, tried=int(tried),
                 accepted_share_of_bbox=float(n_tubes * G / tried), bbox_lo=lo.tolist(), bbox_hi=hi.tolist(),
                 bbox_share_of_prior=float(np.prod((hi - lo) / (B.HI - B.LO))), new_folds=pts.tolist(),
                 seconds=time.time() - t0)
@@ -104,7 +104,7 @@ def prepare(gel, tag, n_tubes, G, n_folds=32, eps=1e-4, seed=2):
           flush=True)
 
 
-def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5):
+def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5, cwave=None):
     """Round `tag` (12-31): uniform over the gel's region at his clip (region(gel, eps); eps from the conformal
     cut), candidates uniform over the whole box (no bounding box, so nothing in the region is missed); each batch's
     tube accepted with its first setting, then its other settings drawn inside the region given the tube (each
@@ -112,7 +112,13 @@ def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5):
     import mold_train as TR
     from scipy.stats import qmc
     n_tubes, G, seed = int(n_tubes), int(G), int(seed)
-    accept, thr = TR.region(gel, float(eps))
+    acc_g, thr = TR.region(gel, float(eps))
+    if cwave:                                       # and the classifier's calibrated cut (mold_hm.cwave)
+        import mold_hm as HMW
+        keep_c = HMW.load_cwave(cwave)
+        accept = lambda th: acc_g(th) & keep_c(th)
+    else:
+        accept = acc_g
     fold_q = np.array([r["q"] for r in B.lib_index()])
     rng = np.random.default_rng(seed)
     sob = qmc.Sobol(len(B.NAMES) - 4, scramble=True, seed=seed)
