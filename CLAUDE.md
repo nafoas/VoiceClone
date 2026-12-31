@@ -14,6 +14,12 @@ rabbit, from a physical model of his own little mouth and voice box.
   - It can only say what is in the clip.
   - It has no mouth to move or show.
   - It exists only to judge the mouth.
+- **His ear's standing verdict (Da Boss 12-31, "you should remember it"):** every version so far sounds good but
+  too low resolution, "tonal", and too regular: an outline of him. It got better only when something got finer
+  (movement within a sound, the real folds, finer grain). The game scores mostly each harmonic's level, frame by
+  frame: the tonal skeleton. The texture he hears is barely scored: what lies between the harmonics, how each cycle
+  differs from the last, the breath on each pulse, the tiny movements. A fix to the skeleton alone does not answer
+  this.
 
 **The current plan is `docs/ROADMAP.md`, "THE METHOD NOW" (Da Boss, 12-15 evening): find the one mouth that said
 his clip. Measure the clip at the finest grain, prove which mouth it fixes (identifiability, the tube math), solve
