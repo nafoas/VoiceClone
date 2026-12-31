@@ -1,0 +1,352 @@
+{
+ "calc": {
+  "grain": 4,
+  "modes": 12,
+  "harmonics": {
+   "n": 15,
+   "seconds": 0.042,
+   "peak_MB": 327,
+   "cumulative": [
+    "         40442 function calls (40311 primitive calls) in 0.042 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.000    0.000    0.042    0.042 /home/user/VoiceClone/scripts/onemouth/mold_audit.py:93(one)",
+    "        1    0.000    0.000    0.026    0.026 /home/user/VoiceClone/prince_voice/onemouth/calc.py:1002(voiced)",
+    "        1    0.000    0.000    0.019    0.019 /home/user/VoiceClone/prince_voice/onemouth/calc.py:112(admittance)",
+    "        1    0.006    0.006    0.019    0.019 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "        1    0.000    0.000    0.014    0.014 /home/user/VoiceClone/prince_voice/onemouth/calc.py:951(build)",
+    "      4/1    0.000    0.000    0.014    0.014 /home/user/VoiceClone/prince_voice/onemouth/calc.py:662(pipe)",
+    "        1    0.004    0.004    0.013    0.013 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)",
+    "      467    0.008    0.000    0.011    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "        1    0.000    0.000    0.008    0.008 /home/user/VoiceClone/prince_voice/onemouth/calc.py:129(propagate)",
+    "        1    0.004    0.004    0.008    0.008 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "      136    0.003    0.000    0.003    0.000 /home/user/VoiceClone/prince_voice/onemouth/multimodal.py:39(proj)"
+   ],
+   "own": [
+    "         40442 function calls (40311 primitive calls) in 0.042 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "      467    0.008    0.000    0.011    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "        1    0.006    0.006    0.019    0.019 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "        1    0.004    0.004    0.013    0.013 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)",
+    "        1    0.004    0.004    0.008    0.008 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "      136    0.003    0.000    0.003    0.000 /home/user/VoiceClone/prince_voice/onemouth/multimodal.py:39(proj)",
+    "      284    0.002    0.000    0.003    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py:343(__getitem__)",
+    "       94    0.002    0.000    0.002    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)",
+    "      342    0.001    0.000    0.001    0.000 /home/user/VoiceClone/prince_voice/onemouth/calc.py:85(edge)",
+    "      561    0.001    0.000    0.001    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:201(_commonType)",
+    "      280    0.001    0.000    0.001    0.000 /home/user/VoiceClone/prince_voice/onemouth/calc.py:293(_dg)"
+   ]
+  },
+  "grid_10Hz_to_24k": {
+   "n": 2399,
+   "seconds": 1.978,
+   "peak_MB": 1646,
+   "cumulative": [
+    "         40442 function calls (40311 primitive calls) in 1.977 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.001    0.001    1.977    1.977 /home/user/VoiceClone/scripts/onemouth/mold_audit.py:93(one)",
+    "        1    0.000    0.000    1.804    1.804 /home/user/VoiceClone/prince_voice/onemouth/calc.py:1002(voiced)",
+    "        1    0.000    0.000    1.424    1.424 /home/user/VoiceClone/prince_voice/onemouth/calc.py:112(admittance)",
+    "        1    0.416    0.416    1.424    1.424 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "      467    0.899    0.002    0.907    0.002 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "        1    0.000    0.000    0.380    0.380 /home/user/VoiceClone/prince_voice/onemouth/calc.py:129(propagate)",
+    "        1    0.150    0.150    0.380    0.380 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "       94    0.208    0.002    0.210    0.002 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)",
+    "        1    0.000    0.000    0.171    0.171 /home/user/VoiceClone/prince_voice/onemouth/calc.py:951(build)",
+    "      4/1    0.000    0.000    0.171    0.171 /home/user/VoiceClone/prince_voice/onemouth/calc.py:662(pipe)",
+    "        1    0.085    0.085    0.166    0.166 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)"
+   ],
+   "own": [
+    "         40442 function calls (40311 primitive calls) in 1.977 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "      467    0.899    0.002    0.907    0.002 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "        1    0.416    0.416    1.424    1.424 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "       94    0.208    0.002    0.210    0.002 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)",
+    "        1    0.150    0.150    0.380    0.380 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "        1    0.085    0.085    0.166    0.166 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)",
+    "      3/1    0.038    0.013    0.049    0.049 /home/user/VoiceClone/prince_voice/onemouth/calc.py:674(_pipe_exact)",
+    "      280    0.036    0.000    0.073    0.000 /home/user/VoiceClone/prince_voice/onemouth/calc.py:293(_dg)",
+    "      284    0.017    0.000    0.018    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py:343(__getitem__)",
+    "        4    0.010    0.002    0.010    0.002 /home/user/VoiceClone/prince_voice/onemouth/calc.py:612(_slices)",
+    "       10    0.006    0.001    0.006    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:308(_run_product_fast)",
+    "      136    0.006    0.000    0.007    0.000 /home/user/VoiceClone/prince_voice/onemouth/multimodal.py:39(proj)"
+   ]
+  }
+ },
+ "kernels_wide": {
+  "tube": "wide",
+  "grain": 4,
+  "modes": 12,
+  "88200": {
+   "seconds": 5.59,
+   "peak_MB": 772,
+   "kernel_lengths": null,
+   "cumulative": [
+    "         857890 function calls (848674 primitive calls) in 5.586 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.000    0.000    5.586    5.586 /home/user/VoiceClone/scripts/onemouth/mold_audit.py:55(<lambda>)",
+    "        1    0.000    0.000    5.586    5.586 /home/user/VoiceClone/scripts/onemouth/step8_folds.py:114(kernels)",
+    "        1    0.000    0.000    5.579    5.579 /home/user/VoiceClone/scripts/onemouth/step7_fast_full.py:94(kernels_at)",
+    "        1    0.001    0.001    5.579    5.579 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:75(kernels)",
+    "        1    0.000    0.000    5.339    5.339 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:52(voiced_on)",
+    "       11    0.012    0.001    5.339    0.485 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:56(one)",
+    "       11    0.000    0.000    4.392    0.399 /home/user/VoiceClone/prince_voice/onemouth/calc.py:1002(voiced)",
+    "       22    0.000    0.000    3.321    0.151 /home/user/VoiceClone/prince_voice/onemouth/calc.py:112(admittance)",
+    "       22    0.978    0.044    3.321    0.151 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "     5137    2.113    0.000    2.171    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "       11    0.000    0.000    0.967    0.088 /home/user/VoiceClone/prince_voice/onemouth/calc.py:129(propagate)"
+   ],
+   "own": [
+    "         857890 function calls (848674 primitive calls) in 5.586 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "     5137    2.113    0.000    2.171    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "       22    0.978    0.044    3.321    0.151 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "     1034    0.492    0.000    0.501    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)",
+    "       11    0.404    0.037    0.966    0.088 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "    44/22    0.222    0.005    0.551    0.025 /home/user/VoiceClone/prince_voice/onemouth/calc.py:674(_pipe_exact)",
+    "       11    0.189    0.017    0.722    0.066 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)",
+    "        1    0.169    0.169    0.237    0.237 /home/user/VoiceClone/prince_voice/onemouth/calc.py:643(chain)",
+    "       55    0.104    0.002    0.104    0.002 /home/user/VoiceClone/prince_voice/onemouth/calc.py:395(_h2_logs)",
+    "      122    0.086    0.001    0.332    0.003 /home/user/VoiceClone/prince_voice/onemouth/calc.py:308(_run_product_fast)",
+    "       56    0.061    0.001    0.064    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:612(_slices)",
+    "     3136    0.052    0.000    0.062    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py:343(__getitem__)"
+   ]
+  },
+  "176400": {
+   "seconds": 5.22,
+   "peak_MB": 798,
+   "kernel_lengths": null,
+   "cumulative": [
+    "         440689 function calls (440198 primitive calls) in 5.216 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.000    0.000    5.216    5.216 /home/user/VoiceClone/scripts/onemouth/mold_audit.py:55(<lambda>)",
+    "        1    0.000    0.000    5.216    5.216 /home/user/VoiceClone/scripts/onemouth/step8_folds.py:114(kernels)",
+    "        1    0.000    0.000    5.215    5.215 /home/user/VoiceClone/scripts/onemouth/step7_fast_full.py:94(kernels_at)",
+    "        1    0.001    0.001    5.215    5.215 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:75(kernels)",
+    "        1    0.000    0.000    4.976    4.976 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:52(voiced_on)",
+    "       11    0.014    0.001    4.976    0.452 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:56(one)",
+    "       11    0.000    0.000    4.325    0.393 /home/user/VoiceClone/prince_voice/onemouth/calc.py:1002(voiced)",
+    "       22    0.000    0.000    3.292    0.150 /home/user/VoiceClone/prince_voice/onemouth/calc.py:112(admittance)",
+    "       22    0.946    0.043    3.292    0.150 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "     5137    2.154    0.000    2.215    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "       11    0.000    0.000    1.031    0.094 /home/user/VoiceClone/prince_voice/onemouth/calc.py:129(propagate)"
+   ],
+   "own": [
+    "         440689 function calls (440198 primitive calls) in 5.216 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "     5137    2.154    0.000    2.215    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "       22    0.946    0.043    3.292    0.150 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "     1034    0.495    0.000    0.504    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)",
+    "       11    0.422    0.038    1.031    0.094 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "    44/22    0.218    0.005    0.275    0.012 /home/user/VoiceClone/prince_voice/onemouth/calc.py:674(_pipe_exact)",
+    "       11    0.188    0.017    0.428    0.039 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)",
+    "        1    0.166    0.166    0.236    0.236 /home/user/VoiceClone/prince_voice/onemouth/calc.py:643(chain)",
+    "      122    0.087    0.001    0.088    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:308(_run_product_fast)",
+    "       56    0.060    0.001    0.063    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:612(_slices)",
+    "     3135    0.053    0.000    0.063    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py:343(__getitem__)",
+    "     3080    0.046    0.000    0.109    0.000 /home/user/VoiceClone/prince_voice/onemouth/calc.py:293(_dg)"
+   ]
+  }
+ },
+ "folds": {
+  "cold_0.8s": {
+   "seconds": 1.153,
+   "sings": true,
+   "f0": 291.22545071274004
+  },
+  "warm_0.2s": {
+   "seconds": 0.278
+  },
+  "cold_0.2s_176k": 0.706,
+  "frame_flow": {
+   "seconds": 3.0,
+   "sings": true,
+   "cumulative": [
+    "         512126 function calls (480341 primitive calls) in 3.002 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.000    0.000    3.002    3.002 /home/user/VoiceClone/scripts/onemouth/mold_audit.py:80(<lambda>)",
+    "        1    0.001    0.001    3.002    3.002 /home/user/VoiceClone/scripts/onemouth/step8_folds.py:242(frame_flow)",
+    "        5    2.258    0.452    2.263    0.453 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:53(run)",
+    "        5    0.000    0.000    0.510    0.102 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:161(precise_f0)",
+    "        5    0.050    0.010    0.510    0.102 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:104(_golden_f0)",
+    "        1    0.000    0.000    0.459    0.459 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/dispatcher.py:342(_compile_for_args)",
+    "      9/1    0.000    0.000    0.459    0.459 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/dispatcher.py:873(compile)",
+    "        1    0.000    0.000    0.428    0.428 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/dispatcher.py:79(compile)",
+    "        1    0.000    0.000    0.428    0.428 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/dispatcher.py:86(_compile_cached)",
+    "        1    0.000    0.000    0.428    0.428 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/dispatcher.py:101(_compile_core)",
+    "        1    0.000    0.000    0.428    0.428 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/compiler.py:713(compile_extra)"
+   ],
+   "own": [
+    "         512126 function calls (480341 primitive calls) in 3.002 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        5    2.258    0.452    2.263    0.453 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:53(run)",
+    "3138/3137    0.261    0.000    0.288    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/llvmlite/binding/ffi.py:210(__call__)",
+    "        1    0.110    0.110    0.111    0.111 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:2434(lstsq)",
+    "        5    0.050    0.010    0.510    0.102 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:104(_golden_f0)",
+    "13295/2254    0.009    0.000    0.014    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/ir.py:321(_rec_list_vars)",
+    "        1    0.005    0.005    0.116    0.116 /home/user/VoiceClone/scripts/onemouth/step7_folds_fisher.py:114(_amps)",
+    "12413/7640    0.005    0.000    0.008    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/types/abstract.py:121(__hash__)",
+    "     7608    0.004    0.000    0.009    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numba/core/event.py:243(notify)"
+   ]
+  }
+ },
+ "read_and_codec": {
+  "read": {
+   "seconds": 21.48,
+   "audio_s": 1.9,
+   "cumulative": [
+    "         1417519 function calls (1417093 primitive calls) in 21.517 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.003    0.003   21.480   21.480 /home/user/VoiceClone/scripts/onemouth/step1_errorbars.py:24(pipeline)",
+    "      159    0.010    0.000   21.042    0.132 /home/user/VoiceClone/prince_voice/onemouth/measure.py:174(fit_frame)",
+    "      159    0.005    0.000   20.822    0.131 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_minimize.py:54(minimize)",
+    "      159    0.230    0.001   20.811    0.131 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:701(_minimize_neldermead)",
+    "    15889    0.259    0.000   20.464    0.001 /home/user/VoiceClone/prince_voice/onemouth/measure.py:186(solve)",
+    "    15730    0.055    0.000   20.377    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:556(function_wrapper)",
+    "    15730    0.019    0.000   20.277    0.001 /home/user/VoiceClone/prince_voice/onemouth/measure.py:194(<lambda>)",
+    "    15889   13.318    0.001   13.588    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:2434(lstsq)",
+    "    16048    6.243    0.000    6.681    0.000 /home/user/VoiceClone/prince_voice/onemouth/measure.py:167(_basis)",
+    "        1    0.007    0.007    0.350    0.350 /home/user/VoiceClone/prince_voice/onemouth/measure.py:229(error_bars)",
+    "      159    0.032    0.000    0.335    0.002 /home/user/VoiceClone/prince_voice/onemouth/measure.py:207(noise_fit_spread)"
+   ],
+   "own": [
+    "         1417519 function calls (1417093 primitive calls) in 21.517 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "    15889   13.318    0.001   13.588    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:2434(lstsq)",
+    "    16048    6.243    0.000    6.681    0.000 /home/user/VoiceClone/prince_voice/onemouth/measure.py:167(_basis)",
+    "    15889    0.259    0.000   20.464    0.001 /home/user/VoiceClone/prince_voice/onemouth/measure.py:186(solve)",
+    "    16048    0.256    0.000    0.313    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/_core/shape_base.py:293(hstack)",
+    "      159    0.230    0.001   20.811    0.131 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:701(_minimize_neldermead)",
+    "      159    0.195    0.001    0.197    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:1666(svd)",
+    "    15730    0.055    0.000   20.377    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:556(function_wrapper)",
+    "    16054    0.049    0.000    0.066    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/_core/numeric.py:170(ones)",
+    "        1    0.037    0.037    0.037    0.037 /home/user/VoiceClone/prince_voice/onemouth/measure.py:30(praat_marks)",
+    "    16048    0.035    0.000    0.065    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:201(_commonType)"
+   ]
+  },
+  "codec_96k": 0.25
+ },
+ "full_6": {
+  "grain": 4,
+  "modes": 12,
+  "survivor": {
+   "seconds": 60.6,
+   "peak_MB": 897,
+   "cumulative": [
+    "         6746005 function calls (6667993 primitive calls) in 60.706 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.000    0.000   60.641   60.641 /home/user/VoiceClone/scripts/onemouth/step8_moving_render.py:269(__init__)",
+    "        2    0.001    0.000   58.574   29.287 /home/user/VoiceClone/scripts/onemouth/step8_folds.py:429(flow)",
+    "       14    0.000    0.000   42.053    3.004 /home/user/VoiceClone/scripts/onemouth/step8_move.py:165(kern_for)",
+    "        7    0.000    0.000   42.053    6.008 /home/user/VoiceClone/scripts/onemouth/step8_folds.py:114(kernels)",
+    "        7    0.000    0.000   42.041    6.006 /home/user/VoiceClone/scripts/onemouth/step7_fast_full.py:94(kernels_at)",
+    "        7    0.007    0.001   42.040    6.006 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:75(kernels)",
+    "        7    0.002    0.000   40.293    5.756 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:52(voiced_on)",
+    "       77    0.108    0.001   40.291    0.523 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:56(one)",
+    "       84    0.002    0.000   35.813    0.426 /home/user/VoiceClone/prince_voice/onemouth/calc.py:1002(voiced)",
+    "      161    0.000    0.000   27.229    0.169 /home/user/VoiceClone/prince_voice/onemouth/calc.py:112(admittance)",
+    "      161    7.530    0.047   27.228    0.169 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "    45072   16.728    0.000   17.221    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "       14    0.004    0.000   16.511    1.179 /home/user/VoiceClone/scripts/onemouth/step8_folds.py:242(frame_flow)",
+    "       23   14.280    0.621   14.297    0.622 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:53(run)",
+    "       84    0.001    0.000    8.231    0.098 /home/user/VoiceClone/prince_voice/onemouth/calc.py:129(propagate)",
+    "       84    3.380    0.040    8.230    0.098 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "    11664    5.288    0.000    5.395    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)"
+   ],
+   "own": [
+    "         6746005 function calls (6667993 primitive calls) in 60.706 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "    45072   16.728    0.000   17.221    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "       23   14.280    0.621   14.297    0.622 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:53(run)",
+    "      161    7.530    0.047   27.228    0.169 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "    11664    5.288    0.000    5.395    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)",
+    "       84    3.380    0.040    8.230    0.098 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "  329/161    1.559    0.005    2.285    0.014 /home/user/VoiceClone/prince_voice/onemouth/calc.py:674(_pipe_exact)",
+    "       84    1.435    0.017    3.714    0.044 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)",
+    "        7    1.177    0.168    1.726    0.247 /home/user/VoiceClone/prince_voice/onemouth/calc.py:643(chain)",
+    "      924    0.682    0.001    0.942    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:308(_run_product_fast)",
+    "      420    0.464    0.001    0.484    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:612(_slices)",
+    "    26678    0.437    0.000    0.520    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py:343(__getitem__)",
+    "    26160    0.374    0.000    0.892    0.000 /home/user/VoiceClone/prince_voice/onemouth/calc.py:293(_dg)",
+    "      204    0.370    0.002    0.370    0.002 /home/user/VoiceClone/prince_voice/onemouth/calc.py:395(_h2_logs)",
+    "       23    0.311    0.014    0.803    0.035 /home/user/VoiceClone/scripts/onemouth/step8_engine.py:104(_golden_f0)",
+    "4333/4330    0.309    0.000    0.345    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/llvmlite/binding/ffi.py:210(__call__)",
+    "    12660    0.298    0.000    0.350    0.000 /home/user/VoiceClone/prince_voice/onemouth/multimodal.py:39(proj)"
+   ]
+  },
+  "render": {
+   "seconds": 83.1,
+   "audio_s": 0.22,
+   "peak_MB": 2337,
+   "cumulative": [
+    "         9112252 function calls (8891342 primitive calls) in 83.141 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.000    0.000   83.145   83.145 /home/user/VoiceClone/scripts/onemouth/mold_audit.py:129(<lambda>)",
+    "        1    0.000    0.000   83.145   83.145 /home/user/VoiceClone/scripts/onemouth/step8_moving_render.py:312(render)",
+    "        1    0.000    0.000   83.145   83.145 /home/user/VoiceClone/scripts/onemouth/step8_moving_render.py:208(render_moving)",
+    "      108    0.003    0.000   68.061    0.630 /home/user/VoiceClone/prince_voice/onemouth/calc.py:1002(voiced)",
+    "        1    0.000    0.000   52.900   52.900 /home/user/VoiceClone/scripts/onemouth/step8_moving_render.py:307(kern)",
+    "        1    0.001    0.001   52.900   52.900 /home/user/VoiceClone/scripts/onemouth/step8_moving_render.py:142(kernels)",
+    "        9    0.000    0.000   52.898    5.878 /home/user/VoiceClone/scripts/onemouth/step8_folds.py:114(kernels)",
+    "        9    0.000    0.000   52.886    5.876 /home/user/VoiceClone/scripts/onemouth/step7_fast_full.py:94(kernels_at)",
+    "        9    0.009    0.001   52.885    5.876 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:75(kernels)",
+    "      216    0.000    0.000   52.434    0.243 /home/user/VoiceClone/prince_voice/onemouth/calc.py:112(admittance)",
+    "      216   14.467    0.067   52.433    0.243 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "        9    0.002    0.000   50.662    5.629 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:52(voiced_on)",
+    "       99    0.146    0.001   50.659    0.512 /home/user/VoiceClone/prince_voice/onemouth/hybrid.py:56(one)",
+    "    57960   32.175    0.001   32.848    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "        1    0.000    0.000   26.505   26.505 /home/user/VoiceClone/scripts/onemouth/step8_moving_render.py:193(radiate_moving)",
+    "        9    0.018    0.002   26.503    2.945 /home/user/VoiceClone/scripts/onemouth/step8_irregular.py:224(radiate)",
+    "      108    0.001    0.000   15.174    0.141 /home/user/VoiceClone/prince_voice/onemouth/calc.py:129(propagate)"
+   ],
+   "own": [
+    "         9112252 function calls (8891342 primitive calls) in 83.141 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "    57960   32.175    0.001   32.848    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:374(solve)",
+    "      216   14.467    0.067   52.433    0.243 /home/user/VoiceClone/prince_voice/onemouth/calc.py:171(_admittance_modal)",
+    "    15048   10.212    0.001   10.361    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:547(inv)",
+    "      108    6.013    0.056   15.173    0.140 /home/user/VoiceClone/prince_voice/onemouth/calc.py:221(_propagate_modal)",
+    "  432/216    3.064    0.007    3.949    0.018 /home/user/VoiceClone/prince_voice/onemouth/calc.py:674(_pipe_exact)",
+    "      108    2.580    0.024    5.823    0.054 /home/user/VoiceClone/prince_voice/onemouth/calc.py:713(_pipe_modal)",
+    "        9    1.487    0.165    2.196    0.244 /home/user/VoiceClone/prince_voice/onemouth/calc.py:643(chain)",
+    "        1    1.362    1.362    3.739    3.739 /home/user/VoiceClone/scripts/onemouth/step8_moving_render.py:153(run_moving)",
+    "     1197    1.135    0.001    1.141    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:308(_run_product_fast)",
+    "    33624    0.985    0.000    2.057    0.000 /home/user/VoiceClone/prince_voice/onemouth/calc.py:293(_dg)",
+    "      549    0.788    0.001    0.814    0.001 /home/user/VoiceClone/prince_voice/onemouth/calc.py:612(_slices)",
+    "    34182    0.712    0.000    0.821    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/lib/_index_tricks_impl.py:343(__getitem__)",
+    "8497/8495    0.610    0.000    0.710    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/llvmlite/binding/ffi.py:210(__call__)",
+    "      175    0.479    0.003    0.479    0.003 /home/user/VoiceClone/prince_voice/onemouth/calc.py:395(_h2_logs)",
+    "    16272    0.401    0.000    0.472    0.000 /home/user/VoiceClone/prince_voice/onemouth/multimodal.py:39(proj)",
+    "       88    0.158    0.002    0.432    0.005 /home/user/VoiceClone/prince_voice/onemouth/calc.py:501(sphere_far)",
+    "    33624    0.150    0.000    0.210    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/lib/_twodim_base_impl.py:178(eye)"
+   ]
+  },
+  "read": {
+   "seconds": 8.0,
+   "cumulative": [
+    "         559994 function calls (559629 primitive calls) in 8.078 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "        1    0.000    0.000    8.048    8.048 /home/user/VoiceClone/scripts/onemouth/step8_engine_audit.py:95(read)",
+    "        1    0.001    0.001    8.048    8.048 /home/user/VoiceClone/scripts/onemouth/step1_errorbars.py:24(pipeline)",
+    "       57    0.003    0.000    7.823    0.137 /home/user/VoiceClone/prince_voice/onemouth/measure.py:174(fit_frame)",
+    "       57    0.002    0.000    7.743    0.136 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_minimize.py:54(minimize)",
+    "       57    0.097    0.002    7.739    0.136 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:701(_minimize_neldermead)",
+    "     5797    0.109    0.000    7.582    0.001 /home/user/VoiceClone/prince_voice/onemouth/measure.py:186(solve)",
+    "     5740    0.024    0.000    7.559    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:556(function_wrapper)",
+    "     5740    0.008    0.000    7.515    0.001 /home/user/VoiceClone/prince_voice/onemouth/measure.py:194(<lambda>)",
+    "     5797    4.867    0.001    4.979    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:2434(lstsq)"
+   ],
+   "own": [
+    "         559994 function calls (559629 primitive calls) in 8.078 seconds",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "     5797    4.867    0.001    4.979    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:2434(lstsq)",
+    "     5854    2.313    0.000    2.519    0.000 /home/user/VoiceClone/prince_voice/onemouth/measure.py:167(_basis)",
+    "     5854    0.130    0.000    0.152    0.000 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/_core/shape_base.py:293(hstack)",
+    "     5797    0.109    0.000    7.582    0.001 /home/user/VoiceClone/prince_voice/onemouth/measure.py:186(solve)",
+    "       57    0.097    0.002    7.739    0.136 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:701(_minimize_neldermead)",
+    "       57    0.071    0.001    0.072    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py:1666(svd)",
+    "        1    0.030    0.030    0.030    0.030 /home/user/VoiceClone/prince_voice/onemouth/measure.py:30(praat_marks)",
+    "     5740    0.024    0.000    7.559    0.001 /home/user/VoiceClone/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py:556(function_wrapper)"
+   ]
+  }
+ }
+}

@@ -7,6 +7,12 @@ Da Boss's terms: *"before we start we should think about specifically how to do 
 doesn't take weeks... ideally this engine, once it is done, has the chipping away step I talked about done at the end
 such that it doesn't take any longer to make him make sounds than any of the prior methods."*
 
+**Revised by the audit (12-31, `docs/MOLD_AUDIT.md`):** measured, the full box cost 152 s a sound (the plan
+assumed 30-45), and Step 1's reader would have cost 8-21 s more per training sound. With the audit's fixes a full-box
+sound is ~12 s; there is no separate fast box (level 2 is the real box coarsened); the gel reads every sound with its
+own fast reader; one gel is trained per round for all stretches. Where this file and the audit disagree, the audit
+wins. Budget: **about 1-1.5 days of machine time; the pilot on the ũ about 2-4 hours.**
+
 ## The idea
 
 - **The box:** a model of his voice box, tube and head that can take a huge range of mouths, in fine detail.
