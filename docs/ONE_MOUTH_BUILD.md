@@ -847,3 +847,55 @@ over the bound. Unknowns: 14 with the jet, 13 with the low-pass rule.
 - His misfit against mouth 35 is larger on the new tube than on the old (mouth 35 was fitted on the old), whether
   scored against the render or the forecast, and the two agree within 5 %.
 
+**Does the game hear the engine's real sound, on the new tube: the result (12-31, 04:37 UTC; 25 renders, 26 min).**
+Render against forecast, chi2 in his bars (one level fitted); in brackets, the old tube's (the audit's A).
+
+| Sound | Values | Bound | Nearly clean | With his background | Of it, edges / middle | His clip vs render | His clip vs forecast |
+|---|---|---|---|---|---|---|---|
+| ũ | 104 | 147 | 0.7 (0.6) | 2.8 (2.7) | 0.0 / 2.8 | 202 (165) | 203 (165) |
+| iː 8 | 303 | 416 | 3.8 (2.8) | **206.6** (16.0) | 1.6 / 205.0 | 3757 (2470) | 4431 (2503) |
+| iː 11 | 83 | 223 | 12.3 (28.6) | 21.9 (24.8) | 7.8 / 14.1 | 1150 (857) | 1261 (820) |
+| iː 14 | 210 | 381 | 61.7 (105.7) | 147.2 (104.6) | 41.5 / 105.7 | 5194 (3312) | 5418 (3423) |
+| iː 17 | 349 | 517 | 210.6 (105.9) | 187.0 (108.8) | 129.2 / 57.9 | 3924 (3706) | 3826 (3719) |
+
+- **The game still hears the engine's real sound.** Every sound's render agrees with its forecast within its bound.
+  Clean, in the middles, within 1 dB by band (0.03-0.94).
+- **His background is what moves iː 8:** the same renders, clean 3.8, with his background 206.6 (an isolating A/B).
+  It is in the middle frames and the top band (4-8 kHz: 1.7 dB on average, against 0.3 clean). Mouth 35's iː 8
+  sits further from his clip on the new tube (4431 against 2503). A plausible reading, not checked: its top
+  harmonics are weaker on this tube and his background fills them. The forecast leaves his background out, so for a
+  mouth whose top sits near his floor it reads too low. A mouth that matches him has his levels, so the gap should
+  shrink near the answer.
+- iː 14's middle with his background, 5 → 106: the same kind, smaller. iː 17's edges doubled clean (70 → 145).
+- *Against the seal:*
+  - "Within 1.5 dB by band in the middles": right clean; **wrong** for iː 8 with his background (1.7 in its top band).
+  - "The ũ under 10, iː 11 under 40": right. "iː 8 under 30": **wrong** (206.6). "iː 14 and 17 near 100, mostly the
+    edges": **wrong** (147 and 187; iː 14's is mostly the middle). "All below their bounds": right.
+  - "His misfit against mouth 35 is larger on the new tube": right for all five. "Render and forecast agree within
+    5 %": right for the ũ, iː 14 and iː 17; **wrong** for iː 8 (15 %) and iː 11 (9 %).
+
+## B7, the audit again: what it found (12-31)
+
+**In plain words.** On the finished engine, his clip still cannot be made, and now it is clearer where.
+
+- **The tube is right** (the wide tube, smooth, within 1 dB of the 3D solver), and **the game hears the engine's
+  real sound** (A, above).
+- **One anatomy for every voiced sound fails at every size** (size profile: best 2660 against 1602, at ×0.99 of
+  mouth 35's). 7 of 11 sounds fail there. Nothing in the walk beat mouth 35's size.
+- **The ee's and the ɐ˞ cannot be made even alone**, at mouth 35's size, with 16 finer widths and the right tube
+  (iː 8 489, iː 14 352, iː 17 512, ɐ˞ 229 against 377, 272, 428, 122). They still need an extra dip and peak that no
+  tube tried has. The 1st ee's sits at 2.80 / 3.12 kHz (narrow), a side branch's mark. Ruled out so far: the room,
+  real side pockets, one closed side tube shared by every sound.
+- **The folds (D7): with their shape free, they make the source for 3 of the 11 one-anatomy tubes** (2 with the
+  game's own shape). The best shape is close to the game's, a little stiffer in the body, and ×1.14 its size. The
+  first n does not sing on the game's own folds at all.
+- **The hiss (E): the engine's hiss can make each third of his ɕ, and his p's burst, on the one anatomy.** His t's
+  are not yet tested fairly: one steady source cannot make a closure, a burst and an aspiration in one window.
+
+**What stands between the engine and his one mouth, most first:**
+1. **The ee's extra dip and peak** (4 of his 11 voiced sounds; two thirds of his voiced values). Without it no mouth
+   can pass them, alone or together. Its cause is still unknown.
+2. **The folds in the tube's fit.** The tubes were fitted with a smooth source the folds cannot make. The fair test
+   fits the tubes with the folds in the loop. It is slow (each sound's folds run in time), but it is the test.
+3. **The t's in time:** the closure, the burst and the aspiration as their own windows, each with its own source.
+
