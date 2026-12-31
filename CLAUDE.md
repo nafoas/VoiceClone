@@ -19,7 +19,7 @@ rabbit, from a physical model of his own little mouth and voice box.
   (movement within a sound, the real folds, finer grain). The game scores mostly each harmonic's level, frame by
   frame: the tonal skeleton. The texture he hears is barely scored: what lies between the harmonics, how each cycle
   differs from the last, the breath on each pulse, the tiny movements. A fix to the skeleton alone does not answer
-  this.
+  this. His deeper critique and the direction it points to: `docs/FINE_DETAIL.md`.
 
 **The current plan is `docs/ROADMAP.md`, "THE METHOD NOW" (Da Boss, 12-15 evening): find the one mouth that said
 his clip. Measure the clip at the finest grain, prove which mouth it fixes (identifiability, the tube math), solve
