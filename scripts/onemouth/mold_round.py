@@ -104,5 +104,51 @@ def prepare(gel, tag, n_tubes, G, n_folds=32, eps=1e-4, seed=2):
           flush=True)
 
 
+def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5):
+    """Round `tag` (12-31): uniform over the gel's region at his clip (region(gel, eps); eps from the conformal
+    cut), candidates uniform over the whole box (no bounding box, so nothing in the region is missed); each batch's
+    tube accepted with its first setting, then its other settings drawn inside the region given the tube (each
+    sound is then uniform over the region); each setting a fold shape from round 1's library."""
+    import mold_train as TR
+    from scipy.stats import qmc
+    n_tubes, G, seed = int(n_tubes), int(G), int(seed)
+    accept, thr = TR.region(gel, float(eps))
+    fold_q = np.array([r["q"] for r in B.lib_index()])
+    rng = np.random.default_rng(seed)
+    sob = qmc.Sobol(len(B.NAMES) - 4, scramble=True, seed=seed)
+    lo, hi = B.LO, B.HI
+
+    def cand(m, tube=None):
+        u = sob.random(m)
+        th = np.zeros((m, len(B.NAMES)))
+        th[:, B.I_TUBE] = lo[B.I_TUBE] + u[:, :12] * (hi[B.I_TUBE] - lo[B.I_TUBE]) if tube is None else tube
+        th[:, B.I_SET] = lo[B.I_SET] + u[:, 12:] * (hi[B.I_SET] - lo[B.I_SET])
+        th[:, B.I_FOLD] = fold_q[rng.integers(len(fold_q), size=m)]
+        return th
+    t0 = time.time()
+    groups, tried, first_tried, first_kept = [], 0, 0, 0
+    while len(groups) < n_tubes:
+        c = cand(1024); tried += 1024; first_tried += 1024
+        c = c[accept(c)]; first_kept += len(c)
+        for th0 in c:
+            if len(groups) >= n_tubes:
+                break
+            grp = [th0]
+            for _ in range(400):
+                cc = cand(256, tube=th0[B.I_TUBE]); tried += 256
+                cc = cc[accept(cc)]
+                grp.extend(list(cc[:G - len(grp)]))
+                if len(grp) >= G:
+                    break
+            if len(grp) >= G:
+                groups.append(np.array(grp[:G]))
+    D = np.array(groups)
+    np.save(B.SCR / f"{tag}_draws.npy", D)
+    info = dict(gel=gel, tag=tag, eps=float(eps), threshold=thr, n_tubes=n_tubes, G=G, tried=int(tried),
+                region_share_of_box=float(first_kept / first_tried), seconds=time.time() - t0, seed=seed)
+    B._merge(f"mold_round_{tag}.json", info)
+    print(json.dumps(info), flush=True)
+
+
 if __name__ == "__main__":
     globals()[sys.argv[1]](*sys.argv[2:])

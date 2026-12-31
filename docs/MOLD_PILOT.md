@@ -191,3 +191,21 @@ against 10 %). **Box v2:** w1 and w3 up to 4.5, the breath level down to -55 dB,
 volume); v1's ranges are kept in `mold_box` (LO1, HI1). Round **r1s** fills v2's shell (v2 outside v1) uniformly at
 round 1's density (4,644 sounds, 12 settings per tube as the plan budgeted ~10), so that round 1 and r1s together are
 uniform over v2. The plan's rough cast is ~20,000 coarse sounds per stretch; round 1 was 3,000.
+
+## Cutting honestly with an overconfident gel (22:30-23:05 UTC, on round 1, while the shell round ran)
+
+- **Conformal cut** (`mold_train.conformal`): over the held-out fakes, how deep the true mouth falls in the gel's
+  own ranking; the cut keeps what 99 % of true mouths would have needed. For round 1's best joint gel the true
+  mouths sit at a median depth of 0.91 (a calibrated gel: 0.5), so the honest cut keeps 73.5 % of the box. The
+  gel's "can the box hold him" check: his reading is inside the box sounds' spread (26 % of box sounds farther
+  out; his nearest box sound closer than the 95th percentile of the box sounds' own nearest).
+- **The gel fed the 33 robust measures** besides 8 principal components of the raw reading: as good (0.59 nats
+  better than the ranges) and a little better calibrated (fakes inside the 90 % region 64 %, against 46 %).
+- **Balanced training** (Delaunoy et al. 2023, strength 100): no better (56 %; barely beats the ranges).
+- **Per number, the joint gel is calibrated** (each fake's true number inside its own central 90 % interval 87-94 %
+  of the time; velum 78 %): what is overconfident is the joint ranking over 22 numbers at once. But the box of its
+  per-number 99.9 % intervals at his clip keeps 79 % of the volume (only w1 shrinks), with 20 % of the fakes having
+  some number outside: at this size his clip pins no number deeply enough for a safe cut.
+
+So the rough cast needs the plan's volume of coarse sounds (~20,000) before the gel cuts deeply; until then each
+round takes only the honest cuts (the classifier's 98 % one and the gel's conformal one).

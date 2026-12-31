@@ -86,12 +86,16 @@ def gz(g, X):
         import mold_gel as G
         D = (G.derived(X) - g["dmu"]) / g["dsd"]
         return np.c_[D, R]
+    if g.get("feats") == "measures":
+        import mold_hm as HMM
+        D = (HMM.measures(np.asarray(X, float))[1] - g["dmu"]) / g["dsd"]
+        return np.c_[D, R]
     return R
 
 
 def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5, emb=48, pca=96, emb_hidden=128,
           lr=5e-4, patience=30, batch=128, lo=None, hi=None, seed=0, model="nsf", wd=0.0, emb_layers=2, comps=5,
-          feats="raw"):
+          feats="raw", balance=0.0):
     torch = _torch(threads)
     torch.manual_seed(int(seed))
     from sbi.inference import DirectPosterior
@@ -106,9 +110,10 @@ def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5
     sd[sd < 1e-6] = 1.0
     g = dict(mu=mu, sd=sd, feats=str(feats))
     g["pm"], g["pW"], pvar = _pca((X[tr] - mu) / sd, int(pca))
-    if feats == "derived":
+    if feats in ("derived", "measures"):
         import mold_gel as G
-        D = G.derived(X[tr])
+        import mold_hm as HMM
+        D = G.derived(X[tr]) if feats == "derived" else HMM.measures(X[tr])[1]
         g["dmu"], g["dsd"] = D.mean(0), D.std(0)
         g["dsd"][g["dsd"] < 1e-6] = 1.0
     Z = gz(g, X)
@@ -135,7 +140,15 @@ def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5
         for i in range(0, len(idx), int(batch)):
             b = idx[i:i + int(batch)]
             opt.zero_grad()
-            loss = est.loss(tt[b], zz[b]).mean()
+            lj = est.loss(tt[b], zz[b])
+            loss = lj.mean()
+            if float(balance) > 0 and len(b) > 1:
+                # balanced NPE (Delaunoy et al. 2023): the posterior-to-prior ratio as a classifier between joint and
+                # shuffled pairs must be balanced (d_joint + d_marginal = 1 on average): conservative posteriors
+                pn = float(prior_nll(lo, hi))
+                lm = est.loss(tt[b][torch.randperm(len(b))], zz[b])
+                dj = torch.sigmoid(pn - lj); dm = torch.sigmoid(pn - lm)
+                loss = loss + float(balance) * (dj.mean() + dm.mean() - 1.0) ** 2
             loss.backward()
             torch.nn.utils.clip_grad_norm_(est.parameters(), 5.0)
             opt.step()
@@ -255,6 +268,89 @@ def region(name, eps=1e-4):
                 out[i:i + 8192] = g["post"].log_prob(th[i:i + 8192], x=xo, norm_posterior=False).numpy() >= thr
         return out
     return accept, thr
+
+
+def conformal(name, keep=0.99, n_samp=4000, use="fakes"):
+    """The cut, calibrated on sounds the gel never trained on (12-31: the gels are overconfident, so a fixed 99.9 %
+    region would throw out true mouths): for each held-out sound, the share of the gel's own samples (given that
+    sound) more likely than its true mouth; the cut keeps the region whose share reaches the `keep` quantile of
+    those, so that `keep` of the held-out true mouths would have been kept (conformal prediction; for his clip this
+    holds only as far as the box can make sounds like his). Returns eps for region(name, eps)."""
+    torch = _torch()
+    g = load_gel(name)
+    T, X, P = dataset(g["tags"])
+    m = (P == 2) if use == "fakes" else (P >= 1)
+    T, Z = T[m][:, g["cols"]], gz(g, X[m])
+    lev = []
+    with torch.no_grad():
+        for th, z in zip(T, Z):
+            xo = torch.tensor(z, dtype=torch.float32)
+            sm = g["post"].sample((int(n_samp),), x=xo, show_progress_bars=False)
+            lp = g["post"].log_prob(sm, x=xo, norm_posterior=False).numpy()
+            lt = float(g["post"].log_prob(torch.tensor(th[None], dtype=torch.float32), x=xo,
+                                          norm_posterior=False).numpy()[0])
+            lev.append(float(np.mean(lp > lt)))
+    lev = np.sort(np.array(lev))
+    k = int(np.ceil(float(keep) * (len(lev) + 1))) - 1          # the conformal quantile
+    L = 1.0 if k >= len(lev) else float(lev[k])
+    eps = max(1.0 - L, 0.0)
+    out = dict(gel=name, keep=float(keep), n=int(len(lev)), level=L, eps=eps,
+               lev_quantiles={str(q): float(np.quantile(lev, q)) for q in (0.5, 0.9, 0.95, 0.99)})
+    B._merge(f"mold_conformal_{name}.json", out)
+    print(json.dumps(out), flush=True)
+    return eps
+
+
+def kept_share(name, eps, n=1 << 15, lo=None, hi=None):
+    """The share of the box (lo..hi, the gel's prior by default) inside region(name, eps), by Sobol points."""
+    from scipy.stats import qmc
+    acc, thr = region(name, eps)
+    g = load_gel(name)
+    lo = np.asarray(g["lo"] if lo is None else lo, float); hi = np.asarray(g["hi"] if hi is None else hi, float)
+    full_lo, full_hi = B.LO.copy(), B.HI.copy()
+    full_lo[g["cols"]], full_hi[g["cols"]] = lo, hi
+    U = qmc.Sobol(len(B.NAMES), scramble=True, seed=9).random(int(n))
+    P_ = full_lo + U * (full_hi - full_lo)
+    k = acc(P_)
+    return float(np.mean(k)), P_[k]
+
+
+def marginal_box(name, level=0.999, n_fake=2000, n_his=40000, widen=0.0):
+    """The cut (12-31: the joint gels' per-number intervals are calibrated on the fakes, their joint ranking over 22
+    numbers is not): each number's central `level` interval from the gel's samples at his clip, widened by `widen`
+    of its own width on each side; checked on the fakes (each fake's true number against its own interval). The
+    round's region is the box of these intervals."""
+    torch = _torch()
+    import mold_gel as G
+    g = load_gel(name)
+    names = [B.NAMES[i] for i in g["cols"]]
+    a = (1.0 - float(level)) / 2
+    T, X, P = dataset(g["tags"])
+    Tf, Zf = T[P == 2][:, g["cols"]], gz(g, X[P == 2])
+    with torch.no_grad():
+        z = gz(g, G.his_features().astype(np.float64)[None])[0]
+        sm = g["post"].sample((int(n_his),), x=torch.tensor(z, dtype=torch.float32), show_progress_bars=False).numpy()
+        lo, hi = np.quantile(sm, a, axis=0), np.quantile(sm, 1 - a, axis=0)
+        w = hi - lo
+        lo, hi = np.maximum(lo - widen * w, g["lo"]), np.minimum(hi + widen * w, g["hi"])
+        miss = np.zeros((len(Tf), len(names)), bool)
+        for j, (th, zf) in enumerate(zip(Tf, Zf)):
+            sf = g["post"].sample((int(n_fake),), x=torch.tensor(zf, dtype=torch.float32),
+                                  show_progress_bars=False).numpy()
+            fl, fh = np.quantile(sf, a, axis=0), np.quantile(sf, 1 - a, axis=0)
+            fw = fh - fl
+            fl, fh = fl - widen * fw, fh + widen * fw
+            miss[j] = (th < fl) | (th > fh)
+    share = (hi - lo) / (np.asarray(g["hi"]) - np.asarray(g["lo"]))
+    out = dict(gel=name, level=float(level), widen=float(widen), n_fakes=int(len(Tf)),
+               volume_share=float(np.prod(share)), fakes_any_outside=float(np.mean(miss.any(1))),
+               numbers={n: dict(lo=float(lo[i]), hi=float(hi[i]), share=float(share[i]),
+                                fakes_outside=float(miss[:, i].mean())) for i, n in enumerate(names)})
+    B._merge(f"mold_mbox_{name}.json", out)
+    for n, v in out["numbers"].items():
+        print(f"  {n:11s} [{v['lo']:8.3f}, {v['hi']:8.3f}] keeps {v['share']:.2f} | fakes outside {v['fakes_outside']:.3f}")
+    print(json.dumps({k: v for k, v in out.items() if k != "numbers"}), flush=True)
+    return out
 
 
 if __name__ == "__main__":
