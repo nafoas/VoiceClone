@@ -45,7 +45,7 @@ else running. `scripts/onemouth/mold_audit.py`; the numbers and cProfile's break
 | 2 | **The tube is solved again for the radiated sound** (3,000 frequencies, 2.9 s per key shape), after the echoes' solve already had it (5,600 frequencies) and threw it away | the radiated sound from the echoes' own solve | the same tube on a finer grid: within the old interpolation's error, and more accurate | 26.5 s a sound |
 | 3 | **The mold needs no survivor.** Settling each frame on his pitch was the old game's way of judging | each sound rendered once, with a short lead-in to settle | nothing in the mold uses the survivor | 61 s a sound |
 | 4 | **Step 1's reader would cost 8-21 s per training sound,** more than the physics. The plan's "head start" (#12) would have put it in the loop | the gel's own input is FFT-based (milliseconds), applied in exactly the same way to his clip and every box sound; Step 1's reader only for the final checks | the gel only needs one reader used the same way everywhere | 8-21 s a sound |
-| 5 | **The codec costs 0.25 s a sound,** nearly all of it starting ffmpeg | many sounds per ffmpeg call, each separated by silence | checked: a batched sound against its own call, within the codec's own spread | ~20× |
+| 5 | **The codec costs 0.25 s a sound,** nearly all of it starting ffmpeg | many sounds per ffmpeg call, each separated by silence | to check: a batched sound against its own call, within the codec's own spread | ~20× |
 | 6 | **The echoes' grid is built for 186 ms of ringing; the longest echo (the windpipe's) rings 39 ms** | half the grid: 2× faster | **not lossless:** the folds' harmonics move ≤ 0.10 dB (rms 0.04) against his bars of ~2.9 dB here (a quarter grid: ≤ 0.17 dB) | 2×, as a coarse level's setting only |
 | 7 | **The small solves are near the hardware's limit**: PyTorch's are 1.2-2× faster | PyTorch's solver where it helps | same to 3 × 10⁻¹³ | 1.4× on the tube |
 | 8 | **A separate fast box is not needed.** With 2-5 fixed, the real box at coarse settings (half step rate, half grid, fewer key shapes) costs ~4 s a sound | level 2 is the real box, coarsened; its error is measured like any level's | every level is his own physics | one simulator to build and check instead of two; drops the plan's #10 and #15 |
@@ -59,6 +59,9 @@ else running. `scripts/onemouth/mold_audit.py`; the numbers and cProfile's break
 | 16 | **Memory:** 2.3 GB peak per worker (the wide tube) | 4 workers fit in 16 GB | | |
 | 17 | **Disk:** 100,000 sounds kept as sound would be ~10 GB | keep the gel's inputs (~30 KB a sound), not the sounds | | |
 | 18 | **Restarts:** a restart loses a detached run | every batch saved as it finishes; the driver skips what is done | identical | no lost work |
+
+**The costs above are measured; the fixes are not built yet.** Each fix's "same answers" is checked when it is
+built, before anything uses it.
 
 ## The budget, from measurements
 
