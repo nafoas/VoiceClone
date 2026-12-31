@@ -46,6 +46,29 @@ A search finds only what it is scored on. So a search on tones and levels cannot
 But none of them is beyond physics or measurement: each has a cause in his voice box, and each can be measured in his
 clip, band by band and cycle by cycle.
 
+## His second point: we are flying blind (12-31)
+
+> "it is beyond the physics or measurement we are doing. Every single little part of the 'nannarmunis... peet teet
+> tee' is not just very very unique to the little bun saying it, it is also very specific to measure. The warmth,
+> the richness, the fact that it is a very little and unique mouth saying it, the diction, the sibilants- the way he
+> holds the parts in his mouth. We are flying blind and just reverse engineering it, but multiple ways of holding
+> your mouth can produce one good sound- it doesn't change the actual mouth if it is bad. And we have tried to get
+> around it by brute forcing, but it still runs into the issue of us brute forcing only to the level of detail we
+> set, and actually *him* is always 5 steps away."
+
+Our own results bear him out:
+- **A good sound from the wrong mouth.** The plain tube's ee fits put his resonances in the right places through
+  missing physics (a tube with no near field rings 4-8 % high, and the fits used that). On the right tube the same
+  shapes fell apart: iː 14 3109 → 4657.
+- **Many ways of holding the mouth.** The same ɕ window puts its hiss source 2.9 cm from the folds on one grain and
+  8.5 cm on the other (of 11.3), both near passing. Every sound passes alone with a mouth of its own; on one
+  anatomy 7 of 11 fail. The same fold shape scored 1100-1300 depending on the path the search took.
+- **Him, always a step finer.** Each grain passed exposes a failure at the next: the ɕ passes Step 6.5's bands
+  (22.4) and fails the fine ones (79-81); the ee's needed 16 finer widths, then still a dip and peak no tube has.
+
+So reverse-engineering from his one clip pins only what is scored, at the grain it is scored. Everything finer stays
+free, and the search fills it however it likes.
+
 ## The direction proposed (not approved; awaiting Da Boss's additions)
 
 1. **Stop refining the skeleton.** It already sounds like him.
