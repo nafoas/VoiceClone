@@ -831,3 +831,19 @@ over the bound. Unknowns: 14 with the jet, 13 with the low-pass rule.
   - "The ɕ's source sits behind the teeth, the flow 20-300 cm³/s": right for the fine fits, **wrong** for Step 6.5's
     (near the folds); the flow mostly sits at a bound.
 
+**Last in B7: does the game hear the engine's real sound, on the new tube (A)** (`step8_engine_audit.py forecast`,
+`step8_engine_audit_forecast_wide12_g4.json`).
+- Like for like with the audit's A: mouth 35's five sounds rendered in time on the smooth wide tube (as the rung
+  checks render them, no unsteadiness) and read by Step 1's pipeline as his clip was, nearly clean and with his
+  background (4 seeds). Against the game's frame-by-frame forecast on the same tube, one level fitted.
+- Checked first: iː 11 renders and reads on the new tube (all 168 values; 29 min, 2.3 GB).
+- On the old tube (the audit): with his background, ũ 2.7, iː 8 16.0, iː 11 24.8, iː 14 104.6, iː 17 108.8; the edge
+  frames carried most of iː 14 and 17's.
+
+*Sealed before it runs (12-31, 04:06 UTC):*
+- In the middles the render and the forecast agree within 1.5 dB by band, as on the old tube.
+- With his background, render against forecast: the ũ under 10, iː 8 under 30, iː 11 under 40, iː 14 and 17 near
+  100 (mostly the edges). All below their bounds (147-517).
+- His misfit against mouth 35 is larger on the new tube than on the old (mouth 35 was fitted on the old), whether
+  scored against the render or the forecast, and the two agree within 5 %.
+

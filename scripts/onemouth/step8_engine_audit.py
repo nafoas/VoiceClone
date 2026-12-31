@@ -123,7 +123,8 @@ def _forecast_job(task):
     return dict(seed=seed, bg=bg, L=np.concatenate(L).tolist(), dt_ms=dt)
 
 
-def forecast(sts=STS, workers=4):
+def forecast(sts=STS, workers=4, suffix=""):
+    _old_name_ok(suffix)
     import multiprocessing as mp
     from prince_voice.onemouth import clip as C
     from step7_game_lf import bound
@@ -132,8 +133,9 @@ def forecast(sts=STS, workers=4):
     out = {}
     tasks = [(str(RAW / f"his_r2_35_spec_{st}.pkl"), sd, bg) for st in sts for (sd, bg) in
              ((1, 0.01), (1, 1.0), (2, 1.0), (3, 1.0), (4, 1.0))]
-    with mp.get_context("spawn").Pool(workers) as pool:
-        res = pool.map(_forecast_job, tasks, chunksize=1)
+    with mp.get_context("spawn").Pool(int(workers)) as pool:
+        # a sound's five renders to one worker: its survivor (each frame settled at 176.4 kHz) is built once
+        res = pool.map(_forecast_job, tasks, chunksize=5)
     for st in sts:
         spec = str(RAW / f"his_r2_35_spec_{st}.pkl")
         sv = RC.survivor(spec)
@@ -174,7 +176,7 @@ def forecast(sts=STS, workers=4):
         lg(f"{st}: render vs forecast {c['render_vs_forecast']:.1f} clean, {r['render_vs_forecast']:.1f} with his "
            f"background (bound {bound(n):.0f}; edges {r['edges']:.1f}, middle {r['middle']:.1f}); his vs render "
            f"{r['his_vs_render']:.1f}, his vs forecast {r['his_vs_forecast']:.1f}")
-    (OUT / "step8_engine_audit_forecast.json").write_text(json.dumps(dict(
+    (OUT / f"step8_engine_audit_forecast{suffix}.json").write_text(json.dumps(dict(
         note="Mouth 35's rung-2 point, each sound rendered steady in time and read by Step 1's pipeline, against the "
              "game's frame-by-frame forecast; chi2 in his widened bars, one level fitted",
         stretches=out, seconds=round(time.time() - t0)), indent=1))
@@ -970,4 +972,5 @@ if __name__ == "__main__":
     if sys.argv[1] == "ceiling":
         ceiling(sys.argv[2])
     if sys.argv[1] == "forecast":
-        forecast(tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else STS)
+        forecast(tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 and sys.argv[2] != "all" else STS,
+                 *sys.argv[3:5])
