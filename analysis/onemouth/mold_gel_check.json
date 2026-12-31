@@ -1,0 +1,13 @@
+{
+ "chain_batch_s_per_sound": 0.0581359068552653,
+ "chain_single_s_per_sound": 0.13125749429066977,
+ "read_s": 0.0077944596608479815,
+ "ltas_batch_minus_single_db": {
+  "median": 0.9615554809570312,
+  "p90": 2.94244384765625,
+  "spread_median": 0.8386407421088332
+ },
+ "n_features": 987,
+ "his_f0_median": 268.15643310546875,
+ "box_f0_median": 268.90966796875
+}
