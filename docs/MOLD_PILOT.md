@@ -72,3 +72,42 @@ round 1's gel keeps for his ũ.
    (70 % confident).
 5. His ũ's pitch number (ln_stiff) inside -0.5 to 0.5.
 6. The kept region's bounding box under 1 % of the prior's volume.
+
+## The gel on round 1's first sounds: what went wrong, and the fix (12-31, 20:40-21:10 UTC)
+
+Trial gels on round 1's first 600-1,100 sounds (one processor, while the round ran):
+- **The first gel memorized.** Its best held-back loss (35.5) was worse than knowing only the ranges (34.0), and
+  the fakes' true mouths fell outside its regions. Each batch's 6 sounds share one tube, and the library's fold
+  shapes are 64 exact values, so a flow can learn those exact values; sbi's validation split is random across
+  sounds, so its early stopping rewarded memorizing tubes it had already seen.
+- **Fixed by splitting by batch** (training, validation and fakes are whole batches: a fake's tube was never seen),
+  in my own training loop, with the reader's numbers compressed by a fixed linear map (principal components) and
+  smaller networks. Then the truth shows: **on unseen tubes no joint gel beat the ranges alone** (28.7-30.3 against
+  28.0, four designs). The information is there (a plain linear fit predicts the first width with R² 0.57, the push's
+  movement 0.38, widths 2 and 3 0.37 and 0.30, the breath level 0.28 on unseen batches), but a gel learning 22
+  numbers at once from ~1,000 sounds over-fits before it learns; the plan assumed tens of thousands at this stage.
+- **One gel per number** beats the ranges on every number tried and is honest (the fakes inside the 90 % region
+  77-91 % of the time), but at the safe 99.9 % level each still spans nearly its whole range: it would throw out
+  almost nothing.
+- Pitch-free measures added to the reader (the envelope through the harmonic peaks, the floor between harmonics,
+  20 cepstral coefficients; from the same numbers, nothing dropped) help a little on the widths and the pitch.
+- **A physics surprise:** half of the box's random mouths sing at 800 Hz or above, and their pitch barely follows the
+  stiffness (correlation 0.13): with such extreme tubes the folds often lock onto the tube's own resonance.
+
+**The fix: history matching for the throwing out** (`scripts/onemouth/mold_hm.py`), the standard method for
+calibrating expensive simulators, and Da Boss's "throws out ... combinations that won't go anywhere ... chipping away
+large chunks before getting more specific" made formal. For each robust measure (the pitch and its change; the
+envelope at 12 frequencies; the harmonics over the breath at 6; each band's unsteadiness, jitter, shimmer; how 4
+bands change across the ũ) a fast stand-in (gradient-boosted trees) learns it from the mouth's numbers; whether a
+mouth is voiced, likewise. A mouth is ruled out only where his clip lies more than 3 combined error bars away on its
+second-worst measure (or it is almost surely not voiced). The bars: the stand-in's own error on batches it never saw,
+his chain's noise (one mouth heard 8 times), level 2's error against level 3, and a margin for what the box may lack
+(2 dB on the envelope, 3 dB on the breath, 3 % on the pitch). Each wave's sounds are made only in what is left; the
+gel proper then molds inside it. Of round 1's first 1,531 sounds, 41 % are voiced and 9.5 % voiced at 200-350 Hz.
+
+## Seal: wave 1 (2026-12-31 21:09 UTC, before it runs)
+
+1. Wave 1 keeps 1-10 % of the prior.
+2. The pitch (and voicing) does most of the ruling out; the envelope next.
+3. The stand-ins predict the pitch with R² over 0.6 on unseen batches; the envelope's low frequencies over 0.5.
+4. D7's mouth (the old method's best for the ũ) survives wave 1 (70 % confident).

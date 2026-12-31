@@ -169,6 +169,45 @@ def _cycles(y, f0s, vs):
     return np.r_[W.mean(0), W.std(0), jit, shim, unst, 1.0, len(pk) / 40.0]
 
 
+LT_F = None
+ENV_F = np.geomspace(150.0, 8000.0, 40)
+
+
+def derived(X):
+    """Pitch-free measures from the reader's own numbers (12-31: a small gel cannot learn the mouth's resonances
+    separately at every pitch from the fine spectrum's bins): the spectral envelope through the harmonic peaks (the
+    mouth's resonances), the floor between harmonics (the breath), on one fixed frequency grid, and 20 cepstral
+    coefficients of the fine spectrum. Nothing is dropped: these are added to the reader's numbers."""
+    global LT_F
+    if LT_F is None:
+        f = np.fft.rfftfreq(2048, 1 / SR)
+        LT_F = f[(f >= 40.0) & (f <= 12000.0)]
+    X = np.atleast_2d(np.asarray(X, float))
+    nl = len(LT_F)
+    out = []
+    for x in X:
+        lt = x[:nl]
+        fz = x[nl + 10 * NB:nl + 10 * NB + 10] * 300.0
+        f0 = float(np.median(fz[fz > 0])) if np.any(fz > 0) else 0.0
+        if f0 < 80.0 or f0 > 2000.0:
+            env = np.full(len(ENV_F), np.median(lt)); flo = env.copy()
+        else:
+            ks = np.arange(1, int(8000.0 / f0) + 1)
+            pk, fl, fp, ff = [], [], [], []
+            for k in ks:
+                m = (LT_F > (k - 0.3) * f0) & (LT_F < (k + 0.3) * f0)
+                if m.any():
+                    pk.append(lt[m].max()); fp.append(k * f0)
+                m2 = (LT_F > (k + 0.25) * f0) & (LT_F < (k + 0.75) * f0)
+                if m2.any():
+                    fl.append(lt[m2].min()); ff.append((k + 0.5) * f0)
+            env = np.interp(np.log(ENV_F), np.log(fp), pk) if len(fp) > 1 else np.full(len(ENV_F), np.median(lt))
+            flo = np.interp(np.log(ENV_F), np.log(ff), fl) if len(ff) > 1 else np.full(len(ENV_F), np.median(lt))
+        c = np.fft.irfft(lt - lt.mean())[:20]
+        out.append(np.r_[env, flo, env - flo, c, np.log(max(f0, 1.0))])
+    return np.array(out)
+
+
 def features_names():
     y = np.random.default_rng(0).standard_normal(int((B.SEG[1] - B.SEG[0]) * SR))
     return len(read(y))
