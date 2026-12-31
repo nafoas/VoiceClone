@@ -755,3 +755,43 @@ within its 60 steps (an unsettled size is an upper bound).
   - The first run's fine-band jet fits (kept in `out/onemouth/build_b7_hiss_g4_ee16_first_starts.json`): the ɕ's
     thirds 30.6, 20.0, 17.7 (bound 40); the whole ɕ 106.9 (64); the p 73.4 (36); the t's 435.8 and 423.8 (49, 52).
 
+**The real folds on the one-anatomy tubes (D7): the result (12-31, 03:06 UTC; 80 shapes, 11.4 h).** Each sound's
+middle frame; chi2 in his error bars, one level and a tilt free; bold: over the bound.
+
+| Sound | Values (middle frame) | Bound | The game's folds (cover08, ×0.95) | cover08, ×1.23 | The best shape (×1.09) |
+|---|---|---|---|---|---|
+| nː | 5 | 14 | 0.5 | 0.1 | 0.0 |
+| ã | 20 | 39 | 32.9 | 31.9 | 24.4 |
+| n | 15 | 31 | silent | **314.7** | **179.4** |
+| ɐ˞ | 21 | 40 | **74.7** | **83.9** | **76.4** |
+| m | 8 | 20 | **40.9** | **24.7** | **31.3** |
+| ũ | 15 | 31 | **111.6** | **92.1** | **51.1** |
+| n | 8 | 20 | **121.1** | **22.9** | 19.4 |
+| iː 8 | 24 | 45 | **129.6** | **200.7** | **66.1** |
+| iː 11 | 16 | 33 | **201.0** | **189.5** | **174.0** |
+| iː 14 | 22 | 42 | **207.4** | **255.2** | **150.8** |
+| iː 17 | 21 | 40 | **214.1** | **266.2** | **243.9** |
+| **Total** | | | **14634** | **1482** | **1017** |
+
+- **Passes: 3 of 11 with the shape free** (nː, ã, the second n), against 2 with the game's own folds. The seal said
+  4-6 with the shape free (**wrong**) and 2-3 with the game's (right). The ũ, the ɐ˞, iː 8 and iː 17 still fail, as
+  sealed.
+- **The best shape is near the game's own:** the same thickness (1.01 mm against 1 mm), the cover
+  0.88 mm deep (0.8), the underside 36° (40°), the body 10.9× as stiff as the cover
+  (8×); the folds ×1.14 the game's size. Sealed "not cover08": right, but only
+  just.
+- **The first n (sound 2) does not sing at all on the game's own folds.** Its flow is perfectly steady at every push,
+  gap and damping in the ranges. It sings with folds ×1.2 or with a stiffer body, but even then it is 5-10× its
+  bound (179 at best).
+- **The ee's are where the folds fall short most:** 66-244 against bounds of 33-45. iː 8 improves most with the
+  shape (130 → 66).
+- Most sounds' best rest gap is at its lower bound (0, the folds pressed together); only the first n, the ũ, iː 11
+  and iː 17 open it.
+- Limits: each shape's inner fits start from the previous shape's, so a total depends a little on the path (the
+  same shape scored 1100-1300 on different visits); the numbers are what the search found, upper bounds. 25 of the
+  80 shapes left the first n silent, and those cliffs slowed the search.
+- **What it says.** Even with their shape free, the game's folds cannot make the source most of the one-anatomy
+  tubes need. Either the tubes need a different split between tube and source (the joint fit chose its sources with
+  a smooth curve, not with the folds), or the folds lack something his have. The way to tell them apart is to fit
+  the tubes with the folds in the loop, every sound on one anatomy.
+
