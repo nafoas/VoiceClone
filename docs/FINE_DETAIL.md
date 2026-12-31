@@ -81,16 +81,31 @@ free, and the search fills it however it likes.
 > away all the stuff around it that isn't needed (all the unneeded parts or processes, anything residual that could
 > bog down the engine and make it way slower), such that what we get out is just what we put in, a little bun mouth."
 
+Da Boss, on my first reply (which read the mold literally and proposed a scan of a real rabbit's head): *"The mold
+metaphor was just one used for convenience. The 'Gel' in this instance is just a very very intricate measuring
+algorithm of some sort."*
+
+So the idea is **measure first, exhaustively, then build**:
+- **The gel:** an intricate measuring algorithm that pulls his clip apart into its physical layers, each measured on
+  its own, with its own error bars, before any mouth is fitted: the folds' pulse, cycle by cycle (how it closes, its
+  tilt); the breath, and how it rises and falls within each cycle; the ringing after each pulse and how fast it dies;
+  the resonances and how they move; the nose's hum; the room and mic. Its output: the exhaustive list of what
+  physics is doing what, and what is needed.
+- **The box:** a model able to take any of it, at any detail.
+- **Then chip away:** keep only what the list says is needed.
+
 Discussion so far (not a plan; Da Boss is still shaping it):
-- **What is right in it:** start from everything and chip away, instead of adding physics piece by piece (every
-  overhaul so far came from finding a missing piece late); and stop guessing the anatomy (the windpipe is a human
-  airway tree scaled down; there is no scan of the nose).
-- **Where the metaphor breaks:** a mold works because the gel touches the object. His clip only touches the air
-  that came out, and many mouths make one sound (his second point). No gel on the sound alone can leave one mouth;
-  at best, the family of mouths that sound alike.
-- **How it could work:** give the gel something real to touch: a scan of a real rabbit's head (a published one; not
-  Prince, whose scan would mean sedating him), scaled to him. The clip then decides only what a scan cannot: his
-  size, his folds and breath, how he moves for each sound.
+- **Why it answers his critique:** it measures the fine details themselves, and it separates the folds' sound from
+  the tube's, so the two can no longer trade (the warmth can no longer be fitted away by a free source curve).
+- **Its limits, honestly:**
+  - The tube's shape read from its resonances is still many-to-one. But that is the part he says is already right;
+    the fine details live mostly in the source and the damping, which this kind of measurement pins far more
+    tightly.
+  - His voice makes some textbook measuring methods hard: it is high (harmonics far apart), his folds are open
+    83-100 % of each cycle (little clean closed phase to read the ringing from), and the clip is short, through a
+    room and a codec. So the gel must first be proven on fake recordings whose answer we know (as Step 7 did).
+  - The search does not vanish; it shrinks to fitting each part to its own measurement.
+- A scan of a real rabbit's head (not Prince) stays a side option for the anatomy.
 
 ## The direction proposed (not approved; awaiting Da Boss's additions)
 
