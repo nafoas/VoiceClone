@@ -69,6 +69,29 @@ Our own results bear him out:
 So reverse-engineering from his one clip pins only what is scored, at the grain it is scored. Everything finer stays
 free, and the search fills it however it likes.
 
+## His third point: the mold, a one and done (12-31)
+
+> "Instead of brute forcing it... do a one and done. Just, directly extract the mouth shape from the little bun
+> making it... imagine his voice box, from the clip, whatever it is shaped like. We build a box, fill it with a
+> silica gel, place his voice box in, take it out, and what we get is exactly the shape of what made it. We don't
+> build the mouth, we just build the box and the gel. As in, we build both something that can take a huge number of
+> mouth shapes, with an insane amount of possible specificity and finer detail, and we make the 'gel', the thing that
+> measures every single possible minute detail, and produces a long, detailed, exhaustive list of exactly what
+> physics is doing what, what is needed, etc. Once that is done, the direct mouth is left in the mold. We can chip
+> away all the stuff around it that isn't needed (all the unneeded parts or processes, anything residual that could
+> bog down the engine and make it way slower), such that what we get out is just what we put in, a little bun mouth."
+
+Discussion so far (not a plan; Da Boss is still shaping it):
+- **What is right in it:** start from everything and chip away, instead of adding physics piece by piece (every
+  overhaul so far came from finding a missing piece late); and stop guessing the anatomy (the windpipe is a human
+  airway tree scaled down; there is no scan of the nose).
+- **Where the metaphor breaks:** a mold works because the gel touches the object. His clip only touches the air
+  that came out, and many mouths make one sound (his second point). No gel on the sound alone can leave one mouth;
+  at best, the family of mouths that sound alike.
+- **How it could work:** give the gel something real to touch: a scan of a real rabbit's head (a published one; not
+  Prince, whose scan would mean sedating him), scaled to him. The clip then decides only what a scan cannot: his
+  size, his folds and breath, how he moves for each sound.
+
 ## The direction proposed (not approved; awaiting Da Boss's additions)
 
 1. **Stop refining the skeleton.** It already sounds like him.
