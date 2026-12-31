@@ -1,7 +1,8 @@
 # The fine details: Da Boss's deeper critique (12-31)
 
-Status: **being written with Da Boss; nothing started.** The windpipe test (end of `docs/ONE_MOUTH_BUILD.md`) is
-pinned until this is settled. Da Boss has more to add.
+Status: **settled 12-31: the method is the mold** (*"I think we've found our method"*); its plan is
+`docs/MOLD_PLAN.md` (proposed, not started). The windpipe test (end of `docs/ONE_MOUTH_BUILD.md`) is pinned. The
+"direction proposed" at the end of this file came first and is superseded by the mold.
 
 ## What Da Boss said
 

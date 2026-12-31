@@ -1,0 +1,130 @@
+# The mold: the method, step by step (Da Boss 12-31)
+
+**Status: proposed. Nothing starts until Da Boss approves it.** The method was chosen on 12-31 (*"I think we've
+found our method"*). Why we changed: `docs/FINE_DETAIL.md`.
+
+Da Boss's terms: *"before we start we should think about specifically how to do this and how to optimize it so it
+doesn't take weeks... ideally this engine, once it is done, has the chipping away step I talked about done at the end
+such that it doesn't take any longer to make him make sounds than any of the prior methods."*
+
+## The idea
+
+- **The box:** a model of his voice box, tube and head that can take a huge range of mouths, in fine detail.
+- **The gel:** a measuring algorithm that learns, from a great many of the box's own sounds, which details of a
+  sound give away which details of a mouth.
+- **Pour him in, once:** his clip goes in; out comes his mouth, folds included, with how sure it is of each part.
+- **Chip away:** remove every part of the box the mold did not need, until he renders as fast as before.
+
+What is new against everything before:
+- **No search scored on features we chose.** The gel learns from the whole sound, at whatever grain carries
+  information, so it is not held to the level of detail we set.
+- **His clip goes in once.**
+- **It returns every mouth his clip allows, not one guess.** If one is left, that is him; if several, it says where
+  they differ (the honest shape of the mold; more clips of him would sharpen it).
+- **Trained on his own box.** The 11-19 inversion (`docs/INVERSION_FINDINGS.md`) used a tool trained on human
+  speakers; it read him in human terms that would not convert. This gel learns bun physics from bun sounds.
+- **It starts from everything and removes what is not needed,** instead of adding missing physics late.
+
+## The box (what can be molded)
+
+Every number free, over wide ranges (the clip decides, size included):
+- **Shared anatomy:** size, length, walls, nose, nostrils, sinus, mic tilt; **his windpipe's length and width**
+  (fixed today at 6.0 cm × 0.33 cm²); his folds' shape (B2's four numbers) and size.
+- **Per sound:** the mouth's shape path (8 regions and the velum; 16 finer widths for the ee's); the folds' push,
+  rest gap, damping and stiffness paths; the breath noise's strength and spectrum (it already pulses with the flow
+  through the folds); the jet's turbulent push (his irregularity); the hiss source's place and kind for the ɕ, p, t.
+- **His chain:** every box sound goes through his room, mic, codec and background (measured, Step 8a), so the gel
+  hears the box as his clip was heard.
+
+Built at two speeds, with the same tube and the same numbers:
+- **The fast box:** the tube solved exactly in frequency (`calc.py`); a source made in time (a pulse with
+  cycle-to-cycle variation and the pulsed breath), joined to the tube through the open glottis and the windpipe.
+  About a second per sound (to be measured).
+- **The full box:** the engine itself, the real folds in time against the smooth wide tube. About 1-3 minutes per
+  sound (to be measured).
+
+The fast box roughs out the tube and anatomy. The full box decides every final number, every fold number included:
+the fast box's pulse is never his voice.
+
+## The gel (the measuring algorithm)
+
+- **Its input**, the same for his clip and every box sound, and dropping nothing Da Boss hears:
+  - a fine spectrogram, keeping the space between the harmonics (the breath);
+  - each cycle's waveform, aligned to the others (what happens inside each cycle, and how cycles differ);
+  - the long-term spectrum (the hum, the tilt).
+- **The network:** a learned summary of that input, feeding a posterior estimator (the open `sbi` toolkit on
+  PyTorch, on the processors; no graphics card needed).
+- **Its output:** every mouth consistent with the input, and how sure it is of each number.
+
+## Making it fast (so it does not take weeks)
+
+| | Speed-up | Why it loses nothing | Saving (estimate) |
+|---|---|---|---|
+| 1 | **Two speeds:** the rough cast in the fast box over the whole range; the fine cast in the full box only where the rough cast leaves him | the full box decides every final number | full-box sounds from ~100,000s to ~1,000s |
+| 2 | **Rounds:** the fine cast in 2-3 rounds, each making sounds only where the last round says his mouth can be | the standard method (sequential posterior estimation); each round checked | 10-100× fewer sounds |
+| 3 | **One sound at a time, one anatomy:** each sound's gel learns that sound's numbers given the anatomy; their answers are combined for the anatomy | his sounds are separate stretches with independent noise, so they are separate evidence about one anatomy | each gel has ~50 numbers, not ~700: far fewer sounds needed |
+| 4 | **Reuse each tube:** each tube drawn is run with ~10 settings of the folds and breath | the tube's echoes (15 s to build on the wide tube) depend only on the tube | the tube's cost ÷10 |
+| 5 | **Short sounds:** each box sound is one stretch (0.1-0.3 s), not the whole clip | the gels are per sound anyway | |
+| 6 | **The speed audit's fast loop** (`docs/ONE_MOUTH_SPEED.md`, A-E) | already identical, checked | already in |
+| 7 | **The final check made cheap:** the last round's held-back sounds are fakes with known mouths in his own region | they are full-box sounds like any other | the proof costs little extra |
+| 8 | *Optional:* more processors (Da Boss's own computer making box sounds alongside) | the same box, more hands | up to ×2-3 |
+
+**The budget (estimates; step 0 measures them):**
+- the rough cast: ~15 stretches × ~20,000 fast-box sounds at ~1 s on 4 processors: about 1 day;
+- the fine cast: ~15 stretches × 2-3 rounds × ~300 full-box sounds at ~1.5 min: about 2 days;
+- training the gels: hours;
+- the proof on fake buns: mostly free (7); a few full-box fakes: hours.
+- **All told about 3-5 days of machine time**, if step 0's measurements bear out the estimates. If they don't, the
+  budget is redone before anything big runs.
+
+## Chipping away (no slower than before)
+
+After the mold, every part and every level of detail of the box is tested, one at a time, largest saving first:
+- the wide tube's modes (12 → fewer); the tube's slices (160 → fewer);
+- the folds' modes and points (40 modes, 8 × 64 points); the step rate (176.4 → 88.2 kHz);
+- the nose and sinus detail; the windpipe tree's depth; the side spaces; where the tube's echoes are cut off.
+
+A part goes only if all three hold:
+1. the molded mouth's sounds do not change beyond his error bars, on the gel's own rich measure;
+2. the mold does not move (the molded numbers come out the same without it);
+3. Da Boss cannot tell them apart in a blind A/B. His ear is final.
+
+Then:
+- **His mouth is fixed after the mold,** so his tube's echoes for his key shapes are built once and stored. This is
+  the same physics, computed once. A new line then costs only the folds' run, and any new shapes.
+- **Target:** a stretch renders no slower than the old engine did (7-14 s a stretch); measured, not assumed.
+- **The finished engine is the chipped box exactly** (bit for bit with what was checked).
+
+## Checks before trusting it
+
+- **Proof on fake buns:** fakes made by the full box from known mouths, through his chain. The known mouth must come
+  out inside the gel's stated uncertainty as often as it says (inside its 90 % region 9 times in 10).
+- **Can the box hold him?** Before he is poured in: is his clip like the box's sounds, by the gel's own measure? If
+  it lies outside all of them, the box is missing something, and the mold would be wrong. Then we find what first.
+- **After:** the molded mouth's sound against his clip, on everything; then his ear.
+- **Seals** before every test and listening file, as always.
+
+## The risks, honestly
+
+- **The gel can only mold what the box can hold.** The "can the box hold him?" check is there to catch this.
+- **The gel may learn the big features first and the fine ones poorly,** since the big ones vary most. The input
+  keeps the fine detail in its own channels, and the fakes show number by number what the gel can and cannot
+  recover. What it cannot recover is reported, not guessed.
+- **The estimates may be wrong.** Step 0 measures before anything big runs.
+- **Some numbers may stay loose** even at the end (his clip may not hold them). The mold says so; it does not
+  invent them.
+
+## The order of work
+
+0. **Measure the speeds** (the fast box, the full box, the tube's echoes) and set the budget. Hours.
+1. **Build the box:** every number and its range; the windpipe free; the fast box. Check: the fast box against the
+   full box on the same mouths, where they should agree.
+2. **Build the gel:** its rich input; the networks; install `sbi` and PyTorch.
+3. **Prove it on fake buns.**
+4. **The rough cast** on his clip.
+5. **The fine cast** (2-3 rounds).
+6. **Listen** (Da Boss).
+7. **Chip away,** and listen again, blind.
+
+Unchanged rules: no post-processing; nothing from his clip in the output; the gel never in the output (it only
+measures, as the gold rebuild only judges); each new part an option (off = the old engine, bit for bit); RULE ZERO.

@@ -21,8 +21,14 @@ rabbit, from a physical model of his own little mouth and voice box.
   differs from the last, the breath on each pulse, the tiny movements. A fix to the skeleton alone does not answer
   this. His deeper critique and the direction it points to: `docs/FINE_DETAIL.md`.
 
-**The current plan is `docs/ROADMAP.md`, "THE METHOD NOW" (Da Boss, 12-15 evening): find the one mouth that said
-his clip. Measure the clip at the finest grain, prove which mouth it fixes (identifiability, the tube math), solve
+**The method now (Da Boss 12-31, "I think we've found our method"): the mold, a one and done.** Build a box that can
+take any mouth, train a measuring algorithm (the gel) on its sounds, pour his clip in once, and the mouth comes out;
+then chip away what is not needed until he renders as fast as before. The plan: `docs/MOLD_PLAN.md` (proposed; not
+started until Da Boss approves). Why: `docs/FINE_DETAIL.md`. The windpipe test (end of `docs/ONE_MOUTH_BUILD.md`)
+is pinned.
+
+**Before that (the record; its engine, measurements, fakes and his chain are the mold's parts):** `docs/ROADMAP.md`,
+"THE METHOD NOW" (Da Boss, 12-15 evening): find the one mouth that said his clip. Measure the clip at the finest grain, prove which mouth it fixes (identifiability, the tube math), solve
 for that one mouth, then render and listen. The evolution and the Branched Bnuy are stopped (record only).
 The full method is `docs/ONE_MOUTH_PLAN.md`; the order of work, step by step, is `docs/ONE_MOUTH_WORKPLAN.md`:
 not started until Da Boss approves it. Rules on which mouths he can
