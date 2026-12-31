@@ -107,6 +107,31 @@ Discussion so far (not a plan; Da Boss is still shaping it):
   - The search does not vanish; it shrinks to fitting each part to its own measurement.
 - A scan of a real rabbit's head (not Prince) stays a side option for the anatomy.
 
+Da Boss, on that: *"keep my metaphor in mind somewhat. We aren't just measuring and seeing, since that falls back to
+what we were doing before. We are doing a one and done- it just directly molds his vocal cords."*
+
+So the gel does not hand over a list to fit: **his clip goes in once, and the mouth comes out.** The closest real
+method is a learned inverse (simulation-based inference):
+- **The box:** a simulator of his voice box, tube and head that can take a huge range of shapes and settings, at
+  fine detail.
+- **Making the gel:** the box makes a huge number of sounds from random mouths, and a measuring algorithm learns from
+  all of them which details of a sound reveal which details of a mouth. It learns from the whole sound, not from
+  features we picked, so it is not held to the level of detail we set.
+- **Pouring him in:** his clip goes in once, through his room, mic and codec, and out comes the mouth, his folds
+  included. No search on his clip.
+- **It says how sure it is:** if several mouths fit, it returns all of them and where they differ. That is the
+  mold's true shape (what his clip holds); more clips of him would sharpen it.
+- **Chipping away:** parts of the box the mold never needed are removed.
+- The gel is a measuring tool only, like the gold rebuild; it is never in the output. His voice still comes only
+  from the mouth's physics.
+
+Its limits, honestly:
+- The gel can only mold what the box can hold: missing physics in the box gives a wrong mold, so the box must be
+  complete first.
+- It needs a very large number of the box's sounds (tens of thousands at least). At 30 s to minutes each on this
+  machine's 4 cores, that is days to weeks, or a faster box for the gel's training.
+- It must be proven on fake buns first: a fake clip from a known mouth goes in, and the known mouth must come out.
+
 ## The direction proposed (not approved; awaiting Da Boss's additions)
 
 1. **Stop refining the skeleton.** It already sounds like him.
