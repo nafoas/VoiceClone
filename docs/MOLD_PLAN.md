@@ -111,6 +111,24 @@ What it saves: the rough cast becomes nearly free, and the fine cast's full-box 
 **The floor is the fine cast itself** (his real folds, on the processors): about half a day to a day. Below that,
 only more processors help.
 
+**The last round of speed-ups (Da Boss 12-31: "Is there absolutely anything more we could do to not compromise
+on quality but make it faster? With the brute forcing, we were doing very inefficient things just because we didn't
+get smart."):**
+
+| | Speed-up | Why it loses nothing | Saving (estimate) |
+|---|---|---|---|
+| 16 | **A pilot first:** the whole mold on one sound (the ũ, the best understood), fakes included, end to end, before anything is built for all 15 | the same method, smaller | catches a wrong design in a day instead of a week; the largest saving left is rework avoided |
+| 17 | **The gel learns the fast box first, then only what the full box adds** (trained on fast-box sounds, then finished on full-box ones) | the finished gel is trained and checked on full-box sounds; the full box decides | several times fewer full-box sounds |
+| 18 | **Reuse what one anatomy shares:** the nose, sinus, windpipe tree and the head's radiation are the same for every sound and setting of one anatomy; built once per anatomy, and several sounds drawn per anatomy | identical arithmetic, reused | a large part of each tube's cost |
+| 19 | **The full box at half the step rate as its own level** (88.2 kHz) for the early rounds; the last round at 176.4 kHz | a level like any other: its error against the full rate is measured and widens its margin; it only throws out | ~2× on the early rounds |
+| 20 | **The steady hiss without the folds:** the ɕ, p and t's steady hiss is noise through the tube, exact in the fast box; only their bursts and the voice's starts need time | the same physics (no folds are involved) | 4 of the 15 stretches mostly skip the full box |
+| 21 | **Stop as soon as it is done:** no fixed number of rounds; they end when another would no longer narrow the mold beyond what the fakes show is noise | it only stops what would change nothing | a round, often |
+| 22 | **The anatomy first from his richest sounds** (the long vowels hold most of his values); the short sounds then learn their own numbers inside the narrowed anatomy | the same evidence, in a better order | fewer sounds for the short ones |
+| 23 | **Measure, then speed up:** step 0 profiles where the box's time really goes (as the speed audit did), and the speed-ups are aimed there | | |
+
+After these, the floor is the real folds' run itself. Making that faster without losing detail would mean
+rewriting the folds for a graphics card: possible, a big job, worth it only if Da Boss has one.
+
 Considered and **not recommended** (each would lose detail or bias the mold):
 - starting the mold from the old fits (it would pull toward mouths that failed);
 - chipping away before the mold (it could remove what he needs before we know what that is);
@@ -128,7 +146,9 @@ Considered and **not recommended** (each would lose detail or bias the mold):
   - the proof on fake buns: mostly free (7); a few full-box fakes: hours.
 - **All told about 1.5-2 days of machine time**, if step 0 bears this out. If it doesn't, the budget is redone
   before anything big runs.
-- *With the four levels (12-31):* **about 1 day**, most of it the fine cast. With a graphics card (14), the rough cast and training shrink further; the fine cast
+- *With the four levels (12-31):* **about 1 day**, most of it the fine cast.
+- *With 16-23 (12-31):* **about half a day to a day.** The building and checking (the fast box, the gel, the
+  levels, the fakes) is now the larger part of the time, which is why the pilot (16) comes first. With a graphics card (14), the rough cast and training shrink further; the fine cast
   (the real folds, on the processors) stays about a day.
 
 ## Chipping away (no slower than before)
@@ -175,7 +195,9 @@ Then:
    full box on the same mouths, where they should agree.
 2. **Build the gel:** its rich input; the networks; install `sbi` and PyTorch (the fast box is written in PyTorch
    too, 10).
-3. **Prove it on fake buns**, every level's throwing out included.
+3. **The pilot (16):** the whole mold on the ũ alone, fakes included, end to end. Then Da Boss hears it and decides
+   whether to build it out for all 15 stretches.
+3b. **Prove it on fake buns**, every level's throwing out included.
 4. **Screening** (level 0), then **the rough cast** on his clip (levels 1-2).
 5. **The fine cast** (level 3, 2-3 rounds).
 6. **Listen** (Da Boss).
