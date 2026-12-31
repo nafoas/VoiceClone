@@ -32,9 +32,9 @@ def picks(gel, region_gel=None, n_more=2, seed=4):
     import mold_train as TR
     d = np.load(TR.GELS / f"{gel}_his.npz")
     s, lp = d["s"], d["lp"]
-    if region_gel:
-        acc, _ = TR.region(region_gel)
-        m = acc(s)
+    if region_gel:                                  # a wave's region (mold_hm), if the samples were not filtered
+        import mold_hm as HMW
+        m = HMW.load_wave(region_gel)(s)
         s, lp = s[m], lp[m]
     order = np.argsort(-lp)
     best = s[order[0]]

@@ -47,16 +47,28 @@ RISE = 0.02
 
 # the numbers: (name, lo, hi). Ranges: the engine's own (the climb's, Da Boss 12-25 "Widen the ranges"), D7's for
 # the fold shape, and the breath calibrations' (step8_irregular_calib1, the climb's unsteadiness grid) widened.
-TUBE = [(f"w{i}", -3.0, 3.0) for i in range(8)] + [("velum", 0.0, 1.0), ("mv_lips", -4.0, 4.0),
-                                                   ("mv_tongue", -3.0, 3.0), ("mv_velum", -2.0, 2.0)]
+# 12-31, box v2 (the pilot): v1 left D7's ũ mouth outside (w1 3.31, w3 3.78), and his posterior and the round-1
+# sounds nearest him crowded the quiet end of the breath and the small end of the size: w1 and w3 up to 4.5, the
+# breath down to -55 dB, the size down to e^-1.9. V1's ranges are kept (LO1, HI1): round 1 was drawn in them.
+W_HI = {1: 4.5, 3: 4.5}
+TUBE = [(f"w{i}", -3.0, W_HI.get(i, 3.0)) for i in range(8)] + [("velum", 0.0, 1.0), ("mv_lips", -4.0, 4.0),
+                                                                ("mv_tongue", -3.0, 3.0), ("mv_velum", -2.0, 2.0)]
 FOLD = [("ln_T", np.log(0.05), np.log(0.2)), ("ln_hc", np.log(0.02), np.log(0.15)), ("th_inf", 15.0, 70.0),
         ("ln_ratio", np.log(2.0), np.log(30.0))]
-SET = [("ln_size", -1.38629436, 1.38629436), ("ln_push", -1.49786614, 1.72100969), ("gap", 0.0, 0.08),
+SET = [("ln_size", -1.9, 1.38629436), ("ln_push", -1.49786614, 1.72100969), ("gap", 0.0, 0.08),
        ("ln_damp", -5.26604811, 0.1500523), ("mv_push", -1.4, 1.4), ("ln_stiff", -1.5, 1.5),
        ("d_ln_stiff", -0.5, 0.5), ("lg_turb", -3.0, 0.0), ("lg_fc", np.log10(300.0), np.log10(4000.0)),
-       ("asp_db", -40.0, 0.0)]
+       ("asp_db", -55.0, 0.0)]
 NAMES = [n for n, _, _ in TUBE + FOLD + SET]
 LO = np.array([a for _, a, _ in TUBE + FOLD + SET]); HI = np.array([b for _, _, b in TUBE + FOLD + SET])
+LO1, HI1 = LO.copy(), HI.copy()                     # box v1 (round 1's)
+for _i, _n in enumerate(NAMES):
+    if _n in ("w1", "w3"):
+        HI1[_i] = 3.0
+    elif _n == "ln_size":
+        LO1[_i] = -1.38629436
+    elif _n == "asp_db":
+        LO1[_i] = -40.0
 I_TUBE = slice(0, len(TUBE)); I_FOLD = slice(len(TUBE), len(TUBE) + len(FOLD))
 I_SET = slice(len(TUBE) + len(FOLD), len(NAMES))
 K_REF = 0.19                              # the folds' stiffness his ũ's frames were tuned to (step8_folds.stiff_start)

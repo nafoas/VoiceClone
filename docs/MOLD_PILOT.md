@@ -111,3 +111,83 @@ gel proper then molds inside it. Of round 1's first 1,531 sounds, 41 % are voice
 2. The pitch (and voicing) does most of the ruling out; the envelope next.
 3. The stand-ins predict the pitch with R² over 0.6 on unseen batches; the envelope's low frequencies over 0.5.
 4. D7's mouth (the old method's best for the ũ) survives wave 1 (70 % confident).
+
+## Wave 1 (stand-ins): the seal failed (21:36-22:00 UTC)
+
+Round 1 finished: 3,000 sounds in 65 minutes (level 2). His chain's noise and level 2's error were measured on D7's
+mouth heard 8 times at each level (`analysis/onemouth/mold_hm_noise.json`). Wave 1 against its seal:
+1. Kept 1-10 %: **failed**, it kept 45 %.
+2. The pitch does most of the cutting: **failed**, the low band's unsteadiness did (47 %), then the 3.2 kHz envelope.
+3. The pitch's stand-in R² over 0.6: **failed**, 0.43 (the envelope's low end 0.40, not over 0.5).
+4. D7's mouth survives: **held**.
+
+Why, found by isolating each part:
+- **Not the stand-in's kind:** a neural net (0.38) and a Gaussian process (0.47) do no better than the trees.
+- **Not the tube:** giving the stand-ins each tube's own acoustics (its transfer and the impedance the folds see,
+  solved exactly at 120 frequencies) only helps the 4 kHz envelope (0.22 to 0.42). Within one batch (one tube,
+  one fold shape) the pitch follows the stiffness, size and push closely (R² 0.89).
+- **The reader's pitch misreads the box:** many box mouths repeat at 1-2 kHz or faster (whistles), past the reader's
+  900 Hz ceiling, and the reader then reports a false lower pitch or the ceiling (a third of all sounds).
+- **The box is erratic for some mouths:** the same mouth broke at two seeds and sang at 309 Hz at the third;
+  another read 161, 281, 319 Hz at three seeds.
+- **Almost no box sound is near him:** how clearly a sound carries harmonics at his pitch (the best harmonic comb
+  within 15 % of 268 Hz; a sound at half or double scores about 0): he has 11.6 dB; round 1's sounds have over 3 dB
+  6 % of the time, over 6 dB 1 %, over 9 dB 0.2 %. Many box mouths glide in pitch (16 % across the ũ, against his
+  3 %) and fill the gaps between harmonics with breath.
+
+So a stand-in for each measure's mean can never predict his value, and would rule him out. **The fix: classifier
+truncation in waves** (the ABC-SMC idea; `mold_hm.cwave`): each sound's distance to him is the root mean square of
+its measures' gaps in his error bars (the harmonics at his pitch now among them); in each wave the closer fifth of
+the sounds in the region are labeled, a classifier learns where in the box they come from, and a region is thrown out
+only where the classifier is so sure that 98 % of the held-out closer sounds (on batches it never saw) would still be
+kept. Broken sounds count as far. The next round is drawn only in what is left, and the cut tightens each wave.
+
+## Seal: classifier wave c1 (2026-12-31 22:00 UTC, before it runs)
+
+1. c1 keeps 20-50 % of the prior.
+2. The classifier's AUC on unseen batches is 0.75-0.90.
+3. D7's mouth survives c1 (80 % confident).
+4. The best 1 % of round 1's sounds are within 2 error bars of him on average (60 % confident).
+
+## Classifier wave c1: result
+
+Against its seal: kept 78 % (sealed 20-50 %: **failed**); AUC on unseen batches 0.80 (**held**); D7 survives
+(**held**); the best 1 % of round 1 at 3.4 error bars (sealed under 2: **failed**; the best 0.1 % at 2.8).
+D7's mouth itself is 3.3 bars from him by this distance: it has his pitch, but misses his envelope near 1.3 kHz by
+~23 dB; the best random sounds miss his pitch by ~9 % instead. A hard cut keeping 98 % of the closer fifth cannot
+shrink a box this wide quickly.
+
+**Next: truncation by marginals** (`scripts/onemouth/mold_marg.py`; the method of swyft's TMNRE): one small gel
+per number (26 gels, 2 minutes on round 1), his clip poured into each, each number's range shrunk to its 99.9 %
+highest-density interval; the shrinks multiply; the next round is drawn uniformly in the shrunk box.
+
+## Seal: the box m1 (2026-12-31 22:07 UTC, before his clip is poured in)
+
+1. m1 keeps 1-20 % of the prior's volume.
+2. Each number's fakes fall outside their own 99.9 % interval at most 2 % of the time.
+3. D7's mouth is inside m1 (70 % confident).
+4. At least 80 % of the 30 round-1 sounds nearest him are inside.
+
+## The box m1 (per-number gels): result
+
+Against its seal: m1 keeps 49 % of the volume (sealed 1-20 %: **failed**); the fakes outside their own 99.9 %
+interval: velum 13.5 %, w1 3.8 %, w3 and w4 3.2 %, the rest 0-2 % (sealed at most 2 % each: **failed**; 35 % of
+the fakes have at least one number outside); D7's mouth is outside (sealed inside: **failed**, on w1 and w3, see
+below); 93 % of the 30 sounds nearest him inside (**held**). The per-number gels beat the ranges only a little (w1 by
+0.7 nats, w0 0.3, w2 0.2, the breath level 0.16, the rest less) and their tails are not calibrated enough to cut on.
+
+**The joint gel with all of round 1** (2,581 sounds, three times the first trials): two designs now beat the
+ranges (by 0.4 and 0.6 nats; 860 sounds were 0.7 worse), so more sounds help; but they are overconfident (the fakes
+inside their 90 % region 46-66 % of the time; 9-14 of 156 outside the kept region): not yet safe to cut on.
+
+## My error: the box did not hold D7's mouth (fixed: box v2, 22:25 UTC)
+
+The box's widths were -3 to 3; D7's ũ mouth has w1 3.31 and w3 3.78 (the old method's tubes for his other sounds
+reach 3.8 on w0-w3 and 5.3 on w6-w7). Wave c1 "kept" D7 only because the classifier's trees extend flat past the
+box's edge. His posterior from the per-number gels also crowds the box's edges (the breath level's peak at -37 dB,
+the edge -40; the size near its small end; w2 near its low end; the stiffness near its high end), and so, more
+mildly, do the round-1 sounds nearest him (17-20 % in the outer tenth of the breath level's and the size's ranges,
+against 10 %). **Box v2:** w1 and w3 up to 4.5, the breath level down to -55 dB, the size down to e^-1.9 (2.5× the
+volume); v1's ranges are kept in `mold_box` (LO1, HI1). Round **r1s** fills v2's shell (v2 outside v1) uniformly at
+round 1's density (4,644 sounds, 12 settings per tube as the plan budgeted ~10), so that round 1 and r1s together are
+uniform over v2. The plan's rough cast is ~20,000 coarse sounds per stretch; round 1 was 3,000.

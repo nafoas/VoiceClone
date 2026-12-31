@@ -200,7 +200,7 @@ def coverage(name, n_samp=500, eps=1e-3):
                                      spread_of_range=float(np.mean(spr[:, i]))) for i, nm in enumerate(names)})
 
 
-def his(name, n=20000):
+def his(name, n=20000, wave=None):
     """His ũ poured in: the gel's samples of every mouth his ũ allows; each number's middle, 90 % range and spread
     against its range (near 0.29: not set by his ũ). And can the box hold him: his reader numbers against the
     box's own, in the gel's input units."""
@@ -210,6 +210,11 @@ def his(name, n=20000):
     z = gz(g, G.his_features().astype(np.float64)[None])[0]
     xo = torch.tensor(z, dtype=torch.float32)
     s = g["post"].sample((int(n),), x=xo, show_progress_bars=False).numpy()
+    n_all = len(s)
+    if wave:                                  # only mouths inside the last wave's region (the truncated prior)
+        import mold_hm as HMW
+        full = np.tile(B.d7_theta(), (len(s), 1)); full[:, g["cols"]] = s
+        s = s[HMW.load_wave(wave)(full)]
     lp = g["post"].log_prob(torch.tensor(s, dtype=torch.float32), x=xo, norm_posterior=False).numpy()
     np.savez(GELS / f"{name}_his.npz", s=s, lp=lp, cols=np.array(g["cols"]))
     rng_ = np.asarray(g["hi"]) - np.asarray(g["lo"])
@@ -225,7 +230,7 @@ def his(name, n=20000):
     hold = dict(his_rms=d_his, box_rms_median=float(np.median(d_box)), box_rms_p95=float(np.quantile(d_box, 0.95)),
                 share_of_box_farther=float(np.mean(d_box > d_his)), his_nearest_box=float(near.min()),
                 box_nearest_box_median=float(np.median(nn_box)), box_nearest_box_p95=float(np.quantile(nn_box, 0.95)))
-    out = dict(gel=name, numbers=res, box_holds_him=hold)
+    out = dict(gel=name, wave=wave, kept_of_samples=float(len(s) / n_all), numbers=res, box_holds_him=hold)
     B._merge(f"mold_his_{name}.json", out)
     print(json.dumps(out, indent=1), flush=True)
 
