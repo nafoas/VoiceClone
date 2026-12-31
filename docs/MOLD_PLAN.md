@@ -81,6 +81,36 @@ the fast box's pulse is never his voice.
 | 14 | *Optional:* **a graphics card** (if Da Boss's computer has one): the fast box and the gel's training on it | the same arithmetic (10 makes it ready for one) | 10-100× on those two parts |
 | 15 | *Optional, with 10:* **the fast box differentiable** (PyTorch gives it for free): the rough cast uses how each sound changes with each number | the same box | fewer fast-box sounds |
 
+**Throwing out before checking, and broad to specific (Da Boss 12-31: "throws out redundant sounds and box
+combinations that won't go anywhere, such that it never has to check them... or... start with a very very broad
+and low definition sort of sounds, and then chipping away large chunks before getting more specific"):**
+
+A mouth can only be known to go nowhere by some check, so each one gets the cheapest check that can rule it out,
+and only what survives goes on to a dearer one. Four levels, each only inside what the last one left:
+
+| Level | The box | What it makes | Cost a mouth | What it throws out |
+|---|---|---|---|---|
+| 0 | **Screening** (the fast box) | a few thousand sounds spread over the whole range | | the numbers that never move his sound beyond his error bars anywhere in the range (alone or together). They are fixed and reported as *not set by his clip*: the gel could never mold them anyway |
+| 1 | **The skeleton** (the frequency-domain forecast, a smooth source) | still sounds, over the whole range | milliseconds | the large regions whose tubes put his resonances nowhere near |
+| 2 | **The fast box** | still sounds, then moving | under a second | the regions whose source and breath go nowhere |
+| 3 | **The full box**, in rounds | still sounds, then moving | ~30-45 s | each round narrows to where his mouth can be |
+
+- **The rule for every level: a coarse level only throws out; it never decides.** Each level keeps the region
+  holding nearly all the mold's weight (99.9 %), widened by that level's own error against the next level up,
+  measured. There is no strict pass or fail at a coarse level (nothing passes the ee's yet, so a strict rule would
+  throw out everything). The standard form of this is truncated sequential posterior estimation.
+- **Proven on fake buns:** a fake's true mouth must never be thrown out at any level.
+- **Still before moving:** each sound's steady shape is narrowed first; its movement (which doubles or triples its
+  numbers) is added only inside what is left.
+- **Spread, not random:** each level's mouths are drawn evenly over its region (quasi-random), so no two are spent
+  on nearly the same place.
+- **Silent mouths stop early:** a full-box run whose flow is plainly steady (D7: a swing of 5e-14) is stopped within
+  a few milliseconds, instead of running to the end. Its silence is kept as an answer: the gel learns from it too.
+
+What it saves: the rough cast becomes nearly free, and the fine cast's full-box sounds fall again (perhaps 2×).
+**The floor is the fine cast itself** (his real folds, on the processors): about half a day to a day. Below that,
+only more processors help.
+
 Considered and **not recommended** (each would lose detail or bias the mold):
 - starting the mold from the old fits (it would pull toward mouths that failed);
 - chipping away before the mold (it could remove what he needs before we know what that is);
@@ -97,7 +127,8 @@ Considered and **not recommended** (each would lose detail or bias the mold):
   - training the gels: hours, overlapped with the box;
   - the proof on fake buns: mostly free (7); a few full-box fakes: hours.
 - **All told about 1.5-2 days of machine time**, if step 0 bears this out. If it doesn't, the budget is redone
-  before anything big runs. With a graphics card (14), the rough cast and training shrink further; the fine cast
+  before anything big runs.
+- *With the four levels (12-31):* **about 1 day**, most of it the fine cast. With a graphics card (14), the rough cast and training shrink further; the fine cast
   (the real folds, on the processors) stays about a day.
 
 ## Chipping away (no slower than before)
@@ -144,9 +175,9 @@ Then:
    full box on the same mouths, where they should agree.
 2. **Build the gel:** its rich input; the networks; install `sbi` and PyTorch (the fast box is written in PyTorch
    too, 10).
-3. **Prove it on fake buns.**
-4. **The rough cast** on his clip.
-5. **The fine cast** (2-3 rounds).
+3. **Prove it on fake buns**, every level's throwing out included.
+4. **Screening** (level 0), then **the rough cast** on his clip (levels 1-2).
+5. **The fine cast** (level 3, 2-3 rounds).
 6. **Listen** (Da Boss).
 7. **Chip away,** and listen again, blind.
 
