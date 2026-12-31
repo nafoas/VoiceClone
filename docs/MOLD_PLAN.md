@@ -69,13 +69,36 @@ the fast box's pulse is never his voice.
 | 7 | **The final check made cheap:** the last round's held-back sounds are fakes with known mouths in his own region | they are full-box sounds like any other | the proof costs little extra |
 | 8 | *Optional:* more processors (Da Boss's own computer making box sounds alongside) | the same box, more hands | up to ×2-3 |
 
+**More, added 12-31 (Da Boss: "Could we make it even more efficient?"):**
+
+| | Speed-up | Why it loses nothing | Saving (estimate) |
+|---|---|---|---|
+| 9 | **No pitch chasing:** each full-box sound is one run at whatever pitch its stiffness gives; the gel learns pitch → stiffness like any other number | the old game forced every frame onto his pitch (2-3.4 runs a frame, speed audit C); the mold does not need to | 2-3× per full-box sound |
+| 10 | **The fast box in batches:** hundreds of mouths in one vectorized computation, written in PyTorch from the start | the same arithmetic as `calc.py`, checked against it to round-off | 5-20× on the fast box |
+| 11 | **Warm starts from the nearest mouth already made:** the folds start from a similar mouth's vibration | they still settle fully before anything is kept | ~1.5-2× on settling |
+| 12 | **A head start for the gel:** our existing measurements (Step 1's levels, Step 6's) as extra inputs beside the raw ones; one summary network shared by every sound | the raw channels stay in, so nothing is hidden from it | fewer box sounds needed (perhaps 2×); fewer training hours |
+| 13 | **Overlapping the stages:** one sound's gel trains while the box makes the next sound's | the same work, in parallel | wall-clock time, not machine time |
+| 14 | *Optional:* **a graphics card** (if Da Boss's computer has one): the fast box and the gel's training on it | the same arithmetic (10 makes it ready for one) | 10-100× on those two parts |
+| 15 | *Optional, with 10:* **the fast box differentiable** (PyTorch gives it for free): the rough cast uses how each sound changes with each number | the same box | fewer fast-box sounds |
+
+Considered and **not recommended** (each would lose detail or bias the mold):
+- starting the mold from the old fits (it would pull toward mouths that failed);
+- chipping away before the mold (it could remove what he needs before we know what that is);
+- a statistical stand-in for the full box in the fine cast (it would smooth away the fine details he hears);
+- fewer frequencies, or tube answers interpolated between frequencies, in the fine cast.
+
 **The budget (estimates; step 0 measures them):**
-- the rough cast: ~15 stretches × ~20,000 fast-box sounds at ~1 s on 4 processors: about 1 day;
-- the fine cast: ~15 stretches × 2-3 rounds × ~300 full-box sounds at ~1.5 min: about 2 days;
-- training the gels: hours;
-- the proof on fake buns: mostly free (7); a few full-box fakes: hours.
-- **All told about 3-5 days of machine time**, if step 0's measurements bear out the estimates. If they don't, the
-  budget is redone before anything big runs.
+- *Corrected 12-31:* the first budget's fine cast was 2.5-3.5 days by its own numbers (9,000-13,500 sounds at
+  ~1.5 min on 4 processors), not 2; its total was 4-5 days, not 3-5.
+- With 9-13: a full-box sound ~30-45 s (its tube's echoes shared over 10 settings, one run, warm-started); a
+  fast-box sound well under a second in batches.
+  - the rough cast: ~15 stretches × ~20,000 fast-box sounds: a few hours;
+  - the fine cast: ~15 stretches × 2-3 rounds × ~200 full-box sounds: about 1 day;
+  - training the gels: hours, overlapped with the box;
+  - the proof on fake buns: mostly free (7); a few full-box fakes: hours.
+- **All told about 1.5-2 days of machine time**, if step 0 bears this out. If it doesn't, the budget is redone
+  before anything big runs. With a graphics card (14), the rough cast and training shrink further; the fine cast
+  (the real folds, on the processors) stays about a day.
 
 ## Chipping away (no slower than before)
 
@@ -119,7 +142,8 @@ Then:
 0. **Measure the speeds** (the fast box, the full box, the tube's echoes) and set the budget. Hours.
 1. **Build the box:** every number and its range; the windpipe free; the fast box. Check: the fast box against the
    full box on the same mouths, where they should agree.
-2. **Build the gel:** its rich input; the networks; install `sbi` and PyTorch.
+2. **Build the gel:** its rich input; the networks; install `sbi` and PyTorch (the fast box is written in PyTorch
+   too, 10).
 3. **Prove it on fake buns.**
 4. **The rough cast** on his clip.
 5. **The fine cast** (2-3 rounds).
