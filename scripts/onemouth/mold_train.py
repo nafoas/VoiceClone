@@ -49,9 +49,18 @@ def columns(spec):
     return [B.NAMES.index(n) for n in spec.split(",")]
 
 
-def dataset(tags):
-    """The rounds' good sounds (finite, not broken): theta, x, the split (0 train, 1 validation, 2 fake) by batch."""
+def tex_use():
+    """The texture measures a gel reads: those his chain lets through (docs/MOLD_DIAGNOSIS.md)."""
+    import mold_texture as T
+    return np.array([n not in ("ap_6-8k", "ap_8-12k", "vo_6-8k", "vo_8-12k") for n in T.NAMES])
+
+
+def dataset(tags, tex=False):
+    """The rounds' good sounds (finite, not broken): theta, x, the split (0 train, 1 validation, 2 fake) by batch.
+    With tex (01-01, the second pilot), x carries each hearing's texture measures after the reader's numbers (the
+    ones his chain lets through), and a sound the texture cannot read is left out."""
     T, X, P = [], [], []
+    use = tex_use() if tex else None
     for tag in tags.split(","):
         files = sorted((B.SCR / tag).glob("b*.npz"))
         u = np.random.default_rng(zlib.crc32(tag.encode())).random(len(files))
@@ -59,16 +68,37 @@ def dataset(tags):
             z = np.load(fn)
             if z["x"].shape[1] == 1:
                 continue
-            ok = z["ok"] & np.all(np.isfinite(z["x"]), 1)
+            x = z["x"]
+            if tex:
+                if "tex" not in z.files:
+                    continue
+                x = np.c_[x, z["tex"][:, use]]
+            ok = z["ok"] & np.all(np.isfinite(x), 1)
             sp = 2 if uu < FAKE else (1 if uu < FAKE + VAL else 0)
-            T.append(z["theta"][ok]); X.append(z["x"][ok])
+            T.append(z["theta"][ok]); X.append(x[ok])
             P.append(np.full(int(ok.sum()), sp))
             if sp == 0 and "xk" in z.files:          # the extra hearings (training only; checks use the first)
                 for k in range(z["xk"].shape[1]):
                     xk = z["xk"][:, k]
-                    okk = ok & np.all(np.isfinite(xk), 1)
+                    if tex:
+                        xk = np.c_[xk, z["texk"][:, k][:, use]]
+                    okk = z["ok"] & np.all(np.isfinite(xk), 1)
                     T.append(z["theta"][okk]); X.append(xk[okk]); P.append(np.zeros(int(okk.sum()), int))
     return np.concatenate(T), np.concatenate(X).astype(np.float64), np.concatenate(P)
+
+
+def is_tex(g):
+    return str(g.get("feats", "")).endswith("_tex")
+
+
+def his_x(g):
+    """His ũ as the gel reads it: the reader's numbers, and with a texture gel his texture measures too."""
+    import mold_gel as G
+    x = G.his_features().astype(np.float64)
+    if is_tex(g):
+        import mold_texture as T
+        x = np.r_[x, T.measure(T.his_span())[1][tex_use()]]
+    return x[None]
 
 
 def prior_nll(lo, hi):
@@ -85,7 +115,15 @@ def _pca(Z, k):
 
 def gz(g, X):
     """Reader numbers -> the gel's input (standardized, then the fixed linear map); with feats "derived", the
-    pitch-free measures (mold_gel.derived, standardized) ahead of the raw numbers' map."""
+    pitch-free measures (mold_gel.derived, standardized) ahead of the raw numbers' map. With feats "..._tex" the
+    texture measures (after the reader's numbers in X) go in too, standardized, ahead of everything."""
+    X = np.asarray(X, float)
+    if is_tex(g):
+        nf = len(g["mu"])
+        TX = (X[:, nf:] - g["tmu"]) / g["tsd"]
+        X = X[:, :nf]
+        g2 = dict(g); g2["feats"] = g["feats"][:-4]
+        return np.c_[TX, gz(g2, X)]
     Z = (np.asarray(X, float) - g["mu"]) / g["sd"]
     R = (Z - g["pm"]) @ g["pW"]
     if g.get("feats") == "derived":
@@ -109,18 +147,28 @@ def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5
     from sbi.neural_nets.embedding_nets import FCEmbedding
     from sbi.utils import BoxUniform
     cl = columns(cols)
-    T, X, P = dataset(tags)
+    TEXG = str(feats).endswith("_tex")
+    T, X, P = dataset(tags, tex=TEXG)
     T = T[:, cl]
     tr = P == 0
+    g = dict(feats=str(feats))
+    if TEXG:                                 # the texture measures: their own standardization, the rest as before
+        import mold_gel as G0
+        nf = G0.features_names() if isinstance(G0.features_names(), int) else len(G0.features_names())
+        TXx = X[:, nf:]
+        g["tmu"], g["tsd"] = TXx[tr].mean(0), TXx[tr].std(0)
+        g["tsd"][g["tsd"] < 1e-9] = 1.0
+        X = X[:, :nf]
+        feats = str(feats)[:-4]
     mu, sd = X[tr].mean(0), X[tr].std(0)
     sd[sd < 1e-6] = 1.0
-    g = dict(mu=mu, sd=sd, feats=str(feats))
+    g.update(mu=mu, sd=sd)
     g["pm"], g["pW"], pvar = _pca((X[tr] - mu) / sd, int(pca))
     g0 = None
     if init:                       # fine-tuning (12-31, the levels: pre-trained on the coarse level's many sounds)
         g0 = load_gel(init)
         assert [int(c) for c in g0["cols"]] == list(cl), "fine-tuning needs the same numbers"
-        for k in ("mu", "sd", "pm", "pW", "dmu", "dsd", "feats"):
+        for k in ("mu", "sd", "pm", "pW", "dmu", "dsd", "feats", "tmu", "tsd"):
             if k in g0:
                 g[k] = g0[k]
         feats = g["feats"]
@@ -131,6 +179,8 @@ def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5
         D = G.derived(X[tr]) if feats == "derived" else HMM.measures(X[tr], high=feats == "measures_hi")[1]
         g["dmu"], g["dsd"] = D.mean(0), D.std(0)
         g["dsd"][g["dsd"] < 1e-6] = 1.0
+    if TEXG:
+        X = np.c_[X, TXx]
     Z = gz(g, X)
     lo = B.LO[cl] if lo is None else np.asarray(lo, float)[cl]
     hi = B.HI[cl] if hi is None else np.asarray(hi, float)[cl]
@@ -207,7 +257,7 @@ def coverage(name, n_samp=500, eps=1e-3):
     many fall outside the region a round keeps (below the eps quantile of the samples' densities): must be ~none."""
     torch = _torch()
     g = load_gel(name)
-    T, X, P = dataset(g["tags"])
+    T, X, P = dataset(g["tags"], tex=is_tex(g))
     T, X = T[P == 2][:, g["cols"]], X[P == 2]
     Z = gz(g, X)
     lev, outside, err, spr = [], 0, [], []
@@ -237,7 +287,7 @@ def his(name, n=20000, wave=None):
     import mold_gel as G
     torch = _torch()
     g = load_gel(name)
-    z = gz(g, G.his_features().astype(np.float64)[None])[0]
+    z = gz(g, his_x(g))[0]
     xo = torch.tensor(z, dtype=torch.float32)
     s = g["post"].sample((int(n),), x=xo, show_progress_bars=False).numpy()
     n_all = len(s)
@@ -251,7 +301,7 @@ def his(name, n=20000, wave=None):
     res = {B.NAMES[c]: dict(mid=float(np.median(s[:, i])), q05=float(np.quantile(s[:, i], 0.05)),
                             q95=float(np.quantile(s[:, i], 0.95)), spread_of_range=float(s[:, i].std() / rng_[i]))
            for i, c in enumerate(g["cols"])}
-    T, X, P = dataset(g["tags"])
+    T, X, P = dataset(g["tags"], tex=is_tex(g))
     Zt = gz(g, X)
     d_box = np.sqrt(np.mean(Zt ** 2, 1)); d_his = float(np.sqrt(np.mean(z ** 2)))
     near = np.sqrt(np.mean((Zt - z) ** 2, 1))
@@ -273,7 +323,7 @@ def region(name, eps=1e-4):
     g = load_gel(name)
     d = np.load(GELS / f"{name}_his.npz")
     thr = float(np.quantile(d["lp"], float(eps)))
-    z = gz(g, G.his_features().astype(np.float64)[None])[0]
+    z = gz(g, his_x(g))[0]
     xo = torch.tensor(z, dtype=torch.float32)
     cl = g["cols"]
 
@@ -295,7 +345,7 @@ def conformal(name, keep=0.99, n_samp=4000, use="fakes"):
     holds only as far as the box can make sounds like his). Returns eps for region(name, eps)."""
     torch = _torch()
     g = load_gel(name)
-    T, X, P = dataset(g["tags"])
+    T, X, P = dataset(g["tags"], tex=is_tex(g))
     m = (P == 2) if use == "fakes" else (P >= 1)
     T, Z = T[m][:, g["cols"]], gz(g, X[m])
     lev = []
@@ -342,10 +392,10 @@ def marginal_box(name, level=0.999, n_fake=2000, n_his=40000, widen=0.0):
     g = load_gel(name)
     names = [B.NAMES[i] for i in g["cols"]]
     a = (1.0 - float(level)) / 2
-    T, X, P = dataset(g["tags"])
+    T, X, P = dataset(g["tags"], tex=is_tex(g))
     Tf, Zf = T[P == 2][:, g["cols"]], gz(g, X[P == 2])
     with torch.no_grad():
-        z = gz(g, G.his_features().astype(np.float64)[None])[0]
+        z = gz(g, his_x(g))[0]
         sm = g["post"].sample((int(n_his),), x=torch.tensor(z, dtype=torch.float32), show_progress_bars=False).numpy()
         lo, hi = np.quantile(sm, a, axis=0), np.quantile(sm, 1 - a, axis=0)
         w = hi - lo
