@@ -9,6 +9,8 @@ his 16 harmonic peaks (his long-term spectrum) by the tube's transfer at his har
     python scripts/onemouth/mold_tubecap.py held      # the 9 tube numbers (8 widths, velum) in the box's ranges
     python scripts/onemouth/mold_tubecap.py free      # and the held anatomy (size, length, walls, nose, nostrils,
                                                       # sinus, mic tilt) free about B7's fit
+    ... held_lf | free_lf                             # the source an LF pulse (Ra, Rk, Rg free) instead of smooth:
+                                                      # a pulse's spectrum has the dips its open phase puts there
 """
 import json
 import os
@@ -64,9 +66,23 @@ def gains(x9, anat=None):
     return g
 
 
-def fit_err(g, h12, s, his):
+LF_LO = np.array([0.003, 0.05, 0.55]); LF_HI = np.array([0.25, 0.7, 2.5])    # Ra, Rk, Rg
+
+
+def lf_src(ra, rk, rg):
+    from prince_voice.onemouth import identify as I
+    if not (1.0 / (2.0 * rg) * (1.0 + rk) < 0.98):
+        return None
+    try:
+        U = I.lf_flow_harmonics_t((ra, rk, rg), K)
+    except Exception:
+        return None
+    return 20 * np.log10(U / U[0])
+
+
+def fit_err(g, h12, s, his, lf=None):
     k = np.arange(1, K + 1)
-    S = np.where(k == 1, 0.0, -h12 - s * np.log2(np.maximum(k, 2) / 2.0))
+    S = np.where(k == 1, 0.0, -h12 - s * np.log2(np.maximum(k, 2) / 2.0)) if lf is None else lf
     L = S + g
     c = np.mean(his - L)
     e = L + c - his
@@ -77,19 +93,37 @@ def run(which, restarts=3, iters=120):
     import cma
     import mold_box as B
     his = his_peaks()
+    LF = which.endswith("_lf")
     lo = np.r_[B.LO[:9], 0.0, 0.0]; hi = np.r_[B.HI[:9], 30.0, 24.0]
-    if which == "free":
+    if LF:                                   # the two smooth-source numbers stand for Ra, Rk, Rg's first two; Rg after
+        lo = np.r_[B.LO[:9], LF_LO[:2]]; hi = np.r_[B.HI[:9], LF_HI[:2]]
+    if which.startswith("free"):
         lo = np.r_[lo, [-a for _, a in ANAT]]; hi = np.r_[hi, [a for _, a in ANAT]]
     d7 = B.d7_theta()
-    x_d7 = np.r_[d7[:9], 10.0, 12.0] if which == "held" else np.r_[d7[:9], 10.0, 12.0, np.zeros(len(ANAT))]
+    if LF:
+        lo = np.r_[lo, LF_LO[2]]; hi = np.r_[hi, LF_HI[2]]
+    s0 = [0.05, 0.3] if LF else [10.0, 12.0]
+    x_d7 = np.r_[d7[:9], s0] if not which.startswith("free") else np.r_[d7[:9], s0, np.zeros(len(ANAT))]
+    if LF:
+        x_d7 = np.r_[x_d7, 1.0]
+    FREE = which.startswith("free")
+    na = len(ANAT) if FREE else 0
+
+    def parts(x):
+        an = x[11:11 + na] if FREE else None
+        src = lf_src(x[9], x[10], x[-1]) if LF else None
+        return an, src
 
     def f(u):
         x = lo + np.clip(u, 0, 1) * (hi - lo)
+        an, src = parts(x)
+        if LF and src is None:
+            return 99.0
         try:
-            g = gains(x[:9], x[11:] if which == "free" else None)
+            g = gains(x[:9], an)
         except Exception:
             return 99.0
-        return fit_err(g, x[9], x[10], his)[0]
+        return fit_err(g, x[9], x[10], his, src)[0]
     res = dict(his=his.tolist(), runs=[])
     u0 = (x_d7 - lo) / (hi - lo)
     e0 = f(u0)
@@ -104,13 +138,17 @@ def run(which, restarts=3, iters=120):
             X = es.ask()
             es.tell(X, [f(np.array(x)) for x in X])
         u = np.array(es.result.xbest); x = lo + u * (hi - lo)
-        g = gains(x[:9], x[11:] if which == "free" else None)
-        e, L = fit_err(g, x[9], x[10], his)
-        print(f"  restart {r}: {e:.2f} dB rms in {time.time() - t0:.0f} s; source h12 {x[9]:.1f} dB, slope {x[10]:.1f} dB/oct;"
-              f" tube {np.round(x[:9], 2).tolist()}" + (f"; anatomy {dict(zip([n for n, _ in ANAT], np.round(x[11:], 2)))}" if which == "free" else ""), flush=True)
+        an, src = parts(x)
+        g = gains(x[:9], an)
+        e, L = fit_err(g, x[9], x[10], his, src)
+        sdesc = (f"LF Ra {x[9]:.3f} Rk {x[10]:.2f} Rg {x[-1]:.2f} (open share {(1 + x[10]) / (2 * x[-1]):.2f})" if LF
+                 else f"h12 {x[9]:.1f} dB, slope {x[10]:.1f} dB/oct")
+        print(f"  restart {r}: {e:.2f} dB rms in {time.time() - t0:.0f} s; source {sdesc};"
+              f" tube {np.round(x[:9], 2).tolist()}" + (f"; anatomy {dict(zip([n for n, _ in ANAT], np.round(an, 2)))}" if FREE else ""), flush=True)
         print("     his   " + " ".join(f"{v:+5.1f}" for v in his), flush=True)
         print("     fit   " + " ".join(f"{v:+5.1f}" for v in L), flush=True)
-        res["runs"].append(dict(err=e, x=x.tolist(), fit=L.tolist(), tube_gain=g.tolist()))
+        res["runs"].append(dict(err=e, x=x.tolist(), fit=L.tolist(), tube_gain=g.tolist(),
+                                source=(src.tolist() if src is not None else None)))
     res["d7_err"] = e0
     (OUT / f"mold_tubecap_{which}.json").write_text(json.dumps(res, indent=1))
 

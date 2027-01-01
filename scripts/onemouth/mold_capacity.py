@@ -10,7 +10,11 @@ Common random numbers: every mouth is rendered with the same 2 seeds and each he
 seeds, so two mouths differ only by their numbers. The best is checked afterwards with fresh seeds.
 
     python scripts/onemouth/mold_capacity.py run START LEVEL WORKERS GENS [POP]   # START: n1128, n1174, ... or D7
-    python scripts/onemouth/mold_capacity.py check START LEVEL                     # the best, fresh seeds, level 2 and 3
+    python scripts/onemouth/mold_capacity.py check TAG                             # a search's best (TAG as its file:
+                                                                                   # n1128_L2, from_n1128_L2_L2_full),
+                                                                                   # fresh seeds, level 2 and 3
+    MOLD_TEXBAR=full: the texture bars with the render's own noise and level 2's error (mold_texlevel.py)
+    START cap:TAG: from a search's best so far
 """
 import json
 import os
@@ -31,18 +35,26 @@ SCR = ROOT / "out/onemouth/mold/capacity"
 NEAR = OUT / "mold_diag_near@his84k_all.json"
 SEEDS = (1, 2)              # the renders'
 HEAR = (400, 401)           # each render's hearings
-SIGMA0 = 0.08               # the search's first step, a share of each range
+SIGMA0 = float(os.environ.get("MOLD_SIGMA", "0.08"))   # the search's first step, a share of each range
+# 01-01 the texture bars: "chain" (the chain's spread alone, as the pilot's) or "full" (the render's own noise, the
+# chain's and level 2's error: mold_texlevel.py; his clip is one realisation of his mouth's noise)
+TEXBAR = os.environ.get("MOLD_TEXBAR", "chain")
 
 
 def _his():
     d = json.loads(NEAR.read_text())
-    return np.array(d["his"]), np.array(d["bar"]), np.array(d["use"])
+    bar = np.array(d["bar"])
+    if TEXBAR == "full":
+        bar = np.array(json.loads((OUT / "mold_texlevel_report.json").read_text())["full_bar"])
+    return np.array(d["his"]), bar, np.array(d["use"])
 
 
 def start_theta(key):
     """A start mouth's numbers: its own 26, and the breath's new ones at its best setting in the A/B (or the
     middle of their ranges)."""
     import mold_box as B
+    if key.startswith("cap:"):               # a search's best so far (mold_capacity_<key>_L<level>.json)
+        return np.clip(np.array(json.loads((OUT / f"mold_capacity_{key[4:]}.json").read_text())["theta"]), B.LO, B.HI)
     th26 = None
     if key == "D7":
         th26 = B.d7_theta()[:26]
@@ -108,7 +120,7 @@ def run(key, level=2, workers=4, gens=40, pop=10):
     import mold_box as B
     import mold_texture as T
     SCR.mkdir(parents=True, exist_ok=True)
-    tag = f"{key}_L{level}"
+    tag = f"{key.replace('cap:', 'from_')}_L{level}" + ("_full" if TEXBAR == "full" else "")
     th0 = start_theta(key)
     x0 = (th0 - B.LO) / (B.HI - B.LO)
     log = (SCR / f"{tag}.jsonl").open("a")
@@ -149,7 +161,8 @@ def run(key, level=2, workers=4, gens=40, pop=10):
 def check(key, level=2):
     """The search's best with fresh seeds (renders 11-14, each heard twice), at level 2 and 3."""
     import mold_box as B
-    d = json.loads((OUT / f"mold_capacity_{key}_L{level}.json").read_text())
+    f = OUT / f"mold_capacity_{key}.json"
+    d = json.loads(f.read_text())
     th = np.array(d["theta"])
     out = {}
     for lev in (2, 3):
@@ -157,7 +170,7 @@ def check(key, level=2):
         out[lev] = r
         print(f"{key} best at level {lev}, fresh seeds: J {r['J']:.2f}, texture {r['T']:.2f}, tonal {r['D']:.2f}")
     d["check"] = out
-    (OUT / f"mold_capacity_{key}_L{level}.json").write_text(json.dumps(d, indent=0))
+    f.write_text(json.dumps(d, indent=0))
 
 
 if __name__ == "__main__":
@@ -165,4 +178,4 @@ if __name__ == "__main__":
     if cmd == "run":
         run(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]) if len(sys.argv) > 6 else 10)
     elif cmd == "check":
-        check(sys.argv[2], int(sys.argv[3]))
+        check(sys.argv[2])

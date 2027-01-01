@@ -137,3 +137,39 @@ a pulse's spectrum dips near the harmonic 1/(open share)) could, or a nasal zero
 
 So the texture the box misses includes **timing within the cycle** (what the ear hears as a voice's grain), which the
 harmonic levels do not score at all.
+
+## The capacity test's first run: stopped at generation 16 and 11 (16:06 UTC), and why
+
+The two searches were stopped early. While they ran, the texture bars were found too tight:
+- They held only the chain's spread (one render heard many times).
+- His clip is one realisation of his mouth's own noise (its turbulence and jitter). So the bar must also hold the
+  render-to-render spread, and level 2's error.
+- Measured on 5 mouths at both levels (`mold_texlevel.py`, `full_bar`), the render-to-render spread is 0.5-4 chain
+  bars, depending on the measure and the mouth.
+- Level 2's error, net of sampling noise, is over 1 bar on 7 measures (the low-band breath by 3.3 and 2.5).
+- The full bars are 1.0-3.8 times the chain's: 1.0-1.7 on most measures, 2.2-3.8 on the low-band breath, the 1-2
+  kHz crest, the slow level and the 1-4 kHz pulse.
+
+Judged where it can be, as sealed:
+
+| Start | J at start | J at stop | Texture (chain's bars) | Tonal | Texture (full bars) |
+|---|---|---|---|---|---|
+| n1128 | 3.06 | 2.51 (gen 13 of 16) | 2.34 | 2.66 | 1.73 |
+| n1174 | 2.92 | 2.68 (gen 10 of 11) | 2.92 | 2.42 | 2.29 |
+
+1. **Not reached by the stop:** J ≤ 2.0 from n1128 (the run did not reach its 40 generations).
+2. **Failed so far:** a texture distance ≤ 2.0 on the sealed (chain's) bars.
+3. **Failed:** the n1128 search **fixed H1-H2** (its gap 0.4 bars; n1174's 6.6). H1-H2 is not beyond the box.
+4. **Failed:** the breath of both bests is −37 and −33 dB, not over −40.
+5. **Not judged:** the level-3 check was not run on these.
+
+Restarted as one search (3 workers) from n1128's best, on the full bars. Sealed below.
+
+## Seal: the capacity test, second run (written 2027-01-01 16:06 UTC, before running)
+
+`MOLD_TEXBAR=full MOLD_SIGMA=0.05 mold_capacity.py run cap:n1128_L2 2 3 60 12`: CMA-ES over the 28 numbers from
+n1128's best (J 2.24 on the full bars: texture 1.73, tonal 2.66), population 12, 60 generations.
+1. J on the full bars reaches 1.8 or under (50 % confident).
+2. Texture (full bars) reaches 1.5 or under while tonal stays under 2.5 (40 %).
+3. The best's tonal distance stays the larger of the two (70 %).
+4. At level 3 with fresh seeds, the best's J is within 0.4 of its level-2 value (60 %).

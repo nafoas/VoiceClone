@@ -70,8 +70,20 @@ def report():
     for i, n in enumerate(T.NAMES):
         print(f"  {n:14s} bar {bar[i]:7.3f}  gaps " + " ".join(f"{g / bar[i]:+6.1f}" for g in gaps[:, i])
               + f"   rms {le[i] / bar[i]:5.1f} bars  widened bar {np.hypot(bar[i], le[i]):7.3f}" + ("" if use[i] else "  (unused)"))
+    # the full bar: one sound of his against a mouth's mean over renders must allow for the render's own noise (his
+    # clip is one realisation of his mouth's turbulence and jitter) and the chain's, both in the spread over renders
+    # and hearings (the median over the mouths, never under the chain's alone), and level 2's error
+    rc = np.maximum(np.nanmedian(np.array(sd2), 0), bar)
+    # level 2's error net of the sampling noise in each mouth's two means (6 hearings each)
+    S2, S3 = np.array(sd2), np.array(sd3)
+    samp = np.nanmean((S2 ** 2 + S3 ** 2) / (len(SEEDS) * len(HEAR)), 0)
+    le_net = np.sqrt(np.maximum(le ** 2 - samp, 0.0))
+    full = np.sqrt(rc ** 2 + le_net ** 2)
+    print("\nthe full bar (render and chain spread, and level 2's error) over the chain's bar:")
+    print("  " + ", ".join(f"{n} {f / b:.1f}" for n, f, b in zip(T.NAMES, full, bar)))
     res = dict(names=T.NAMES, mouths=ms, gaps=gaps.tolist(), level_err=le.tolist(), chain_bar=bar.tolist(),
-               widened=np.hypot(bar, le).tolist(), sd2=np.array(sd2).tolist(), sd3=np.array(sd3).tolist())
+               widened=np.hypot(bar, le).tolist(), sd2=np.array(sd2).tolist(), sd3=np.array(sd3).tolist(),
+               render_chain=rc.tolist(), level_err_net=le_net.tolist(), full_bar=full.tolist())
     (OUT / "mold_texlevel_report.json").write_text(json.dumps(res, indent=0))
 
 
