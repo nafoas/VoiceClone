@@ -38,6 +38,12 @@ import mold_gel as G  # noqa: E402
 OUT = ROOT / "analysis/onemouth"
 HM = B.SCR / "hm"
 CUT = 3.0                    # the implausibility a mouth is ruled out beyond (on its second-worst measure)
+# 2027-01-01: the high band. The 33 measures stop at 8 kHz, but his ũ stands 11-16 dB over his background at 8-14 kHz
+# (the codec cuts only past 16 kHz), and the box's breath is mostly there. With MOLD_HIGH=1 (or high=True) the
+# measures add the reader's 8-12 kHz band in 3 parts; the chain's noise and the distances then use their own file.
+# Off (the default), everything is as before, bit for bit.
+MEAS_HIGH = os.environ.get("MOLD_HIGH", "0") == "1"
+HIGH_BANDS = ((8000.0, 9500.0), (9500.0, 11000.0), (11000.0, 12000.0))
 
 
 def _ix():
@@ -77,8 +83,9 @@ def sieve_pitch(X, grid=None):
     return out
 
 
-def measures(X):
-    """X (N, reader) -> voiced (N,), M (N, m) and the measures' names."""
+def measures(X, high=None):
+    """X (N, reader) -> voiced (N,), M (N, m) and the measures' names (with high: the 8-12 kHz band too)."""
+    high = MEAS_HIGH if high is None else bool(high)
     X = np.atleast_2d(np.asarray(X, float))
     nl, f0s, vos, cyc = _ix()
     D = G.derived(X)
@@ -104,12 +111,19 @@ def measures(X):
         e = 10 * np.log10(np.mean(10 ** (S[:, :, a:b] / 10), 2))
         cols.append(np.mean(e[:, -3:], 1) - np.mean(e[:, :3], 1))
         names.append(f"change {G.BAND_EDGES[a]:.0f}-{G.BAND_EDGES[b]:.0f} Hz")
+    if high:
+        f = np.fft.rfftfreq(2048, 1 / G.SR)
+        f = f[(f >= 40) & (f <= 12000)]
+        for a, b in HIGH_BANDS:
+            m = (f >= a) & (f <= b)
+            cols.append(10 * np.log10(np.sum(10 ** (X[:, :nl][:, m] / 10), 1)))
+            names.append(f"high band {a / 1e3:.1f}-{b / 1e3:.1f} kHz")
     return voiced, np.stack(cols, 1), names
 
 
 HARM_MIN = 3.0               # dB of harmonics over midpoints: a sound with less is not voiced for these measures
 DISC = {"harmonicity": 2.0, "log pitch": 0.03, "pitch's change": 0.03, "envelope": 2.0, "harmonics over breath": 3.0, "unsteadiness": 0.3,
-        "jitter": 0.4, "shimmer": 0.4, "change": 2.0}
+        "jitter": 0.4, "shimmer": 0.4, "change": 2.0, "high band": 3.0}
 
 
 def disc_of(name):
@@ -193,8 +207,8 @@ def noise(n=8):
     dl = out[3].mean(0) - out[2].mean(0)
     res = dict(names=names, chain_sd=sd.tolist(), level_err=dl.tolist(), level3_sd=out[3].std(0, ddof=1).tolist())
     HM.mkdir(parents=True, exist_ok=True)
-    (HM / "noise.json").write_text(json.dumps(res, indent=1))
-    B._merge("mold_hm_noise.json", res)
+    (HM / _noise_file()).write_text(json.dumps(res, indent=1))
+    B._merge("mold_hm_noise_hi.json" if MEAS_HIGH else "mold_hm_noise.json", res)
     for nm, a, b in zip(names, sd, dl):
         print(f"{nm:32s} chain sd {a:7.3f}  level 3 - 2 {b:+7.3f}")
 
@@ -341,8 +355,12 @@ def draws(wave_name, tag, n_tubes, G_, seed=3, fold_fresh=True):
 # ---- the chipping, as classifier truncation in waves (12-31, replacing the stand-ins' cut: his harmonics at his
 # pitch stand 11.6 dB clear; only 0.2 % of round 1's sounds reach 9 dB, so a stand-in predicting each measure's mean
 # can never predict his value, and would rule him out; what can be learned is WHERE the closer sounds come from) ------
+def _noise_file():
+    return "noise_hi.json" if MEAS_HIGH else "noise.json"
+
+
 def bars():
-    nz = json.loads((HM / "noise.json").read_text())
+    nz = json.loads((HM / _noise_file()).read_text())
     names = nz["names"]
     return names, np.sqrt(np.array(nz["chain_sd"]) ** 2 + np.array(nz["level_err"]) ** 2 +
                           np.array([disc_of(n) for n in names]) ** 2)

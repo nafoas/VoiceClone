@@ -92,9 +92,9 @@ def gz(g, X):
         import mold_gel as G
         D = (G.derived(X) - g["dmu"]) / g["dsd"]
         return np.c_[D, R]
-    if g.get("feats") == "measures":
+    if g.get("feats") in ("measures", "measures_hi"):
         import mold_hm as HMM
-        D = (HMM.measures(np.asarray(X, float))[1] - g["dmu"]) / g["dsd"]
+        D = (HMM.measures(np.asarray(X, float), high=g["feats"] == "measures_hi")[1] - g["dmu"]) / g["dsd"]
         return np.c_[D, R]
     return R
 
@@ -125,10 +125,10 @@ def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5
                 g[k] = g0[k]
         feats = g["feats"]
         pvar = float("nan")
-    if feats in ("derived", "measures") and g0 is None:
+    if feats in ("derived", "measures", "measures_hi") and g0 is None:
         import mold_gel as G
         import mold_hm as HMM
-        D = G.derived(X[tr]) if feats == "derived" else HMM.measures(X[tr])[1]
+        D = G.derived(X[tr]) if feats == "derived" else HMM.measures(X[tr], high=feats == "measures_hi")[1]
         g["dmu"], g["dsd"] = D.mean(0), D.std(0)
         g["dsd"][g["dsd"] < 1e-6] = 1.0
     Z = gz(g, X)

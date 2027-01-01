@@ -103,6 +103,12 @@ def check_against_him(tb, th, n=8):
     _, bar = HMW.bars()
     gap = (Mm.mean(0) - Mh[0]) / bar
     out["measures_gap_bars"] = {n: float(v) for n, v in zip(mn, gap)}
+    fl = np.fft.rfftfreq(2048, 1 / G.SR); fl = fl[(fl >= 40) & (fl <= 12000)]
+
+    def _rel(v):                                    # the reader's fine spectrum: bands against its 1-4 kHz (dB)
+        L = lambda a, b: 10 * np.log10(np.sum(10 ** (v[:nl][(fl >= a) & (fl < b)] / 10)))
+        return [float(L(a, b) - L(1000, 4000)) for a, b in ((4000, 8000), (8000, 10000), (10000, 12000))]
+    out["bands_over_1_4k"] = dict(bands="4-8, 8-10, 10-12 kHz", his=_rel(h), mouth=list(np.mean([_rel(v) for v in F], 0)))
     out["his f0"] = float(np.median(h[parts["pitch and voicing"]][:10][h[parts["pitch and voicing"]][:10] > 0]) * 300)
     out["mouth f0"] = float(np.median(F[:, parts["pitch and voicing"]][:, :10]) * 300)
     return out
@@ -142,6 +148,42 @@ def make(gel, region_gel=None, with_d7=True):
     res.update(check=checks, file=str(fn.relative_to(ROOT)), order=names, seconds=time.time() - t0)
     B._merge("mold_pilot_listen.json", res)
     print(json.dumps(res, indent=1), flush=True)
+
+
+def final():
+    """The pilot's listening file: his ũ; A the nearest mouth the mold's rounds made (mold_nearest.json); B the
+    mold's first pour (v1); C its pour with the high band (v2); D D7. Each at level 3 as one breath, each checked."""
+    import soundfile as sf
+    import mold_gel as G
+    t0 = time.time()
+    nr = json.loads((OUT / "mold_nearest.json").read_text())
+    v1 = json.loads((OUT / "mold_pilot_listen_v1.json").read_text())
+    v2 = json.loads((OUT / "mold_pilot_listen_v2.json").read_text())
+    mouths = {"A: the nearest mouth the mold's rounds made": np.array(nr["theta"]),
+              "B: the mold's first pour (33 measures)": np.array([v1["best"][n] for n in B.NAMES]),
+              "C: the mold's pour with the high band (36 measures)": np.array([v2["best"][n] for n in B.NAMES]),
+              "D: D7, the old method's best ũ mouth": B.d7_theta()}
+    h = G.his(); x = h["x"]; lvl = h["lvl"]
+    gap = np.zeros(int(0.6 * G.SR))
+    pieces = [x[int(0.56 * G.SR):int(0.78 * G.SR)]]
+    names = ["his ũ (his clip 0.56-0.78 s, the m before and n after it)"]
+    checks = {}
+    for k, (nm, th) in enumerate(mouths.items()):
+        tb = B.Tube(th[B.I_TUBE], 3)
+        checks[nm] = check_against_him(tb, th)
+        p, t_a = breath(tb, th, seed=11 + k)
+        i0 = int((B.SEG[0] - t_a) * G.SR); i1 = int((B.SEG[1] - t_a) * G.SR)
+        pieces.append(p * lvl / np.sqrt(np.mean(p[i0:i1] ** 2)))
+        names.append(nm + ", his ũ as one breath")
+        print(nm, f"{checks[nm]['distance_bars']['mean']:.2f} bars ({time.time() - t0:.0f} s)", flush=True)
+    y = np.concatenate([np.r_[q, gap] for q in pieces])
+    y *= 0.9 / np.max(np.abs(y))
+    fn = ROOT / "reference/archive/mold_pilot_u.wav"
+    sf.write(fn, y.astype(np.float32), G.SR, subtype="PCM_16")
+    res = dict(mouths={k: dict(zip(B.NAMES, map(float, v))) for k, v in mouths.items()}, check=checks,
+               file=str(fn.relative_to(ROOT)), order=names, seconds=time.time() - t0)
+    (OUT / "mold_pilot_listen_final.json").write_text(json.dumps(res, indent=1))
+    print(json.dumps(dict(order=names, seconds=res["seconds"]), indent=1), flush=True)
 
 
 if __name__ == "__main__":

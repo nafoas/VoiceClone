@@ -342,3 +342,69 @@ shape D7's) as one breath; two more of the mold's mouths; D7 the same way. Level
 3. Its pitch within 5 % of his 268 Hz (70 % confident).
 4. Da Boss hears the mold's mouth as no less tonal than D7 (70 % confident): his posterior's breath is very quiet
    (-45 dB, D7's -18 dB), and the measures, like the game's, score mostly the tonal skeleton.
+
+## The first listening file: results, and a gap it showed (03:03 UTC)
+
+Against its seal: the mold's most likely mouth, through his chain 8 times, is 2.30 bars from him (2.19-2.49; sealed
+2.3-3.5: **held**, at its edge); D7 3.31 (**held**); the mold's mouth nearer than D7 (**held**); its pitch 281 Hz
+against his 268, +4.9 % (**held**, barely). The fourth (Da Boss's ear) waits for him. Its numbers: w1 3.3 (high),
+the breath -52 dB (very quiet), the folds small (e^-0.72), the push strong (e^1.30), the lips moving a lot (2.9);
+fold shape D7's. The two other mouths sing at 316 and 400-436 Hz (the mold's spread is still wide in pitch).
+
+**Checked before sending it, it showed a gap in the measures.** The box's breath part is almost all at 8-16 kHz
+(its source is white to ~10 kHz; the breath path lifts the highs). D7's breath is 1.8 dB louder than its voice, so
+half of D7's piece is a hiss above 8 kHz; the mold's mouth is 21 dB brighter at 8-16 kHz than his clip. His ũ
+stands 11-16 dB over his background at 8-14 kHz (the codec cuts only past 16 kHz), so his recording does say how
+bright he is there: heard through his chain, his 8-12 kHz lies 25.6 dB under his 1-4 kHz, where the fine cast's
+median box sound lies 7.7 dB under (13.5 % of box sounds as dark as he). None of the 33 measures (nor the old
+game's) looks above 8 kHz, so neither the mold nor the game ever saw it. The fix, an option (off: bit for bit as
+before, checked): 3 more measures, the reader's 8-12 kHz in three parts (`MOLD_HIGH=1`; the chain's noise measured
+again for them; a 3 dB margin). The rounds' sounds need no new renders (the reader already holds 40 Hz-12 kHz).
+The first file is kept as made (`mold_pilot_listen.json`); the mold is poured again with the high band.
+
+**What the chain does to it (03:08).** Heard through his chain, against each sound's own 1-4 kHz: his ũ's 8-10 and
+10-12 kHz lie 29 dB under; the mold's mouth's 11 and 6 dB under (18-23 dB too bright); D7's 12 and 11 dB *over*
+(about 40 dB too bright). The codec keeps 8-12 kHz as it is (it cuts 12-16 kHz from the box's sounds; his recording
+keeps some of 12-14 kHz, past the reader's 12 kHz). The mold's mouth's 8-16 kHz is its breath (12 dB over its
+voice's there, at a breath of -52 dB, near the box's floor of -55). His spectrum falls 17 dB from 4-8 to 8-12 kHz;
+the box's sounds fall 3-4 dB. So this is likely a limit of the box's breath too (its source is white to 10 kHz):
+the breath he needs between his harmonics below 5 kHz may come with far too much hiss above 8 kHz. First, the mold
+poured again with the high band (no new renders); then the box's breath, if it cannot reach him.
+
+## Seal: the mold with the high band (2027-01-01 03:09 UTC, before any of it is made)
+
+c5 (the classifier wave, the 36 measures, on all five rounds); g4 (as g3, with the 36 measures as its input, on the
+four level-2 rounds); gfin2 (g4 fine-tuned on f1); his ũ poured in; its most likely mouth in c5's region rendered
+as before (fold shape D7's).
+1. g4 beats the ranges on held-out level-2 batches by 1.4-3 nats; fakes inside their 90 % region 60-80 %.
+2. The most likely mouth, through his chain, has its 8-12 kHz within 10 dB of his (against 1-4 kHz) (50 %
+   confident; the first was 18-23 dB over).
+3. Its distance on the 36 measures: 2.0-3.0 bars.
+4. Its breath at -45 dB or quieter (70 % confident).
+
+## The pour with the high band: results (03:27 UTC)
+
+c5 (36 measures, all five rounds): keeps 49.9 % of box v2 (AUC 0.86). g4: beats the ranges by 1.82 nats, fakes
+inside their 90 % region 70 % (**held**). g4's conformal cut with c5 keeps 31.7 % of box v2. gfin2 (g4 fine-tuned on
+f1) poured in; its most likely mouth in c5's region (`mold_pilot_listen_v2.json`, `mold_pilot_u_v2.wav`): 3.96 bars
+on the 36 measures (sealed 2.0-3.0: **failed**; D7 3.67 on the same measures), its high band now within 3 bars of
+his (-0.8, +2.9, -2.3), its breath -45.8 dB (**held**), but the low bands' change across the ũ 8-11 bars off and its
+pitch falling 340 to 253 Hz across the breath. The seal's second prediction (8-12 kHz within 10 dB of his, against
+1-4 kHz) is read from the final file's check (the same mouth, the same seeds).
+**What this says:** the gel's single densest sample is a poor pick for "the mouth": his clip lies at the edge of what
+the box makes (1.7 % of box sounds farther out in g4's input), where a flow's density is least reliable, and the
+posterior is still broad (the honest cut keeps a third of the box). The rounds themselves made mouths nearer him:
+the nearest, over its three hearings, 2.07 bars (r3/b00497, sound 4: w1 3.5, the folds small e^-0.81, the push weak
+e^-1.4, the breath -46.6 dB, little damping e^-4.7, stiff e^1.04).
+The dark top as his mouth's or his mic's: the chain holds a mic tilt (-0.64 dB per octave, fit to 8 kHz) but no
+roll-off above it. His pause's background is near flat from 6 to 14 kHz (-100 to -102 dB), and his ũ has a deep
+notch at 6-8 kHz (2 dB over the background) with a real band at 8-14 kHz after it: the shape of an anti-resonance
+in a mouth, not of a mic's roll-off. Likely his mouth; not proven.
+
+## Seal: the pilot's listening file (2027-01-01 03:27 UTC, before it is rendered)
+
+mold_pilot_u.wav: his ũ; A the nearest mouth the mold's rounds made; B the first pour's mouth; C the pour with the
+high band's; D D7. Each at level 3 as one breath (nothing of his clip in them), each through his chain 8 times.
+1. A: 2.1-3.0 bars on the 36 measures; the nearest of the four (70 % confident).
+2. D's 8-12 kHz (against 1-4 kHz) the brightest of the four by over 15 dB (90 %).
+3. Da Boss hears at least one of A, B, C as more like him than D (60 %), and none of them as no longer tonal (80 %).
