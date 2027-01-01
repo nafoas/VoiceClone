@@ -284,3 +284,148 @@ changed), level 2, heard twice. Predictions:
 2. **But the tonal distance rises** with size for at least 3 of the 4 mouths (the skeleton prefers the small folds).
 3. **The low strike and the breath's pulse do not reach him at any size** (no size brings the median gap of both
    within 2 bars).
+
+## Seal: the chain's level (written 2027-01-01 05:02 UTC, before running the A/B)
+
+Found while checking the breath's pulse: the gel's chain (`mold_gel.chain`, through `step6_measure._codec_roundtrip`)
+scales the whole codec call so its loudest sample sits at half scale and writes it as 16-bit. A call holds up to 12
+sounds; one with a big onset (a sound's peak is up to 650 times its ũ's loudness) puts every ũ in that call at
+−45 to −62 dB below full scale (six round files looked at), where his clip's ũ sits at −20. His 8-12 kHz texture is
+about 50 dB under his ũ: in the box's sounds it then sits at or under the 16-bit rounding noise. On a pulsed fake,
+a 16-bit write and read alone (no codec) took its breath's pulse at 8-12 kHz from 0.65 to 0.33; a float write kept
+0.65. A chain option is added (his level: each ũ at his clip's own level, float into and out of the codec, then
+rounded to his file's 16-bit grid; the old chain stays the default, bit-identical). Predictions:
+1. **On the pulsed fake** (the one used above), through the chain at his level the pulse reads at least 0.50 at
+   8-12 kHz and at least 0.45 at 4-8 kHz (dry with his background: 0.66 and 0.53); through the old chain, 0.35 or
+   less at 8-12 kHz.
+2. **The mouths nearest him, heard again at his level:** the breath's pulse at 8-12 kHz, a shared miss for 92 % of
+   the 12 nearest, is a shared miss (same side, beyond 2 bars) for under half of them.
+3. **The low-frequency source misses stay** (H1-H2, the low strike, the 1-2 kHz crest, the slope): each one's median
+   gap over the same mouths moves by less than 1.5 bars. They lie far above the rounding noise.
+4. **The texture distance of the nearest mouth falls** below 3.0 bars (it was 3.23).
+
+### Outcome of prediction 1 (the fake), 05:04 UTC
+
+**Failed.** The pulsed fake (6 seeds) at 8-12 kHz: dry 0.68; the old chain 0.31; the chain at his level 0.31. The
+16-bit level is not what flattens it in the chain (the other readings barely moved either: ap 2-4 kHz +12.4 old,
++8.2 at his level, +6.7 dry). Something else in the chain floors the pulse at 8-12 kHz.
+
+## Seal: the chain's codec band (written 2027-01-01 05:04 UTC, before running)
+
+The chain's AAC at 64 kb/s on two channels cuts at 12.0 kHz (white noise falls 20 dB there); his clip's codec cut at
+15.5 kHz. The chain hears 8-12 kHz at its codec's very edge, where his codec had room. Earlier parts alone (dry 0.69,
+room 0.68, background 0.66) do not floor the pulse. Predictions, the same pulsed fake at his level:
+1. **The codec is what floors it:** with no codec, the pulse at 8-12 kHz reads at least 0.55.
+2. **His clip's band is enough:** the same codec asked to keep 15.5 kHz (64 kb/s, cutoff 15.5 kHz) reads at least
+   0.45 at 8-12 kHz.
+
+### Outcome (the codec band), 05:05 UTC
+
+The pulsed fake at his level, pulse at 8-12 kHz (dry 0.68): no codec 0.65; 64 kb/s (the chain) 0.31; 64 kb/s
+keeping 15.5 kHz 0.33; 96 kb/s keeping 15.5 kHz 0.53; 128 kb/s 0.62. The steady fake reads 0.30-0.32 in every case.
+1. **Held:** the codec is what floors it (0.65 without it).
+2. **Failed:** his band alone is not enough. It is the bits: at 64 kb/s the encoder keeps too little of 8-12 kHz to
+   hold anything that changes within a cycle (the encoder's shortest window is 2.7 ms, most of his 3.75 ms cycle).
+
+**What it means.** Through the chain, every sound reads about 0.31 at 8-12 kHz, whatever its breath does; his clip
+reads 0.44. So no box sound could ever have matched him there: the 92 % shared miss on the breath's pulse at
+8-12 kHz was the chain's, not the box's. His own clip rules the chain's codec out: his codec kept what ours does not.
+Step 6 had found his codec between ffmpeg's 64 kb/s (cut at 12.5 kHz, harsher than his) and 96 kb/s (cut at 18 kHz,
+gentler), and the pilot's chain took the harsher end.
+
+## Seal: his codec, from his clip (written 2027-01-01 05:05 UTC, before running)
+
+ffmpeg's AAC on two channels cuts white noise (20 dB down) at 12.0 kHz at 64 kb/s, 13.6 at 72, 15.0 at 80, 15.8 at
+88 and 96. His clip's edge is 15.5 kHz. A fake shaped like his ũ, with his background, at his level, put through
+each bitrate and measured as his clip is (where his loud frames' content ends; the share of empty cells, 40 dB or
+more under their band's median, at 8-15 kHz in his ũ's frames), predicts:
+1. **His clip's edge lies between the 80 and 88 kb/s fakes' edges** (and well above 64 kb/s's).
+2. **His share of empty cells at 8-12 kHz is nearer the 80-96 kb/s fakes' than the 64 kb/s fake's.**
+
+### Outcome (his codec, from his clip), 05:07 UTC
+
+1. **Held, with the edge measure redone** (the sealed one, 20 dB under the 12-14 kHz level, found no edge in his
+   clip at all, because his own 12-14 kHz level is uneven; redone as each setting's level against 10 kHz in 500 Hz
+   steps): his ũ falls from −6 dB at 14.5 kHz to −22 at 15 and −27 at 15.75; ffmpeg at 80 kb/s falls at 15.25 kHz,
+   at 88 kb/s at 16, at 64 kb/s already at 13.
+2. **Not telling:** the empty cells do not tell the bitrates apart (as sealed: his 0.1 %, every bitrate 6-8 %; with
+   each frame's own median instead: every setting and his near 0.1-0.3 % at 8-12 kHz).
+
+So the chain's codec should be ffmpeg's AAC at about 84 kb/s on two channels (his wall), not 64. At 84 kb/s and his
+level the pulsed fake keeps its pulse (0.50 at 8-12 kHz, 0.53 at 4-8 kHz; dry 0.68 and 0.54) and the steady one
+stays at 0.31: the measure reads again. His own 0.44 lies between.
+
+## Seal: the box's sounds through the corrected chain (written 2027-01-01 05:07 UTC, before running)
+
+r1, r3 and f1 heard again, the same sounds and seeds, through the chain at his level and 84 kb/s (`MOLD_CHAIN=his
+MOLD_BITRATE=84k`); the tonal distance from this chain's own reader numbers; the texture-nearest among the sounds
+under 5 bars tonally. Also, as sealed at 05:02, the level alone (64 kb/s) on the files holding the 12 nearest.
+Predictions (the corrected chain):
+1. **The breath's pulse at 8-12 kHz** is a shared miss (same side, beyond 2 bars) for under half of the 12
+   texture-nearest (it was 92 %).
+2. **The low-frequency source misses stay:** H1-H2, the low strike (decay 0.2-1 kHz), the 1-2 kHz crest and the
+   slope each remain a shared miss for at least 8 of the 12 nearest (they were 12, 10, 9 and 9).
+3. **The texture-nearest sound comes closer:** under 3.0 bars (it was 3.23).
+4. **The tonal-nearest sound moves away** by 0.1 bars or more (it was 2.18): the old codec's cut at 12 kHz hid part
+   of the box's too-bright high band.
+
+### Outcome of the size sweep as first run (sealed 04:39), 05:10 UTC
+
+**Not testable as run.** The stiffness search held his pitch (within 100 cents) at only 8 of its 28 steps: it read
+the pitch from the texture measure's cycle marks, which land at three to four times the true rate on a sound that is
+not cleanly voiced (errors of 2,000-2,500 cents), and the secant then walked the wrong way. Where it did hold his
+pitch, H1-H2 jumped by up to 14 bars between neighbouring sizes of one mouth (m1189: −0.8 at ln_size −2.3, −1.7 at
+−1.9, +12.8 at −1.3, +0.6 at −0.7), so H1-H2 follows something more abrupt than size, most likely whether the folds
+close at all. The search is rewritten (the pitch by autocorrelation on the ũ, corrected for the window; a grid over
+the stiffness from −4 to 4, then the secant between the two points that bracket his pitch; checked on D7: 265.1 Hz
+against the marks' 265.2, and on test tones within 0.1 Hz) and the sweep runs again after the chain's re-hearing,
+through the corrected chain, against the same sealed predictions.
+
+### Outcome of the level alone (sealed 05:02, predictions 2-4), 05:14 UTC
+
+The 12 texture-nearest sounds (the old chain's), heard again at his level through the same 64 kb/s codec (gaps in
+the old bars; median over the 12; shared miss = same side beyond 2 bars):
+
+| Measure | Old chain | His level, 64 kb/s | His value |
+|---|---|---|---|
+| Breath's pulse 8-12 kHz | −6.7 (100 %) | −5.2 (92 %) | 0.44 (box 0.30 → 0.33) |
+| Breath's pulse 4-8 kHz | −3.6 (67 %) | −3.0 (58 %) | 0.41 |
+| H1-H2 | +6.5 (92 %) | +6.6 (92 %) | 10.3 dB (box 17.5) |
+| Low strike (decay 0.2-1 kHz) | +5.4 (83 %) | +5.7 (83 %) | −1.45 dB (box +0.2 to +0.4) |
+| Crest 1-2 kHz | +4.2 (83 %) | +4.1 (75 %) | 0.05 (box 4.6) |
+| Slope | +3.5 (75 %) | +3.2 (67 %) | −16.5 dB/oct (box −14.3) |
+| Breath 2-4 kHz (ap) | −2.1 (58 %) | −4.0 (75 %) | +5.2 dB (box +1.8 → −1.0) |
+| Breath 4-6 kHz (ap) | +0.8 (33 %) | −0.1 (8 %) | +11.0 dB (box 14.8 → 10.5) |
+
+2. **Failed:** the pulse at 8-12 kHz is still a shared miss for 92 % (as the fake foretold: the codec, not the level).
+3. **Held:** the four low-frequency source misses moved by 0.1-0.4 bars.
+4. **Failed:** the nearest sound's texture distance rose, 3.23 to 3.44.
+
+And one the seal did not foresee: the old chain's rounding noise had been counted as the box's breath. At his level
+the box's breath between the harmonics at 2-4 kHz is 6 dB under his (it read 3 dB under), and at 4-6 kHz it matches
+him (it read 4 dB over).
+
+## Seal: is the engine fine enough for texture? (written 2027-01-01 05:14 UTC, before running)
+
+The 4 sounds nearest him by texture (the old chain's list), each rendered at level 2 (88.2 kHz) and level 3
+(176.4 kHz) with the same numbers and seed, each heard 3 times through the corrected chain. Predictions:
+1. **Every texture measure's median change** (level 3 against level 2, over the 4) is under 1 bar: the engine's step
+   rate does not limit the texture.
+2. **The tonal distance** changes by under 0.3 bars (median).
+
+### Outcome (is the engine fine enough for texture?), 05:22 UTC
+
+`analysis/onemouth/mold_diag_levels.json`. Level 3 against level 2, the 4 sounds (texture distance, corrected chain):
+m1128 3.77 → 3.75, m1174 3.55 → 3.53, m1189 3.57 → 5.50, m934 4.39 → 4.20.
+1. **Failed.** Four texture measures moved by a bar or more (median): the breath's pulse at 8-12 kHz −1.75 (level
+   3 is further from him), the strike's crest at 0.2-1 kHz −1.30, the cycle-to-cycle unsteadiness at 4-6 kHz +1.18
+   and at 6-8 kHz −1.04. One of the four (m1189) changed its whole manner: its slow pitch wobble moved by 20 bars.
+2. **Held.** The tonal distance did not move (median change 0.0005 bars).
+
+So the engine's step rate is fine enough for the skeleton but not for the texture: at level 2 the texture carries an
+error of one to two bars that the tonal measures never showed (the pilot's level check was made on tonal measures).
+Anything trained on level 2 with texture in view must count that error, or use level 3.
+
+**The sweep again (05:23 UTC, before running):** the same 4 mouths (the old chain's texture-nearest, as sealed),
+the fixed pitch search, heard through the corrected chain; judged against the 04:39 predictions unchanged, a size
+counting as holding his pitch within 100 cents.

@@ -33,7 +33,12 @@ OUT = ROOT / "analysis/onemouth"
 SR = 48000
 GAP = 0.25                     # background alone between sounds in one codec call (s)
 DRR, T60 = 15.0, 0.3           # his room as the game's chain (step8_irregular.read_segment)
-BITRATE = "64k"
+BITRATE = os.environ.get("MOLD_BITRATE", "64k")   # his clip's wall (15.5 kHz) lies between ffmpeg's 80k and 88k (MOLD_DIAGNOSIS)
+# The chain's level (docs/MOLD_DIAGNOSIS.md, seal 05:02): "call" (the pilot's, the default) scales each codec call so
+# its loudest sample is at half scale and writes 16-bit, so a call holding one sound with a big onset puts every ũ in
+# it far below his clip's level (his high band then sits on the rounding noise); "his" keeps each ũ at his clip's own
+# level, float into and out of the codec (nothing clipped), then his file's 16-bit grid.
+CHAIN_LEVEL = os.environ.get("MOLD_CHAIN", "call")
 _HIS = {}
 
 
@@ -92,8 +97,39 @@ def chain(sounds, t_a, seed, codec=True):
         y[s0:s0 + len(c)] += c
     y = y + background(len(y), int(rng.integers(1 << 31)))
     if codec:
-        y, _ = S6._codec_roundtrip(y, SR, BITRATE, f"mold_{os.getpid()}_{seed}", channels=2)
+        if CHAIN_LEVEL == "his":
+            y = _codec_his(y, f"mold_{os.getpid()}_{seed}")
+        else:
+            y, _ = S6._codec_roundtrip(y, SR, BITRATE, f"mold_{os.getpid()}_{seed}", channels=2)
     return [y[s0 + ia:s0 + ib] for s0 in starts]
+
+
+def _codec_his(y, tag):
+    """The AAC round trip at the signal's own scale (his clip's full scale is 1): float in and out on two channels,
+    aligned as the pilot's chain aligns, then rounded to his file's 16-bit grid (not clipped: only onsets outside
+    the ũ can pass full scale)."""
+    import subprocess
+    import tempfile
+    import soundfile as sf
+    from scipy import signal
+    d = Path(tempfile.mkdtemp(dir=ROOT / "out/onemouth"))
+    src, enc, dec = d / f"{tag}.wav", d / f"{tag}.m4a", d / f"{tag}_dec.wav"
+    sf.write(src, np.stack([y, y], 1).astype(np.float32), SR, subtype="FLOAT")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-c:a", "aac", "-b:a", BITRATE, str(enc)],
+                   check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(enc), "-ar", str(SR), "-c:a", "pcm_f32le",
+                    str(dec)], check=True)
+    z, _ = sf.read(dec, dtype="float64")
+    z = z.mean(1)
+    c = signal.correlate(z[:SR], y[:SR], mode="full", method="fft")
+    lag = int(np.argmax(c) - (SR - 1))
+    z = np.roll(z, -lag)[:len(y)] if lag >= 0 else np.concatenate([np.zeros(-lag), z])[:len(y)]
+    if len(z) < len(y):
+        z = np.concatenate([z, np.zeros(len(y) - len(z))])
+    for q in (src, enc, dec):
+        os.remove(q)
+    os.rmdir(d)
+    return np.round(z * 32768.0) / 32768.0
 
 
 # ---- the reader ------------------------------------------------------------------------------------------------------

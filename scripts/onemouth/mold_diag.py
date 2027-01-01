@@ -138,7 +138,7 @@ def _resound(args):
     import mold_box as B
     import mold_gel as G
     import mold_texture as T
-    out = SCR / tag / fname
+    out = SCR / (tag + chain_suffix()) / fname
     if out.exists():
         return str(out)
     z = np.load(B.SCR / tag / fname)
@@ -162,6 +162,7 @@ def _resound(args):
     H = 1 + (z["xk"].shape[1] if "xk" in z.files else 0)
     tex = np.full((len(th), H, len(T.NAMES)), np.nan)
     xdiff = np.nan
+    xnew = np.full((len(th), z["x"].shape[1]), np.nan, np.float32)
     if ok.any():
         for k in range(H):
             heard = G.chain([p if o else None for p, o in zip(sounds, ok)], t_a, seed=int(seeds[0]) + 99991 + 7919 * k)
@@ -171,8 +172,18 @@ def _resound(args):
                 X = np.array([G.read(heard[i]) for i in np.flatnonzero(ok)])
                 xs = z["x"][np.flatnonzero(ok)]
                 xdiff = float(np.nanmax(np.abs(X - xs))) if xs.shape[1] == X.shape[1] else np.nan
-    np.savez(out, tex=tex, ok=ok, ok0=ok0, xdiff=xdiff, theta=th, seconds=time.time() - t0)
+                if X.shape[1] == xnew.shape[1]:
+                    xnew[np.flatnonzero(ok)] = X
+    # x: the reader's numbers of the first hearing through this chain (the stored ones are the pilot's chain's)
+    np.savez(out, tex=tex, ok=ok, ok0=ok0, xdiff=xdiff, theta=th, x=xnew, seconds=time.time() - t0)
     return str(out)
+
+
+def chain_suffix():
+    """The re-hearings' folder suffix: none for the pilot's chain, else the chain's level and codec bitrate
+    (docs/MOLD_DIAGNOSIS.md: "his" level at 84 kb/s matches his clip's codec wall)."""
+    import mold_gel as G
+    return "" if (G.CHAIN_LEVEL == "call" and G.BITRATE == "64k") else f"@{G.CHAIN_LEVEL}{G.BITRATE}"
 
 
 def sounds(tag, spec="every:5", workers="4"):
@@ -186,7 +197,7 @@ def sounds(tag, spec="every:5", workers="4"):
         fs = fs[:int(spec[6:])]
     else:
         fs = spec.split(",")
-    (SCR / tag).mkdir(parents=True, exist_ok=True)
+    (SCR / (tag + chain_suffix())).mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     with mp.get_context("spawn").Pool(int(workers)) as pool:
         for j, r in enumerate(pool.imap_unordered(_resound, [(tag, f) for f in fs])):
@@ -200,15 +211,17 @@ def load_tex(tag):
     import mold_box as B
     import mold_hm as HM
     TH, TX, D, M = [], [], [], []
+    base = tag.split("@")[0]
     for fn in sorted((SCR / tag).glob("b*.npz")):
         z = np.load(fn)
         if z["tex"].shape[-1] == 1:
             continue
-        zs = np.load(B.SCR / tag / fn.name)
-        ok = z["ok"] & np.all(np.isfinite(zs["x"]), 1) if zs["x"].shape[1] > 1 else np.zeros(len(z["ok"]), bool)
+        zs = np.load(B.SCR / base / fn.name)
+        xx = z["x"] if ("@" in tag and "x" in z.files) else zs["x"]   # a re-hearing through another chain: its own
+        ok = z["ok"] & np.all(np.isfinite(xx), 1) if xx.shape[1] > 1 else np.zeros(len(z["ok"]), bool)
         if not ok.any():
             continue
-        X = zs["x"][ok].astype(np.float64)
+        X = xx[ok].astype(np.float64)
         TH.append(z["theta"][ok]); TX.append(z["tex"][ok]); D.append(HM.dist(X))
         v, Mm, _ = HM.measures(X, high=True)
         M.append(np.where(v[:, None], Mm, np.nan))
@@ -250,8 +263,38 @@ def outside(tags="r1,r3,f1"):
             row += f"{tag}: {below:5.1%} {gap:5.1f} [{lo:7.2f},{hi:7.2f}] | "
         print(row)
     res["summary"] = summ
-    (OUT / "mold_diag_outside.json").write_text(json.dumps(res))
+    (OUT / f"mold_diag_outside{chain_suffix()}.json").write_text(json.dumps(res))
     return res
+
+
+def edges(n="30", tags=""):
+    """Is the box big enough, and in the right place? Among the n sounds nearest him by texture (mold_diag_near, this
+    chain), the share of each box number in the outer tenth of the current box's range (bottom and top), against
+    the same share among all the sounds near() looked at (the draws), with the chance of so many by luck (binomial,
+    one-sided). Only the current box's range counts (round 1's box v1 was narrower on w1, w3, ln_size, asp_db)."""
+    import mold_box as B
+    from scipy import stats
+    d = json.loads((OUT / f"mold_diag_near{chain_suffix()}.json").read_text())
+    td = np.asarray(d["tdist"], float); TH = np.asarray(d["theta"], float); TG = np.asarray(d["tag"])
+    keep = np.isfinite(td) & (np.isin(TG, tags.split(",")) if tags else True)
+    td, TH, TG = td[keep], TH[keep], TG[keep]
+    n = int(n)
+    o = np.argsort(td)[:n]
+    span = B.HI - B.LO
+    lo_b, hi_b = B.LO + 0.1 * span, B.HI - 0.1 * span
+    rows = []
+    for j, nm in enumerate(B.NAMES):
+        for side, m_all in (("bottom", TH[:, j] <= lo_b[j]), ("top", TH[:, j] >= hi_b[j])):
+            p0 = float(np.mean(m_all)); k = int(np.sum(m_all[o]))
+            pv = float(stats.binom.sf(k - 1, n, p0)) if p0 > 0 else (0.0 if k else 1.0)
+            rows.append(dict(name=nm, side=side, near=k / n, draws=p0, p=pv))
+    rows.sort(key=lambda r: r["p"])
+    print(f"the {n} texture-nearest ({len(td)} sounds; nearest {td[o[0]]:.2f}, {n}-th {td[o[-1]]:.2f} bars), share in the "
+          f"outer tenth of the box's range:")
+    for r in rows[:12]:
+        print(f"  {r['name']:11s} {r['side']:6s}  nearest {r['near']:5.0%}  draws {r['draws']:5.0%}  chance {r['p']:.3f}")
+    (OUT / f"mold_diag_edges{chain_suffix()}.json").write_text(json.dumps(dict(n=n, rows=rows), indent=1))
+    return rows
 
 
 READABLE = None   # the texture measures his chain lets through (docs/MOLD_DIAGNOSIS.md): set in near()
@@ -309,7 +352,7 @@ def near(tags="r3,f1", cuts="3,4,5"):
         print(f"  tonal {D[k]:5.2f}  texture {tdist[k]:5.2f}  ({TG[k]})")
     res["tdist"] = tdist.tolist(); res["dist"] = D.tolist(); res["tag"] = TG.tolist(); res["theta"] = TH.tolist()
     res["mean"] = mean.tolist()
-    (OUT / "mold_diag_near.json").write_text(json.dumps(res))
+    (OUT / f"mold_diag_near{chain_suffix()}.json").write_text(json.dumps(res))
 
 
 ANAT_NAMES = ["scale", "length", "wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V", "mic_tilt"]
@@ -324,7 +367,7 @@ def _anat_one(args):
     import mold_gel as G
     import mold_hm as HM
     import mold_texture as T
-    out = SCR / "anat" / f"{key}_{j}_{d:+.2f}.npz"
+    out = SCR / ("anat" + chain_suffix()) / f"{key}_{j}_{d:+.2f}.npz"
     if out.exists():
         return str(out)
     B.climber()
@@ -355,7 +398,7 @@ def anat(n="8", workers="4"):
     moved down and up by ANAT_STEP, and unmoved (level 2)."""
     import multiprocessing as mp
     import mold_box as B
-    d = json.loads((OUT / "mold_diag_near.json").read_text())
+    d = json.loads((OUT / f"mold_diag_near{chain_suffix()}.json").read_text())
     td = np.array(d["tdist"]); TH = np.array(d["theta"]); tg = d["tag"]
     o = np.argsort(np.where(np.isfinite(td), td, np.inf))[:int(n)]
     # each mouth's seed: from its stored round file
@@ -373,7 +416,7 @@ def anat(n="8", workers="4"):
         for j, st in enumerate(ANAT_STEP):
             for sg in (-1, 1):
                 jobs.append((key, TH[k].tolist(), sd, j, sg * st))
-    (SCR / "anat").mkdir(parents=True, exist_ok=True)
+    (SCR / ("anat" + chain_suffix())).mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     with mp.get_context("spawn").Pool(int(workers)) as pool:
         for i, r in enumerate(pool.imap_unordered(_anat_one, jobs)):
@@ -384,14 +427,14 @@ def anat(n="8", workers="4"):
 
 def anat_report(n="8"):
     import mold_texture as T
-    d = json.loads((OUT / "mold_diag_near.json").read_text())
+    d = json.loads((OUT / f"mold_diag_near{chain_suffix()}.json").read_text())
     his_t = np.array(d["his"]); bar = np.array(d["bar"]); use = np.array(d["use"])
     td = np.array(d["tdist"])
     o = np.argsort(np.where(np.isfinite(td), td, np.inf))[:int(n)]
     key_m = ["h1h2", "pulse_8-12k", "pulse_4-8k", "decay_0.2-1k", "crest_1-2k", "slope", "unst_6-8k", "vo_1-2k"]
     ix = [T.NAMES.index(k) for k in key_m]
     def load(k, j, dd):
-        f = SCR / "anat" / f"m{k}_{j}_{dd:+.2f}.npz"
+        f = SCR / ("anat" + chain_suffix()) / f"m{k}_{j}_{dd:+.2f}.npz"
         if not f.exists():
             return None
         z = np.load(f)
@@ -420,7 +463,7 @@ def anat_report(n="8"):
             print(f"{nm + f' {sg * st:+g}':22s} {med[0]:+7.2f} {med[1]:+8.2f} " + " ".join(f"{x:+11.2f}" for x in med[2:]))
     bl = [b for b in base.values() if b]
     print("unmoved: tonal", np.round([b["dist"] for b in bl], 2), "texture", np.round([b["tdist"] for b in bl], 2))
-    (OUT / "mold_diag_anat.json").write_text(json.dumps(dict(key=key_m, rows=rows, n=int(n)), indent=1))
+    (OUT / f"mold_diag_anat{chain_suffix()}.json").write_text(json.dumps(dict(key=key_m, rows=rows, n=int(n)), indent=1))
 
 
 def _pitch(p):
@@ -431,15 +474,39 @@ def _pitch(p):
     return float(1.0 / np.median(np.diff(m))) if m is not None and len(m) > 4 else np.nan
 
 
+def _f0_ac(p):
+    """The pitch of a dry render's ũ span by normalized autocorrelation (120-900 Hz, 30 ms windows every 10 ms): the
+    median over frames whose peak is at least 0.5; NaN if fewer than half the frames are voiced."""
+    import mold_box as B
+    lead = int(B.LEAD * SR); n_u = int((B.SEG[1] - B.SEG[0]) * SR)
+    y = np.asarray(p[lead:lead + n_u], float); y = y - y.mean()
+    win, hop = int(0.03 * SR), int(0.01 * SR)
+    lo, hi = int(SR / 900.0), int(SR / 120.0)
+    f0s = []
+    hw = np.hanning(win)
+    cw = np.correlate(hw, hw, "full")[win - 1:]; cw = cw / cw[0]     # the window's own (Boersma 1993)
+    for s0 in range(0, len(y) - win + 1, hop):
+        w = y[s0:s0 + win] * hw
+        c = np.correlate(w, w, "full")[win - 1:]
+        c = c / (c[0] + 1e-30) / np.maximum(cw, 1e-3)
+        j = lo + int(np.argmax(c[lo:hi]))
+        if c[j] >= 0.5:
+            a, b, cc = c[j - 1], c[j], c[j + 1]
+            d = 0.5 * (a - cc) / (a - 2 * b + cc) if (a - 2 * b + cc) != 0 else 0.0
+            f0s.append(SR / (j + d))
+    n = len(range(0, len(y) - win + 1, hop))
+    return float(np.median(f0s)) if len(f0s) >= max(1, n // 2) else np.nan
+
+
 def _sweep_one(args):
     """One near mouth: the folds' size stepped, the stiffness re-solved at each size for his pitch (level 2); each
     heard twice: texture, tonal measures and distance."""
-    key, theta, seed, sizes, f_his = args
+    key, theta, seed, sizes, f_his, sweep_dir = args
     import mold_box as B
     import mold_gel as G
     import mold_hm as HM
     import mold_texture as T
-    out = SCR / "sweep" / f"{key}.json"
+    out = SCR / sweep_dir / f"{key}.json"
     if out.exists():
         return str(out)
     th0 = np.asarray(theta, float)
@@ -448,27 +515,40 @@ def _sweep_one(args):
     rows = []
     for ls in sizes:
         th = th0.copy(); th[js] = ls
-        # the stiffness for his pitch: secant on log pitch, from the mouth's own stiffness
-        k0, k1 = th0[jk], th0[jk] + 0.3
+        # the stiffness for his pitch (fixed 05:10, docs/MOLD_DIAGNOSIS.md): the pitch by autocorrelation on the ũ
+        # (the cycle marks failed on sounds not cleanly voiced), a grid over the stiffness, then the secant between
+        # the two grid points that bracket his pitch
         def f(k):
             th[jk] = k
-            p, t_a, sw = B.render(tb, th, seed=int(seed))
-            return (np.log(_pitch(p)) - np.log(f_his)) if p is not None else np.nan, p, t_a
-        e0, p0, ta = f(k0); e1, p1, ta = f(k1)
-        best = (abs(e0), k0, p0) if np.isfinite(e0) else (np.inf, k0, None)
-        if np.isfinite(e1) and abs(e1) < best[0]:
-            best = (abs(e1), k1, p1)
-        for _ in range(5):
-            if not (np.isfinite(e0) and np.isfinite(e1)) or e1 == e0:
-                break
-            k2 = float(np.clip(k1 - e1 * (k1 - k0) / (e1 - e0), -4.0, 4.0))
-            e2, p2, ta = f(k2)
-            if np.isfinite(e2) and abs(e2) < best[0]:
-                best = (abs(e2), k2, p2)
-            k0, e0, k1, e1 = k1, e1, k2, e2
-            if best[0] < 0.01:
-                break
+            try:
+                p, t_a, sw = B.render(tb, th, seed=int(seed))
+            except Exception:
+                p = None
+            f0 = _f0_ac(p) if p is not None and np.all(np.isfinite(p)) else np.nan
+            return (np.log(f0) - np.log(f_his)) if np.isfinite(f0) else np.nan, p
+        grid = np.arange(-4.0, 4.01, 1.0)
+        G_ = [f(k) for k in grid]
+        E = np.array([g[0] for g in G_])
+        cand = [(abs(e), k, g[1]) for e, k, g in zip(E, grid, G_) if np.isfinite(e)]
+        best = min(cand, key=lambda c: c[0]) if cand else (np.inf, th0[jk], None)
+        for i in range(len(grid) - 1):
+            if np.isfinite(E[i]) and np.isfinite(E[i + 1]) and E[i] * E[i + 1] < 0:
+                k0, e0, k1, e1 = grid[i], E[i], grid[i + 1], E[i + 1]
+                for _ in range(4):
+                    k2 = float(k1 - e1 * (k1 - k0) / (e1 - e0)) if e1 != e0 else 0.5 * (k0 + k1)
+                    e2, p2 = f(k2)
+                    if not np.isfinite(e2):
+                        break
+                    if abs(e2) < best[0]:
+                        best = (abs(e2), k2, p2)
+                    if e2 * e0 < 0:
+                        k1, e1 = k2, e2
+                    else:
+                        k0, e0 = k2, e2
+                    if best[0] < 0.01:
+                        break
         err, k, p = best
+        pitch_grid = [float(e) for e in E]
         if p is None:
             rows.append(dict(ln_size=float(ls), ok=False)); continue
         th[jk] = k
@@ -476,17 +556,21 @@ def _sweep_one(args):
         tex = np.nanmean([T.measure(y)[1] for y in heard], 0)
         X = np.array([G.read(y) for y in heard], np.float64)
         rows.append(dict(ln_size=float(ls), ln_stiff=float(k), pitch_err_cents=float(1200 * err / np.log(2)), ok=True,
+                         pitch_grid_cents=[float(1200 * e / np.log(2)) for e in pitch_grid],
                          dist=float(np.mean(HM.dist(X))), tex=tex.tolist()))
     out.write_text(json.dumps(dict(key=key, theta=th0.tolist(), rows=rows)))
     return str(out)
 
 
-def sweep(n="4", workers="4"):
-    """The folds' size along his pitch, on the n mouths nearest him by texture (mold_diag_near.json)."""
+def sweep(n="4", workers="4", near_file=""):
+    """The folds' size along his pitch, on the n mouths nearest him by texture (mold_diag_near.json, or near_file:
+    another near list, e.g. the one a seal named; its results then carry that file's name)."""
     import multiprocessing as mp
     import mold_box as B
     import mold_texture as T
-    d = json.loads((OUT / "mold_diag_near.json").read_text())
+    global _SWEEP_DIR
+    _SWEEP_DIR = "sweep" + chain_suffix() + (("_" + Path(near_file).stem) if near_file else "")
+    d = json.loads((Path(near_file) if near_file else OUT / f"mold_diag_near{chain_suffix()}.json").read_text())
     td = np.array(d["tdist"]); TH = np.array(d["theta"]); tg = d["tag"]
     his_t = np.array(d["his"]); bar = np.array(d["bar"]); use = np.array(d["use"])
     o = np.argsort(np.where(np.isfinite(td), td, np.inf))[:int(n)]
@@ -499,7 +583,8 @@ def sweep(n="4", workers="4"):
     f_his = 266.4
     sizes = [-2.3, -1.9, -1.3, -0.7, -0.1, 0.5, 1.1]
     jobs = [(f"m{k}", TH[k].tolist(), seeds.get(tuple(np.round(TH[k], 9)), 1), sizes, f_his) for k in o]
-    (SCR / "sweep").mkdir(parents=True, exist_ok=True)
+    (SCR / _SWEEP_DIR).mkdir(parents=True, exist_ok=True)
+    jobs = [j + (_SWEEP_DIR,) for j in jobs]
     with mp.get_context("spawn").Pool(int(workers)) as pool:
         list(pool.imap_unordered(_sweep_one, jobs))
     key_m = ["h1h2", "pulse_8-12k", "pulse_4-8k", "decay_0.2-1k", "crest_1-2k", "slope", "vo_1-2k", "jitter"]
@@ -507,7 +592,7 @@ def sweep(n="4", workers="4"):
     res = []
     print("the folds' size along his pitch (level 2): tonal distance, texture distance, and key gaps (bars)")
     for k in o:
-        r = json.loads((SCR / "sweep" / f"m{k}.json").read_text())
+        r = json.loads((SCR / _SWEEP_DIR / f"m{k}.json").read_text())
         print(f"mouth m{k} (its own size {r['theta'][B.NAMES.index('ln_size')]:+.2f}):")
         print(f"  {'ln_size':>7s} {'stiff':>6s} {'cents':>6s} {'tonal':>6s} {'texture':>7s} " + " ".join(f"{q[:11]:>11s}" for q in key_m))
         for row in r["rows"]:
@@ -518,7 +603,7 @@ def sweep(n="4", workers="4"):
             row["gaps"] = {q: float(g[i]) for q, i in zip(key_m, ix)}
             print(f"  {row['ln_size']:+7.2f} {row['ln_stiff']:+6.2f} {row['pitch_err_cents']:6.0f} {row['dist']:6.2f} {row['tdist']:7.2f} " + " ".join(f"{g[i]:+11.1f}" for i in ix))
         res.append(r)
-    (OUT / "mold_diag_sweep.json").write_text(json.dumps(dict(key=key_m, mouths=res), indent=1))
+    (OUT / f"mold_diag_{_SWEEP_DIR}.json").write_text(json.dumps(dict(key=key_m, mouths=res), indent=1))
 
 
 if __name__ == "__main__":
