@@ -300,7 +300,7 @@ def edges(n="30", tags=""):
 READABLE = None   # the texture measures his chain lets through (docs/MOLD_DIAGNOSIS.md): set in near()
 
 
-def near(tags="r3,f1", cuts="3,4,5"):
+def near(tags="r3,f1", cuts="3,4,5", label=""):
     """The box's sounds near him in the tonal measures (distance under each cut, in bars): his texture against
     theirs. Bars: each measure's hearing-to-hearing spread among the sounds under the widest cut (the chain's), plus
     the level's and margin where known. Also a texture distance (RMS of the gaps in bars over the measures his
@@ -352,7 +352,7 @@ def near(tags="r3,f1", cuts="3,4,5"):
         print(f"  tonal {D[k]:5.2f}  texture {tdist[k]:5.2f}  ({TG[k]})")
     res["tdist"] = tdist.tolist(); res["dist"] = D.tolist(); res["tag"] = TG.tolist(); res["theta"] = TH.tolist()
     res["mean"] = mean.tolist()
-    (OUT / f"mold_diag_near{chain_suffix()}.json").write_text(json.dumps(res))
+    (OUT / f"mold_diag_near{chain_suffix()}{label}.json").write_text(json.dumps(res))
 
 
 ANAT_NAMES = ["scale", "length", "wall_m", "wall_b", "nose_A", "nostril_A", "sinus_V", "mic_tilt"]
@@ -474,8 +474,27 @@ def _pitch(p):
     return float(1.0 / np.median(np.diff(m))) if m is not None and len(m) > 4 else np.nan
 
 
+def _f0_gel(p):
+    """The pitch of a dry render's ũ span as the gel reads it: mold_hm's harmonic sieve on the reader's numbers (the
+    quantity his tonal "log pitch" is compared on); NaN where the sieve finds no clear harmonics. (05:48: the
+    autocorrelation below jumped with the seed on the nearest mouths, e.g. 166 and 226 Hz where the marks read 305.)"""
+    import mold_box as B
+    import mold_gel as G
+    import mold_hm as HM
+    lead = int(B.LEAD * SR); n_u = int((B.SEG[1] - B.SEG[0]) * SR)
+    # the sieve's own grid is his pitch ± 15 %, too narrow to steer a search: a wide grid (a sieve scores about 0 at
+    # half or double the pitch), and the pitch counted only where the cycle marks agree within 6 %
+    grid = np.geomspace(100.0, 1500.0, 400)
+    sp = HM.sieve_pitch(G.read(np.asarray(p[lead:lead + n_u], float))[None].astype(np.float64), grid=grid)
+    if not sp[0, 1] > HM.HARM_MIN:
+        return np.nan
+    fm = _pitch(p)
+    return float(sp[0, 0]) if np.isfinite(fm) and abs(np.log(sp[0, 0] / fm)) < np.log(1.06) else np.nan
+
+
 def _f0_ac(p):
-    """The pitch of a dry render's ũ span by normalized autocorrelation (120-900 Hz, 30 ms windows every 10 ms): the
+    """(Not used: unreliable on sounds with strong breath, 05:48.) The pitch of a dry render's ũ span by normalized
+    autocorrelation (120-900 Hz, 30 ms windows every 10 ms): the
     median over frames whose peak is at least 0.5; NaN if fewer than half the frames are voiced."""
     import mold_box as B
     lead = int(B.LEAD * SR); n_u = int((B.SEG[1] - B.SEG[0]) * SR)
@@ -515,8 +534,8 @@ def _sweep_one(args):
     rows = []
     for ls in sizes:
         th = th0.copy(); th[js] = ls
-        # the stiffness for his pitch (fixed 05:10, docs/MOLD_DIAGNOSIS.md): the pitch by autocorrelation on the ũ
-        # (the cycle marks failed on sounds not cleanly voiced), a grid over the stiffness, then the secant between
+        # the stiffness for his pitch (fixed 05:10 and 05:48, docs/MOLD_DIAGNOSIS.md): the pitch by the gel's sieve on
+        # the ũ (the cycle marks and then the autocorrelation failed on sounds not cleanly voiced), a grid over the stiffness, then the secant between
         # the two grid points that bracket his pitch
         def f(k):
             th[jk] = k
@@ -524,7 +543,7 @@ def _sweep_one(args):
                 p, t_a, sw = B.render(tb, th, seed=int(seed))
             except Exception:
                 p = None
-            f0 = _f0_ac(p) if p is not None and np.all(np.isfinite(p)) else np.nan
+            f0 = _f0_gel(p) if p is not None and np.all(np.isfinite(p)) else np.nan
             return (np.log(f0) - np.log(f_his)) if np.isfinite(f0) else np.nan, p
         grid = np.arange(-4.0, 4.01, 1.0)
         G_ = [f(k) for k in grid]

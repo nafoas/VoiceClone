@@ -61,6 +61,70 @@ Before any of them is used:
 Each test is sealed before it runs. Nothing here changes how he sounds: a change to the box or the engine is
 proposed to Da Boss with the evidence, and made only with his go.
 
+## The answer (2027-01-01, 06:00 UTC; the evidence below, test by test)
+
+Texture first, as asked. **The box does not make his ũ mainly because of its source, the folds and the breath: not
+its size, and not its ranges. And the pilot's measuring chain was partly blind to his texture.**
+
+1. **The gel was half-blind at the top (the chain's flaw).**
+   - The codec was harsher than his. The pilot's chain used ffmpeg's AAC at 64 kb/s, cutting at 12 kHz; his clip's
+     codec cut at 15.5 kHz, which ffmpeg gives at about 84 kb/s. At 64 kb/s the breath's rise and fall within each
+     cycle at 8-12 kHz is erased: every sound reads about 0.31 there whatever its breath does, and his clip reads 0.44.
+   - The level was wrong. Each call of up to 12 sounds was scaled by its loudest peak, so many ũ sat 25-40 dB under
+     his clip's level, where 16-bit rounding noise was counted as breath at 2-4 kHz.
+   - The gel was trained on sounds heard this way. A corrected chain is now an option (`MOLD_CHAIN=his
+     MOLD_BITRATE=84k`: each ũ at his level, float through the codec); the pilot's chain stays the default.
+2. **Is the box big enough? Yes, for each measure alone.** Each reached by some of the 1,034 sounds:
+   - his voice's spectrum at 1-2 kHz: about 80 %;
+   - his movements within the ũ: 95 %;
+   - his breath's pulse at 8-12 kHz: 11 % (corrected chain);
+   - his H1-H2 together with his 1-2 kHz voice: 28 sounds.
+
+   No range edge crowds beyond chance: of 52 edges looked at, the strongest (the fold cover's depth at its top) has
+   a chance of 0.007. The folds' size: below the box's floor every sound got worse; whether bigger folds would help
+   cannot be said (point 4, the folds).
+3. **Is it precise enough? For the skeleton, yes; for texture, not at the coarse level.** Level 2 (88.2 kHz)
+   against level 3 (176.4 kHz):
+   - the tonal distance moved 0.0005 bars;
+   - the texture moved 1-2 bars (the pulse at 8-12 kHz, the strike's crest, the unsteadiness above 4 kHz), and one
+     mouth's whole manner changed.
+
+   Anything trained with texture in view needs level 3, or level 2's error counted.
+4. **Is it in the right areas? Not in what its folds and breath can do.** What he has that the box's sounds do not:
+   - **His source's shape, all at once.** The box's 12 nearest sounds miss on the same side:
+     - a second harmonic 10 dB under the first (the box: 19, a purer wave);
+     - a soft strike low down and a smooth 1-2 kHz within each cycle (the box: peaky);
+     - a steeper fall over the harmonics;
+     - breath between the harmonics at 2-4 kHz (the box: 6 dB less);
+     - breath at 8-12 kHz that rises and falls with each cycle (the box: steady, 0.34 against his 0.44).
+
+     Of six such measures, no box sound has more than four within 2 bars of his.
+   - **Steadiness together with it.** Only 1 % of the box's sounds are as steady as he is (breath under 2 kHz,
+     jitter, shimmer, slow wobble), and they have at most two of the six.
+   - **The breath's physics.**
+     - Its spectrum: flat at its source and rising through the tube. His breath is flat from 1 to 6 kHz and falls
+       away above 8. D7's comes out 18-30 dB too bright at 4-12 kHz. Turned up on the 4 nearest mouths: two reach his
+       breath at 2-4 kHz, by which point their breath at 4-6 kHz is 3 and 12 dB over his; the other two never reach
+       it (at −20 dB their 4-6 kHz is already 7 dB over).
+     - Its timing: its loudness follows the flow (`|v| v² √A`), and the nearest mouths' flow barely pulses.
+     - A louder breath is louder steady noise. Closing the folds brings H1-H2 toward his but not his pulse, and wrecks the
+       rest.
+   - **The folds' manner.** A small change of stiffness or size jumps the folds between manners of vibration (near
+     his pitch, then about 1.2 kHz), so no search can walk smoothly toward him there.
+   - **Not his pitch.** The misses stay among the sounds at his pitch.
+5. **The held anatomy:** see its outcome below.
+
+**What it points to (proposals only; nothing built or changed without Da Boss's go):**
+- **A. The gel's chain:** make the corrected chain the default, and teach the gel again on the stored sounds heard
+  through it (about 4 hours of re-hearing).
+- **B. The breath's missing physics, as an option** (off: bit-identical). In the classic aspiration models (Flanagan;
+  Ishizaka and Titze) the jet's noise starts only above a critical Reynolds number, which puts it in the high-flow
+  part of each cycle, so it pulses. Its spectrum also falls above a corner set by the jet's own speed over its width.
+  The box's breath has neither. His clip would set the two new numbers.
+- **C. The folds:** find out why the box's folds give his source's shape only in pieces, or only when rough, and why
+  their manner jumps: the fold-shape library, the folds' damping, the cover. A diagnosis first.
+- **D. Texture at level 3** (or level 2's error counted) wherever the gel learns texture.
+
 ## Results so far
 
 ### The texture measures on fakes (`analysis/onemouth/mold_texture_fakes.json`)
@@ -429,3 +493,185 @@ Anything trained on level 2 with texture in view must count that error, or use l
 **The sweep again (05:23 UTC, before running):** the same 4 mouths (the old chain's texture-nearest, as sealed),
 the fixed pitch search, heard through the corrected chain; judged against the 04:39 predictions unchanged, a size
 counting as holding his pitch within 100 cents.
+
+### Outcome of the sweep again, 05:32 UTC
+
+`analysis/onemouth/mold_diag_sweep@his84k_near_r13_snapshot.json` (gaps in the old chain's bars). The sizes that hold
+his pitch within 100 cents: m1128 −0.7 only; m1174 −0.1 only; m1189 −2.3, −1.9, −1.3, −0.7; m934 −2.3, −1.9, −1.3.
+At ln_size 0.5 and 1.1 (inside the box, which reaches 1.39) no stiffness from −4 to 4 gives his pitch for any of the
+four: the folds go irregular (jitter 190-410 bars, pitch 500-2,000 cents off).
+1. **Failed.** H1-H2 toward his with size: only two mouths hold his pitch at two sizes or more; their |gap| falls by
+   1.8 (m1189) and 0.7 (m934) bars, median 1.3, under the 2 sealed. H1-H2 swings by up to 15 bars between
+   neighbouring sizes of one mouth (m1189: −2.0, −0.7, +14.8, −0.2): a switch of manner, not a trend with size.
+2. **Failed.** The tonal distance rises with size for 0 of the 2 testable mouths (m1189 5.10 → 5.07; m934 3.59 →
+   3.39).
+3. **Held.** No size brings both the low strike and the pulse at 8-12 kHz within 2 bars (the pulse stays 4-8 below
+   at every size).
+
+**What it means for "is the box big enough":** the folds' size range is not what keeps him out. Below the box's
+floor (−2.3) the texture gets worse (5.9-14.3 bars); big folds cannot make his pitch at all. The best texture in the
+sweep is m1189 at the floor itself (−1.9: texture 3.21, tonal 3.59).
+
+## Seal: the breath's trade-off (written 2027-01-01 05:40 UTC, before running)
+
+Through the corrected chain the pulse at 8-12 kHz is still a shared miss (11 of the 12 nearest, 0.34 against his
+0.44; a steady breath reads 0.31, a pulsed one 0.50). The nearest mouths' breath is faint (asp_db −35 to −52), so at
+8-12 kHz his background may be what is heard. The 4 nearest (the old list), their breath raised from their own
+level to −20 dB in steps, heard 3 times each through the corrected chain. Predictions:
+1. **The pulse at 8-12 kHz rises toward his** as the breath rises (by 0.05 or more for at least 3 of the 4 between
+   their own level and −20 dB).
+2. **But no level gives his pulse and his breath at 4-6 kHz at once:** for every mouth, at the first level where the
+   pulse reaches 0.42, the breath between the harmonics at 4-6 kHz (ap_4-6k) is 5 dB or more over his.
+
+### Outcome (the breath's trade-off), 05:43 UTC
+
+`analysis/onemouth/mold_diag_breath_up@his84k.json`. The pulse at 8-12 kHz from each mouth's own breath level to
+−20 dB: m1128 0.38 → 0.30; m1174 0.34 → 0.39; m1189 0.30 → 0.35; m934 0.42 → 0.34 (his 0.44). The breath between
+the harmonics at 4-6 kHz climbs meanwhile from 11-15 dB to 18-30 (his 11.0), and the tonal distance with it for
+three of the four.
+1. **Failed:** the pulse rose by 0.05 for 2 of the 4 and fell for the other 2.
+2. **Failed as sealed:** only m934 ever reached 0.42 (at its own level), where its breath at 4-6 kHz is 3.9 dB over
+   his (under the 5 sealed).
+
+**What it means:** the box's missing pulse is not its breath's loudness. It is how the breath is shaped within each
+cycle: the breath follows the flow (`|v| v² √A`), and the flow of the nearest mouths barely pulses (the source's
+power in its loudest quarter 0.26-0.30 for three of the four, where a steady source gives 0.25; their folds never
+close: the smallest opening is 6-17 % of the largest). A louder breath is just louder steady noise. Across the 198
+sounds under 5 bars the breath pulses more where the second harmonic is strong (H1-H2 under 5 dB: median 0.42, 30 %
+at or above his), but the link is weak (rank correlation −0.14). Not claimed as a cause: it needs an A/B on the folds.
+
+## Seal: do closing folds make his pulse? (written 2027-01-01 05:43 UTC, before running)
+
+The 4 nearest mouths' folds rest apart (gap 0.022-0.077 of the box's 0-0.08) and never close. Each one's rest gap
+set to half its own and to 0, everything else held, level 2, heard 3 times through the corrected chain. Predictions
+(gap 0 against each mouth's own, for at least 3 of the 4):
+1. **The folds close more:** the smallest opening over the ũ falls to under half of its own.
+2. **The breath pulses:** the source's power in its loudest quarter rises by 0.05 or more, and the heard pulse at
+   8-12 kHz by 0.03 or more.
+3. **The second harmonic grows:** H1-H2 falls by 2 dB or more.
+
+**Found before the outcome, 05:46 UTC:** the 4 nearest mouths do not sing at his pitch. By the cycle marks, the
+same across two seeds: m1128 348 Hz, m1174 307, m1189 255, m934 305 (his 266). The autocorrelation reader the sweep
+was rebuilt on jumps with the seed on these same sounds (m934: 166 and 226 Hz; m1128: 333 and 254), so **the rerun
+sweep's pitch holding is not trustworthy either**, and the gap A/B's pitch column is wrong.
+
+## Seal: is the H1-H2 miss his pitch? (written 2027-01-01 05:46 UTC, before looking)
+
+For his ũ the first resonance is low; a box sound pitched above him puts its first harmonic on that resonance and
+its H1-H2 grows, whatever its folds do. Each sound's pitch read as the gel reads it (the reader's own pitch track,
+the quantity his tonal "log pitch" compares), among the sounds under 5 bars (corrected chain). Predictions:
+1. **H1-H2 rises with the pitch** (rank correlation 0.3 or more).
+2. **Among the sounds within 100 cents of his pitch,** the 12 nearest by texture miss H1-H2 (same side, beyond 2
+   bars) in fewer than half.
+
+### Outcome (is the H1-H2 miss his pitch?), 05:48 UTC
+
+`analysis/onemouth/mold_diag_pitch@his84k.json`. His pitch by the gel's sieve: 267.4 Hz. Of the sounds under 5 bars,
+70 have a clear sieve pitch (median −29 cents from his; 5-95 %: −230 to +213).
+1. **Failed:** H1-H2 does not follow the pitch (rank correlation +0.05). By band: −600 to −100 cents, H1-H2 14.5 dB;
+   within 100 cents, 16.5; +100 to +300, 15.8 (his 10.3).
+2. **Failed:** among the 30 sounds within 100 cents of his pitch, the 12 nearest by texture miss H1-H2 in 92 %
+   (17.4 dB), and also the crest at 1-2 kHz (83 %), the pulse at 4-8 kHz (75 %), the slope, the pulse at 8-12 kHz and
+   the low strike (67 % each).
+So the misses are not the pitch: they stay among the sounds at his pitch.
+
+### Outcome (do closing folds make his pulse?), 05:48 UTC
+
+`analysis/onemouth/mold_diag_gap@his84k.json` (its pitch column is the unreliable autocorrelation; ignore it).
+1. **Held:** at gap 0 the folds close fully in all 4 (smallest opening 0-0.3 % of the largest, from 6-17 %).
+2. **Failed:** the breath does not pulse more. The source's loudest quarter rose for 2 of the 4 (m1174 0.27 → 0.44,
+   m934 0.36 → 0.42) and fell for 2; the heard pulse at 8-12 kHz rose for none (m1174's could not be read at gap 0;
+   at half its gap, 0.34 → 0.37).
+3. **Held:** H1-H2 fell by 3.0-17.4 dB in 3 of the 4 (m934 25.0 → 7.6; m1174, unreadable at 0, 17.8 → 9.9 at half).
+
+But every mouth's texture and tonal distance got worse with closed folds (texture 3.5-4.2 → 6.9-26.0), and the
+breath between the harmonics at 2-4 kHz jumped by up to 19 dB. So closing the folds gives his H1-H2 and costs
+everything else; it does not give his pulsing breath. **The breath's pulse is not made by closing folds either:**
+neither its loudness nor the folds' closure makes the box's breath pulse like his.
+
+**The sweep a third time (05:49 UTC, before running):** the same 4 mouths, the same sealed predictions, the pitch now
+counted only where two independent readers agree within 6 %: the cycle marks and the gel's harmonic sieve widened to
+100-1,500 Hz (a sieve scores about 0 at half or double the pitch). Checked on pulse trains at 180, 266, 400 and
+700 Hz (within 0.3 %) and on D7 (260 against the marks' 265). The second run stays on file, marked unreliable.
+
+**The held anatomy, as run (05:49 UTC, before running):** the 8 nearest by texture among r1 and r3 heard through the
+corrected chain (`mold_diag_near@his84k.json`), through the corrected chain; the 04:36 predictions unchanged.
+
+### Outcome of "is he outside what the box makes?" (sealed 04:14), 05:50 UTC
+
+Judged on r3 through the old chain, as sealed (the corrected chain in brackets; r1, r3 and f1 together after):
+1. **Failed:** 77 % of r3's sounds reach −31 dB or more at 1-2 kHz (75 %; all three rounds 80 %). His voice's own
+   spectrum there is well inside the box.
+2. **Failed:** 25 sounds of r3 lie within 5 dB of his voice at 1-2 kHz and within 3 dB of his H1-H2 at once (18;
+   all three rounds 36, corrected 28).
+3. **Failed:** 95 % reach 15 cents of movement within the ũ (95 %): his 22 is inside.
+4. **Held:** 9.3 % read a pulse of 0.40 or more at 8-12 kHz (12.4 % through the corrected chain, where it would fail).
+5. **Held:** 92 % are rougher than 0.5 % jitter (90 %).
+6. **Held** (above).
+
+So each of his source measures alone is inside the box. What the box lacks is his combination.
+
+## What the sounds that have his source measures miss (corrected chain, r1 + r3 + f1, 1,034 sounds)
+
+`analysis/onemouth/mold_diag_near@his84k_all.json`. For each group, the share of the group missing a measure on the
+same side by more than 2 bars (median gap in bars):
+
+| The group | Sounds | Tonal (median, best) | Texture (median, best) | What they miss |
+|---|---|---|---|---|
+| His H1-H2 and his voice at 1-2 kHz | 28 | 4.83, 3.52 | 9.22, 6.16 | breath under 1 kHz 96 % (+21), cycle-to-cycle unsteadiness under 1 kHz 96 % (+12), slow level wobble 96 % (+11), breath at 1-2 kHz 89 %, shimmer 86 %, jitter 86 % |
+| His breath's pulse at 8-12 kHz | 117 | 4.94, 3.32 | 9.30, 3.99 | breath under 1 kHz 94 % (+16), at 1-2 kHz 83 %, unsteadiness under 1 kHz 82 %, the low strike 82 %, the 1-2 kHz crest 81 % |
+| His low strike | 108 | 5.42, 2.08 | 15.7, 3.80 | breath under 1 kHz 94 % (+22), slow level wobble 88 %, unsteadiness under 1 kHz 86 %, shimmer 84 % |
+| His 1-2 kHz crest | 94 | 7.38, 2.08 | 32.4, 3.80 | breath under 1 kHz 94 % (+27), unsteadiness at 6-8 kHz 91 %, the pulse at 8-12 kHz 86 % |
+| Tonally near (under 3 bars) | 9 | 2.67, 2.08 | 4.53, 3.80 | the pulse at 8-12 kHz 100 %, breath at 2-4 kHz 100 % (too little), the 1-2 kHz crest 89 %, H1-H2 78 % |
+
+**Read with care: nearly every box sound is noisy under 2 kHz** (97 % miss his breath under 1 kHz by more than 2
+bars), so that column says little about these groups in particular. The fair questions, asked next (same file):
+- **How often is the box as steady as he is?** Only 10 of the 1,034 sounds are within 2 bars of him (or steadier)
+  on all of: breath under 1 kHz and at 1-2 kHz, cycle-to-cycle unsteadiness under 1 kHz, jitter, shimmer, and the
+  slow level wobble. **A voice as steady as his is rare in this box: 1 %.**
+- **Do his source's measures ever come together?** Of six (H1-H2, the pulse at 8-12 kHz, the low strike, the 1-2 kHz
+  crest, the slope, the breath at 2-4 kHz), each within 2 bars of his: **no sound has more than 4**; 7 have 4; the 10
+  steady ones have at most 2 (none his H1-H2 or his breath at 2-4 kHz, though 10 sounds are too few to say they
+  cannot).
+So the box's sounds are rough where he is steady, and the parts of his source's shape are scattered over different
+sounds instead of meeting in one. A description of the box's sounds, not a cause: no A/B isolates it.
+
+### Outcome of "the box's sounds through the corrected chain" (sealed 05:07), 05:51 UTC
+
+r1, r3 and f1 heard again through the corrected chain (`mold_diag_near@his84k_all.json`; 1,034 sounds, 274 under 5
+bars tonally). The 12 nearest by texture, shared misses (the old chain's in brackets):
+
+| Measure | Share | Median gap (bars) | Box value | His |
+|---|---|---|---|---|
+| H1-H2 | 100 % (92 %) | +8.1 | 19.1 dB | 10.3 |
+| Breath's pulse 8-12 kHz | 92 % (100 %) | −4.1 | 0.34 | 0.44 |
+| Low strike (decay 0.2-1 kHz) | 92 % (83 %) | +4.5 | +0.33 dB | −1.45 |
+| Crest 1-2 kHz | 83 % (83 %) | +4.0 | 4.5 dB | 0.05 |
+| Unsteadiness 2-4 kHz | 75 % | −2.2 | 1.28 | 2.00 (he is less steady here) |
+| Breath 2-4 kHz (ap) | 75 % | −3.2 | −0.6 dB | +5.2 |
+| Voice 4-6 kHz (vo) | 67 % | −2.6 | −57.8 dB | −48.5 |
+| Slope | 67 % (75 %) | +3.3 | −14.4 dB/oct | −16.5 |
+
+1. **Failed:** the pulse at 8-12 kHz is still a shared miss for 92 %. The corrected chain lets the measure read (a
+   pulsed breath 0.50, a steady one 0.31), and the nearest sounds read 0.34: their breath up there really is steady.
+2. **Held:** H1-H2 12 of 12, the low strike 11, the crest 10, the slope 8.
+3. **Failed:** the nearest sound by texture is 3.31 bars away (3.23 through the old chain).
+4. **Failed:** the tonal-nearest came closer, 2.18 to 2.08.
+
+Two misses the old chain had hidden: the box's breath at 2-4 kHz is too little (the old chain's rounding noise had
+filled it in), and its voice at 4-6 kHz is too weak. The pulse miss the old chain could only fake is real.
+
+### Outcome of the sweep a third time, 05:57 UTC
+
+`analysis/onemouth/mold_diag_sweep@his84k_near_r13_sieve.json` (each size's pitch at stiffness −4 to 4 is in it).
+**Still not a clean answer, and the reason is a finding.** On these mouths the folds' pitch is not a smooth function
+of the stiffness: one step of stiffness jumps it from near his to +1,000-2,600 cents (m1189 at ln_size −1.3: −51,
++571, +1,218, +2,581 cents at stiffness 0, 1, 2, 3; +2,581 cents is about 1.2 kHz, a higher mode of the folds), and
+below stiffness 0 the two pitch readers disagree or nothing is voiced. Sizes holding his pitch within 100 cents:
+m1174 at −0.1; m1189 at −1.9 and −1.3; m934 at −1.9; m1128 none (even at its own size no grid point reads cleanly).
+1. **Failed:** only m1189 holds his pitch at two sizes, and its H1-H2 gap grows with size (+4.4 to +9.5 bars).
+2. **Not testable:** one mouth.
+3. **Held:** at no size does the median pulse at 8-12 kHz come within 2 bars (it stays 6-7 below).
+
+So the sweep cannot say whether bigger folds would help: the box's folds do not stay in one manner of vibration
+when the size or the stiffness moves. Below the box's floor (−2.3), no mouth held his pitch.
