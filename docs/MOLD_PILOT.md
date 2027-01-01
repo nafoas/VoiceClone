@@ -271,3 +271,29 @@ hearings each.
 1. Broken 15-25 %.
 2. Good sounds nearer him than 3.36 bars: 2-5 %.
 3. Its nearest sound is under 2.2 bars (55 % confident).
+
+## Seal: the gel g3 on all four level-2 rounds (2027-01-01 01:34 UTC, before it is trained)
+
+g3 as g2, on rounds 1, the shell, 2 and 3.
+1. g3 beats the ranges by 1.2-3 nats on held-out batches.
+2. Fakes inside their own 90 % region: 60-80 %.
+3. g3's conformal cut with the classifier wave c4 on all four rounds keeps 25-40 % of box v2.
+
+## Round 3, g3 and c4: results
+
+Round 3 against its seal: broken 16.9 % (**held**); nearer him than 3.36 bars 2.06 % of its good sounds (**held**,
+barely; no better than round 2's 2.03 %: the region barely shrank, 44.9 % to 42.7 %); its nearest sound 1.93 bars
+(**held**; the first under 2). g3 against its seal: beats the ranges by 1.66 nats (**held**; part of it from the
+cut regions); fakes inside their 90 % region 68 % (**held**); g3's conformal cut with c4 (alone 49 %, AUC 0.85)
+keeps 35.7 % of box v2 (**held**). His clip is still at the edge of what the box makes (1.9 % of box sounds farther
+out). His posterior is steady from g2 to g3: w1 ~2.5, the breath very quiet (-45 dB), the folds small (e^-0.77),
+the stiffness e^0.46, the lips moving (1.3).
+
+## Seal: the fine cast f1 (2027-01-01 01:39 UTC, before it is made)
+
+f1: 100 tubes × 12 settings at level 3 (the engine's own settings), uniform over g3's conformal region and c4's
+(35.7 % of box v2), each batch a fresh continuous fold shape (uniform over its ranges), three hearings each.
+1. Broken 15-25 %.
+2. Good sounds nearer him than 3.36 bars: 2-5 %.
+3. The levels' check: g3 (a level-2 gel) on f1's fakes (level-3 sounds), each number's central 90 % interval holds
+   the true number 80-95 % of the time for at least 18 of the 22 numbers.

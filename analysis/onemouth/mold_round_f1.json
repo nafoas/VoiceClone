@@ -1,0 +1,14 @@
+{
+ "gel": "g3",
+ "cwave": "c4",
+ "fold": "fresh",
+ "tag": "f1",
+ "eps": 0.0,
+ "threshold": -37.08403396606445,
+ "n_tubes": 100,
+ "G": 12,
+ "tried": 26624,
+ "region_share_of_box": 0.3525390625,
+ "seconds": 1.1910417079925537,
+ "seed": 7
+}
