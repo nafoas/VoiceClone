@@ -2139,3 +2139,18 @@ held-back batches. Fake 1 voices at 259 Hz (his 268), fake 2 at 189 Hz, fake 3 a
 him; they show the box's range. After training, the gel is asked for their mouths, which are known.
 
 **Da Boss's verdict: not asked for (an illustration).**
+
+## mold2_nearest_so_far.wav (2027-01-01, 23:10 UTC, during round 1)
+
+Da Boss: *"may I hear the closest one so far."* His ũ first (his clip 0.56-0.78 s), then the nearest of round 1's
+first 2,196 readable practice sounds. Nothing was searched or fitted: the sounds are random mouths from the whole
+box; this only ranks the ones already made on the judging yardstick. The yardstick is his texture measures in the full
+bars and his tonal measures, both hearings averaged.
+- It is 2.0 bars off in texture and 2.5 in tone. The median practice sound is 12 bars off.
+- It sings at about 350 Hz (his 268).
+- It is rendered at level 3 as one breath, like the first pilot's listening files: nothing of his clip in it, no
+  processing (only its level set to his ũ's).
+- It is not the mold's answer. The gel has not been trained yet, and his ũ has not been poured in.
+Made by `scripts/onemouth/mold2_nearest.py`.
+
+**Da Boss's verdict: not yet heard.**
