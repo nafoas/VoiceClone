@@ -112,12 +112,12 @@ def _slow(v):
     return float(np.std(s - np.polyval(np.polyfit(k, s, 1), k)))
 
 
-def marks_of(y, sr=SR):
+def marks_of(y, sr=SR, lo=150.0, win=0.02):
     """Each pulse's moment: the pitch track's phase gives a first mark per cycle; a template (the mean cycle around
     the marks, one period long, Hann-tapered, on the 60 Hz-8 kHz band) is matched to the sound near each mark
     (+-25 % of a period, 4x upsampled, parabolic peak), twice; the marks are then moved to the template's strike (its
     2-8 kHz envelope's peak). Returns (marks in s, clarity) or (None, clarity)."""
-    ts, f0, cl = f0_track(y, sr)
+    ts, f0, cl = f0_track(y, sr, lo=lo, win=win)          # (01-01: lo, win may be set; their defaults as before)
     if len(ts) < 5 or np.median(cl) < 0.5:
         return None, float(np.median(cl)) if len(cl) else 0.0
     t = np.arange(len(y)) / sr

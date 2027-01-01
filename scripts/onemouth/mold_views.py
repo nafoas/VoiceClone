@@ -5,7 +5,7 @@ information, not from measures we chose. The first pilot's gel squeezed its read
 for how much they vary across the box, which squeezes out the fine detail first. Here the sound is kept whole, laid
 out along its own physics, in channels the gel's own network reads:
 
-  cycles  (5 bands, K cycles, N points): each cycle as it is, cut at its own pulse and laid on N points, band by
+  cycles  (5 bands and a mask, K cycles, N points): each cycle as it is, cut at its own pulse and laid on N points, band by
           band, each band scaled by its own level over the span (so the quiet bands are not lost under the loud):
           the strike, the ringing, the timing within the cycle, the breath on each pulse, how each cycle differs
           from the last and how they move, all in their raw form
@@ -31,9 +31,9 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth")
 
 SR = 48000
 K = 24                       # cycles (his ũ has 29 in its span; the middle K)
+KMIN = 6                     # the fewest (a voice at 80 Hz has about 9 in the span)
 N = 96                       # points per cycle (his cycle, 3.75 ms, at 39 us a point: to 12.8 kHz)
 BANDS = [(60, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 12000)]
-SIZES = dict(cycles=len(BANDS) * K * N, spec=None, seq=K * (1 + len(BANDS)), levels=len(BANDS) + 2, move=None)
 
 
 def _band(y, a, b):
@@ -48,35 +48,52 @@ def views(y):
     import mold_gel as G
     y = np.asarray(y, float)
     y = y - y.mean()
-    marks, clar = T.marks_of(y, SR)
-    if marks is None or len(marks) < K + 3:
+    marks = None
+    for lo, win in ((150.0, 0.02), (80.0, 0.035)):             # the ruler as proven; then for a lower voice
+        try:
+            marks, clar = T.marks_of(y, SR, lo=lo, win=win)
+        except Exception:                                       # cycles the ruler cannot read (as measure())
+            marks = None
+        if marks is not None and len(marks) >= KMIN + 3:
+            break
+    if marks is None or len(marks) < KMIN + 3:
         return None
-    # the middle K whole cycles, each from its pulse less a quarter to the next's less a quarter (the strike a
-    # quarter in, as mold_texture cuts them)
+    # the middle k whole cycles (k = K, or all there are: a lower voice has fewer in the span), each from its pulse
+    # less a quarter to the next's less a quarter (the strike a quarter in, as mold_texture cuts them); set in the
+    # middle rows of K, the rest zero, with a mask (the sixth channel) saying which rows hold a cycle
     per = np.diff(marks)
-    m0 = (len(marks) - 1 - K) // 2
-    kk = np.arange(len(marks), dtype=float)
-    grid = (m0 - 0.25 + np.arange(K)[:, None] + np.arange(N)[None, :] / N).ravel()
-    tk = np.interp(grid, kk, marks).reshape(K, N)
     t_end = (len(y) - 1) / SR
-    if tk[0, 0] < 0 or tk[-1, -1] > t_end:
+    kk = np.arange(len(marks), dtype=float)
+    for k in range(min(K, len(marks) - 3), KMIN - 1, -1):
+        m0 = (len(marks) - 1 - k) // 2
+        grid = (m0 - 0.25 + np.arange(k)[:, None] + np.arange(N)[None, :] / N).ravel()
+        tk = np.interp(grid, kk, marks).reshape(k, N)
+        if tk[0, 0] >= 0 and tk[-1, -1] <= t_end:
+            break
+    else:
         return None
+    pk = per[m0:m0 + k]
+    if np.any(pk <= 0):
+        return None
+    r0 = (K - k) // 2
     rms_all = float(np.sqrt(np.mean(y ** 2))) + 1e-30
-    cyc, lev, seq_l = [], [], []
-    for a, b in BANDS:
+    cyc = np.zeros((len(BANDS) + 1, K, N), np.float32)
+    cyc[-1, r0:r0 + k] = 1.0
+    seq = np.zeros((1 + len(BANDS), K), np.float32)
+    lev = []
+    for i, (a, b) in enumerate(BANDS):
         yb = _band(y, a, b)
-        C = T._cycles(yb, tk)                                   # (K, N)
+        C = T._cycles(yb, tk)                                   # (k, N)
         r = float(np.sqrt(np.mean(C ** 2))) + 1e-30
-        cyc.append(C / r)
+        cyc[i, r0:r0 + k] = C / r
         lev.append(20 * np.log10(r / rms_all))
         e = 10 * np.log10(np.mean(C ** 2, 1) + 1e-30)
-        seq_l.append(e - e.mean())
-    pk = per[m0:m0 + K]
-    cents = 1200 * np.log2(pk / np.mean(pk))
+        seq[1 + i, r0:r0 + k] = (e - e.mean()) / 6.0
+    seq[0, r0:r0 + k] = 1200 * np.log2(pk / np.mean(pk)) / 50.0
     x = G.read(y)                                               # the old reader: its spectrum and its movement
-    out = dict(cycles=np.array(cyc, np.float32),
-               seq=np.r_[cents / 50.0, np.concatenate(seq_l) / 6.0].astype(np.float32),
-               levels=np.r_[np.array(lev) / 20.0, 1000.0 * np.mean(pk) / 4.0, 20 * np.log10(rms_all) / 20.0].astype(np.float32))
+    out = dict(cycles=cyc, seq=seq.ravel(),
+               levels=np.r_[np.array(lev) / 20.0, 1000.0 * np.mean(pk) / 4.0, 20 * np.log10(rms_all) / 20.0,
+                            k / K].astype(np.float32))
     sp, mv = split_reader(x)
     out["spec"] = sp
     out["move"] = mv
@@ -103,12 +120,12 @@ def layout():
     """The sizes of the views in flat(): dict name -> (start, stop), and the cycles' shape."""
     import mold_gel as G
     n_ltas, n_spec, n_f0 = G.reader_parts()
-    sizes = [("cycles", len(BANDS) * K * N), ("spec", n_ltas), ("seq", K * (1 + len(BANDS))),
-             ("levels", len(BANDS) + 2), ("move", n_spec + 2 * n_f0)]
+    sizes = [("cycles", (len(BANDS) + 1) * K * N), ("spec", n_ltas), ("seq", K * (1 + len(BANDS))),
+             ("levels", len(BANDS) + 3), ("move", n_spec + 2 * n_f0)]
     out, i = {}, 0
     for n, s in sizes:
         out[n] = (i, i + s); i += s
-    return out, (len(BANDS), K, N)
+    return out, (len(BANDS) + 1, K, N)
 
 
 def his():
@@ -129,6 +146,7 @@ def his():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(1, len(BANDS), figsize=(14, 3.6), dpi=110)
+    print("cycles held:", int(v["cycles"][-1, :, 0].sum()), "of", K)
     for i, (a, b) in enumerate(BANDS):
         ax[i].imshow(v["cycles"][i], aspect="auto", cmap="RdBu_r", vmin=-3, vmax=3)
         ax[i].set_title(f"{a}-{b} Hz", fontsize=9)
