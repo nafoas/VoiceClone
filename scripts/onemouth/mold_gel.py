@@ -244,6 +244,21 @@ def derived(X):
     return np.array(out)
 
 
+def reader_parts():
+    """The sizes of read()'s first three parts (the long-term spectrum, the 10 ms spectrum, the pitch track; the
+    voicing track is as long as the pitch's), for a span of his ũ's length (01-01: mold_views splits them)."""
+    from scipy import signal
+    n = int((B.SEG[1] - B.SEG[0]) * SR)
+    y = np.random.default_rng(0).standard_normal(n)
+    f, _ = signal.welch(y, SR, nperseg=2048, noverlap=1536, window="hann")
+    n_ltas = int(np.sum((f >= 40.0) & (f <= 12000.0)))
+    _, ts_, _ = signal.stft(y, SR, nperseg=1024, noverlap=1024 - 480, boundary=None, padded=False)
+    n_spec = NB * len(ts_)
+    win = int(0.03 * SR); hop = int(0.01 * SR)
+    n_f0 = len(range(0, n - win + 1, hop))
+    return n_ltas, n_spec, n_f0
+
+
 def features_names():
     y = np.random.default_rng(0).standard_normal(int((B.SEG[1] - B.SEG[0]) * SR))
     return len(read(y))

@@ -261,3 +261,42 @@ from the whole sound, at whatever grain carries information, so it is not held t
 - The gel's own network learns what in them gives the mouth away.
 - Proven on fake buns first.
 - The texture measures judge what it learned; his ear judges the result.
+
+## Da Boss's go (2027-01-01): "Rebuild, but please keep all our instructions in mind"
+
+*"Rebuild, but please keep all our instructions in mind. After every time it compresses, read all instructions
+again, and all the intents of the one and done method."* The standing instruction is now in `CLAUDE.md` (it loads
+every session). The capacity searches are ended.
+
+## The gel's new eyes (`scripts/onemouth/mold_views.py`)
+
+The first pilot's gels saw his sound through 8 of the reader's principal components (g3: `pca` 8). They learned 1.7
+nats over the ranges for 22 numbers: next to nothing. The fine detail had been squeezed out before the gel looked.
+
+The new eyes keep the sound whole, laid out along its own physics, in channels the gel's own network reads:
+- **cycles** (5 bands × 24 cycles × 96 points): each cycle as it is, cut at its own pulse, band by band. Each band is
+  at its own scale, so the quiet bands are not lost under the loud ones. This holds the strike, the ringing, the
+  timing within each cycle, the breath on each pulse, how each cycle differs from the last, and how they move.
+- **spec:** the fine long-term spectrum (40 Hz-12 kHz at 23 Hz): the breath between the harmonics.
+- **seq:** along the cycles, each one's period and each band's level.
+- **levels:** the scales taken out of the cycles.
+- **move:** the spectrum every 10 ms, and the pitch and voicing (the old reader's own).
+
+No mean cycle, no jitter, no score: nothing summarized for the gel. The cycle marks are the one measuring step (a
+ruler, proven on fakes). His ũ's views: `analysis/onemouth/mold_views_his.png`. His 1-2 kHz part drifts in phase
+across the cycles as his mouth moves; his 4-8 kHz part comes in bursts on some cycles.
+
+**The gel:** its own network per view (a small convolution network over the cycles and over the spectrum, the rest
+directly), joined into one summary that it learns, then the flow as before. No principal components; each view is
+only scaled.
+
+**The order:**
+1. A small test round (the pipeline and its cost).
+2. Round 1 over the whole box, storing the views. The box:
+   - the breath's three parts;
+   - both arches (the push's and the tension's);
+   - the corrected chain;
+   - everything in, to be chipped away later.
+3. The proof on fake buns: held-back sounds whose mouths are known. The new gel against the first pilot's kind of
+   gel on the same sounds; sealed first.
+4. Then the rounds narrowing onto him, the pour, the listening file.

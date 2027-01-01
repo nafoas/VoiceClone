@@ -28,6 +28,17 @@ started until Da Boss approves). Why: `docs/FINE_DETAIL.md`. Why the pilot's box
 chain's flaw, the source's missing physics; proposals awaiting his go): `docs/MOLD_DIAGNOSIS.md`. The windpipe test (end of `docs/ONE_MOUTH_BUILD.md`)
 is pinned.
 
+**Standing instruction (Da Boss 2027-01-01): after every context compression, before doing anything else, re-read
+all the instructions and all the intents of the one and done method:** this file; `docs/BUILD_RULES.md`;
+`docs/FINE_DETAIL.md`; `docs/MOLD_PLAN.md` ("The idea" and "The risks"); and in `docs/MOLD_PILOT2.md` the self-audit
+("Self-audit against the method") and the latest go. The lessons of that audit, which must not be repeated:
+- **No search scored on measures we chose.** Nudging a mouth toward a score is the old climb, whatever it is called
+  (a "capacity test" too). The gel learns from the whole sound; his clip is poured in once.
+- **Measures judge; they are not the gel's eyes.** The texture measures check what the gel learned and seal the
+  listening tests. The gel sees the fine material itself, in its own channels, never squeezed into a few summary
+  numbers first (the first pilot's gel squeezed out the fine detail that way).
+- Anything that would leave the method goes to Da Boss first (rule zero), before it is started.
+
 **Before that (the record; its engine, measurements, fakes and his chain are the mold's parts):** `docs/ROADMAP.md`,
 "THE METHOD NOW" (Da Boss, 12-15 evening): find the one mouth that said his clip. Measure the clip at the finest grain, prove which mouth it fixes (identifiability, the tube math), solve
 for that one mouth, then render and listen. The evolution and the Branched Bnuy are stopped (record only).

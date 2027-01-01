@@ -26,6 +26,23 @@ SCR = B.SCR
 # (mold_texture: the grain between and within the cycles, not only the harmonics' levels), as tex (G, 35) and, for
 # the extra hearings, texk (G, chains - 1, 35). Off: the batches as before.
 TEX = os.environ.get("MOLD_TEX", "0") == "1"
+# 01-01 (Da Boss "Rebuild"): MOLD_VIEWS=1 stores each hearing's views (mold_views: the fine material kept whole, the
+# gel's eyes) as views (G, V) float16 and, for the extra hearings, viewsk (G, chains - 1, V). Off: as before.
+VIEWS = os.environ.get("MOLD_VIEWS", "0") == "1"
+
+
+def _views(heard):
+    import mold_views as MV
+    lay, _ = MV.layout()
+    nv = max(b for _, b in lay.values())
+    out = np.full((len(heard), nv), np.nan, np.float16)
+    for i, y in enumerate(heard):
+        if y is None:
+            continue
+        v = MV.views(y)
+        if v is not None:
+            out[i] = MV.flat(v).astype(np.float16)
+    return out
 
 
 def _tex(heard):
@@ -63,21 +80,29 @@ def _task(args):
         if TEX:
             import mold_texture as T
             extra["tex"] = np.full((len(thetas), len(T.NAMES)), np.nan, np.float32)
+        if VIEWS:
+            extra["views"] = _views([None] * len(thetas))
     else:
         heard = G.chain([p if o else None for p, o in zip(sounds, ok)], t_a, seed=int(seeds[0]) + 99991)
         X = np.array([G.read(y) for y in heard], np.float32)
         if TEX:
             extra["tex"] = _tex([y if o else None for y, o in zip(heard, ok)])
+        if VIEWS:
+            extra["views"] = _views([y if o else None for y, o in zip(heard, ok)])
     if chains > 1 and any(ok):
-        xk, tk = [], []
+        xk, tk, vk = [], [], []
         for k in range(1, chains):
             hk = G.chain([p if o else None for p, o in zip(sounds, ok)], t_a, seed=int(seeds[0]) + 99991 + 7919 * k)
             xk.append(np.array([G.read(y) for y in hk], np.float32))
             if TEX:
                 tk.append(_tex([y if o else None for y, o in zip(hk, ok)]))
+            if VIEWS:
+                vk.append(_views([y if o else None for y, o in zip(hk, ok)]))
         extra["xk"] = np.stack(xk, 1)                    # (G, chains - 1, F)
         if TEX:
             extra["texk"] = np.stack(tk, 1)
+        if VIEWS:
+            extra["viewsk"] = np.stack(vk, 1)
     np.savez(fn, theta=np.asarray(thetas, float), x=X, swing=np.asarray(swing, float), ok=np.asarray(ok, bool),
              seconds=np.array([t1 - t0, t2 - t1, time.time() - t2]), seeds=np.asarray(seeds), **extra)
     return str(fn)
