@@ -64,6 +64,18 @@ SET = [("ln_size", -1.9, 1.38629436), ("ln_push", -1.49786614, 1.72100969), ("ga
        ("d_ln_stiff", -0.5, 0.5), ("lg_turb", -3.0, 0.0), ("lg_fc", np.log10(300.0), np.log10(4000.0)),
        ("asp_db", -55.0, 0.0)]
 SET = SET + BR.new_numbers()          # none unless MOLD_BREATH asks (the box as before)
+# 01-01 (docs/MOLD_PILOT2.md): his pitch within the ũ rises, holds and falls (an arch over a straight glide, +-27
+# cents about it), which the box's straight movements cannot make. MOLD_MOVE=pbend adds the engine's own push arch
+# (step8_move's push_bend: 4 s (1 - s) on the log push) as a box number. Off: the box as before.
+MOVE_OPTS = set(x for x in os.environ.get("MOLD_MOVE", "").split(",") if x)
+# MOLD_MOVE=tbend: the same arch on the folds' stiffness instead (their tension: the pitch can arch without the push,
+# so without the level and the bands arching with it): the box number d_ln_stiff_arch, on the stiffness's straight
+# change (d_ln_stiff) over the ũ.
+assert MOVE_OPTS <= {"pbend", "tbend"}, MOVE_OPTS
+if "pbend" in MOVE_OPTS:
+    SET = SET + [("mv_pbend", -0.7, 0.7)]
+if "tbend" in MOVE_OPTS:
+    SET = SET + [("d_ln_stiff_arch", -0.2, 0.2)]      # +-0.1 arches his pitch +-36 cents about a straight glide
 NAMES = [n for n, _, _ in TUBE + FOLD + SET]
 LO = np.array([a for _, a, _ in TUBE + FOLD + SET]); HI = np.array([b for _, _, b in TUBE + FOLD + SET])
 LO1, HI1 = LO.copy(), HI.copy()                     # box v1 (round 1's)
@@ -297,7 +309,10 @@ def render(tube, theta, seed=1, sr_out=48000, parts=False):
     s_t = MR.progress(t, tf)
     env = np.clip((t - t_a) / RISE, 0.0, 1.0)
     sfac = np.exp(v["d_ln_stiff"] * s_t)
+    if "d_ln_stiff_arch" in v:
+        sfac = sfac * np.exp(v["d_ln_stiff_arch"] * 4.0 * s_t * (1.0 - s_t))
     tube.mt.dp = float(v["mv_push"])
+    tube.mt.bp = float(v.get("mv_pbend", 0.0))
     turbf = float(10 ** v["lg_turb"])
     if BR.OPTS:
         P = BR.params(v, fs, tube.scale, n, int(seed) + 7, M)

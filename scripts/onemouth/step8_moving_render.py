@@ -133,6 +133,10 @@ class MovingTube:
         if getattr(self.snd, "curved", None) is not None and self.snd.curved():
             import step8_move as MV
             return s_t * self.dp + MV.arch(s_t) * self.snd.bends(self.x)[2]
+        bp = float(getattr(self, "bp", 0.0))       # 01-01 the mold's push arch (mold_box, MOLD_MOVE=pbend); 0: as before
+        if bp != 0.0:
+            import step8_move as MV
+            return s_t * self.dp + MV.arch(s_t) * bp
         return s_t * self.dp
 
     def th(self, s):

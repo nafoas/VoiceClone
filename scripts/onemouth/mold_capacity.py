@@ -54,7 +54,10 @@ def start_theta(key):
     middle of their ranges)."""
     import mold_box as B
     if key.startswith("cap:"):               # a search's best so far (mold_capacity_<key>_L<level>.json)
-        return np.clip(np.array(json.loads((OUT / f"mold_capacity_{key[4:]}.json").read_text())["theta"]), B.LO, B.HI)
+        th = np.array(json.loads((OUT / f"mold_capacity_{key[4:]}.json").read_text())["theta"])
+        if len(th) < len(B.NAMES):           # a box with more numbers (an option on): each new one at its middle
+            th = np.r_[th, 0.5 * (B.LO[len(th):] + B.HI[len(th):])]
+        return np.clip(th, B.LO, B.HI)
     th26 = None
     if key == "D7":
         th26 = B.d7_theta()[:26]
@@ -120,7 +123,8 @@ def run(key, level=2, workers=4, gens=40, pop=10):
     import mold_box as B
     import mold_texture as T
     SCR.mkdir(parents=True, exist_ok=True)
-    tag = f"{key.replace('cap:', 'from_')}_L{level}" + ("_full" if TEXBAR == "full" else "")
+    tag = (f"{key.replace('cap:', 'from_')}_L{level}" + ("_full" if TEXBAR == "full" else "")
+           + "".join(f"_{m}" for m in sorted(B.MOVE_OPTS)))
     th0 = start_theta(key)
     x0 = (th0 - B.LO) / (B.HI - B.LO)
     log = (SCR / f"{tag}.jsonl").open("a")

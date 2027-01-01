@@ -201,3 +201,29 @@ does not.
 
 So the 16 regions' better reach on his harmonics is not evidence his tube needs them: the finer tube fits the
 frames it sees, not the held-back ones. **The tube's grain is not the structural problem.**
+
+## His pitch's arch, and the folds' tension moving
+
+His ũ's pitch, cycle by cycle, rises from 248 to 268 Hz over its first ten cycles, holds for fourteen, then falls
+to 262 Hz. Over a straight glide that is an arch of ±27 to 49 cents. The box's movements are straight lines, so
+its best mouths fall 2 bars short on `slow_pitch`.
+- **The push arched** (the engine's own `push_bend`, as `MOLD_MOVE=pbend`, tried on the search's best) gets the
+  pitch's arch part of the way (16.7 to 26.1 cents against his 22.4), but the 1-8 kHz bands then arch too
+  (slow_bands 1.7 to 2.9 against his 1.3).
+- **The folds' tension arched** (`MOLD_MOVE=tbend`: the stiffness's straight change over the ũ, with an arch
+  4s(1−s) on top, the box number `d_ln_stiff_arch`, ±0.2) arches the pitch alone: ±0.1 gives 36-38 cents, with
+  the level's and the bands' movements nearly as before (1.35 and 1.76 against 1.29 and 1.66). So his pitch
+  arches by tension, as a voice's does.
+- Both are options (off: the box and the engine as before, bit for bit).
+
+The fold sweep (`mold_foldcap.py`, stopped at 320 of 512 settings: its question was answered by the search, which
+fixed H1-H2): over the folds' whole ranges on one tube, the folds close in only 4 % of settings, and the median
+pitch is 130 Hz (19 settings within 12 % of his). Partial: `analysis/onemouth/mold_foldcap_held_report.json`.
+
+## Seal: the capacity test, third run, with the tension arch (written 2027-01-01 17:23 UTC, before running)
+
+`MOLD_MOVE=tbend MOLD_TEXBAR=full MOLD_SIGMA=0.05 mold_capacity.py run cap:from_n1128_L2_L2_full 2 2 40 10`:
+from the second run's best so far (J 1.84) with the arch at 0, 2 workers, beside the second run.
+1. Its best `slow_pitch` gap comes within 1 bar (70 % confident).
+2. Its J goes under the second run's best at the same number of its own generations (60 %).
+3. Its best arch is positive, tension peaking mid-ũ (70 %).
