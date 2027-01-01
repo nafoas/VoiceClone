@@ -33,12 +33,12 @@ OUT = ROOT / "analysis/onemouth"
 SR = 48000
 GAP = 0.25                     # background alone between sounds in one codec call (s)
 DRR, T60 = 15.0, 0.3           # his room as the game's chain (step8_irregular.read_segment)
-BITRATE = os.environ.get("MOLD_BITRATE", "64k")   # his clip's wall (15.5 kHz) lies between ffmpeg's 80k and 88k (MOLD_DIAGNOSIS)
-# The chain's level (docs/MOLD_DIAGNOSIS.md, seal 05:02): "call" (the pilot's, the default) scales each codec call so
+BITRATE = os.environ.get("MOLD_BITRATE", "84k")   # his clip's wall (15.5 kHz) lies between ffmpeg's 80k and 88k (MOLD_DIAGNOSIS)
+# The chain's level (docs/MOLD_DIAGNOSIS.md, seal 05:02): "call" (the pilot's) scales each codec call so
 # its loudest sample is at half scale and writes 16-bit, so a call holding one sound with a big onset puts every ũ in
 # it far below his clip's level (his high band then sits on the rounding noise); "his" keeps each ũ at his clip's own
 # level, float into and out of the codec (nothing clipped), then his file's 16-bit grid.
-CHAIN_LEVEL = os.environ.get("MOLD_CHAIN", "call")
+CHAIN_LEVEL = os.environ.get("MOLD_CHAIN", "his")   # 01-01 (Da Boss's go): his level and 84k the default; the pilot's chain: MOLD_CHAIN=call MOLD_BITRATE=64k
 _HIS = {}
 
 

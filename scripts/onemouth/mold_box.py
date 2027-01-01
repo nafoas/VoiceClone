@@ -34,6 +34,10 @@ for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(k, "1")
 import numpy as np  # noqa: E402
 
+ROOT_ = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT_)); sys.path.insert(0, str(ROOT_ / "scripts/onemouth"))
+import mold_breath as BR  # noqa: E402   the breath's missing physics (docs/MOLD_PILOT2.md B): options, MOLD_BREATH
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
 OUT = ROOT / "analysis/onemouth"
@@ -59,6 +63,7 @@ SET = [("ln_size", -1.9, 1.38629436), ("ln_push", -1.49786614, 1.72100969), ("ga
        ("ln_damp", -5.26604811, 0.1500523), ("mv_push", -1.4, 1.4), ("ln_stiff", -1.5, 1.5),
        ("d_ln_stiff", -0.5, 0.5), ("lg_turb", -3.0, 0.0), ("lg_fc", np.log10(300.0), np.log10(4000.0)),
        ("asp_db", -55.0, 0.0)]
+SET = SET + BR.new_numbers()          # none unless MOLD_BREATH asks (the box as before)
 NAMES = [n for n, _, _ in TUBE + FOLD + SET]
 LO = np.array([a for _, a, _ in TUBE + FOLD + SET]); HI = np.array([b for _, _, b in TUBE + FOLD + SET])
 LO1, HI1 = LO.copy(), HI.copy()                     # box v1 (round 1's)
@@ -239,7 +244,15 @@ class Tube:
         self.HT = self.HT * 10 ** (I.mic_db(self.fk, tilt) / 20)[None, :]
         self.fg = np.linspace(20.0, 24000.0, int(L["asp_n"]))
         self.s_asp = np.linspace(0.0, 1.0, int(L["asp_keys"]))
-        self.HA = np.vstack([asp_transfer(snd.model, self.mt.th(s), snd.shape, self.fg) for s in self.s_asp])
+        if "open" in BR.OPTS:     # the same transfer, and the noise's wave at the glottis (mold_breath.asp_parts)
+            parts = [BR.asp_parts(snd.model, self.mt.th(s), snd.shape, self.fg) for s in self.s_asp]
+            self.HA = np.vstack([q[0] for q in parts])
+            kbs = [BR.incoming_kernel(self.fg, q[1], q[2], q[3], n, fs) for q in parts]
+            self.KB = np.zeros((len(kbs), max(len(k) for k in kbs)))
+            for i, k in enumerate(kbs):
+                self.KB[i, :len(k)] = k
+        else:
+            self.HA = np.vstack([asp_transfer(snd.model, self.mt.th(s), snd.shape, self.fg) for s in self.s_asp])
         self.HA = self.HA * 10 ** (I.mic_db(self.fg, tilt) / 20)[None, :]
         self.scale = float(np.exp(snd.th.shared["scale"]))
 
@@ -286,9 +299,16 @@ def render(tube, theta, seed=1, sr_out=48000, parts=False):
     sfac = np.exp(v["d_ln_stiff"] * s_t)
     tube.mt.dp = float(v["mv_push"])
     turbf = float(10 ** v["lg_turb"])
-    U, _, A = MR.run_moving(M, S.PS0 * float(np.exp(v["ln_push"])), tube.mt, stiffness(fq, v["ln_size"], v["ln_stiff"]), n,
-                            fs, float(np.exp(v["ln_damp"])), float(v["gap"]), s_t, state=None,
-                            turb=(turbf, float(10 ** v["lg_fc"]), int(seed)), env=env, sfac=sfac, kern=tube.kern())
+    if BR.OPTS:
+        P = BR.params(v, fs, tube.scale, n, int(seed) + 7, M)
+    if "open" in BR.OPTS:
+        U, A, pn = BR.run_open(M, S.PS0 * float(np.exp(v["ln_push"])), tube, stiffness(fq, v["ln_size"], v["ln_stiff"]),
+                               n, fs, float(np.exp(v["ln_damp"])), float(v["gap"]), s_t, P,
+                               turb=(turbf, float(10 ** v["lg_fc"]), int(seed)), env=env, sfac=sfac)
+    else:
+        U, _, A = MR.run_moving(M, S.PS0 * float(np.exp(v["ln_push"])), tube.mt, stiffness(fq, v["ln_size"], v["ln_stiff"]),
+                                n, fs, float(np.exp(v["ln_damp"])), float(v["gap"]), s_t, state=None,
+                                turb=(turbf, float(10 ** v["lg_fc"]), int(seed)), env=env, sfac=sfac, kern=tube.kern())
     i0 = int(LEAD * fs)
     swing = float(np.std(U[i0:])) if np.all(np.isfinite(U)) else float("nan")
     # broken: the folds' motion grew without bound (12-31: with the folds pressed shut, an instability of the
@@ -299,7 +319,12 @@ def render(tube, theta, seed=1, sr_out=48000, parts=False):
     sigs = [_through(Uc, fs, tube.fk, h, sr_out=sr_out) for h in tube.HT]
     t_out = t_a + np.arange(len(sigs[0])) / sr_out
     p = _blend(sigs, MR.progress(t_out, tf))
-    src = _asp_source(U, A, fs, tube.scale, float(v["asp_db"]), int(seed) + 7)
+    if not BR.OPTS:
+        src = _asp_source(U, A, fs, tube.scale, float(v["asp_db"]), int(seed) + 7)
+    elif "open" in BR.OPTS:
+        src = pn
+    else:
+        src = BR.source(U, A, P)
     pa = _blend([_through(src, fs, tube.fg, h, sr_out=sr_out) for h in tube.HA], MR.progress(t_out, tf))
     m = min(len(p), len(pa))
     if parts:

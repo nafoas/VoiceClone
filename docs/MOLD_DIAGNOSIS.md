@@ -130,6 +130,17 @@ its size, and not its ranges. And the pilot's measuring chain was partly blind t
 - **E. The lips' range** (a hint only): let the lips' end of the tube open wider, and see whether the nearest mouths
   go there.
 
+## Da Boss's go (2027-01-01 14:20 UTC)
+
+*"I want you to build this, but not stop until it is done. Like, just take as much time as you need until you
+either get it or encounter some sort of structural problem preventing it from matching."*
+
+Taken as: build A-E above (the corrected chain; the breath's missing physics as an option; the folds' diagnosis and
+any fix it finds, as an option; texture at level 3; the lips' range), then mold his ũ again, and keep going until
+the mold's mouth matches him (texture first, then tone) or a structural problem stops it. Every new part is an option
+(off: bit-identical), every test sealed, his ear final. Anything that would leave his method (the mold) is put to
+him first (rule zero). The work: `docs/MOLD_PILOT2.md`.
+
 ## Results so far
 
 ### The texture measures on fakes (`analysis/onemouth/mold_texture_fakes.json`)
