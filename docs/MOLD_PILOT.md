@@ -408,3 +408,44 @@ high band's; D D7. Each at level 3 as one breath (nothing of his clip in them), 
 1. A: 2.1-3.0 bars on the 36 measures; the nearest of the four (70 % confident).
 2. D's 8-12 kHz (against 1-4 kHz) the brightest of the four by over 15 dB (90 %).
 3. Da Boss hears at least one of A, B, C as more like him than D (60 %), and none of them as no longer tonal (80 %).
+
+## The pilot's listening file: results (2027-01-01 03:36 UTC)
+
+`reference/archive/mold_pilot_u.wav` (`mold_pilot_listen_final.json`), each mouth through his chain 8 times, on the
+36 measures, and its 4-8 / 8-10 / 10-12 kHz against its own 1-4 kHz (his: -11.7, -29.2, -28.1 dB):
+
+| | bars | pitch | 4-8 / 8-10 / 10-12 kHz |
+|---|---|---|---|
+| A: the nearest mouth the rounds made | 2.53 | 350 Hz | +0.6 / -15.1 / -6.3 |
+| B: the mold's first pour | 2.55 | 281 Hz | -4.7 / -11.0 / -4.7 |
+| C: the pour with the high band | 3.96 | 293 Hz | -15.2 / -13.2 / -24.3 |
+| D: D7 | 3.67 | 267 Hz | +15.8 / +12.2 / +11.6 |
+
+Against the seal: A 2.53 bars (**held**), the nearest of the four (**held**, by 0.02 over B: a tie); D the brightest
+at 8-12 kHz, by 23 dB (**held**); the third waits for Da Boss's ear. The pour with the high band's second prediction
+(8-12 kHz within 10 dB of his): 16 dB over at 8-10 kHz, 4 dB at 10-12 kHz (**failed**).
+**A sings at 350 Hz at level 3.** At level 2, its three hearings were at his pitch, 2.07 bars from him. A mouth chosen
+as the nearest of 20,000 at the coarse level is partly one whose coarse-level error fell his way (the levels agree
+on average, as the gel's check showed, but not mouth by mouth near a change of regime). Any pick must be confirmed at
+level 3 before it counts.
+
+## What the pilot shows
+
+1. **The parts work.** The box (26 numbers, 64 fold shapes plus fresh ones), his chain, the reader, the measures,
+   the gels (their fakes at 68-75 % inside their 90 % regions: a little overconfident, the honest cut allowing for
+   it), the classifier waves, the fine cast. Level 2 is fine enough for the gel's 22 numbers (level 3 adds nothing;
+   the fine-tuning's best epoch was its first), at about a quarter of the cost per sound.
+2. **The mold is not yet one and done.** 20,844 box sounds (about 5 h of rounds) narrow the box to about a third of
+   its volume. His clip lies at the edge of what the box makes (under 2 % of box sounds farther out); there a gel is
+   least sure, and its posterior is still broad. The fold shape is not set at all. So the gel's densest sample is not
+   "the mouth": its first pour is 2.55 bars from him, its second 3.96.
+3. **Nearer than D7 on the measures, and not close.** The first pour and the rounds' nearest are 2.5 bars from him,
+   D7 3.7. A mouth that said his ũ would sit near 1 (the chain's own noise).
+4. **A gap both the mold and the old game missed: the high band.** The box's breath is a hiss at 8-16 kHz. D7 is 40
+   dB too bright there, the pours 4-23 dB. His recording carries that band (11-16 dB over his background), and his
+   ũ falls 17 dB from 4-8 to 8-12 kHz, where the box's sounds fall 3-4 dB. Whether this is what his ear has called
+   the extra, artificial layer is a guess, not tested. The cause is not known either: the breath's source (white to
+   10 kHz; a jet through a rabbit's tiny glottis may really reach about 8 kHz), or the tube passing too much above
+   8 kHz (the voice part is too bright there too, by about 18 dB).
+5. **Cost.** The rounds' renders are the time (level 2: about 0.6 s per sound on 4 cores; level 3 about 3 s). The
+   gels, the waves and the measures all run in minutes on the stored readings.

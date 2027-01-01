@@ -2109,3 +2109,22 @@ The predictions against it:
 - Overall not him: **right** in part. Rough and tonal, but "reminiscent of a little bun".
 
 Nothing adopted. The climb waits for his go.
+
+
+## mold_pilot_u.wav (2027-01-01): the mold's pilot on his ũ
+
+The mold (docs/MOLD_PLAN.md, docs/MOLD_AUDIT.md), poured once on his ũ; the record is docs/MOLD_PILOT.md. In order,
+0.6 s apart: his ũ (his clip 0.56-0.78 s); A, the nearest mouth the mold's rounds made; B, the mold's first pour;
+C, its pour with the 8-12 kHz band measured too; D, D7 (the old method's best ũ mouth). Each is the box alone, at
+the engine's full settings, as one breath (its first shape held 0.35 s before, its last 0.2 s after). Nothing of
+his clip is in them, and there is no processing (only each piece's level, set to his ũ's). A sings at 350 Hz (his
+268); B at 281, C at 293, D at 267. Made by `MOLD_HIGH=1 python scripts/onemouth/mold_listen.py final`. Kept: the
+first pour alone (`mold_pilot_u_v1.wav`) and the second (`mold_pilot_u_v2.wav`), each with two more of the gel's
+mouths and D7.
+
+The predictions (sealed in docs/MOLD_PILOT.md before it was made):
+- A at 2.1-3.0 bars, the nearest of the four: held (2.53, by 0.02 over B).
+- D's 8-12 kHz the brightest by over 15 dB: held (by 23 dB).
+- At least one of A, B, C more like him than D (60 %), and none of them no longer tonal (80 %): for Da Boss's ear.
+
+**Da Boss's verdict: not yet heard.**
