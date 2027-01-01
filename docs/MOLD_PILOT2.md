@@ -347,3 +347,10 @@ His ũ is not poured into either gel before these are judged.
   so nothing changed.
 - From now on, a tracked wait keeps the session active while a round runs.
 - New finish: about 01:00 UTC.
+
+**Da Boss (23:00 UTC): "I meant, the closest one to the fake bun."** He wants to hear the proof:
+- the three fake buns he heard (`mold2_fake_buns.wav`), each followed by the mouth the trained gel gives for it,
+  rendered the same way;
+- the old kind's answer alongside, for comparison.
+
+This comes right after the two gels are trained on round 1. Its predictions are sealed first.
