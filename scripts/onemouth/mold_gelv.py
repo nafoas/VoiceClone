@@ -12,7 +12,7 @@ details of a mouth, from the whole sound, not from measures we chose; his clip i
 Splits by batch, as mold_train (a batch shares its tube): training, validation, fakes (held back entirely; their true
 mouths must fall in the gel's regions as often as it says).
 
-    python scripts/onemouth/mold_gelv.py train NAME TAGS [COLS]       # e.g. gv1 p2r1 nofold
+    python scripts/onemouth/mold_gelv.py train NAME TAGS [COLS [KIND]]   # e.g. gv1 p2r1 nofold views|old
     python scripts/onemouth/mold_gelv.py fakes NAME                   # coverage, and how much each number is pinned
     python scripts/onemouth/mold_gelv.py his NAME                     # his ũ poured in
 """
@@ -117,24 +117,45 @@ def views_net(emb=64):
     return ViewsNet()
 
 
-def train(name, tags, cols="nofold", epochs=300, threads=4, hidden=64, transforms=5, emb=64, lr=5e-4, patience=25,
-          batch=128, seed=0, wd=1e-4):
+def gel_input(g, V, X):
+    """The gel's input for sounds with views V and the old reader's numbers X: the views scaled (kind "views"), or,
+    for the comparison, the first pilot's kind (kind "old": the reader's numbers standardized and squeezed to their
+    first principal components, as g3)."""
+    if g["kind"] == "views":
+        return scale(g, V)
+    return TR.gz(g, np.asarray(X, float)).astype(np.float32)
+
+
+def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden=64, transforms=5, emb=64, lr=5e-4,
+          patience=25, batch=128, seed=0, wd=1e-4, pca=8):
+    """kind "views": the new eyes. kind "old": the first pilot's kind of gel (g3's: 8 principal components of the
+    reader, a 2-layer embedding of 48), on exactly the same sounds, for the proof's comparison."""
     torch = TR._torch(int(threads))
     torch.manual_seed(int(seed))
     from sbi.inference import DirectPosterior
     from sbi.neural_nets import posterior_nn
+    from sbi.neural_nets.embedding_nets import FCEmbedding
     from sbi.utils import BoxUniform
     cl = TR.columns(cols)
-    T, V, P = dataset(tags)
+    T, V, P, X = dataset(tags, with_x=True)
     T = T[:, cl]
     tr = P == 0
-    vmu, vsd = scaler(V, tr)
-    g = dict(vmu=vmu, vsd=vsd, feats="views")
-    Z = scale(g, V)
+    g = dict(kind=str(kind))
+    if kind == "views":
+        g["vmu"], g["vsd"] = scaler(V, tr)
+        g["feats"] = "views"
+        embn = views_net(int(emb))
+    else:
+        mu, sd = X[tr].mean(0), X[tr].std(0); sd[sd < 1e-9] = 1.0
+        g.update(feats="raw", mu=mu, sd=sd)
+        g["pm"], g["pW"], _ = TR._pca((X[tr] - mu) / sd, int(pca))
+        embn = FCEmbedding(int(pca), 48, num_layers=2, num_hiddens=128)
+    Z = gel_input(g, V, X)
+    del V, X
     lo, hi = B.LO[cl], B.HI[cl]
     prior = BoxUniform(torch.tensor(lo, dtype=torch.float32), torch.tensor(hi, dtype=torch.float32))
     build = posterior_nn(model="nsf", hidden_features=int(hidden), z_score_x="none",
-                         z_score_theta="transform_to_unconstrained", x_dist=prior, embedding_net=views_net(int(emb)),
+                         z_score_theta="transform_to_unconstrained", x_dist=prior, embedding_net=embn,
                          num_transforms=int(transforms))
     tt = torch.tensor(T, dtype=torch.float32); zz = torch.tensor(Z, dtype=torch.float32)
     est = build(tt[tr], zz[tr])
@@ -177,7 +198,7 @@ def train(name, tags, cols="nofold", epochs=300, threads=4, hidden=64, transform
     GELS.mkdir(parents=True, exist_ok=True)
     g.update(post=post, tags=tags, cols=cl, lo=lo, hi=hi)
     torch.save(g, GELS / f"{name}.pt")
-    info = dict(name=name, tags=tags, cols=[B.NAMES[i] for i in cl], n_train=int(tr.sum()), n_val=int(va.sum()),
+    info = dict(name=name, kind=str(kind), tags=tags, cols=[B.NAMES[i] for i in cl], n_train=int(tr.sum()), n_val=int(va.sum()),
                 n_fake=int((P == 2).sum()), seconds=time.time() - t0, epochs=len(hist), best_val=best,
                 prior_nll=TR.prior_nll(lo, hi), history=hist)
     B._merge(f"mold_gelv_{name}.json", info)
@@ -189,19 +210,16 @@ def load(name):
     return torch.load(GELS / f"{name}.pt", weights_only=False)
 
 
-def fakes(name, n_samp=400, gel_kind="views", x_name=None):
+def fakes(name, n_samp=400):
     """The held-back fakes: how often their true mouths fall inside the gel's 50/90/99 % regions (by the rank of
     the true mouth's likelihood among the gel's own samples), and, number by number, how much narrower the gel's
     answer is than the range (its spread over the range's: 0.29 means not pinned at all)."""
     torch = TR._torch()
     g = load(name)
     cl = g["cols"]
-    if gel_kind == "views":
-        T, V, P = dataset(g["tags"])
-        Z = scale(g, V)
-    else:                                   # a mold_train gel on the same sounds (the comparison)
-        T, V, P, X = dataset(g["tags"], with_x=True)
-        Z = TR.gz(g, X.astype(np.float64))
+    T, V, P, X = dataset(g["tags"], with_x=True)
+    Z = gel_input(g, V, X)
+    gel_kind = g["kind"]
     fk = np.where(P == 2)[0]
     ranks, spreads = [], []
     rng_ = np.asarray(g["hi"]) - np.asarray(g["lo"])
@@ -237,7 +255,7 @@ def his(name, n=20000):
     summary (his distance to the nearest box sounds against the box sounds' own)."""
     torch = TR._torch()
     g = load(name)
-    z = scale(g, his_views())[0]
+    z = gel_input(g, his_views(), TR.his_x(dict(feats="raw")))[0]
     xo = torch.tensor(z, dtype=torch.float32)
     s = g["post"].sample((int(n),), x=xo, show_progress_bars=False).numpy()
     lp = g["post"].log_prob(torch.tensor(s, dtype=torch.float32), x=xo, norm_posterior=False).numpy()
@@ -247,12 +265,14 @@ def his(name, n=20000):
                             q95=float(np.quantile(s[:, i], 0.95)), spread_of_range=float(s[:, i].std() / rng_[i]))
            for i, c in enumerate(g["cols"])}
     # can the box hold him: in the gel's own learned summary of a sound
-    T, V, P = dataset(g["tags"])
+    T, V, P, X = dataset(g["tags"], with_x=True)
+    Zb = gel_input(g, V, X)
+    del V, X
     emb = g["post"].posterior_estimator.embedding_net if hasattr(g["post"].posterior_estimator, "embedding_net") \
         else g["post"].posterior_estimator._embedding_net
     with torch.no_grad():
-        E = np.concatenate([emb(torch.tensor(scale(g, V[i:i + 2048]), dtype=torch.float32)).numpy()
-                            for i in range(0, len(V), 2048)])
+        E = np.concatenate([emb(torch.tensor(Zb[i:i + 2048], dtype=torch.float32)).numpy()
+                            for i in range(0, len(Zb), 2048)])
         eh = emb(torch.tensor(z[None], dtype=torch.float32)).numpy()[0]
     mu, sd = E.mean(0), E.std(0) + 1e-9
     En, eh_n = (E - mu) / sd, (eh - mu) / sd
@@ -271,8 +291,8 @@ def his(name, n=20000):
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "train":
-        train(sys.argv[2], sys.argv[3], *(sys.argv[4:5] or []))
+        train(sys.argv[2], sys.argv[3], *sys.argv[4:6])
     elif cmd == "fakes":
-        fakes(sys.argv[2], gel_kind=(sys.argv[3] if len(sys.argv) > 3 else "views"))
+        fakes(sys.argv[2])
     elif cmd == "his":
         his(sys.argv[2])

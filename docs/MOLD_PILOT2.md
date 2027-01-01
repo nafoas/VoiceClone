@@ -300,3 +300,37 @@ only scaled.
 3. The proof on fake buns: held-back sounds whose mouths are known. The new gel against the first pilot's kind of
    gel on the same sounds; sealed first.
 4. Then the rounds narrowing onto him, the pour, the listening file.
+
+## Round 1 with the new eyes (`p2r1`, started 18:19 UTC)
+
+- 1,500 tubes × 8 settings = 12,000 box sounds at level 2, each heard twice through his chain.
+- The whole box: the 30 numbers (the breath's three parts and both arches included), drawn over their full ranges.
+- Each sound stores its views. About 7 in 10 have cycles the ruler can read (the test round: 71 of 103). The rest
+  are left out of the gel's training. This is fair: the rule is applied to the sound alone, the same for every sound,
+  and his ũ passes it, so the gel's answer for a sound like his is unchanged.
+- A lower voice has fewer cycles in the span. Its cycles view holds what there is, with a mask saying which rows hold
+  a cycle.
+- The first pilot's gels leave out the fold shape (level 2 draws it from 64 library shapes); so does this one, the
+  same way (`nofold`: 26 numbers).
+
+## Seal: the proof on fake buns (18:20 UTC, before any gel is trained on p2r1)
+
+**What is compared:** two gels trained on exactly the same sounds of p2r1, the same 26 numbers, the same flow:
+- **gv1:** the new eyes (`mold_gelv.py`, kind `views`);
+- **go1:** the first pilot's kind (kind `old`: the reader's numbers squeezed to 8 principal components, as g3).
+
+**The fakes** are the batches held back from both (8 % of the batches, by the same split). Their true mouths are
+known.
+
+**Predictions:**
+1. **gv1 learns more:** its held-out loss is lower than go1's by at least 2 nats.
+2. **gv1 is honest:** 80-97 % of the fakes' true mouths fall inside its 90 % region.
+3. **The texture is seen.** gv1 pins the source and breath numbers narrower than go1 for at least 6 of these 10:
+   gap, ln_damp, mv_push, d_ln_stiff, lg_turb, lg_fc, asp_db, lg_rec, lg_st, d_ln_stiff_arch.
+   "Narrower" means a smaller median spread over its range, on the fakes.
+4. **The tube is not lost:** gv1 is no wider than go1 (within 10 %) on at least 6 of the 8 widths (w0-w7).
+
+**If prediction 1 fails:** both gels are trained again on half the sounds, before anything else. If gv1 gains more
+from the doubling than go1, the answer is more sounds (more rounds), not a change of eyes.
+
+His ũ is not poured into either gel before these are judged.
