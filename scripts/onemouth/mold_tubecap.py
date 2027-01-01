@@ -1,0 +1,119 @@
+"""Can the box's tube make his ũ's harmonics? (docs/MOLD_PILOT2.md, C: the folds' diagnosis)
+
+His ũ's harmonics fall very steeply (H2 10 dB under H1, H3 23, H4 35, then H5 back up at 30: a nasal zero near
+1.07 kHz and a resonance near 1.33 kHz). The box's nearest mouths miss that fine structure and make up for it with
+folds that never close (a nearly sinusoidal flow: H1-H2 19 dB, no strike). This asks the tube alone: a linear fit of
+his 16 harmonic peaks (his long-term spectrum) by the tube's transfer at his harmonics (the box's own tube, at the
+ũ's first shape) times a smooth source, flow harmonics S_1 = 0, S_k = -h12 - s log2(k/2) for k >= 2, the level free.
+
+    python scripts/onemouth/mold_tubecap.py held      # the 9 tube numbers (8 widths, velum) in the box's ranges
+    python scripts/onemouth/mold_tubecap.py free      # and the held anatomy (size, length, walls, nose, nostrils,
+                                                      # sinus, mic tilt) free about B7's fit
+"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[k] = "1"
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth"))
+import numpy as np  # noqa: E402
+
+OUT = ROOT / "analysis/onemouth"
+K = 16
+F0 = 266.4
+ANAT = [("scale", 0.5), ("length", 0.3), ("wall_m", 2.0), ("wall_b", 2.0), ("nose_A", 2.0), ("nostril_A", 2.0),
+        ("sinus_V", 2.0), ("mic_tilt", 6.0)]          # each free by +- this about B7's fit (its own units)
+
+
+def his_peaks():
+    from scipy import signal
+    import mold_texture as T
+    f, P = signal.welch(T.his_span(), fs=48000, nperseg=4096)
+    pk = []
+    for k in range(1, K + 1):
+        m = (f > k * F0 - F0 / 4) & (f < k * F0 + F0 / 4)
+        pk.append(10 * np.log10(P[m].max()))
+    pk = np.array(pk)
+    return pk - pk[0]
+
+
+_CTX = {}
+
+
+def gains(x9, anat=None):
+    """The tube's |H| (dB) at his 16 harmonics: x9 the 8 widths and velum, anat the held anatomy's offsets."""
+    import mold_box as B
+    from prince_voice.onemouth import identify as I, hybrid as H
+    tvec = np.r_[x9, 0.0, 0.0, 0.0]
+    mt = B.moving_tube(tvec, 2)
+    snd = mt.snd
+    th = mt.th(0.0)
+    if anat is not None:
+        for (n, _), d in zip(ANAT, anat):
+            th.shared[n] = th.shared.get(n, 0.0) + float(d)
+    fr, fn = snd.model.T[snd.shape]
+    f = F0 * np.arange(1, K + 1)
+    T = I.build_tract(snd.model.SC, fr, fn, f, th, snd.shape, I.engine_grain(), "exact", sub="tree")
+    r = H.voiced_on(T, f)
+    g = 20 * np.log10(np.abs(np.asarray(r["H_tube"])) + 1e-30)
+    g = g + I.mic_db(f, th.shared.get("mic_tilt", 0.0))
+    return g
+
+
+def fit_err(g, h12, s, his):
+    k = np.arange(1, K + 1)
+    S = np.where(k == 1, 0.0, -h12 - s * np.log2(np.maximum(k, 2) / 2.0))
+    L = S + g
+    c = np.mean(his - L)
+    e = L + c - his
+    return float(np.sqrt(np.mean(e ** 2))), L + c
+
+
+def run(which, restarts=3, iters=120):
+    import cma
+    import mold_box as B
+    his = his_peaks()
+    lo = np.r_[B.LO[:9], 0.0, 0.0]; hi = np.r_[B.HI[:9], 30.0, 24.0]
+    if which == "free":
+        lo = np.r_[lo, [-a for _, a in ANAT]]; hi = np.r_[hi, [a for _, a in ANAT]]
+    d7 = B.d7_theta()
+    x_d7 = np.r_[d7[:9], 10.0, 12.0] if which == "held" else np.r_[d7[:9], 10.0, 12.0, np.zeros(len(ANAT))]
+
+    def f(u):
+        x = lo + np.clip(u, 0, 1) * (hi - lo)
+        try:
+            g = gains(x[:9], x[11:] if which == "free" else None)
+        except Exception:
+            return 99.0
+        return fit_err(g, x[9], x[10], his)[0]
+    res = dict(his=his.tolist(), runs=[])
+    u0 = (x_d7 - lo) / (hi - lo)
+    e0 = f(u0)
+    print(f"{which}: D7's tube with its best source: {e0:.2f} dB rms over his 16 harmonics", flush=True)
+    rng = np.random.default_rng(3)
+    for r in range(restarts):
+        start = u0 if r == 0 else rng.uniform(0.05, 0.95, len(u0))
+        es = cma.CMAEvolutionStrategy(list(np.clip(start, 0.01, 0.99)), 0.2 if r else 0.1,
+                                      dict(bounds=[0, 1], popsize=12, seed=10 + r, maxiter=iters, verbose=-9))
+        t0 = time.time()
+        while not es.stop():
+            X = es.ask()
+            es.tell(X, [f(np.array(x)) for x in X])
+        u = np.array(es.result.xbest); x = lo + u * (hi - lo)
+        g = gains(x[:9], x[11:] if which == "free" else None)
+        e, L = fit_err(g, x[9], x[10], his)
+        print(f"  restart {r}: {e:.2f} dB rms in {time.time() - t0:.0f} s; source h12 {x[9]:.1f} dB, slope {x[10]:.1f} dB/oct;"
+              f" tube {np.round(x[:9], 2).tolist()}" + (f"; anatomy {dict(zip([n for n, _ in ANAT], np.round(x[11:], 2)))}" if which == "free" else ""), flush=True)
+        print("     his   " + " ".join(f"{v:+5.1f}" for v in his), flush=True)
+        print("     fit   " + " ".join(f"{v:+5.1f}" for v in L), flush=True)
+        res["runs"].append(dict(err=e, x=x.tolist(), fit=L.tolist(), tube_gain=g.tolist()))
+    res["d7_err"] = e0
+    (OUT / f"mold_tubecap_{which}.json").write_text(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    run(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3, int(sys.argv[3]) if len(sys.argv) > 3 else 120)

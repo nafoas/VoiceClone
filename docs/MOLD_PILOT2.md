@@ -91,3 +91,49 @@ still misses H1-H2 by 5-10 bars, the low strike by 4-7, the 1-2 kHz crest by 4, 
 by 4-7 (`vo_`). So **the breath was wrong but is not the main thing keeping the box from his ũ**; the folds' source
 is. The breath's parts stay (physics the box lacked, checked), and the capacity test and the folds' diagnosis come
 next.
+
+## Seal: the capacity test (written 2027-01-01 14:47 UTC, before running)
+
+`scripts/onemouth/mold_capacity.py`: CMA-ES over all 28 numbers (the breath's three parts on), level 2, population
+10, 40 generations, from two mouths near him: n1128 (J 3.06: texture 2.84, tonal 3.27) and n1174 (the tonally
+nearest, with big folds). J = √((T² + D²)/2), each mouth rendered twice and heard twice through his chain, the same
+seeds for every mouth.
+1. From n1128 the search reaches J 2.0 or under (50 % confident).
+2. At least one search's best has a texture distance of 2.0 or under (40 %).
+3. Both bests still miss H1-H2 by more than 3 bars (70 %).
+4. At least one best has its breath louder than −40 dB (70 %).
+5. Neither best, with fresh seeds at level 3, comes within 1.5 bars on J (80 %): I expect a limit in the box.
+
+## While the capacity test runs: three checks (no seal: measurements, not predictions)
+
+**D, level 2's error on texture** (`scripts/onemouth/mold_texlevel.py`, `analysis/onemouth/mold_texlevel_report.json`).
+The same three mouths (n1128, n1174, D7) at levels 2 and 3, 3 renders each heard twice. On most texture measures
+level 2 is within 1.5 bars of level 3. It is off on the breath in the lowest bands (`ap_0.2-1k` by 4.7 bars rms,
+`ap_1-2k` 3.2, one way on one mouth, the other way on the others), the 1-2 kHz crest (2.3), and, on D7 only, the
+slow movements (2 to 3.6). So the texture bars must count level 2's error, as the tonal ones do, or texture must be
+judged at level 3; the capacity test is judged at level 3 with fresh seeds.
+
+**Can the tube alone make his harmonics?** (`scripts/onemouth/mold_tubecap.py`, `analysis/onemouth/mold_tubecap_*.json`).
+His ũ's first 16 harmonic peaks fall steeply (H2 −10 dB, H3 −23, H4 −35, then H5 back up at −30, H13 at −47), fitted
+by the box's tube at his pitch times a smooth source (a free H1-H2 and a free slope):
+
+| Tube | rms miss over 16 harmonics |
+|---|---|
+| D7's | 8.3 dB |
+| the box's 9 tube numbers fitted | 4.4 dB (best of 3 starts) |
+| and the held anatomy free (size, length, walls, nose, nostrils, sinus, mic) | 4.2 dB |
+
+Every fit gets H1-H4 within 2-5 dB but none makes his dip at H4 (1.07 kHz) with the peak at H5 (1.33 kHz); freeing
+the anatomy does not help. A smooth source cannot make that pair; a source with a dip near H4 (a short open phase:
+a pulse's spectrum dips near the harmonic 1/(open share)) could, or a nasal zero the box's nose cannot place.
+
+**Where his energy sits within each cycle** (the mean cycle's envelope, 16 phases, the strike at phase 4):
+- His 1-2 kHz periodic part peaks at phase 9-10, **half a cycle after the strike**, and is lowest at the strike.
+- n1128, the texture-nearest mouth, does the opposite: its 1-2 kHz part peaks at the strike, with a deep null at
+  phase 10. That is its crest miss (+4 to +5 bars).
+- n1174 peaks at phase 12, nearer to him.
+- His breath is almost flat over the cycle (±1-3 dB, a little more just before the strike); the box's breath swings
+  more (±5 dB).
+
+So the texture the box misses includes **timing within the cycle** (what the ear hears as a voice's grain), which the
+harmonic levels do not score at all.
