@@ -2128,3 +2128,14 @@ The predictions (sealed in docs/MOLD_PILOT.md before it was made):
 - At least one of A, B, C more like him than D (60 %), and none of them no longer tonal (80 %): for Da Boss's ear.
 
 **Da Boss's verdict: not yet heard.**
+
+## mold2_fake_buns.wav (2027-01-01, the second pilot's practice sounds)
+
+What the gel practices on: his ũ first (from his clip, for reference), then three of round 1's held-back fake buns.
+Each is a random mouth from the whole box, rendered by the physics and heard through his recording chain (room,
+mic, background, codec), exactly as the gel hears it. Each piece is his ũ's length (0.12 s), set to the same
+loudness, with half a second between. The three were not chosen: the first readable sound of the first three
+held-back batches. Fake 1 voices at 259 Hz (his 268), fake 2 at 189 Hz, fake 3 at 296 Hz. They are not attempts at
+him; they show the box's range. After training, the gel is asked for their mouths, which are known.
+
+**Da Boss's verdict: not asked for (an illustration).**
