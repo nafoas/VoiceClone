@@ -2140,7 +2140,7 @@ him; they show the box's range. After training, the gel is asked for their mouth
 
 **Da Boss's verdict: not asked for (an illustration).**
 
-## mold2_nearest_so_far.wav (2027-01-01, 23:10 UTC, during round 1)
+## mold2_nearest_so_far.wav (2027-01-01, 22:48 UTC, during round 1)
 
 Da Boss: *"may I hear the closest one so far."* His ũ first (his clip 0.56-0.78 s), then the nearest of round 1's
 first 2,196 readable practice sounds. Nothing was searched or fitted: the sounds are random mouths from the whole
