@@ -297,3 +297,48 @@ f1: 100 tubes × 12 settings at level 3 (the engine's own settings), uniform ove
 2. Good sounds nearer him than 3.36 bars: 2-5 %.
 3. The levels' check: g3 (a level-2 gel) on f1's fakes (level-3 sounds), each number's central 90 % interval holds
    the true number 80-95 % of the time for at least 18 of the 22 numbers.
+
+## The final gel's design (02:10 UTC)
+
+A gel over all 26 numbers pre-trained on the four level-2 rounds (to be fine-tuned on the fine cast) **failed**:
+its held-out loss looks 6.4 nats better than the ranges, but only because the level-2 rounds' fold shapes are the
+library's 64 exact values, shared by training and held-out batches, and the gel learned them; its fakes' coverage
+collapsed (inside the 90 % region 35 %; 252 of 1,123 outside the kept region). Kept as a record
+(`mold_gel_gall.json`). **The final design:** the 22 numbers other than the fold shape from g3 fine-tuned on the
+fine cast (level 3: the plan's "a coarse level only throws out; it never decides"); the fold shape from a small gel
+trained on the fine cast alone (its 100 fold shapes are continuous), used only if it beats the ranges on held-out
+batches, else D7's fold shape, reported as not set by the mold.
+
+## Seal: the final gels (2027-01-01 02:46 UTC, before they are trained)
+
+gfin: g3 fine-tuned on the fine cast f1 (level 3; the 22 numbers other than the fold shape). gfold: the 4 fold-shape
+numbers, a small gel trained on f1 alone.
+1. gfin beats the ranges on f1's held-out batches by 1.3-3 nats (the region alone is worth ~1.05).
+2. f1's fakes inside gfin's 90 % region: 55-80 %.
+3. gfold beats the ranges on f1's held-out batches (40 % confident: I expect it not to, with ~80 training fold
+   shapes).
+
+## The fine cast and the final gels: results
+
+The fine cast f1 (1,200 sounds at level 3, a fresh continuous fold shape per batch): broken 19.0 % (sealed 15-25 %:
+**held**); nearer him than 3.36 bars 1.95 % of its good sounds (sealed 2-5 %: **failed**, just below); nearest
+2.41 bars. **The levels' check** (g3, a level-2 gel, on f1's 198 held-out level-3 sounds): each number's central
+90 % interval holds the truth 80-98 % of the time, 18 of 22 numbers at 0.80-0.95 and none below (sealed: **held**;
+w0, w1, w5, w7 at 0.96-1.00, a little wide). So level 2 is fine enough for the gel on these 22 numbers, and it is
+about 4 times cheaper per sound.
+gfin (g3 fine-tuned on f1): beats the ranges by 2.56 nats (95 % by batch 1.81-3.27; sealed 1.3-3: **held**); f1's
+fakes inside its 90 % region 75 % (sealed 55-80 %: **held**). But g3 unchanged does as well on the same sounds
+(2.67 nats, 1.87-3.44): the fine-tuning's best epoch was its first, and it added nothing. gfold (the fold shape
+from f1 alone): 0.10 nats (95 % by batch -0.14 to 0.33; sealed "beats the ranges", 40 %: **not shown**). **The fold
+shape is not set by the mold at this size** (about 80 training fold shapes); the rendered mouths take D7's, and it
+is reported as not the mold's. The listening file uses gfin (the design), in c4's region.
+
+## Seal: the listening file (2027-01-01 02:49 UTC, before any of it is rendered)
+
+mold_pilot_u.wav: his ũ; the mold's most likely mouth (gfin's densest sample for his ũ inside c4's region, fold
+shape D7's) as one breath; two more of the mold's mouths; D7 the same way. Level 3, nothing of his clip in them.
+1. The mold's most likely mouth through his chain 8 times: mean distance 2.3-3.5 bars (D7: 3.0-3.6).
+2. The mold's most likely mouth is nearer him than D7 (60 % confident).
+3. Its pitch within 5 % of his 268 Hz (70 % confident).
+4. Da Boss hears the mold's mouth as no less tonal than D7 (70 % confident): his posterior's breath is very quiet
+   (-45 dB, D7's -18 dB), and the measures, like the game's, score mostly the tonal skeleton.

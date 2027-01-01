@@ -96,6 +96,13 @@ def check_against_him(tb, th, n=8):
     out = {k: dict(rms_z=float(np.sqrt(np.mean(z[sl] ** 2))), median_abs_diff=float(np.median(np.abs(h[sl] - F.mean(0)[sl]))))
            for k, sl in parts.items()}
     out["fine spectrum"]["median_abs_db"] = out["fine spectrum"].pop("median_abs_diff")
+    import mold_hm as HMW
+    dd = HMW.dist(F.astype(np.float64))
+    out["distance_bars"] = dict(mean=float(np.mean(dd)), each=[float(v) for v in dd])
+    _, Mm, mn = HMW.measures(F.astype(np.float64)); _, Mh, _ = HMW.measures(h[None].astype(np.float64))
+    _, bar = HMW.bars()
+    gap = (Mm.mean(0) - Mh[0]) / bar
+    out["measures_gap_bars"] = {n: float(v) for n, v in zip(mn, gap)}
     out["his f0"] = float(np.median(h[parts["pitch and voicing"]][:10][h[parts["pitch and voicing"]][:10] > 0]) * 300)
     out["mouth f0"] = float(np.median(F[:, parts["pitch and voicing"]][:, :10]) * 300)
     return out
