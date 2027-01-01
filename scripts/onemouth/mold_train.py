@@ -101,7 +101,7 @@ def gz(g, X):
 
 def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5, emb=48, pca=96, emb_hidden=128,
           lr=5e-4, patience=30, batch=128, lo=None, hi=None, seed=0, model="nsf", wd=0.0, emb_layers=2, comps=5,
-          feats="raw", balance=0.0):
+          feats="raw", balance=0.0, init=None):
     torch = _torch(threads)
     torch.manual_seed(int(seed))
     from sbi.inference import DirectPosterior
@@ -116,7 +116,16 @@ def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5
     sd[sd < 1e-6] = 1.0
     g = dict(mu=mu, sd=sd, feats=str(feats))
     g["pm"], g["pW"], pvar = _pca((X[tr] - mu) / sd, int(pca))
-    if feats in ("derived", "measures"):
+    g0 = None
+    if init:                       # fine-tuning (12-31, the levels: pre-trained on the coarse level's many sounds)
+        g0 = load_gel(init)
+        assert [int(c) for c in g0["cols"]] == list(cl), "fine-tuning needs the same numbers"
+        for k in ("mu", "sd", "pm", "pW", "dmu", "dsd", "feats"):
+            if k in g0:
+                g[k] = g0[k]
+        feats = g["feats"]
+        pvar = float("nan")
+    if feats in ("derived", "measures") and g0 is None:
         import mold_gel as G
         import mold_hm as HMM
         D = G.derived(X[tr]) if feats == "derived" else HMM.measures(X[tr])[1]
@@ -133,6 +142,8 @@ def train(name, tags, cols="all", epochs=600, threads=4, hidden=64, transforms=5
                          z_score_theta="transform_to_unconstrained", x_dist=prior, embedding_net=embn, **kw)
     tt = torch.tensor(T, dtype=torch.float32); zz = torch.tensor(Z, dtype=torch.float32)
     est = build(tt[tr], zz[tr])
+    if g0 is not None:
+        est.load_state_dict(g0["post"].posterior_estimator.state_dict())
     opt = torch.optim.AdamW(est.parameters(), lr=float(lr), weight_decay=float(wd))
     va = P == 1
     best, best_state, bad, hist = np.inf, None, 0, []

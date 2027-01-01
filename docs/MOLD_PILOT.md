@@ -241,3 +241,33 @@ three times through his chain (training only uses the extra two).
 2. Sounds nearer him than round 1 and the shell's 1 % quantile (3.36 bars): 1.5-4 % of round 2's (twice the rate
    or more of a uniform draw over v2 if the cut points toward him; about 1 % if it does not).
 3. His clip is still an outlier for the gel trained on all three rounds (under 2 % of box sounds farther out).
+
+## Seal: the gel g2 on rounds 1, the shell and 2 (2027-01-01 00:30 UTC, before it is trained)
+
+g2 as g1 (the 22 numbers other than the fold shape; the 33 measures and 8 principal components; small flow), on
+all three rounds (round 2's two extra hearings in training only).
+1. g2 beats the ranges by 1.0-3 nats on held-out batches.
+2. Fakes inside their own 90 % region: 55-80 %.
+3. g2's conformal cut and the classifier wave c3 on all three rounds together keep 20-40 % of box v2.
+
+## Round 2, g2 and c3: results
+
+Round 2 against its seal: broken 20.5 % (sealed 12-22 %: **held**); nearer him than 3.36 bars 2.0 % of its good
+sounds, 1.6 % of all (sealed 1.5-4 %: **held**; about twice the first rounds' rate, so the cut points toward him);
+his clip still an outlier for g2 (1.3 % of box sounds farther out: **held**). Its two best sounds, 2.19 and 2.23
+bars from him, are the nearest yet.
+g2 against its seal: beats the ranges by 1.07 nats (**held**; part of it is only that round 2 was drawn in a cut
+region, worth ~0.8 nats against the whole box's ranges); fakes inside their 90 % region 68 % (**held**); g2's
+conformal cut keeps 64 % of box v2, and with c3 (which alone keeps 53 %, AUC 0.85) 42.7 % (sealed 20-40 %:
+**failed**, just above). The honest cut can go only as deep as the gel's overconfidence allows (the held-out true
+mouths at a median depth of 0.80 of the gel's ranking); the classifier's cut deepens with each round (78 %, 75 %,
+53 %). His posterior (g2's medians): w1 high (2.6; D7 3.3), the breath very quiet (-41 dB; D7 -18), the folds
+small (size e^-0.7; D7 e^0.09), the stiffness e^0.48, the push e^0.61.
+
+## Seal: round 3 (2027-01-01 00:35 UTC, before it is made)
+
+Round 3: 500 tubes × 12 settings, level 2, uniform over g2's conformal region and c3's (42.7 % of box v2), three
+hearings each.
+1. Broken 15-25 %.
+2. Good sounds nearer him than 3.36 bars: 2-5 %.
+3. Its nearest sound is under 2.2 bars (55 % confident).

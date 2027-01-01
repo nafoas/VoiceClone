@@ -95,7 +95,7 @@ def prepare(gel, tag, n_tubes, G, n_folds=32, eps=1e-4, seed=2):
     D = np.array(groups)
     fn = B.SCR / f"{tag}_draws.npy"
     np.save(fn, D)
-    info = dict(gel=gel, cwave=cwave, tag=tag, eps=float(eps), threshold=thr, n_tubes=n_tubes, G=G, tried=int(tried),
+    info = dict(gel=gel, tag=tag, eps=float(eps), threshold=thr, n_tubes=n_tubes, G=G, tried=int(tried),
                 accepted_share_of_bbox=float(n_tubes * G / tried), bbox_lo=lo.tolist(), bbox_hi=hi.tolist(),
                 bbox_share_of_prior=float(np.prod((hi - lo) / (B.HI - B.LO))), new_folds=pts.tolist(),
                 seconds=time.time() - t0)
@@ -104,7 +104,7 @@ def prepare(gel, tag, n_tubes, G, n_folds=32, eps=1e-4, seed=2):
           flush=True)
 
 
-def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5, cwave=None):
+def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5, cwave=None, fold="library"):
     """Round `tag` (12-31): uniform over the gel's region at his clip (region(gel, eps); eps from the conformal
     cut), candidates uniform over the whole box (no bounding box, so nothing in the region is missed); each batch's
     tube accepted with its first setting, then its other settings drawn inside the region given the tube (each
@@ -147,10 +147,13 @@ def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5, cwave=None):
                 if len(grp) >= G:
                     break
             if len(grp) >= G:
-                groups.append(np.array(grp[:G]))
+                grp = np.array(grp[:G])
+                if fold == "fresh":                 # the fine cast: one continuous fold shape per batch, uniform
+                    grp[:, B.I_FOLD] = B.LO[B.I_FOLD] + rng.random(4) * (B.HI - B.LO)[B.I_FOLD]
+                groups.append(grp)
     D = np.array(groups)
     np.save(B.SCR / f"{tag}_draws.npy", D)
-    info = dict(gel=gel, tag=tag, eps=float(eps), threshold=thr, n_tubes=n_tubes, G=G, tried=int(tried),
+    info = dict(gel=gel, cwave=cwave, fold=fold, tag=tag, eps=float(eps), threshold=thr, n_tubes=n_tubes, G=G, tried=int(tried),
                 region_share_of_box=float(first_kept / first_tried), seconds=time.time() - t0, seed=seed)
     B._merge(f"mold_round_{tag}.json", info)
     print(json.dumps(info), flush=True)

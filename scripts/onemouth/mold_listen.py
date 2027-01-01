@@ -32,9 +32,12 @@ def picks(gel, region_gel=None, n_more=2, seed=4):
     import mold_train as TR
     d = np.load(TR.GELS / f"{gel}_his.npz")
     s, lp = d["s"], d["lp"]
-    if region_gel:                                  # a wave's region (mold_hm), if the samples were not filtered
+    cols = [int(c) for c in d["cols"]]
+    if len(cols) < len(B.NAMES):                    # a gel over some of the numbers: the rest from D7 (reported)
+        full = np.tile(B.d7_theta(), (len(s), 1)); full[:, cols] = s; s = full
+    if region_gel:                                  # a classifier wave's region (mold_hm.cwave)
         import mold_hm as HMW
-        m = HMW.load_wave(region_gel)(s)
+        m = HMW.load_cwave(region_gel)(s)
         s, lp = s[m], lp[m]
     order = np.argsort(-lp)
     best = s[order[0]]
@@ -98,7 +101,7 @@ def check_against_him(tb, th, n=8):
     return out
 
 
-def make(gel, region_gel=None):
+def make(gel, region_gel=None, with_d7=True):
     import soundfile as sf
     import mold_gel as G
     t0 = time.time()
@@ -111,15 +114,20 @@ def make(gel, region_gel=None):
     pieces = [x[int(0.56 * G.SR):int(0.78 * G.SR)]]
     names = ["his ũ (his clip 0.56-0.78 s, the m before and n after it)"]
     checks = {}
-    for k, th in enumerate([best] + list(more)):
+    mouths = [best] + list(more) + ([B.d7_theta()] if with_d7 else [])
+    for k, th in enumerate(mouths):
         tb = B.Tube(th[B.I_TUBE], 3)
         if k == 0:
             checks["best"] = check_against_him(tb, th)
+        if with_d7 and k == len(mouths) - 1:
+            checks["d7"] = check_against_him(tb, th)
         p, t_a = breath(tb, th, seed=11 + k)
         i0 = int((B.SEG[0] - t_a) * G.SR); i1 = int((B.SEG[1] - t_a) * G.SR)
         p = p * lvl / np.sqrt(np.mean(p[i0:i1] ** 2))
         pieces.append(p)
-        names.append("the mold's most likely mouth, his ũ as one breath" if k == 0 else f"another of the mold's mouths ({k})")
+        names.append("the mold's most likely mouth, his ũ as one breath" if k == 0 else
+                     ("D7: the old method's best ũ mouth, the same way (for comparison)" if with_d7 and k == len(mouths) - 1
+                      else f"another of the mold's mouths ({k})"))
     y = np.concatenate([np.r_[q, gap] for q in pieces])
     y *= 0.9 / np.max(np.abs(y))
     fn = ROOT / "reference/archive/mold_pilot_u.wav"
