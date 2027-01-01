@@ -340,3 +340,10 @@ His ũ is not poured into either gel before these are judged.
 - Then the fakes, the pour and the region were run, with a fake standing in for him.
 - This only proves the code runs end to end; its numbers mean nothing and were deleted.
 - His ũ has not been poured into anything trained on round 1.
+
+**Round 1 stopped and resumed (20:43 UTC):**
+- The machine was restarted while the session sat idle, at 148 of 1,500 batches.
+- The batches already made were kept. The round resumed from there with the same draws (checked: identical mouths),
+  so nothing changed.
+- From now on, a tracked wait keeps the session active while a round runs.
+- New finish: about 01:00 UTC.
