@@ -104,7 +104,7 @@ def prepare(gel, tag, n_tubes, G, n_folds=32, eps=1e-4, seed=2):
           flush=True)
 
 
-def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5, cwave=None, fold="library"):
+def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5, cwave=None, fold="library", gelmod="train"):
     """Round `tag` (12-31): uniform over the gel's region at his clip (region(gel, eps); eps from the conformal
     cut), candidates uniform over the whole box (no bounding box, so nothing in the region is missed); each batch's
     tube accepted with its first setting, then its other settings drawn inside the region given the tube (each
@@ -112,7 +112,11 @@ def prepare2(gel, tag, n_tubes, G, eps=0.0, seed=5, cwave=None, fold="library"):
     import mold_train as TR
     from scipy.stats import qmc
     n_tubes, G, seed = int(n_tubes), int(G), int(seed)
-    acc_g, thr = TR.region(gel, float(eps))
+    if gelmod == "gelv":                           # 01-01: a views gel (mold_gelv), the second pilot's eyes
+        import mold_gelv as GV
+        acc_g, thr = GV.region(gel, float(eps))
+    else:
+        acc_g, thr = TR.region(gel, float(eps))
     if cwave:                                       # and the classifier's calibrated cut (mold_hm.cwave)
         import mold_hm as HMW
         keep_c = HMW.load_cwave(cwave)

@@ -334,3 +334,9 @@ known.
 from the doubling than go1, the answer is more sounds (more rounds), not a change of eyes.
 
 His ũ is not poured into either gel before these are judged.
+
+**Pipeline check (18:50 UTC, nothing judged):**
+- Both gel kinds were trained for 2 epochs on a copy of round 1's first 70 batches.
+- Then the fakes, the pour and the region were run, with a fake standing in for him.
+- This only proves the code runs end to end; its numbers mean nothing and were deleted.
+- His ũ has not been poured into anything trained on round 1.

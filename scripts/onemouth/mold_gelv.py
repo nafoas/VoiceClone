@@ -78,43 +78,45 @@ def scale(g, V):
     return np.clip(Z, -6.0, 6.0)
 
 
+import torch  # noqa: E402
+import torch.nn as nn  # noqa: E402
+
+
+class ViewsNet(nn.Module):
+    """The gel's eyes' network: one part per view, joined (at module level, so a saved gel loads)."""
+
+    def __init__(self, emb=64):
+        super().__init__()
+        import mold_views as MV
+        lay, shp = MV.layout()
+        nb, k, n = shp
+        self.lay = {kk: (int(a), int(b)) for kk, (a, b) in lay.items()}
+        self.shp = tuple(int(q) for q in shp)
+        self.cyc = nn.Sequential(                       # the cycles: bands (and the mask) as channels, cycles x points
+            nn.Conv2d(nb, 16, (3, 5), padding=(1, 2)), nn.GELU(), nn.MaxPool2d((1, 2)),
+            nn.Conv2d(16, 32, (3, 5), padding=(1, 2)), nn.GELU(), nn.MaxPool2d((2, 2)),
+            nn.Conv2d(32, 32, (3, 3), padding=1), nn.GELU(), nn.MaxPool2d((2, 2)),
+            nn.Conv2d(32, 32, (3, 3), padding=1), nn.GELU(),
+            nn.AdaptiveAvgPool2d((3, 6)), nn.Flatten(), nn.Linear(32 * 18, 64), nn.GELU())
+        self.spec = nn.Sequential(                      # the fine spectrum
+            nn.Conv1d(1, 16, 7, padding=3), nn.GELU(), nn.MaxPool1d(2),
+            nn.Conv1d(16, 32, 7, padding=3), nn.GELU(), nn.MaxPool1d(2),
+            nn.Conv1d(32, 32, 5, padding=2), nn.GELU(), nn.AdaptiveAvgPool1d(16), nn.Flatten(),
+            nn.Linear(32 * 16, 48), nn.GELU())
+        nr = sum(lay[kk][1] - lay[kk][0] for kk in ("seq", "levels", "move"))
+        self.rest = nn.Sequential(nn.Linear(nr, 96), nn.GELU(), nn.Linear(96, 48), nn.GELU())
+        self.join = nn.Sequential(nn.Linear(64 + 48 + 48, 128), nn.GELU(), nn.Linear(128, int(emb)))
+
+    def forward(self, x):
+        L = self.lay
+        c = x[:, L["cycles"][0]:L["cycles"][1]].reshape(-1, *self.shp)
+        s = x[:, L["spec"][0]:L["spec"][1]].unsqueeze(1)
+        r = torch.cat([x[:, L[kk][0]:L[kk][1]] for kk in ("seq", "levels", "move")], 1)
+        return self.join(torch.cat([self.cyc(c), self.spec(s), self.rest(r)], 1))
+
+
 def views_net(emb=64):
-    """The gel's eyes' network: one part per view, joined."""
-    import torch
-    import torch.nn as nn
-    import mold_views as MV
-    lay, shp = MV.layout()
-
-    class ViewsNet(nn.Module):
-        def __init__(self):
-            super().__init__()
-            nb, k, n = shp
-            self.lay = {kk: (int(a), int(b)) for kk, (a, b) in lay.items()}
-            self.shp = shp
-            self.cyc = nn.Sequential(                       # the cycles: bands as channels, cycles x points
-                nn.Conv2d(nb, 16, (3, 5), padding=(1, 2)), nn.GELU(), nn.MaxPool2d((1, 2)),
-                nn.Conv2d(16, 32, (3, 5), padding=(1, 2)), nn.GELU(), nn.MaxPool2d((2, 2)),
-                nn.Conv2d(32, 32, (3, 3), padding=1), nn.GELU(), nn.MaxPool2d((2, 2)),
-                nn.Conv2d(32, 32, (3, 3), padding=1), nn.GELU(),
-                nn.AdaptiveAvgPool2d((3, 6)), nn.Flatten(), nn.Linear(32 * 18, 64), nn.GELU())
-            ns = lay["spec"][1] - lay["spec"][0]
-            self.spec = nn.Sequential(                      # the fine spectrum
-                nn.Conv1d(1, 16, 7, padding=3), nn.GELU(), nn.MaxPool1d(2),
-                nn.Conv1d(16, 32, 7, padding=3), nn.GELU(), nn.MaxPool1d(2),
-                nn.Conv1d(32, 32, 5, padding=2), nn.GELU(), nn.AdaptiveAvgPool1d(16), nn.Flatten(),
-                nn.Linear(32 * 16, 48), nn.GELU())
-            nr = sum(lay[kk][1] - lay[kk][0] for kk in ("seq", "levels", "move"))
-            self.rest = nn.Sequential(nn.Linear(nr, 96), nn.GELU(), nn.Linear(96, 48), nn.GELU())
-            self.join = nn.Sequential(nn.Linear(64 + 48 + 48, 128), nn.GELU(), nn.Linear(128, int(emb)))
-            self.ns = ns
-
-        def forward(self, x):
-            L = self.lay
-            c = x[:, L["cycles"][0]:L["cycles"][1]].reshape(-1, *self.shp)
-            s = x[:, L["spec"][0]:L["spec"][1]].unsqueeze(1)
-            r = torch.cat([x[:, L[kk][0]:L[kk][1]] for kk in ("seq", "levels", "move")], 1)
-            return self.join(torch.cat([self.cyc(c), self.spec(s), self.rest(r)], 1))
-    return ViewsNet()
+    return ViewsNet(int(emb))
 
 
 def gel_input(g, V, X):
@@ -176,7 +178,7 @@ def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden
             loss.backward()
             torch.nn.utils.clip_grad_norm_(est.parameters(), 5.0)
             opt.step()
-            tl.append(float(loss))
+            tl.append(float(loss.detach()))
         est.eval()
         with torch.no_grad():
             tv, zv = tt[va], zz[va]
@@ -288,6 +290,54 @@ def his(name, n=20000):
     print(json.dumps(out, indent=1), flush=True)
 
 
+def region(name, eps=1e-4):
+    """As mold_train.region, for a views gel: every mouth (in the gel's numbers) at least as likely, given his ũ,
+    as the least likely eps of the gel's samples for him (from his(name)). Returns accept(theta_full), threshold."""
+    torch = TR._torch()
+    g = load(name)
+    d = np.load(GELS / f"{name}_his.npz")
+    thr = float(np.quantile(d["lp"], float(eps)))
+    xo = torch.tensor(gel_input(g, his_views(), TR.his_x(dict(feats="raw")))[0], dtype=torch.float32)
+    cl = g["cols"]
+
+    def accept(theta):
+        th = torch.tensor(np.asarray(theta)[:, cl], dtype=torch.float32)
+        out = np.zeros(len(th), bool)
+        with torch.no_grad():
+            for i in range(0, len(th), 8192):
+                out[i:i + 8192] = g["post"].log_prob(th[i:i + 8192], x=xo, norm_posterior=False).numpy() >= thr
+        return out
+    return accept, thr
+
+
+def conformal(name, keep=0.99, n_samp=4000):
+    """As mold_train.conformal, for a views gel: the cut calibrated on the held-back fakes, so that `keep` of their
+    true mouths would have been kept. Returns eps for region(name, eps)."""
+    torch = TR._torch()
+    g = load(name)
+    T, V, P, X = dataset(g["tags"], with_x=True)
+    m = P == 2
+    T, Z = T[m][:, g["cols"]], gel_input(g, V[m], X[m])
+    lev = []
+    with torch.no_grad():
+        for th, z in zip(T, Z):
+            xo = torch.tensor(z, dtype=torch.float32)
+            sm = g["post"].sample((int(n_samp),), x=xo, show_progress_bars=False)
+            lp = g["post"].log_prob(sm, x=xo, norm_posterior=False).numpy()
+            lt = float(g["post"].log_prob(torch.tensor(th[None], dtype=torch.float32), x=xo,
+                                          norm_posterior=False).numpy()[0])
+            lev.append(float(np.mean(lp > lt)))
+    lev = np.sort(np.array(lev))
+    k = int(np.ceil(float(keep) * (len(lev) + 1))) - 1
+    L = 1.0 if k >= len(lev) else float(lev[k])
+    eps = max(1.0 - L, 0.0)
+    out = dict(gel=name, keep=float(keep), n=int(len(lev)), level=L, eps=eps,
+               lev_quantiles={str(q): float(np.quantile(lev, q)) for q in (0.5, 0.9, 0.95, 0.99)})
+    B._merge(f"mold_gelv_conformal_{name}.json", out)
+    print(json.dumps(out), flush=True)
+    return eps
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "train":
@@ -296,3 +346,5 @@ if __name__ == "__main__":
         fakes(sys.argv[2])
     elif cmd == "his":
         his(sys.argv[2])
+    elif cmd == "conformal":
+        conformal(sys.argv[2], *(float(a) for a in sys.argv[3:4]))
