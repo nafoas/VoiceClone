@@ -24,7 +24,8 @@ rabbit, from a physical model of his own little mouth and voice box.
 **The method now (Da Boss 12-31, "I think we've found our method"): the mold, a one and done.** Build a box that can
 take any mouth, train a measuring algorithm (the gel) on its sounds, pour his clip in once, and the mouth comes out;
 then chip away what is not needed until he renders as fast as before. The plan: `docs/MOLD_PLAN.md` (proposed; not
-started until Da Boss approves). Why: `docs/FINE_DETAIL.md`. The windpipe test (end of `docs/ONE_MOUTH_BUILD.md`)
+started until Da Boss approves). Why: `docs/FINE_DETAIL.md`. Why the pilot's box missed his ũ (texture first; the
+chain's flaw, the source's missing physics; proposals awaiting his go): `docs/MOLD_DIAGNOSIS.md`. The windpipe test (end of `docs/ONE_MOUTH_BUILD.md`)
 is pinned.
 
 **Before that (the record; its engine, measurements, fakes and his chain are the mold's parts):** `docs/ROADMAP.md`,

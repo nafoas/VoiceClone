@@ -80,9 +80,10 @@ its size, and not its ranges. And the pilot's measuring chain was partly blind t
    - his breath's pulse at 8-12 kHz: 11 % (corrected chain);
    - his H1-H2 together with his 1-2 kHz voice: 28 sounds.
 
-   No range edge crowds beyond chance: of 52 edges looked at, the strongest (the fold cover's depth at its top) has
-   a chance of 0.007. The folds' size: below the box's floor every sound got worse; whether bigger folds would help
-   cannot be said (point 4, the folds).
+   No range edge crowds beyond what luck gives over 52 looks. The strongest hint: the lips' end of the tube at its
+   widest (37 % of the 30 nearest, 14 % of the draws; chance 0.002, about one in ten over 52 looks). Then the folds'
+   size at its floor (chance 0.006). Below that floor no sound held his pitch, though the sweep could not settle it
+   (point 4, the folds).
 3. **Is it precise enough? For the skeleton, yes; for texture, not at the coarse level.** Level 2 (88.2 kHz)
    against level 3 (176.4 kHz):
    - the tonal distance moved 0.0005 bars;
@@ -112,7 +113,9 @@ its size, and not its ranges. And the pilot's measuring chain was partly blind t
    - **The folds' manner.** A small change of stiffness or size jumps the folds between manners of vibration (near
      his pitch, then about 1.2 kHz), so no search can walk smoothly toward him there.
    - **Not his pitch.** The misses stay among the sounds at his pitch.
-5. **The held anatomy:** see its outcome below.
+5. **The held anatomy is not what keeps him out.** One step of each of its 8 numbers, on the 8 nearest mouths,
+   never brought the texture nearer (best median change −0.06 bars) nor the tonal distance by more than 0.09. A
+   smaller nose does bring H1-H2 3.3 bars toward his (the ũ is nasal), at a cost elsewhere.
 
 **What it points to (proposals only; nothing built or changed without Da Boss's go):**
 - **A. The gel's chain:** make the corrected chain the default, and teach the gel again on the stored sounds heard
@@ -124,6 +127,8 @@ its size, and not its ranges. And the pilot's measuring chain was partly blind t
 - **C. The folds:** find out why the box's folds give his source's shape only in pieces, or only when rough, and why
   their manner jumps: the fold-shape library, the folds' damping, the cover. A diagnosis first.
 - **D. Texture at level 3** (or level 2's error counted) wherever the gel learns texture.
+- **E. The lips' range** (a hint only): let the lips' end of the tube open wider, and see whether the nearest mouths
+  go there.
 
 ## Results so far
 
@@ -675,3 +680,48 @@ m1174 at −0.1; m1189 at −1.9 and −1.3; m934 at −1.9; m1128 none (even at
 
 So the sweep cannot say whether bigger folds would help: the box's folds do not stay in one manner of vibration
 when the size or the stiffness moves. Below the box's floor (−2.3), no mouth held his pitch.
+
+### Outcome of the held anatomy moved (sealed 04:36), 06:04 UTC
+
+`analysis/onemouth/mold_diag_anat@his84k.json`: the 8 nearest by texture (r1 and r3, corrected chain), each of the 8
+held numbers moved one step down and up, level 2, heard twice. Changes are medians over the 8 mouths (bars;
+negative: nearer him).
+
+| Move | Tonal | Texture | H1-H2 | Pulse 8-12 kHz | Low strike | Slope | Voice 1-2 kHz |
+|---|---|---|---|---|---|---|---|
+| size −0.3 | +0.32 | +0.93 | **−2.44** | **−1.48** | +0.95 | −0.55 | −0.25 |
+| size +0.3 | +0.13 | +0.42 | +0.58 | +0.19 | **−2.28** | +0.66 | −1.27 |
+| length +0.1 | −0.08 | +0.24 | +0.28 | +0.06 | **−1.17** | +1.00 | −0.70 |
+| nose −1 | −0.06 | +0.05 | **−3.31** | +1.44 | +0.92 | −0.44 | +1.74 |
+| nose +1 | +0.31 | +0.88 | +2.24 | −0.41 | −0.73 | +1.81 | +2.02 |
+| mic tilt −3 | +0.19 | +0.53 | +2.68 | +0.83 | −0.34 | +0.37 | +5.30 |
+| mic tilt +3 | +0.61 | +0.70 | **−2.44** | −0.53 | +0.67 | +3.41 | +7.40 |
+| the other 9 moves | −0.09 to +0.11 | −0.06 to +0.24 | within ±0.7 | within ±0.7 | within ±1.2 | within ±1.2 | within ±1.9 |
+
+1. **Failed:** moves do shrink single source misses by more than a bar: a smaller nose (H1-H2 −3.3), smaller
+   anatomy (H1-H2 −2.4, the pulse −1.5), bigger anatomy (the low strike −2.3). Each costs elsewhere: no move brings
+   the texture distance nearer (the best median change is −0.06).
+2. **Failed:** a steeper mic tilt makes the tonal distance worse (+0.19), not better.
+3. **Held:** three moves change the tonal distance by 0.3 bars or more (size −0.3, nose +1, mic tilt +3).
+
+**What it means:** one step of the held anatomy, one number at a time, does not bring him nearer on texture or tone:
+the held anatomy is not what keeps the box from his ũ, though the nose's size reaches into his source's measures (the
+ũ is nasal: the nose's coupling shapes its lowest harmonics). Moves of several numbers at once were not tried.
+
+### The range edges again, through the corrected chain, 06:05 UTC
+
+`analysis/onemouth/mold_diag_edges@his84k.json` (r1 and r3; the 30 nearest by texture, 3.29-5.07 bars). The share in
+the outer tenth of each number's range, against the box's own draws:
+
+| Number | Edge | The 30 nearest | The draws | Chance (one-sided) |
+|---|---|---|---|---|
+| w7 (the tube's width at the lips' end) | top | 37 % | 14 % | 0.002 |
+| ln_size (the folds' size) | bottom | 20 % | 6 % | 0.006 |
+| ln_hc (the fold cover's depth) | top | 23 % | 13 % | 0.081 |
+| asp_db (the breath's level) | bottom | 20 % | 11 % | 0.092 |
+
+The rest are 0.16 or more. With 52 edges looked at, a chance of 0.002 turns up by luck about one time in ten, so
+this is a hint, though stronger than through the old chain (there the lips' end had 0.025 and the cover 0.007). The
+hint is the lips opened as wide as the box allows. The folds' size at its floor was tried beyond the floor in the
+sweep: no mouth held his pitch there, but the sweep could not settle it (the folds' manner jumps). Widening the lips'
+range is a box change and waits for Da Boss.
