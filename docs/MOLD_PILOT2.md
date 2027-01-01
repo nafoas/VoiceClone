@@ -173,3 +173,31 @@ n1128's best (J 2.24 on the full bars: texture 1.73, tonal 2.66), population 12,
 2. Texture (full bars) reaches 1.5 or under while tonal stays under 2.5 (40 %).
 3. The best's tonal distance stays the larger of the two (70 %).
 4. At level 3 with fresh seeds, the best's J is within 0.4 of its level-2 value (60 %).
+
+## The tube's grain for his ũ
+
+**What the fits showed** (`mold_tubecap.py`, his harmonics 1-24; the ones at his background, 11-12 and 21-24,
+count only if a fit rises over them):
+- The box's tube (8 width regions) with a smooth source misses them by 5.1 dB rms at best (4 starts). It cannot
+  make his 1.07 kHz dip next to his 1.33 kHz peak.
+- 16 regions reach 3.8 dB and make that pair (H4 −35.8 against his −35.4, H5 −30.5 against −29.8). They also make
+  his 4.5-5.1 kHz group.
+- With 20 numbers on 24 harmonics, that is no proof (an information count calls it even).
+
+So the test that chose the ee's grain runs on his ũ: `GRAIN_SOUNDS=6 build_grain.py run` (held-back cycles, 0, 12,
+16 or 24 more bumps, a finer grain kept only if it beats the coarser on the held-back half by more than 80).
+
+### Seal (written 2027-01-01 16:37 UTC, before running)
+1. The ũ keeps a finer grain than 8 regions (12 or more bumps) (60 % confident).
+2. If it does, the held-back gain is under the ee's (they gained 86 from 0 to 16 bumps, summed over four) (60 %).
+
+### Outcome, 17:16 UTC (`analysis/onemouth/build_grain_6.json`)
+On his ũ's middle frames (104 values over both halves), the held-back chi² is 174.4 with 8 regions, then 204.4,
+185.8 and 173.9 with 12, 16 and 24 bumps more. The fitting half improves (39.5 to 35.0) while the held-back half
+does not.
+1. **Failed:** his ũ keeps 8 regions; its frames cannot tell a finer tube from noise. (8 regions on all its
+   frames: 86.2 on 104 values, under its bound of 147.)
+2. **Not judged** (no finer grain kept).
+
+So the 16 regions' better reach on his harmonics is not evidence his tube needs them: the finer tube fits the
+frames it sees, not the held-back ones. **The tube's grain is not the structural problem.**

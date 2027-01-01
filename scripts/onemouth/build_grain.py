@@ -42,10 +42,10 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts/onemouth")
 from prince_voice.onemouth.identify import game_tube_defaults  # noqa: E402
 game_tube_defaults()       # the game's tube: smooth and wide (Da Boss 12-30); STEP8_GRAIN / STEP8_WIDE_MODES override
 OUT = ROOT / "analysis/onemouth"
-EES = ("8", "11", "14", "17")
+EES = tuple(os.environ.get("GRAIN_SOUNDS", "8,11,14,17").split(","))   # 01-01: GRAIN_SOUNDS=6 for his ũ (the mold)
 KS = (0, 12, 16, 24)
 MARGIN = 80.0
-OUT_P = OUT / "build_grain_ee.json"
+OUT_P = OUT / ("build_grain_ee.json" if EES == ("8", "11", "14", "17") else f"build_grain_{'_'.join(EES)}.json")
 
 
 def lg(msg):
