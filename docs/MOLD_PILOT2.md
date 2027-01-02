@@ -354,3 +354,17 @@ His ũ is not poured into either gel before these are judged.
 - the old kind's answer alongside, for comparison.
 
 This comes right after the two gels are trained on round 1. Its predictions are sealed first.
+
+## Round 1 done (00:17 UTC); a change before any training (01:05 UTC)
+
+- **Made:** 12,000 settings. The box sounded 9,505 of them (the rest: folds that did not sound).
+- **The ruler read the cycles of only 3,661 (39 %),** not the 7 in 10 of the 16-batch test round. Left out, the gel
+  would learn from 3,661 sounds, fewer than a third of what the first pilot's gels had.
+- **The change:** every sound the box made goes in. For a sound whose cycles the ruler cannot read, the cycles view,
+  its mask and the sequences are empty (zeros). The mask says so. The fine spectrum and the movement come from the
+  reader's own numbers (checked: identical to what the views take).
+- **Why this is fair:** it is still a fixed rule on the sound alone, and it adds what the gel may learn from: which
+  mouths make sounds with no clear cycles.
+- **The sounds:** 15,126 training hearings, 1,178 validation, 764 fakes.
+- **Made before any gel was trained on round 1; the 18:20 seal stands as written.** Its predictions are judged on all
+  764 fakes. The 39 % with readable cycles (his kind) are reported beside them.

@@ -36,7 +36,24 @@ OUT = ROOT / "analysis/onemouth"
 GELS = B.SCR / "gels"
 
 
-def dataset(tags, with_x=False):
+def fill_views(X):
+    """The views of sounds whose cycles the ruler cannot read (02 Jan, before any gel was trained on round 1): the
+    cycles, their mask and the sequences empty (zeros: the mask says no cycle), the levels zero with k/K = 0, and the
+    fine spectrum and the movement from the reader's own numbers (identical to what views() takes from them). A
+    fixed rule on the sound alone, so the gel may learn from every sound the box made."""
+    import mold_views as MV
+    lay, _ = MV.layout()
+    nv = max(b for _, b in lay.values())
+    X = np.asarray(X, np.float32)
+    V = np.zeros((len(X), nv), np.float32)
+    for i, x in enumerate(X):
+        sp, mv = MV.split_reader(x)
+        V[i, lay["spec"][0]:lay["spec"][1]] = sp
+        V[i, lay["move"][0]:lay["move"][1]] = mv
+    return V
+
+
+def dataset(tags, with_x=False, readable_only=False):
     """The rounds' sounds with views: theta, V (flat views), split (0 train, 1 validation, 2 fake) by batch (the
     same split as mold_train's), and with_x the old reader's numbers for the same hearings (for the comparison)."""
     T, V, P, X = [], [], [], []
@@ -52,6 +69,12 @@ def dataset(tags, with_x=False):
             if sp == 0 and "viewsk" in z.files:      # the extra hearings: training only
                 hs += [(z["viewsk"][:, k], z["xk"][:, k]) for k in range(z["viewsk"].shape[1])]
             for v, x in hs:
+                v = v.astype(np.float32)
+                rd = np.all(np.isfinite(v), 1)
+                if not readable_only:
+                    nr = ~rd & np.all(np.isfinite(x), 1) & z["ok"]
+                    if nr.any():
+                        v[nr] = fill_views(x[nr])
                 ok = z["ok"] & np.all(np.isfinite(v), 1) & np.all(np.isfinite(x), 1)
                 T.append(z["theta"][ok]); V.append(v[ok].astype(np.float32)); P.append(np.full(int(ok.sum()), sp))
                 X.append(x[ok].astype(np.float32))
@@ -234,9 +257,15 @@ def fakes(name, n_samp=400):
         ranks.append(float(np.mean(lp_s > lp_t)))
         spreads.append(s.numpy().std(0) / rng_)
     ranks = np.array(ranks); spreads = np.array(spreads)
+    import mold_views as MV
+    lay, _ = MV.layout()
+    rd = V[fk, lay["levels"][1] - 1] > 0                    # the fakes whose cycles the ruler reads (his kind)
     res = dict(name=name, kind=gel_kind, n=len(fk), inside_50=float(np.mean(ranks < 0.5)),
                inside_90=float(np.mean(ranks < 0.9)), inside_99=float(np.mean(ranks < 0.99)),
-               spread_of_range={B.NAMES[c]: float(np.median(spreads[:, j])) for j, c in enumerate(cl)})
+               spread_of_range={B.NAMES[c]: float(np.median(spreads[:, j])) for j, c in enumerate(cl)},
+               readable=dict(n=int(rd.sum()), inside_90=float(np.mean(ranks[rd] < 0.9)),
+                             spread_of_range={B.NAMES[c]: float(np.median(spreads[rd, j])) for j, c in enumerate(cl)}),
+               ranks=ranks.tolist(), readable_mask=rd.tolist(), fake_index=fk.tolist())
     B._merge(f"mold_gelv_fakes_{name}.json", res)
     print(f"{name} ({gel_kind}) on {len(fk)} fakes: inside 50 % {res['inside_50']:.2f}, 90 % {res['inside_90']:.2f}, "
           f"99 % {res['inside_99']:.2f}", flush=True)
