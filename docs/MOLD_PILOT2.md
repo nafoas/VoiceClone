@@ -368,3 +368,17 @@ This comes right after the two gels are trained on round 1. Its predictions are 
 - **The sounds:** 15,126 training hearings, 1,178 validation, 764 fakes.
 - **Made before any gel was trained on round 1; the 18:20 seal stands as written.** Its predictions are judged on all
   764 fakes. The 39 % with readable cycles (his kind) are reported beside them.
+
+## Seal: the fake buns' answers heard (01:07 UTC, before either gel has finished training)
+
+The listening file (`scripts/onemouth/mold2_fakebun_answer.py`) holds, for each of the three fake buns Da Boss heard:
+the fake, then gv1's answer (the new eyes), then go1's (the old kind).
+- A gel's answer is its most likely mouth given the fake's sound.
+- It is rendered the same way as the fake (level 2, the same seeds, through his chain).
+- Neither gel holds the fold shape, so the answers carry D7's (the first pilot's rule for his ũ).
+
+**Predictions:**
+1. gv1's answer is nearer its fake than go1's on the texture measures (in the full bars) for at least 2 of the 3.
+2. gv1's answer's pitch is within 5 % of its fake's for at least 2 of the 3.
+3. gv1's answer's long-term spectrum is within 3 dB RMS (200 Hz-8 kHz) of its fake's for at least 2 of the 3.
+4. For Da Boss's ear: gv1's answers sound closer to their fakes than go1's, for at least 2 of the 3.
