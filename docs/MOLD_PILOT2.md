@@ -528,3 +528,35 @@ Round 2 then: 1,500 tubes × 8 settings inside the region, level 2, the same opt
 - 12,000 settings; the box sounded 9,396.
 - Of these, 5,731 (61 %) have cycles the ruler reads, against 39 % in round 1: his kind of sound is common near him.
 - gv2 is training on rounds 1 and 2 (started 06:24).
+
+## gv2, judged (07:00 UTC)
+
+1. **gv2 learns at least 1 nat more than gv1 (on round 1's validation sounds): FAILED.** 24.55 against 25.41: 0.86.
+2. **gv2 more honest, 70-97 % of the fakes inside its 90 % region: FAILED.** 60 %, no better than gv1. On round 2's
+   505 in-cut fakes, 68 % (gv1 there: 56 %).
+3. **Sharper near him, gv2 narrower than gv1 on at least 6 of the 10 (w0-w7, ln_stiff, mv_pbend) on round 2's in-cut
+   fakes: HELD.** 9 of 10, though by little (w3 0.21 against 0.23, w5 0.235 against 0.26; w0 wider).
+4. **The breath still hidden, at least 4 of its 5 numbers at 0.26 of the range or wider: HELD.** All 5: 0.28-0.29.
+
+**What this says:**
+- **More sounds help, but slowly.** The gel still learns the practice sounds by heart: at its best pass, training
+  21.2 against validation 24.9 nats; by the 34th, 13.1 against 29.8.
+- **Its overconfidence is not going away with sounds alone.** An overconfident gel draws his region too small and
+  would give him one mouth with more certainty than it has. The mold's promise is every mouth his clip allows, and
+  how sure it is. So this is fixed before his ũ goes in for the answer.
+
+## Seal: making the gel honest (06:50 UTC, before training)
+
+Two standard remedies, each trained on rounds 1 and 2 with the same split and judged on the same 1,498 fakes:
+- **gv2e: five gels, not one.** gv2 and four more trained the same way from other random starts. The answer is
+  their pooled answer (each mouth's likelihood their average). Gels that agree only where the sound decides, and
+  differ where they guessed, cover the truth more honestly.
+- **gv2r: one gel, held back from learning by heart.** Dropout in the eyes' summary (a fifth of it switched off at
+  random while learning) and weight decay ten times stronger (1e-3).
+
+**Predictions:**
+1. gv2e holds 75-95 % of the fakes' true mouths inside its 90 % region (gv2: 60 %).
+2. gv2e's loss on round 1's validation sounds is lower than gv2's (24.55).
+3. gv2r holds at least 70 % inside its 90 % region.
+4. The better of the two by honesty is used from here on (for the cut and the pour). If neither reaches 75 %, the
+   cuts stay calibrated on the fakes (conformal), and his answer is reported with the fakes' coverage beside it.
