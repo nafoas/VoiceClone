@@ -647,3 +647,10 @@ Record: `analysis/onemouth/mold_gelv_his_gv2e.json`, `analysis/onemouth/mold_gel
 
 **If prediction 3 fails again,** he has stayed at the box's edge through two rounds filling his part of it. Then I
 stop and bring it to Da Boss before any answer goes further: it would mean the box is missing something of his.
+
+## Round 3 done (12:38 UTC)
+
+- 12,000 settings; the box sounded 9,385.
+- Of these, 5,006 (53 %) have cycles the ruler reads (round 2: 61 %, round 1: 39 %). gv2e's cut is wider than gv1's
+  (4.6 % of the box against 3.0 %), so less of it is his kind of sound.
+- gv3e's five gels began training at 12:38, as sealed at 09:42.
