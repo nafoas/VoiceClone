@@ -654,3 +654,6 @@ stop and bring it to Da Boss before any answer goes further: it would mean the b
 - Of these, 5,006 (53 %) have cycles the ruler reads (round 2: 61 %, round 1: 39 %). gv2e's cut is wider than gv1's
   (4.6 % of the box against 3.0 %), so less of it is his kind of sound.
 - gv3e's five gels began training at 12:38, as sealed at 09:42.
+- 13:09: gv3, the first of the five, trained (best at its 11th pass, 23.91 on its validation sounds). The process then
+  ran out of memory loading the second gel's sounds while still holding the first's. Each gel now trains in its own
+  process; gv3 is kept as it was. The rest restarted at 13:12.
