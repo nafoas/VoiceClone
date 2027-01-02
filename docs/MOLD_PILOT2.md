@@ -577,3 +577,27 @@ Two standard remedies, each trained on rounds 1 and 2 with the same split and ju
    - So its cuts stay calibrated on the fakes (the conformal cut), and his answer will be reported with the fakes'
      coverage beside it.
    - Its spreads are about gv2's (a few percent wider, as an honest gel's should be).
+
+## Seal: his ũ poured into gv2e, and round 3's region (08:22 UTC, before the pour)
+
+Re-read before this step, as the standing instruction says (the context had been compressed): CLAUDE.md, the build
+rules, FINE_DETAIL, MOLD_PLAN's idea and risks, the self-audit and the go. The step stays on the method: his clip goes
+in once per gel, no search, the cut set by the fakes, the measures judging only.
+
+His ũ goes into gv2e (the five gels pooled) once.
+- **"The box holds him"** is asked in each of the five gels' own learned summaries, with one hearing per sound:
+  - his distance to his nearest box sound;
+  - ranked among the box sounds' distances to their own nearest;
+  - gv1 ranked him at 94.5 %, at the box's thin edge.
+- **The cut** is conformal again: it keeps 99 % of the 1,498 fakes' true mouths.
+
+**Predictions:**
+1. **The box holds him better:** in at least 4 of the 5 gels he ranks below 90 %. Round 2 put about 8,000 sounds
+   in his part of the box.
+2. **Sharper on him:** gv2e's answer for his ũ is no wider than gv1's on at least 6 of these 10: w0-w7, ln_stiff,
+   mv_pbend. Not certain, since gv1 was overconfident and gv2e is less so.
+3. **A tighter cut:** the cut keeps less than 2 % of the box (gv1's: 3.0 %).
+4. **The breath still hidden on him:** at least 4 of its 5 numbers spread over 0.25 of their range or more.
+
+**Round 3, decided before it is drawn:** 1,000 tubes inside gv2e's cut and 500 over the whole box, shuffled, as
+round 2; level 2, the same options and hearings.
