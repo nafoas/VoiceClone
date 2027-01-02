@@ -57,6 +57,8 @@ def dataset(tags, with_x=False, readable_only=False, train_frac=1.0):
     """The rounds' sounds with views: theta, V (flat views), split (0 train, 1 validation, 2 fake) by batch (the
     same split as mold_train's), and with_x the old reader's numbers for the same hearings (for the comparison)."""
     T, V, P, X = [], [], [], []
+    global LAST_IDS
+    ids = []                                          # (round, batch) of each row, for subsets (round 2's in-cut)
     for tag in tags.split(","):
         files = sorted((B.SCR / tag).glob("b*.npz"))
         u = np.random.default_rng(zlib.crc32(tag.encode())).random(len(files))
@@ -81,6 +83,8 @@ def dataset(tags, with_x=False, readable_only=False, train_frac=1.0):
                 ok = z["ok"] & np.all(np.isfinite(v), 1) & np.all(np.isfinite(x), 1)
                 T.append(z["theta"][ok]); V.append(v[ok].astype(np.float32)); P.append(np.full(int(ok.sum()), sp))
                 X.append(x[ok].astype(np.float32))
+                ids += [(tag, int(fn.stem[1:]))] * int(ok.sum())
+    LAST_IDS = ids
     T, V, P = np.concatenate(T), np.concatenate(V), np.concatenate(P)
     return (T, V, P, np.concatenate(X)) if with_x else (T, V, P)
 
@@ -272,14 +276,19 @@ def load(name):
     return torch.load(GELS / f"{name}.pt", weights_only=False)
 
 
-def fakes(name, n_samp=400):
+LAST_IDS = []
+
+
+def fakes(name, n_samp=400, tags=None, out=None):
     """The held-back fakes: how often their true mouths fall inside the gel's 50/90/99 % regions (by the rank of
     the true mouth's likelihood among the gel's own samples), and, number by number, how much narrower the gel's
     answer is than the range (its spread over the range's: 0.29 means not pinned at all)."""
     torch = TR._torch()
     g = load(name)
     cl = g["cols"]
-    T, V, P, X = dataset(g["tags"], with_x=True)
+    tags = str(tags or g["tags"])
+    T, V, P, X = dataset(tags, with_x=True)
+    ids = list(LAST_IDS)
     Z = gel_input(g, V, X)
     gel_kind = g["kind"]
     fk = np.where(P == 2)[0]
@@ -302,8 +311,15 @@ def fakes(name, n_samp=400):
                spread_of_range={B.NAMES[c]: float(np.median(spreads[:, j])) for j, c in enumerate(cl)},
                readable=dict(n=int(rd.sum()), inside_90=float(np.mean(ranks[rd] < 0.9)),
                              spread_of_range={B.NAMES[c]: float(np.median(spreads[rd, j])) for j, c in enumerate(cl)}),
-               ranks=ranks.tolist(), readable_mask=rd.tolist(), fake_index=fk.tolist())
-    B._merge(f"mold_gelv_fakes_{name}.json", res)
+               ranks=ranks.tolist(), readable_mask=rd.tolist(), fake_index=fk.tolist(),
+               fake_ids=[ids[i] for i in fk], tags=tags)
+    if "p2r2" in tags.split(","):                           # round 2's fakes drawn inside gv1's cut
+        cut = in_cut_mask()
+        ic = np.array([t == "p2r2" and bool(cut[b]) for t, b in res["fake_ids"]])
+        res["in_cut"] = dict(n=int(ic.sum()), inside_90=float(np.mean(ranks[ic] < 0.9)) if ic.any() else None,
+                             spread_of_range={B.NAMES[c]: float(np.median(spreads[ic, j])) for j, c in enumerate(cl)}
+                             if ic.any() else None)
+    B._merge(out or f"mold_gelv_fakes_{name}.json", res)
     print(f"{name} ({gel_kind}) on {len(fk)} fakes: inside 50 % {res['inside_50']:.2f}, 90 % {res['inside_90']:.2f}, "
           f"99 % {res['inside_99']:.2f}", flush=True)
     print("  each number's spread over its range (0.29: not pinned): " + ", ".join(
