@@ -601,3 +601,24 @@ His ũ goes into gv2e (the five gels pooled) once.
 
 **Round 3, decided before it is drawn:** 1,000 tubes inside gv2e's cut and 500 over the whole box, shuffled, as
 round 2; level 2, the same options and hearings.
+
+## The pour into gv2e, outcome (08:45 UTC)
+
+1. **The box holds him better, below 90 % in at least 4 of the 5 gels: FAILED.** He ranks at 97 %, 62 %, 92 %,
+   99 % and 43 %.
+   - In two of the gels he is well inside what the box makes, in one just at its edge, and in two just beyond it.
+   - The gels agree on the fakes, but not on him: each learned its own summary, and they read the thin edge where he
+     sits differently.
+   - So the box may hold him only barely. The plan says that if he lies outside all of the box's sounds, the box is
+     missing something, and that is found first. He is not outside all of them, so the rounds go on: round 3 fills his
+     part of the box again, and the check is repeated after it. If he is still at the edge then, I stop and bring it
+     to Da Boss before any answer.
+2. **Sharper on him, no wider than gv1 on at least 6 of the 10: FAILED.** 3 of 10.
+   - Narrower: ln_stiff (0.15 against 0.17), mv_pbend (0.15 against 0.17), w2.
+   - Much wider: w1 (0.24 against 0.11). The five gels disagree on it, which gv1 alone could not show.
+   - This is the honesty working: gv1 claimed more than it knew.
+3. **A tighter cut, under 2 % of the box:** to be read off round 3's draws (below).
+4. **The breath still hidden on him: HELD.** All five of its numbers spread over 0.27-0.29 of their range.
+
+The conformal cut: eps 0.00225 (gv1: 0.00025). The pooled gel is more honest, so the fakes need less slack.
+Record: `analysis/onemouth/mold_gelv_his_gv2e.json`, `analysis/onemouth/mold_gelv_conformal_gv2e.json`.
