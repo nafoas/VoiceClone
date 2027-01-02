@@ -622,3 +622,13 @@ round 2; level 2, the same options and hearings.
 
 The conformal cut: eps 0.00225 (gv1: 0.00025). The pooled gel is more honest, so the fakes need less slack.
 Record: `analysis/onemouth/mold_gelv_his_gv2e.json`, `analysis/onemouth/mold_gelv_conformal_gv2e.json`.
+3. **A tighter cut, under 2 % of the box: FAILED.** gv2e's cut keeps 4.6 % of the box (gv1's: 3.0 %). The honest gel
+   draws his region wider than the overconfident one did: it admits what it does not know.
+
+## Round 3 (`p2r3`, started 09:00 UTC)
+
+- 1,500 tubes × 8 settings: 1,000 tubes drawn inside gv2e's cut for his ũ, 500 over the whole box, shuffled
+  (`prepare2` seed 6; whole box seed 24; shuffle seed 25). Level 2, the same options, views and two hearings.
+- About four hours.
+- Then: the gels retrained on rounds 1-3 (the five pooled), their fakes, and the box-holds-him check again. If he
+  still sits at the box's edge, I stop and bring it to Da Boss before any answer.

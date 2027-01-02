@@ -1,0 +1,14 @@
+{
+ "gel": "gv2e",
+ "cwave": null,
+ "fold": "library",
+ "tag": "p2r3in",
+ "eps": 0.0022499999999999742,
+ "threshold": -31.562391573399076,
+ "n_tubes": 1000,
+ "G": 8,
+ "tried": 325632,
+ "region_share_of_box": 0.04638671875,
+ "seconds": 92.20642471313477,
+ "seed": 6
+}
