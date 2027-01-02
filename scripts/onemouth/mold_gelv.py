@@ -115,8 +115,9 @@ import torch.nn as nn  # noqa: E402
 class ViewsNet(nn.Module):
     """The gel's eyes' network: one part per view, joined (at module level, so a saved gel loads)."""
 
-    def __init__(self, emb=64):
+    def __init__(self, emb=64, drop=0.0):
         super().__init__()
+        self.drop = float(drop)                         # 02 Jan: dropout on the summaries (0: as before)
         import mold_views as MV
         lay, shp = MV.layout()
         nb, k, n = shp
@@ -142,11 +143,15 @@ class ViewsNet(nn.Module):
         c = x[:, L["cycles"][0]:L["cycles"][1]].reshape(-1, *self.shp)
         s = x[:, L["spec"][0]:L["spec"][1]].unsqueeze(1)
         r = torch.cat([x[:, L[kk][0]:L[kk][1]] for kk in ("seq", "levels", "move")], 1)
-        return self.join(torch.cat([self.cyc(c), self.spec(s), self.rest(r)], 1))
+        h = torch.cat([self.cyc(c), self.spec(s), self.rest(r)], 1)
+        d = getattr(self, "drop", 0.0)
+        if d > 0:
+            h = nn.functional.dropout(h, p=d, training=self.training)
+        return self.join(h)
 
 
-def views_net(emb=64):
-    return ViewsNet(int(emb))
+def views_net(emb=64, drop=0.0):
+    return ViewsNet(int(emb), float(drop))
 
 
 def gel_input(g, V, X):
@@ -159,7 +164,7 @@ def gel_input(g, V, X):
 
 
 def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden=64, transforms=5, emb=64, lr=5e-4,
-          patience=25, batch=128, seed=0, wd=1e-4, pca=8, train_frac=1.0):
+          patience=25, batch=128, seed=0, wd=1e-4, pca=8, train_frac=1.0, drop=0.0):
     """kind "views": the new eyes. kind "old": the first pilot's kind of gel (g3's: 8 principal components of the
     reader, a 2-layer embedding of 48), on exactly the same sounds, for the proof's comparison."""
     torch = TR._torch(int(threads))
@@ -176,7 +181,7 @@ def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden
     if kind == "views":
         g["vmu"], g["vsd"] = scaler(V, tr)
         g["feats"] = "views"
-        embn = views_net(int(emb))
+        embn = views_net(int(emb), float(drop))
     else:
         mu, sd = X[tr].mean(0), X[tr].std(0); sd[sd < 1e-9] = 1.0
         g.update(feats="raw", mu=mu, sd=sd)
@@ -230,7 +235,8 @@ def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden
     GELS.mkdir(parents=True, exist_ok=True)
     g.update(post=post, tags=tags, cols=cl, lo=lo, hi=hi)
     torch.save(g, GELS / f"{name}.pt")
-    info = dict(name=name, kind=str(kind), train_frac=float(train_frac), tags=tags, cols=[B.NAMES[i] for i in cl], n_train=int(tr.sum()), n_val=int(va.sum()),
+    info = dict(name=name, kind=str(kind), train_frac=float(train_frac), seed=int(seed), drop=float(drop),
+                wd=float(wd), tags=tags, cols=[B.NAMES[i] for i in cl], n_train=int(tr.sum()), n_val=int(va.sum()),
                 n_fake=int((P == 2).sum()), seconds=time.time() - t0, epochs=len(hist), best_val=best,
                 prior_nll=TR.prior_nll(lo, hi), history=hist)
     B._merge(f"mold_gelv_{name}.json", info)
@@ -344,6 +350,56 @@ def in_cut_mask(tag="p2r2", n_in=1000, seed=23):
     rng(23)): batch index -> True if inside."""
     perm = np.random.default_rng(seed).permutation(len(np.load(B.SCR / f"{tag}_draws.npy")))
     return perm < n_in
+
+
+def ens_fakes(names, out, n_samp=400, tags=None):
+    """The fake test for gels pooled (an ensemble): each mouth's likelihood the members' average; samples drawn from
+    the members in equal shares. Coverage by the true mouth's rank, as fakes()."""
+    from scipy.special import logsumexp
+    gs = [load(n) for n in names]
+    cl = gs[0]["cols"]
+    tags = str(tags or gs[0]["tags"])
+    T, V, P, X = dataset(tags, with_x=True)
+    ids = list(LAST_IDS)
+    fk = np.where(P == 2)[0]
+    Es = [embed(g, gel_input(g, V[fk], X[fk])) for g in gs]
+    K = len(gs)
+    rng_ = np.asarray(gs[0]["hi"]) - np.asarray(gs[0]["lo"])
+    ranks, spreads = [], []
+    for q, i in enumerate(fk):
+        es = [E[q:q + 1] for E in Es]
+        s = np.concatenate([fast_sample(g, e, int(n_samp) // K + 1).numpy() for g, e in zip(gs, es)])[:int(n_samp)]
+        def lp(th):
+            return logsumexp(np.stack([fast_logp(g, th, e) for g, e in zip(gs, es)]), 0) - np.log(K)
+        lp_s = lp(s); lp_t = float(lp(T[i, cl][None])[0])
+        ranks.append(float(np.mean(lp_s > lp_t))); spreads.append(s.std(0) / rng_)
+    ranks = np.array(ranks); spreads = np.array(spreads)
+    res = dict(names=list(names), n=len(fk), inside_50=float(np.mean(ranks < 0.5)),
+               inside_90=float(np.mean(ranks < 0.9)), inside_99=float(np.mean(ranks < 0.99)),
+               spread_of_range={B.NAMES[c]: float(np.median(spreads[:, j])) for j, c in enumerate(cl)},
+               fake_ids=[ids[i] for i in fk], ranks=ranks.tolist())
+    if "p2r2" in tags.split(","):
+        cut = in_cut_mask()
+        ic = np.array([t == "p2r2" and bool(cut[b]) for t, b in res["fake_ids"]])
+        res["in_cut"] = dict(n=int(ic.sum()), inside_90=float(np.mean(ranks[ic] < 0.9)),
+                             spread_of_range={B.NAMES[c]: float(np.median(spreads[ic, j])) for j, c in enumerate(cl)})
+    B._merge(out, res)
+    print(f"{'+'.join(names)} pooled on {len(fk)} fakes: inside 50 % {res['inside_50']:.2f}, 90 % {res['inside_90']:.2f}, "
+          f"99 % {res['inside_99']:.2f}", flush=True)
+    return res
+
+
+def ens_val_loss(names, tags):
+    """The pooled gels' held-out loss on the validation batches of `tags` (as val_loss)."""
+    from scipy.special import logsumexp
+    gs = [load(n) for n in names]
+    T, V, P, X = dataset(tags, with_x=True)
+    m = P == 1
+    Tm = T[m][:, gs[0]["cols"]]
+    Es = [embed(g, gel_input(g, V[m], X[m])) for g in gs]
+    lp = np.array([logsumexp([fast_logp(g, Tm[q:q + 1], E[q:q + 1])[0] for g, E in zip(gs, Es)]) - np.log(len(gs))
+                   for q in range(len(Tm))])
+    return float(-np.mean(lp)), int(m.sum())
 
 
 def his_views():
