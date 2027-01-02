@@ -411,7 +411,8 @@ def ens_val_loss(names, tags):
     return float(-np.mean(lp)), int(m.sum())
 
 
-ENSEMBLES = {"gv2e": ["gv2", "gv2s1", "gv2s2", "gv2s3", "gv2s4"]}
+ENSEMBLES = {"gv2e": ["gv2", "gv2s1", "gv2s2", "gv2s3", "gv2s4"],
+             "gv3e": ["gv3", "gv3s1", "gv3s2", "gv3s3", "gv3s4"]}
 
 
 class Pool:
