@@ -522,3 +522,9 @@ Round 2 then: 1,500 tubes × 8 settings inside the region, level 2, the same opt
    ln_stiff, mv_pbend.
 4. **The breath still hidden:** on all fakes, at least 4 of the breath's 5 numbers stay at 0.26 of their range or
    wider in gv2 (lg_turb, lg_fc, asp_db, lg_rec, lg_st).
+
+## Round 2 done (06:20 UTC)
+
+- 12,000 settings; the box sounded 9,396.
+- Of these, 5,731 (61 %) have cycles the ruler reads, against 39 % in round 1: his kind of sound is common near him.
+- gv2 is training on rounds 1 and 2 (started 06:24).
