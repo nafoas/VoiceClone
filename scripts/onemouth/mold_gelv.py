@@ -233,6 +233,40 @@ def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden
     print(json.dumps({k: v for k, v in info.items() if k != "history"}, indent=1), flush=True)
 
 
+def embed(g, Z):
+    """The gel's learned summary of sounds Z (its input, scaled): computed once, not once per sample (02 Jan: the
+    posterior's own calls run the eyes' network again for every sample)."""
+    net = g["post"].posterior_estimator.net
+    with torch.no_grad():
+        Z = torch.as_tensor(np.asarray(Z, np.float32))
+        return torch.cat([net._embedding_net(Z[i:i + 1024]) for i in range(0, len(Z), 1024)])
+
+
+def fast_sample(g, e, n):
+    """n samples of the mouth given one sound's summary e (1, E): the flow's own inverse, as nflows samples."""
+    net = g["post"].posterior_estimator.net
+    with torch.no_grad():
+        noise = net._distribution.sample(int(n), context=e).reshape(int(n), -1)
+        s, _ = net._transform.inverse(noise, context=e.repeat(int(n), 1))
+    return s
+
+
+def fast_logp(g, theta, e):
+    """log density of mouths theta (n, D) given one sound's summary e (1, E); -inf outside the box."""
+    net = g["post"].posterior_estimator.net
+    th = torch.as_tensor(np.asarray(theta, np.float32))
+    with torch.no_grad():
+        out = []
+        for i in range(0, len(th), 8192):
+            t = th[i:i + 8192]
+            noise, lad = net._transform(t, context=e.repeat(len(t), 1))
+            out.append(net._distribution.log_prob(noise, context=e.repeat(len(t), 1)) + lad)
+        lp = torch.cat(out).numpy()
+    lo, hi = np.asarray(g["lo"]), np.asarray(g["hi"])
+    inside = np.all((np.asarray(theta) >= lo) & (np.asarray(theta) <= hi), 1)
+    return np.where(inside, lp, -np.inf)
+
+
 def load(name):
     torch = TR._torch()
     return torch.load(GELS / f"{name}.pt", weights_only=False)
@@ -251,14 +285,14 @@ def fakes(name, n_samp=400):
     fk = np.where(P == 2)[0]
     ranks, spreads = [], []
     rng_ = np.asarray(g["hi"]) - np.asarray(g["lo"])
-    for i in fk:
-        xo = torch.tensor(Z[i], dtype=torch.float32)
-        s = g["post"].sample((int(n_samp),), x=xo, show_progress_bars=False)
-        lp_s = g["post"].log_prob(s, x=xo, norm_posterior=False).numpy()
-        lp_t = float(g["post"].log_prob(torch.tensor(T[i, cl][None], dtype=torch.float32), x=xo,
-                                        norm_posterior=False).numpy()[0])
+    E = embed(g, Z[fk])
+    for q, i in enumerate(fk):
+        e = E[q:q + 1]
+        s = fast_sample(g, e, int(n_samp)).numpy()
+        lp_s = fast_logp(g, s, e)
+        lp_t = float(fast_logp(g, T[i, cl][None], e)[0])
         ranks.append(float(np.mean(lp_s > lp_t)))
-        spreads.append(s.numpy().std(0) / rng_)
+        spreads.append(s.std(0) / rng_)
     ranks = np.array(ranks); spreads = np.array(spreads)
     import mold_views as MV
     lay, _ = MV.layout()
@@ -290,9 +324,9 @@ def his(name, n=20000):
     torch = TR._torch()
     g = load(name)
     z = gel_input(g, his_views(), TR.his_x(dict(feats="raw")))[0]
-    xo = torch.tensor(z, dtype=torch.float32)
-    s = g["post"].sample((int(n),), x=xo, show_progress_bars=False).numpy()
-    lp = g["post"].log_prob(torch.tensor(s, dtype=torch.float32), x=xo, norm_posterior=False).numpy()
+    eh_ = embed(g, z[None])
+    s = fast_sample(g, eh_, int(n)).numpy()
+    lp = fast_logp(g, s, eh_)
     np.savez(GELS / f"{name}_his.npz", s=s, lp=lp, cols=np.array(g["cols"]))
     rng_ = np.asarray(g["hi"]) - np.asarray(g["lo"])
     res = {B.NAMES[c]: dict(mid=float(np.median(s[:, i])), q05=float(np.quantile(s[:, i], 0.05)),
@@ -302,12 +336,8 @@ def his(name, n=20000):
     T, V, P, X = dataset(g["tags"], with_x=True)
     Zb = gel_input(g, V, X)
     del V, X
-    emb = g["post"].posterior_estimator.embedding_net if hasattr(g["post"].posterior_estimator, "embedding_net") \
-        else g["post"].posterior_estimator._embedding_net
-    with torch.no_grad():
-        E = np.concatenate([emb(torch.tensor(Zb[i:i + 2048], dtype=torch.float32)).numpy()
-                            for i in range(0, len(Zb), 2048)])
-        eh = emb(torch.tensor(z[None], dtype=torch.float32)).numpy()[0]
+    E = embed(g, Zb).numpy()
+    eh = eh_.numpy()[0]
     mu, sd = E.mean(0), E.std(0) + 1e-9
     En, eh_n = (E - mu) / sd, (eh - mu) / sd
     d_his = np.sqrt(np.mean((En - eh_n) ** 2, 1))
@@ -329,16 +359,11 @@ def region(name, eps=1e-4):
     g = load(name)
     d = np.load(GELS / f"{name}_his.npz")
     thr = float(np.quantile(d["lp"], float(eps)))
-    xo = torch.tensor(gel_input(g, his_views(), TR.his_x(dict(feats="raw")))[0], dtype=torch.float32)
+    e = embed(g, gel_input(g, his_views(), TR.his_x(dict(feats="raw"))))
     cl = g["cols"]
 
     def accept(theta):
-        th = torch.tensor(np.asarray(theta)[:, cl], dtype=torch.float32)
-        out = np.zeros(len(th), bool)
-        with torch.no_grad():
-            for i in range(0, len(th), 8192):
-                out[i:i + 8192] = g["post"].log_prob(th[i:i + 8192], x=xo, norm_posterior=False).numpy() >= thr
-        return out
+        return fast_logp(g, np.asarray(theta)[:, cl], e) >= thr
     return accept, thr
 
 
@@ -351,14 +376,13 @@ def conformal(name, keep=0.99, n_samp=4000):
     m = P == 2
     T, Z = T[m][:, g["cols"]], gel_input(g, V[m], X[m])
     lev = []
-    with torch.no_grad():
-        for th, z in zip(T, Z):
-            xo = torch.tensor(z, dtype=torch.float32)
-            sm = g["post"].sample((int(n_samp),), x=xo, show_progress_bars=False)
-            lp = g["post"].log_prob(sm, x=xo, norm_posterior=False).numpy()
-            lt = float(g["post"].log_prob(torch.tensor(th[None], dtype=torch.float32), x=xo,
-                                          norm_posterior=False).numpy()[0])
-            lev.append(float(np.mean(lp > lt)))
+    E = embed(g, Z)
+    for q, th in enumerate(T):
+        e = E[q:q + 1]
+        sm = fast_sample(g, e, int(n_samp)).numpy()
+        lp = fast_logp(g, sm, e)
+        lt = float(fast_logp(g, th[None], e)[0])
+        lev.append(float(np.mean(lp > lt)))
     lev = np.sort(np.array(lev))
     k = int(np.ceil(float(keep) * (len(lev) + 1))) - 1
     L = 1.0 if k >= len(lev) else float(lev[k])

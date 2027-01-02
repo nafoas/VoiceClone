@@ -1,0 +1,41 @@
+[
+ {
+  "fake": "b00007.npz #0",
+  "d7_fold": {
+   "spectrum_db": 11.197773883196557,
+   "pitch_ratio": 0.9259441414253642,
+   "texture_bars": 53.3593330132355
+  },
+  "own_fold": {
+   "texture_bars": 18.986568513935044,
+   "spectrum_db": 8.093326601699626,
+   "pitch_ratio": 0.7749723454741431
+  }
+ },
+ {
+  "fake": "b00014.npz #5",
+  "d7_fold": {
+   "spectrum_db": 11.170495111047016,
+   "pitch_ratio": 0.7266408967611392,
+   "texture_bars": NaN
+  },
+  "own_fold": {
+   "texture_bars": NaN,
+   "spectrum_db": 11.188366524492865,
+   "pitch_ratio": 0.7636245205678782
+  }
+ },
+ {
+  "fake": "b00021.npz #0",
+  "d7_fold": {
+   "spectrum_db": 9.184608303991311,
+   "pitch_ratio": 0.9971148163477271,
+   "texture_bars": 6.148742502259272
+  },
+  "own_fold": {
+   "texture_bars": 15.043242642162442,
+   "spectrum_db": 9.00753062213649,
+   "pitch_ratio": 1.1106445102383657
+  }
+ }
+]

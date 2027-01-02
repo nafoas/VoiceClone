@@ -451,3 +451,28 @@ a point that is not near. One more cause is possible: the answers carry D7's fol
 
 **Prediction:** the fold shape is not the main cause. With the fake's own fold shape, gv1's spectrum gap falls by
 less than half for at least 2 of the 3.
+
+**The fold-shape A/B, outcome: HELD** (the fold shape is not the main cause).
+- With each fake's own fold shape, gv1's spectrum gap went 11.2 → 8.1, 11.2 → 11.2 and 9.2 → 9.0 dB. It fell by
+  less than half on all three.
+- The gap is in the numbers the gel holds but has not pinned. Record: `analysis/onemouth/mold2_fakebun_foldab.json`.
+
+**A faster gel (02:35 UTC):** the gel's own calls ran the eyes' network again for every sample. The gel now reads the
+sound once and draws its samples from that: about 30 times faster.
+- Checked against the old way: the same likelihoods (to 0.00003); the same samples, 20,000 each on two fakes (means
+  within 2.5 sampling errors, spreads within 2 %).
+- go1's fake test, redone this way, gave exactly the same coverage and spreads, in 56 s instead of an hour.
+
+## Seal: his ũ poured into gv1, and round 2's region (02:20 UTC, before the pour)
+
+His ũ goes into gv1 once. That gives the region for round 2: the mouths gv1 allows for his ũ, cut so that 99 % of
+the fakes' true mouths would have been kept (the conformal cut, calibrated on the 764 fakes, as gv1 is
+overconfident).
+
+**Predictions:**
+1. **The box holds him** in the gel's own reading: his distance to the nearest box sound, in gv1's learned summary,
+   is at most the box sounds' own 95th percentile (each box sound's distance to its nearest other).
+2. **The cut keeps 5-60 % of the box,** enough to concentrate round 2 near him, not so little that it bets on an
+   overconfident gel.
+
+Round 2 then: 1,500 tubes × 8 settings inside the region, level 2, the same options and hearings as round 1.
