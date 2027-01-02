@@ -2154,3 +2154,25 @@ bars and his tonal measures, both hearings averaged.
 Made by `scripts/onemouth/mold2_nearest.py`.
 
 **Da Boss's verdict: not yet heard.**
+
+## mold2_fakebun_answers.wav (2027-01-02, 02:20 UTC, the proof heard)
+
+Da Boss: *"I meant, the closest one to the fake bun."* For each of the three fake buns in `mold2_fake_buns.wav`:
+- the fake;
+- the new gel's answer (gv1, the new eyes);
+- the old kind's answer (go1).
+
+About the pieces:
+- An answer is the gel's most likely mouth given the fake's sound, rendered the same way as the fake (level 2, the
+  same seeds, through his chain).
+- The fold shape is not in the gels, so the answers carry D7's; the fakes have their own.
+- Each piece is set to the same loudness, with half a second between.
+
+**The sealed predictions (docs/MOLD_PILOT2.md, 01:07):**
+1. gv1 nearer its fake than go1 in texture for 2 of 3: failed. Nearer on fake 3 (6 against 16 bars), farther on
+   fake 1 (53 against 9), fake 2's texture unreadable.
+2. gv1's pitch within 5 % for 2 of 3: failed. Fake 3 within 0.3 %, fake 1 off by 7 %, fake 2 by 27 %.
+3. gv1's spectrum within 3 dB RMS for 2 of 3: failed. 9-11 dB off; go1's 9-16.
+4. For Da Boss's ear: is gv1 closer to its fake than go1?
+
+**Da Boss's verdict: not yet heard.**
