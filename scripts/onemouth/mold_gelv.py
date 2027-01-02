@@ -53,7 +53,7 @@ def fill_views(X):
     return V
 
 
-def dataset(tags, with_x=False, readable_only=False):
+def dataset(tags, with_x=False, readable_only=False, train_frac=1.0):
     """The rounds' sounds with views: theta, V (flat views), split (0 train, 1 validation, 2 fake) by batch (the
     same split as mold_train's), and with_x the old reader's numbers for the same hearings (for the comparison)."""
     T, V, P, X = [], [], [], []
@@ -65,6 +65,9 @@ def dataset(tags, with_x=False, readable_only=False):
             if "views" not in z.files or z["x"].shape[1] == 1:
                 continue
             sp = 2 if uu < TR.FAKE else (1 if uu < TR.FAKE + TR.VAL else 0)
+            if sp == 0 and float(train_frac) < 1.0 and \
+                    np.random.default_rng(zlib.crc32(fn.name.encode()) + 7).random() >= float(train_frac):
+                continue                             # (the seal's half-sounds check: a fixed share of training batches)
             hs = [(z["views"], z["x"])]
             if sp == 0 and "viewsk" in z.files:      # the extra hearings: training only
                 hs += [(z["viewsk"][:, k], z["xk"][:, k]) for k in range(z["viewsk"].shape[1])]
@@ -152,7 +155,7 @@ def gel_input(g, V, X):
 
 
 def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden=64, transforms=5, emb=64, lr=5e-4,
-          patience=25, batch=128, seed=0, wd=1e-4, pca=8):
+          patience=25, batch=128, seed=0, wd=1e-4, pca=8, train_frac=1.0):
     """kind "views": the new eyes. kind "old": the first pilot's kind of gel (g3's: 8 principal components of the
     reader, a 2-layer embedding of 48), on exactly the same sounds, for the proof's comparison."""
     torch = TR._torch(int(threads))
@@ -162,10 +165,10 @@ def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden
     from sbi.neural_nets.embedding_nets import FCEmbedding
     from sbi.utils import BoxUniform
     cl = TR.columns(cols)
-    T, V, P, X = dataset(tags, with_x=True)
+    T, V, P, X = dataset(tags, with_x=True, train_frac=float(train_frac))
     T = T[:, cl]
     tr = P == 0
-    g = dict(kind=str(kind))
+    g = dict(kind=str(kind), train_frac=float(train_frac))
     if kind == "views":
         g["vmu"], g["vsd"] = scaler(V, tr)
         g["feats"] = "views"
@@ -223,7 +226,7 @@ def train(name, tags, cols="nofold", kind="views", epochs=300, threads=4, hidden
     GELS.mkdir(parents=True, exist_ok=True)
     g.update(post=post, tags=tags, cols=cl, lo=lo, hi=hi)
     torch.save(g, GELS / f"{name}.pt")
-    info = dict(name=name, kind=str(kind), tags=tags, cols=[B.NAMES[i] for i in cl], n_train=int(tr.sum()), n_val=int(va.sum()),
+    info = dict(name=name, kind=str(kind), train_frac=float(train_frac), tags=tags, cols=[B.NAMES[i] for i in cl], n_train=int(tr.sum()), n_val=int(va.sum()),
                 n_fake=int((P == 2).sum()), seconds=time.time() - t0, epochs=len(hist), best_val=best,
                 prior_nll=TR.prior_nll(lo, hi), history=hist)
     B._merge(f"mold_gelv_{name}.json", info)
