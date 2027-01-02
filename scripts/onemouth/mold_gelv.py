@@ -319,10 +319,9 @@ def fakes(name, n_samp=400, tags=None, out=None):
                              spread_of_range={B.NAMES[c]: float(np.median(spreads[rd, j])) for j, c in enumerate(cl)}),
                ranks=ranks.tolist(), readable_mask=rd.tolist(), fake_index=fk.tolist(),
                fake_ids=[ids[i] for i in fk], tags=tags)
-    if "p2r2" in tags.split(","):                           # round 2's fakes drawn inside gv1's cut
-        cut = in_cut_mask()
-        ic = np.array([t == "p2r2" and bool(cut[b]) for t, b in res["fake_ids"]])
-        res["in_cut"] = dict(n=int(ic.sum()), inside_90=float(np.mean(ranks[ic] < 0.9)) if ic.any() else None,
+    ic, cr = _in_cut(res["fake_ids"], tags)                 # the fakes drawn inside a cut (near him)
+    if cr:
+        res["in_cut"] = dict(rounds=cr, n=int(ic.sum()), inside_90=float(np.mean(ranks[ic] < 0.9)) if ic.any() else None,
                              spread_of_range={B.NAMES[c]: float(np.median(spreads[ic, j])) for j, c in enumerate(cl)}
                              if ic.any() else None)
     B._merge(out or f"mold_gelv_fakes_{name}.json", res)
@@ -345,11 +344,22 @@ def val_loss(name, tags):
     return float(-np.mean(lp)), int(m.sum())
 
 
-def in_cut_mask(tag="p2r2", n_in=1000, seed=23):
-    """Round 2's batches drawn inside gv1's cut (the draws were 1,000 inside then 500 over the box, shuffled with
-    rng(23)): batch index -> True if inside."""
+CUT_ROUNDS = {"p2r2": (1000, 23), "p2r3": (1000, 25)}   # round: (tubes drawn inside the cut, shuffle seed)
+
+
+def in_cut_mask(tag="p2r2", n_in=None, seed=None):
+    """A narrowing round's batches drawn inside the previous gel's cut (the draws were n_in inside then the rest over
+    the box, shuffled with rng(seed)): batch index -> True if inside."""
+    n0, s0 = CUT_ROUNDS[tag]
+    n_in, seed = (n0 if n_in is None else n_in), (s0 if seed is None else seed)
     perm = np.random.default_rng(seed).permutation(len(np.load(B.SCR / f"{tag}_draws.npy")))
     return perm < n_in
+
+
+def _in_cut(fake_ids, tags):
+    """Per fake: True if it came from a narrowing round's in-cut batches."""
+    cuts = {t: in_cut_mask(t) for t in tags.split(",") if t in CUT_ROUNDS}
+    return np.array([t in cuts and bool(cuts[t][b]) for t, b in fake_ids]), sorted(cuts)
 
 
 def ens_fakes(names, out, n_samp=400, tags=None):
@@ -378,10 +388,9 @@ def ens_fakes(names, out, n_samp=400, tags=None):
                inside_90=float(np.mean(ranks < 0.9)), inside_99=float(np.mean(ranks < 0.99)),
                spread_of_range={B.NAMES[c]: float(np.median(spreads[:, j])) for j, c in enumerate(cl)},
                fake_ids=[ids[i] for i in fk], ranks=ranks.tolist())
-    if "p2r2" in tags.split(","):
-        cut = in_cut_mask()
-        ic = np.array([t == "p2r2" and bool(cut[b]) for t, b in res["fake_ids"]])
-        res["in_cut"] = dict(n=int(ic.sum()), inside_90=float(np.mean(ranks[ic] < 0.9)),
+    ic, cr = _in_cut(res["fake_ids"], tags)
+    if cr:
+        res["in_cut"] = dict(rounds=cr, n=int(ic.sum()), inside_90=float(np.mean(ranks[ic] < 0.9)),
                              spread_of_range={B.NAMES[c]: float(np.median(spreads[ic, j])) for j, c in enumerate(cl)})
     B._merge(out, res)
     print(f"{'+'.join(names)} pooled on {len(fk)} fakes: inside 50 % {res['inside_50']:.2f}, 90 % {res['inside_90']:.2f}, "
