@@ -431,3 +431,23 @@ fakes) and the push's bend (mv_pbend: 0.19 against 0.28), read from the cycles. 
   background.
 - The next rounds narrow onto the part of the box near him (the conformal cut). There each sound teaches the gel
   more, and his kind of sound (clear cycles) is common.
+
+## The fake buns' answers, outcome (02:20 UTC)
+
+Listening file: `reference/archive/mold2_fakebun_answers.wav`. Predictions 1-3 of the 01:07 seal FAILED:
+- **Texture:** gv1 nearer on fake 3 (6 against 16 bars), farther on fake 1 (53 against 9); fake 2's texture
+  unreadable.
+- **Pitch:** gv1 within 0.3 % on fake 3, off by 7 % on fake 1 and 27 % on fake 2.
+- **Spectrum:** gv1 9-11 dB RMS off (go1 9-16).
+
+Prediction 4 is Da Boss's ear.
+
+So the gel's single most likely mouth is far from the truth. An overconfident gel that has learned a little picks
+a point that is not near. One more cause is possible: the answers carry D7's fold shape, not the fake's.
+
+## Seal: is the fold shape the gap? (02:14 UTC, before the A/B)
+
+**A/B:** gv1's three answers rendered again with each fake's own fold shape, everything else unchanged.
+
+**Prediction:** the fold shape is not the main cause. With the fake's own fold shape, gv1's spectrum gap falls by
+less than half for at least 2 of the 3.
