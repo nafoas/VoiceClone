@@ -2155,7 +2155,7 @@ Made by `scripts/onemouth/mold2_nearest.py`.
 
 **Da Boss's verdict: not yet heard.**
 
-## mold2_fakebun_answers.wav (2027-01-02, 02:20 UTC, the proof heard)
+## mold2_fakebun_answers.wav (2027-01-02, 02:13 UTC, the proof heard)
 
 Da Boss: *"I meant, the closest one to the fake bun."* For each of the three fake buns in `mold2_fake_buns.wav`:
 - the fake;

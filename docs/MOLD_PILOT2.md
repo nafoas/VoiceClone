@@ -404,7 +404,7 @@ the fake, then gv1's answer (the new eyes), then go1's (the old kind).
 
 Predictions 2-4 wait for gv1's fakes.
 
-## The proof, judged (02:15 UTC)
+## The proof, judged (02:10 UTC)
 
 1. **gv1 learns at least 2 nats more: FAILED** (1.24 more; above).
 2. **gv1 honest, 80-97 % of the fakes inside its 90 % region: FAILED.** 60 % were inside, worse than go1's 69 %.
@@ -432,7 +432,7 @@ fakes) and the push's bend (mv_pbend: 0.19 against 0.28), read from the cycles. 
 - The next rounds narrow onto the part of the box near him (the conformal cut). There each sound teaches the gel
   more, and his kind of sound (clear cycles) is common.
 
-## The fake buns' answers, outcome (02:20 UTC)
+## The fake buns' answers, outcome (02:14 UTC)
 
 Listening file: `reference/archive/mold2_fakebun_answers.wav`. Predictions 1-3 of the 01:07 seal FAILED:
 - **Texture:** gv1 nearer on fake 3 (6 against 16 bars), farther on fake 1 (53 against 9); fake 2's texture
@@ -457,7 +457,7 @@ less than half for at least 2 of the 3.
   less than half on all three.
 - The gap is in the numbers the gel holds but has not pinned. Record: `analysis/onemouth/mold2_fakebun_foldab.json`.
 
-**A faster gel (02:35 UTC):** the gel's own calls ran the eyes' network again for every sample. The gel now reads the
+**A faster gel (02:19 UTC):** the gel's own calls ran the eyes' network again for every sample. The gel now reads the
 sound once and draws its samples from that: about 30 times faster.
 - Checked against the old way: the same likelihoods (to 0.00003); the same samples, 20,000 each on two fakes (means
   within 2.5 sampling errors, spreads within 2 %).
@@ -476,3 +476,26 @@ overconfident).
    overconfident gel.
 
 Round 2 then: 1,500 tubes × 8 settings inside the region, level 2, the same options and hearings as round 1.
+
+## The pour into gv1, outcome (02:24 UTC)
+
+1. **The box holds him: FAILED as sealed, but the test was unfair to him.**
+   - As sealed: his nearest box sound in gv1's summary is 0.61 away, above the box sounds' own 95th percentile
+     (0.42).
+   - The flaw: the box sounds' "nearest other" was often their own second hearing (the training sounds are in twice).
+   - With one hearing per sound (9,505 sounds), he is 0.62 from his nearest, against their own 95th percentile of
+     0.62 (he ranks at 94.5 %). So he sits at the edge of what the box makes, in a thin part of it: inside, but
+     barely.
+   - The sealed verdict stands; the fair version is recorded beside it.
+2. **The cut keeps 5-60 % of the box: FAILED.**
+   - The conformal cut (it keeps 99 % of the 764 fakes' true mouths; eps 0.00025) keeps 3.0 % of the box for his ũ.
+   - This is about what 3.8 nats of learning allows (e^−3.8 ≈ 2 %).
+
+**What round 2 does about both:**
+- Since he sits at the box's thin edge, a cut calibrated on the fakes may not hold for him as well as it holds for
+  them. So round 2 is not bet on the cut alone.
+- **1,000 of its 1,500 tubes are drawn inside the cut, and 500 over the whole box,** as round 1 was.
+- That fills his part of the box about 20 times more densely than round 1, and keeps teaching the gel the rest,
+  where the cut may be wrong.
+- Decided before round 2 is drawn. Record: `analysis/onemouth/mold_gelv_his_gv1.json`,
+  `analysis/onemouth/mold_gelv_conformal_gv1.json`, `analysis/onemouth/mold_gelv_region_gv1.json`.
