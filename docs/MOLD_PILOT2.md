@@ -505,3 +505,20 @@ Round 2 then: 1,500 tubes × 8 settings inside the region, level 2, the same opt
 - 1,500 tubes × 8 settings (1,000 tubes drawn inside gv1's cut for his ũ, 500 over the whole box, shuffled), level 2.
 - The same options, views and two hearings as round 1. About 3½ hours.
 - Then: gv2 trained on rounds 1 and 2, its fakes (both rounds' held-back batches), and the next cut.
+
+## Seal: gv2, the new eyes on rounds 1 and 2 (04:45 UTC, before round 2 is done and before gv2 is trained)
+
+- **gv2:** the same design as gv1, trained on rounds 1 and 2.
+- **The fakes:** both rounds' held-back batches.
+- **"Round 2's in-cut fakes":** the held-back batches of round 2 drawn inside gv1's cut (checked: the draws' record
+  tells them apart exactly).
+- **"Learned" and "loss"** are measured on round 1's validation sounds, so gv1 and gv2 are judged on the same
+  sounds (gv1 there: 25.41 nats).
+
+**Predictions:**
+1. **gv2 learns more:** its loss on round 1's validation sounds is at least 1 nat lower than gv1's (25.41).
+2. **gv2 is more honest:** 70-97 % of all the fakes' true mouths fall inside its 90 % region (gv1: 60 %).
+3. **Sharper near him:** on round 2's in-cut fakes, gv2 is narrower than gv1 on at least 6 of these 10: w0-w7,
+   ln_stiff, mv_pbend.
+4. **The breath still hidden:** on all fakes, at least 4 of the breath's 5 numbers stay at 0.26 of their range or
+   wider in gv2 (lg_turb, lg_fc, asp_db, lg_rec, lg_st).

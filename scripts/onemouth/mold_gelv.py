@@ -311,6 +311,25 @@ def fakes(name, n_samp=400):
     return res
 
 
+def val_loss(name, tags):
+    """A gel's held-out loss (mean −log density of the true mouth, nats) on the validation batches of `tags`: to
+    compare gels trained on different rounds on the same sounds."""
+    g = load(name)
+    T, V, P, X = dataset(tags, with_x=True)
+    m = P == 1
+    Tm, Z = T[m][:, g["cols"]], gel_input(g, V[m], X[m])
+    E = embed(g, Z)
+    lp = np.array([fast_logp(g, Tm[q:q + 1], E[q:q + 1])[0] for q in range(len(Tm))])
+    return float(-np.mean(lp)), int(m.sum())
+
+
+def in_cut_mask(tag="p2r2", n_in=1000, seed=23):
+    """Round 2's batches drawn inside gv1's cut (the draws were 1,000 inside then 500 over the box, shuffled with
+    rng(23)): batch index -> True if inside."""
+    perm = np.random.default_rng(seed).permutation(len(np.load(B.SCR / f"{tag}_draws.npy")))
+    return perm < n_in
+
+
 def his_views():
     import mold_texture as T
     import mold_views as MV
