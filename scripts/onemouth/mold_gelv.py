@@ -402,6 +402,99 @@ def ens_val_loss(names, tags):
     return float(-np.mean(lp)), int(m.sum())
 
 
+ENSEMBLES = {"gv2e": ["gv2", "gv2s1", "gv2s2", "gv2s3", "gv2s4"]}
+
+
+class Pool:
+    """Gels pooled (08:20: gv2e, the honest one): every mouth's likelihood the members' average, samples drawn from
+    the members in equal shares."""
+
+    def __init__(self, names):
+        self.names = list(names)
+        self.gs = [load(n) for n in self.names]
+        self.cols = self.gs[0]["cols"]
+        self.lo, self.hi = self.gs[0]["lo"], self.gs[0]["hi"]
+
+    def embed(self, V, X):
+        return [embed(g, gel_input(g, V, X)) for g in self.gs]
+
+    def sample(self, es, n):
+        K = len(self.gs)
+        s = np.concatenate([fast_sample(g, e, int(n) // K + 1).numpy() for g, e in zip(self.gs, es)])
+        return s[np.random.default_rng(0).permutation(len(s))][:int(n)]
+
+    def logp(self, theta, es):
+        from scipy.special import logsumexp
+        return logsumexp(np.stack([fast_logp(g, theta, e) for g, e in zip(self.gs, es)]), 0) - np.log(len(self.gs))
+
+
+def pool_his(name, n=40000):
+    """His ũ poured into the pooled gels, once: as his(), the samples and their likelihoods saved; and, per member,
+    can the box hold him (one hearing per sound: his distance to his nearest box sound in that member's summary,
+    ranked among the box sounds' own nearest distances)."""
+    import mold_train as TRm
+    P_ = Pool(ENSEMBLES[name])
+    Vh, Xh = his_views(), TRm.his_x(dict(feats="raw"))
+    es = P_.embed(Vh, Xh)
+    s = P_.sample(es, n)
+    lp = P_.logp(s, es)
+    np.savez(GELS / f"{name}_his.npz", s=s, lp=lp, cols=np.array(P_.cols))
+    rng_ = np.asarray(P_.hi) - np.asarray(P_.lo)
+    res = {B.NAMES[c]: dict(mid=float(np.median(s[:, i])), q05=float(np.quantile(s[:, i], 0.05)),
+                            q95=float(np.quantile(s[:, i], 0.95)), spread_of_range=float(s[:, i].std() / rng_[i]))
+           for i, c in enumerate(P_.cols)}
+    # one hearing per sound, every round the pool learned from
+    Vn, Xn = [], []
+    for tag in P_.gs[0]["tags"].split(","):
+        for fn in sorted((B.SCR / tag).glob("b*.npz")):
+            z = np.load(fn)
+            if "views" not in z.files or z["x"].shape[1] == 1:
+                continue
+            v = z["views"].astype(np.float32); x = z["x"]
+            rd = np.all(np.isfinite(v), 1); nr = ~rd & np.all(np.isfinite(x), 1) & z["ok"]
+            if nr.any():
+                v[nr] = fill_views(x[nr])
+            ok = z["ok"] & np.all(np.isfinite(v), 1) & np.all(np.isfinite(x), 1)
+            Vn.append(v[ok]); Xn.append(x[ok])
+    V1, X1 = np.concatenate(Vn), np.concatenate(Xn)
+    hold = []
+    for g, eh in zip(P_.gs, es):
+        E1 = embed(g, gel_input(g, V1, X1)).numpy(); e0 = eh.numpy()[0]
+        mu, sd = E1.mean(0), E1.std(0) + 1e-9
+        En, ehn = (E1 - mu) / sd, (e0 - mu) / sd
+        dh = float(np.sqrt(np.mean((En - ehn) ** 2, 1)).min())
+        pick = np.random.default_rng(1).choice(len(En), 400, replace=False)
+        nn_ = np.array([np.sort(np.sqrt(np.mean((En - En[i]) ** 2, 1)))[1] for i in pick])
+        hold.append(dict(his_nearest=dh, box_nn_p95=float(np.quantile(nn_, 0.95)), his_rank=float(np.mean(nn_ < dh))))
+    out = dict(gel=name, members=P_.names, numbers=res, box_holds_him=hold, n_sounds=int(len(V1)))
+    B._merge(f"mold_gelv_his_{name}.json", out)
+    print(json.dumps(dict(box_holds_him=hold), indent=1), flush=True)
+    return out
+
+
+def pool_conformal(name, keep=0.99, n_samp=4000):
+    """As conformal(), for the pooled gels."""
+    P_ = Pool(ENSEMBLES[name])
+    T, V, P, X = dataset(P_.gs[0]["tags"], with_x=True)
+    m = P == 2
+    T, V, X = T[m][:, P_.cols], V[m], X[m]
+    Es = P_.embed(V, X)
+    lev = []
+    for q in range(len(T)):
+        es = [E[q:q + 1] for E in Es]
+        sm = P_.sample(es, n_samp)
+        lev.append(float(np.mean(P_.logp(sm, es) > P_.logp(T[q:q + 1], es)[0])))
+    lev = np.sort(np.array(lev))
+    k = int(np.ceil(float(keep) * (len(lev) + 1))) - 1
+    L = 1.0 if k >= len(lev) else float(lev[k])
+    eps = max(1.0 - L, 0.0)
+    out = dict(gel=name, keep=float(keep), n=int(len(lev)), level=L, eps=eps,
+               lev_quantiles={str(q): float(np.quantile(lev, q)) for q in (0.5, 0.9, 0.95, 0.99)})
+    B._merge(f"mold_gelv_conformal_{name}.json", out)
+    print(json.dumps(out), flush=True)
+    return eps
+
+
 def his_views():
     import mold_texture as T
     import mold_views as MV
@@ -447,9 +540,16 @@ def region(name, eps=1e-4):
     """As mold_train.region, for a views gel: every mouth (in the gel's numbers) at least as likely, given his ũ,
     as the least likely eps of the gel's samples for him (from his(name)). Returns accept(theta_full), threshold."""
     torch = TR._torch()
-    g = load(name)
     d = np.load(GELS / f"{name}_his.npz")
     thr = float(np.quantile(d["lp"], float(eps)))
+    if name in ENSEMBLES:                              # the pooled gels
+        P_ = Pool(ENSEMBLES[name])
+        es = P_.embed(his_views(), TR.his_x(dict(feats="raw")))
+
+        def accept(theta):
+            return P_.logp(np.asarray(theta)[:, P_.cols], es) >= thr
+        return accept, thr
+    g = load(name)
     e = embed(g, gel_input(g, his_views(), TR.his_x(dict(feats="raw"))))
     cl = g["cols"]
 

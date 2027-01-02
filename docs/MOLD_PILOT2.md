@@ -560,3 +560,20 @@ Two standard remedies, each trained on rounds 1 and 2 with the same split and ju
 3. gv2r holds at least 70 % inside its 90 % region.
 4. The better of the two by honesty is used from here on (for the cut and the pour). If neither reaches 75 %, the
    cuts stay calibrated on the fakes (conformal), and his answer is reported with the fakes' coverage beside it.
+
+## Making the gel honest, judged (08:20 UTC)
+
+|  | fakes inside its 90 % region | inside 50 % | inside 99 % | round 2's in-cut fakes, 90 % | loss on round 1's validation |
+|---|---|---|---|---|---|
+| gv2 (one gel) | 60 % | 15 % | 88 % | 68 % | 24.55 |
+| gv2r (dropout, weight decay) | 73 % | 21 % | 94 % | 77 % | 24.62 |
+| gv2e (five gels pooled) | **83 %** | 33 % | 97 % | **86 %** | **23.83** |
+
+1. gv2e holds 75-95 % inside its 90 % region: **HELD** (83 %).
+2. gv2e's loss lower than gv2's: **HELD** (23.83 against 24.55; it also learns more).
+3. gv2r holds at least 70 %: **HELD** (73 %).
+4. **gv2e is used from here on.**
+   - It is still a little too sure: 83 % where 90 % would be honest, 33 % where 50 %.
+   - So its cuts stay calibrated on the fakes (the conformal cut), and his answer will be reported with the fakes'
+     coverage beside it.
+   - Its spreads are about gv2's (a few percent wider, as an honest gel's should be).
