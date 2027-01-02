@@ -403,3 +403,31 @@ the fake, then gv1's answer (the new eyes), then go1's (the old kind).
 - One training each; the gaps are larger than the runs' usual spread, but not checked with repeats.
 
 Predictions 2-4 wait for gv1's fakes.
+
+## The proof, judged (02:15 UTC)
+
+1. **gv1 learns at least 2 nats more: FAILED** (1.24 more; above).
+2. **gv1 honest, 80-97 % of the fakes inside its 90 % region: FAILED.** 60 % were inside, worse than go1's 69 %.
+   Both gels are overconfident, gv1 more so. This is the sign of too few sounds for the gel's size: its answers
+   are too narrow. Its regions cannot be trusted as they stand; any cut made with them has to be calibrated on the
+   fakes (the conformal cut), as in the first pilot.
+3. **The texture seen, gv1 narrower on at least 6 of the 10 source and breath numbers: HELD on the letter (7 of 10;
+   9 of 10 on the readable fakes), but hollow.**
+   - Only the push's rise and fall (mv_push) is pinned at all: 0.23 of its range against go1's 0.26.
+   - The other nine sit at 0.27-0.29 in both gels. 0.29 is a number the gel knows nothing about.
+   - And a narrower answer from an overconfident gel is not evidence by itself.
+   - The breath's five numbers are not learned by either gel. Through his chain, the box's breath mostly sits under
+     his background (the first diagnosis found the nearest mouths' breath 41-52 dB down), so a fake's sound carries
+     little of it.
+4. **The tube not lost, gv1 no wider on at least 6 of the 8 widths: HELD** (8 of 8). gv1 is narrower on every width
+   (w2 0.20 against 0.28).
+
+**Where the new eyes do help:** the pitch's tension (ln_stiff: 0.21 against 0.25 of the range on the readable
+fakes) and the push's bend (mv_pbend: 0.19 against 0.28), read from the cycles. And the tube's widths.
+
+**What this means:**
+- The fine detail is now reaching the gel, and it learns from it.
+- But one round is too few sounds for the gel to be honest, and the breath is mostly hidden under his recording's
+  background.
+- The next rounds narrow onto the part of the box near him (the conformal cut). There each sound teaches the gel
+  more, and his kind of sound (clear cycles) is common.
