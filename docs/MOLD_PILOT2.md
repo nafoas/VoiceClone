@@ -369,7 +369,7 @@ This comes right after the two gels are trained on round 1. Its predictions are 
 - **Made before any gel was trained on round 1; the 18:20 seal stands as written.** Its predictions are judged on all
   764 fakes. The 39 % with readable cycles (his kind) are reported beside them.
 
-## Seal: the fake buns' answers heard (01:07 UTC, before either gel has finished training)
+## Seal: the fake buns' answers heard (01:07 UTC, before either gel's results were looked at; go1 had finished training at 01:05, unseen)
 
 The listening file (`scripts/onemouth/mold2_fakebun_answer.py`) holds, for each of the three fake buns Da Boss heard:
 the fake, then gv1's answer (the new eyes), then go1's (the old kind).
