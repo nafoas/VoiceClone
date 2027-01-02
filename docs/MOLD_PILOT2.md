@@ -632,3 +632,18 @@ Record: `analysis/onemouth/mold_gelv_his_gv2e.json`, `analysis/onemouth/mold_gel
 - About four hours.
 - Then: the gels retrained on rounds 1-3 (the five pooled), their fakes, and the box-holds-him check again. If he
   still sits at the box's edge, I stop and bring it to Da Boss before any answer.
+
+## Seal: gv3e, five gels on rounds 1-3 (09:42 UTC, while round 3 runs, before any gel sees it)
+
+- **gv3e:** five gels trained the same way as gv2e's (seeds 0-4), on rounds 1-3, pooled.
+- **The fakes:** all three rounds' held-back batches.
+- **"In-cut fakes":** those drawn inside a cut, in rounds 2 and 3.
+
+**Predictions:**
+1. **Learns more:** the pool's loss on round 1's validation sounds is lower than gv2e's (23.83).
+2. **Stays honest:** 75-95 % of all the fakes' true mouths fall inside its 90 % region (gv2e: 83 %).
+3. **The box holds him:** in at least 4 of the 5 gels he ranks below 90 % (gv2e: 2 of 5).
+4. **w1 firmer on him:** its spread on his ũ is below gv2e's (0.24 of its range).
+
+**If prediction 3 fails again,** he has stayed at the box's edge through two rounds filling his part of it. Then I
+stop and bring it to Da Boss before any answer goes further: it would mean the box is missing something of his.
