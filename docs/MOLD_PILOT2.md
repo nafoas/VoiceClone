@@ -382,3 +382,24 @@ the fake, then gv1's answer (the new eyes), then go1's (the old kind).
 2. gv1's answer's pitch is within 5 % of its fake's for at least 2 of the 3.
 3. gv1's answer's long-term spectrum is within 3 dB RMS (200 Hz-8 kHz) of its fake's for at least 2 of the 3.
 4. For Da Boss's ear: gv1's answers sound closer to their fakes than go1's, for at least 2 of the 3.
+
+## The proof, first part (02:10 UTC)
+
+**Prediction 1 (gv1 learns at least 2 nats more than go1): FAILED.**
+- Over the ranges, the new eyes learned 3.82 nats and the old kind 2.58: 1.24 more, not 2.
+- Both began to learn the practice sounds by heart early: their held-out loss was best at the 8th and 4th pass and
+  rose after.
+
+**The sealed check on half the sounds:**
+
+| | half the sounds (7,816 hearings) | all (15,126) | gain from doubling |
+|---|---|---|---|
+| go1 (the old kind) | 1.95 nats | 2.58 | 0.63 |
+| gv1 (the new eyes) | 2.34 nats | 3.82 | 1.48 |
+
+- The new eyes gain more than twice as much from doubling the sounds, and their lead grows with them (0.39 nats at
+  half, 1.24 at all).
+- So, by the seal's rule, the answer is more sounds (more rounds), not a change of eyes.
+- One training each; the gaps are larger than the runs' usual spread, but not checked with repeats.
+
+Predictions 2-4 wait for gv1's fakes.
