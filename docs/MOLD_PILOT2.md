@@ -499,3 +499,9 @@ Round 2 then: 1,500 tubes × 8 settings inside the region, level 2, the same opt
   where the cut may be wrong.
 - Decided before round 2 is drawn. Record: `analysis/onemouth/mold_gelv_his_gv1.json`,
   `analysis/onemouth/mold_gelv_conformal_gv1.json`, `analysis/onemouth/mold_gelv_region_gv1.json`.
+
+## Round 2 (`p2r2`, started 02:27 UTC)
+
+- 1,500 tubes × 8 settings (1,000 tubes drawn inside gv1's cut for his ũ, 500 over the whole box, shuffled), level 2.
+- The same options, views and two hearings as round 1. About 3½ hours.
+- Then: gv2 trained on rounds 1 and 2, its fakes (both rounds' held-back batches), and the next cut.
